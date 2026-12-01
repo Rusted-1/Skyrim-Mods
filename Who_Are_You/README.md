@@ -59,9 +59,18 @@ it refers to Reborn's low FormIDs (see `docs/patch/v2-reborn-file-version.md`).
 | `tools/` | the build tools (below) |
 | `docs/` | design file, analysis, per-version design notes |
 | `notes/stage1-testing.md` | what to test in game for Stage 1 |
+| `FOMOD/Who Are You FOMOD/` | the Vortex installer, unzipped |
 
-No FOMOD yet. The installer comes in Stage 6. Until then, copy the files into `Data` with
-`tools/Deploy-ToGame.ps1`.
+## Install
+Zip the contents of `FOMOD/Who Are You FOMOD/` (so `fomod/`, `Core/`, `AlternatePerspective/` and
+`Reborn/` sit at the top of the zip), then drag the zip into Vortex. The main mod always installs.
+The installer then offers two options:
+- **Alternate Perspective pedestal**: recommended when `AlternatePerspective.esp` is active.
+- **Alternate Perspective Reborn room**: recommended when `Alternate Perspective Reborn.esp` is
+  active. It also needs the pedestal option.
+
+For quick tests during development, `tools/Deploy-ToGame.ps1` copies the files straight into
+`Data` instead.
 
 ## Rebuilding
 Run everything from this folder. Paths default to my PC, and each tool takes a parameter to

@@ -1,0 +1,1215 @@
+{
+ "version": 1,
+ "steps": [
+  {
+   "key": "bloodline",
+   "title": "What runs in your blood?",
+   "list": "bloodline"
+  },
+  {
+   "key": "tree_ancestors_m",
+   "title": "Ancestors - the male line",
+   "list": "races"
+  },
+  {
+   "key": "tree_ancestors_f",
+   "title": "Ancestors - the female line",
+   "list": "races"
+  },
+  {
+   "key": "tree_great_grandparents_m",
+   "title": "Great-grandparents - the male line",
+   "list": "races"
+  },
+  {
+   "key": "tree_great_grandparents_f",
+   "title": "Great-grandparents - the female line",
+   "list": "races"
+  },
+  {
+   "key": "tree_grandparents_m",
+   "title": "Grandparents - the male line",
+   "list": "races"
+  },
+  {
+   "key": "tree_grandparents_f",
+   "title": "Grandparents - the female line",
+   "list": "races"
+  },
+  {
+   "key": "tree_parents_m",
+   "title": "Parents - the male line",
+   "list": "races"
+  },
+  {
+   "key": "tree_parents_f",
+   "title": "Parents - the female line",
+   "list": "races"
+  },
+  {
+   "key": "birth",
+   "title": "How were you born?",
+   "list": "birth"
+  },
+  {
+   "key": "homeland",
+   "title": "Where were you raised?",
+   "list": "homeland"
+  },
+  {
+   "key": "youth",
+   "title": "What did you do when you were young?",
+   "list": "youth"
+  },
+  {
+   "key": "moment1",
+   "title": "Defining moment 1 (Good)",
+   "list": "good"
+  },
+  {
+   "key": "moment2",
+   "title": "Defining moment 2 (Bad)",
+   "list": "bad"
+  },
+  {
+   "key": "moment3",
+   "title": "Defining moment 3 (Good)",
+   "list": "good"
+  },
+  {
+   "key": "moment4",
+   "title": "Defining moment 4 (Bad)",
+   "list": "bad"
+  },
+  {
+   "key": "moment5",
+   "title": "Defining moment 5 (Good)",
+   "list": "good"
+  },
+  {
+   "key": "attraction",
+   "title": "Who are you attracted to?",
+   "list": "attraction"
+  },
+  {
+   "key": "prejudice",
+   "title": "Are you prejudiced against anyone?",
+   "list": "prejudice"
+  }
+ ],
+ "lists": {
+  "bloodline": [
+   {
+    "id": "creature_dragon",
+    "name": "Dragon",
+    "desc": "Deal 5% more fire damage from all sources, resist 5% more fire damage",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_frost_dragon",
+    "name": "Frost Dragon",
+    "desc": "Deal 5% more frost damage from all sources, resist 5% more frost damage",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_dragon_priest",
+    "name": "Dragon Priest",
+    "desc": "Thu'ums do 5% more damage and recover 5% faster",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_daedroth",
+    "name": "Daedroth",
+    "desc": "You resist 5% of all fire damage, deal 5% more unarmed damage",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_xivilai",
+    "name": "Xivilai",
+    "desc": "You resist 5% of all fire damage, you deal 5% more damage with melee weapons",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_spider_daedra",
+    "name": "Spider Daedra",
+    "desc": "Move 5% faster, summon two weak frostbite spiders as a power for 30 seconds",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_winged_twilight",
+    "name": "Winged Twilight",
+    "desc": "Resist 5% of all fall damage, bows do 5% more damage",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_golden_saint_aureal",
+    "name": "Golden Saint (Aureal)",
+    "desc": "Intimidation is 5% easier, you deal 5% more damage to the opposite sex",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_dark_seducer_mazken",
+    "name": "Dark Seducer (Mazken)",
+    "desc": "Persuasions are 5% easier, you deal 5% more damage to the same sex",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_werewolf",
+    "name": "Werewolf",
+    "desc": "You deal 5% more unarmed damage, start with 5 more stamina",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_vampire_lord",
+    "name": "Vampire Lord",
+    "desc": "You steal 2 points of health, stamina, and magic when you hit an enemy with a melee attack.",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_werebear",
+    "name": "Werebear",
+    "desc": "You resist 5% of all damage and can move 5% faster",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_lich",
+    "name": "Lich",
+    "desc": "You are able to summon a weak skeleton to fight for you for 30 seconds, does not count towards max summons, you regenerate magic 5% faster.",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_giant",
+    "name": "Giant",
+    "desc": "Your heavy attacks deal 5% more damage, You move 5% faster",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_hagraven",
+    "name": "Hagraven",
+    "desc": "Your spells cast 5% faster, start with +5 more magic",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "creature_troll",
+    "name": "Troll",
+    "desc": "You regenerate health 5% faster, your melee attacks are 5% stronger",
+    "group": "A curious creature",
+    "effects": []
+   },
+   {
+    "id": "divine_akatosh",
+    "name": "Akatosh",
+    "desc": "Take 5% less damage from dragons, magic regens 5% faster",
+    "group": "A pact with a Divine",
+    "effects": []
+   },
+   {
+    "id": "divine_arkay",
+    "name": "Arkay",
+    "desc": "You start with +5 health and heal 5% faster",
+    "group": "A pact with a Divine",
+    "effects": [
+     {
+      "type": "av",
+      "av": "Health",
+      "value": 5
+     }
+    ]
+   },
+   {
+    "id": "divine_dibella",
+    "name": "Dibella",
+    "desc": "Speech levels 5% faster and it is 5% easier to persuade someone",
+    "group": "A pact with a Divine",
+    "effects": []
+   },
+   {
+    "id": "divine_julianos",
+    "name": "Julianos",
+    "desc": "You take 5% less magic, regenerate magic 5% faster",
+    "group": "A pact with a Divine",
+    "effects": []
+   },
+   {
+    "id": "divine_kynareth",
+    "name": "Kynareth",
+    "desc": "Animals no longer attack you, start with +5 stamina",
+    "group": "A pact with a Divine",
+    "effects": [
+     {
+      "type": "av",
+      "av": "Stamina",
+      "value": 5
+     }
+    ]
+   },
+   {
+    "id": "divine_mara",
+    "name": "Mara",
+    "desc": "Restoration spells are 5% more powerful and cost 5% less to cast, it is 5% easier to persuade the opposite sex",
+    "group": "A pact with a Divine",
+    "effects": []
+   },
+   {
+    "id": "divine_stendarr",
+    "name": "Stendarr",
+    "desc": "Block 5% more with your shield, deal 5% more damage to daedra",
+    "group": "A pact with a Divine",
+    "effects": []
+   },
+   {
+    "id": "divine_talos",
+    "name": "Talos",
+    "desc": "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds",
+    "group": "A pact with a Divine",
+    "effects": []
+   },
+   {
+    "id": "divine_zenithar",
+    "name": "Zenithar",
+    "desc": "All prices are 5% cheaper and you can sell for 5% more.",
+    "group": "A pact with a Divine",
+    "effects": []
+   },
+   {
+    "id": "daedric_azura",
+    "name": "Azura",
+    "desc": "When you kill an animal, and not a person, refills the enchanted weapon by 5%, you deal 10% more damage during twilight",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_boethiah",
+    "name": "Boethiah",
+    "desc": "You are able to persuade and intimidate all people 5% more easily, gain 2% more experience when you kill an NPC",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_clavicus_vile",
+    "name": "Clavicus Vile",
+    "desc": "Speech levels 5% faster and you buy for 5% less",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_hermaeus_mora",
+    "name": "Hermaeus Mora",
+    "desc": "You gain experience 5% faster - Start with the spell Drain Knowledge",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_hircine",
+    "name": "Hircine",
+    "desc": "You deal 5% more damage to animals and resist 5% more damage from animals",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_jyggalag",
+    "name": "Jyggalag",
+    "desc": "Deal 5% more damage to those who are not on the side of the law. (Bandits, forsworn, ect.)",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_malacath",
+    "name": "Malacath",
+    "desc": "Power attacks deal 5% more damage and cost 5% less to swing",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_mehrunes_dagon",
+    "name": "Mehrunes Dagon",
+    "desc": "Destruction magic is 5% more powerful, two handed power attacks deal 5% more damage",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_mephala",
+    "name": "Mephala",
+    "desc": "Poisons last 5% longer, they deal 5% more damage",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_meridia",
+    "name": "Meridia",
+    "desc": "Deal 5% more damage to the undead, take 5% less damage from them",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_molag_bal",
+    "name": "Molag Bal",
+    "desc": "Soul trap any enemy if you have a soul gem. Intimidation checks are 5% easier.",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_namira",
+    "name": "Namira",
+    "desc": "Feed on corpses to gain +10 to health, stamina, and magic, for 30 seconds.",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_nocturnal",
+    "name": "Nocturnal",
+    "desc": "You move 5% faster when crouching, pickpocketing and lock picking are 5% easier.",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_peryite",
+    "name": "Peryite",
+    "desc": "Resist 5% of poisons and plagues",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_sanguine",
+    "name": "Sanguine",
+    "desc": "5% easier to persuade the opposite sex, effects from drinks are doubled",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_sheogorath",
+    "name": "Sheogorath",
+    "desc": "You are randomly teleported to a random persons house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and yourself for 20 seconds for 5 points of damage per second",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   },
+   {
+    "id": "daedric_vaermina",
+    "name": "Vaermina",
+    "desc": "Killing a sleeping enemy causes them to spawn a friendly ghost that will attack other enemies until it is dead.",
+    "group": "A pact with a Daedric Prince",
+    "effects": []
+   }
+  ],
+  "races": [
+   {
+    "id": "race_nord",
+    "name": "Nord",
+    "desc": "+3% frost resist",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x801"
+     }
+    ]
+   },
+   {
+    "id": "race_imperial",
+    "name": "Imperial",
+    "desc": "+3% gold finding",
+    "effects": []
+   },
+   {
+    "id": "race_breton",
+    "name": "Breton",
+    "desc": "+3% magic resist",
+    "effects": []
+   },
+   {
+    "id": "race_redguard",
+    "name": "Redguard",
+    "desc": "+ 3% poison resistance",
+    "effects": []
+   },
+   {
+    "id": "race_orsimer",
+    "name": "Orsimer",
+    "desc": "3% better at heavy armor and smithing",
+    "effects": []
+   },
+   {
+    "id": "race_dunmer",
+    "name": "Dunmer",
+    "desc": "+ 3% fire resist",
+    "effects": []
+   },
+   {
+    "id": "race_bosmer",
+    "name": "Bosmer",
+    "desc": "+3% poison and plague resistance",
+    "effects": []
+   },
+   {
+    "id": "race_altmer",
+    "name": "Altmer",
+    "desc": "+3 starting magic",
+    "effects": []
+   },
+   {
+    "id": "race_khajiit",
+    "name": "Khajiit",
+    "desc": "3% increase to unarmed damage",
+    "effects": []
+   },
+   {
+    "id": "race_argonian",
+    "name": "Argonian",
+    "desc": "3% plague resistance (if a parent: gain water breathing)",
+    "effects": []
+   }
+  ],
+  "birth": [
+   {
+    "id": "birth_a_loving_home",
+    "name": "A loving home",
+    "desc": "In a loving and healthy home. Gain +5 to stamina, magic, and health",
+    "effects": []
+   },
+   {
+    "id": "birth_a_bad_home",
+    "name": "A bad home",
+    "desc": "In a bad home. Gain +2% to sneak, light armor, and blocking",
+    "effects": []
+   },
+   {
+    "id": "birth_born_mid_battle",
+    "name": "Born mid-battle",
+    "desc": "When your parents were fighting something: Gain +2 to health, heavy armor, and melee weapon damage",
+    "effects": []
+   },
+   {
+    "id": "birth_you_fell_right_out",
+    "name": "You fell right out",
+    "desc": "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Gain +2% movement speed and stamina",
+    "effects": []
+   },
+   {
+    "id": "birth_born_in_a_library",
+    "name": "Born in a library",
+    "desc": "In a library: Gain +2 to magic, magic regen, and speech",
+    "effects": []
+   }
+  ],
+  "homeland": [
+   {
+    "id": "home_skyrim",
+    "name": "Skyrim",
+    "desc": "3% more resistant to the cold",
+    "effects": []
+   },
+   {
+    "id": "home_cyrodiil",
+    "name": "Cyrodiil",
+    "desc": "Buy for 2% less and sell for 2% more",
+    "effects": []
+   },
+   {
+    "id": "home_high_rock",
+    "name": "High Rock",
+    "desc": "+ 3% better at light armor",
+    "effects": []
+   },
+   {
+    "id": "home_hammerfell",
+    "name": "Hammerfell",
+    "desc": "Deal 3% more damage with two handed weapons",
+    "effects": []
+   },
+   {
+    "id": "home_morrowind",
+    "name": "Morrowind",
+    "desc": "3% more resistant to fire",
+    "effects": []
+   },
+   {
+    "id": "home_summerset_isle",
+    "name": "Summerset Isle",
+    "desc": "Recover magic 3% faster",
+    "effects": []
+   },
+   {
+    "id": "home_valenwood",
+    "name": "Valenwood",
+    "desc": "Deal 3% more damage to animals",
+    "effects": []
+   },
+   {
+    "id": "home_elsweyr",
+    "name": "Elsweyr",
+    "desc": "Sneak 3% faster",
+    "effects": []
+   },
+   {
+    "id": "home_black_marsh",
+    "name": "Black Marsh",
+    "desc": "+3% more resistant to plagues and poisons",
+    "effects": []
+   }
+  ],
+  "youth": [
+   {
+    "id": "youth_market_guard_in_training",
+    "name": "Market guard in training",
+    "desc": "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +5% movement speed, armor slows you down 8% less",
+    "effects": []
+   },
+   {
+    "id": "youth_minor_clerk",
+    "name": "Minor clerk",
+    "desc": "As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests",
+    "effects": []
+   },
+   {
+    "id": "youth_street_thief",
+    "name": "Street thief",
+    "desc": "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you Find slightly more gold in all containers",
+    "effects": []
+   },
+   {
+    "id": "youth_budding_alchemist",
+    "name": "Budding alchemist",
+    "desc": "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers",
+    "effects": []
+   },
+   {
+    "id": "youth_inspired_by_a_wizard",
+    "name": "Inspired by a wizard",
+    "desc": "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster",
+    "effects": []
+   },
+   {
+    "id": "youth_a_lord_s_helper",
+    "name": "A lord's helper",
+    "desc": "You were a minor helper to a un-noteworthy lord. However you picked up a few things when they would talk with the other nobles. 5% easier to persuade and intimidate someone.",
+    "effects": []
+   },
+   {
+    "id": "youth_saved_by_a_healer",
+    "name": "Saved by a healer",
+    "desc": "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12% more and cost 6% less to cast",
+    "effects": []
+   },
+   {
+    "id": "youth_student_of_the_dwemer",
+    "name": "Student of the Dwemer",
+    "desc": "The dwemer were always so fascinating to you and you learned a lot by studying their most basic books and automatons. You can improve weapons and armor 7% more and your soul gems charge 3% more of all enchanted weapons",
+    "effects": []
+   }
+  ],
+  "good": [
+   {
+    "id": "good_the_dragon_dreams",
+    "name": "The dragon dreams",
+    "desc": "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against their attacks. You deal 20% more damage to dragons and receive 15% Less damage in return.",
+    "effects": []
+   },
+   {
+    "id": "good_foxy",
+    "name": "Foxy",
+    "desc": "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% to aid you in combat.",
+    "effects": []
+   },
+   {
+    "id": "good_the_runaway_atronach",
+    "name": "The runaway atronach",
+    "desc": "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist",
+    "effects": []
+   },
+   {
+    "id": "good_a_werewolf_best_friend",
+    "name": "A werewolf best friend",
+    "desc": "Your best friend became a werewolf after they got bit, yet they have found out that they are rather good at controlling their new powers. With this information in mind you decided to take them for a \"ride\". Although you yourself may not have become a werewolf from this encounter you learned a lot from it. Melee attacks swing 10% faster and your stamina increases by 20 points",
+    "effects": []
+   },
+   {
+    "id": "good_heart_and_soul_healing",
+    "name": "Heart and soul healing",
+    "desc": "You helped save a man's life with restoration magic, putting your heart and soul into it. Something else beyond you noticed. Healing spells cost 5% less to cast and whenever you use one you send out a blast of healing every 5 seconds in a 15m radius that heals all allies for 5 hit points.",
+    "effects": []
+   },
+   {
+    "id": "good_lost_in_a_dwemer_factory",
+    "name": "Lost in a Dwemer factory",
+    "desc": "You got lost in a dwemer factory when you but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer constructs are friendly towards you and will aid you in combat",
+    "effects": []
+   },
+   {
+    "id": "good_kinship_with_the_dead",
+    "name": "Kinship with the dead",
+    "desc": "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell.",
+    "effects": []
+   },
+   {
+    "id": "good_the_lonely_khajiit_ghost",
+    "name": "The lonely Khajiit ghost",
+    "desc": "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night sleep. They would wail about never having children or getting married, how they was always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal 10% less damage to you.",
+    "effects": []
+   },
+   {
+    "id": "good_joining_the_vigilants",
+    "name": "Joining the Vigilants",
+    "desc": "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do something about it. You joined up with the Vigilant of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain \"Banish daedra spell\"",
+    "effects": []
+   },
+   {
+    "id": "good_sailing_with_the_east_empire_company",
+    "name": "Sailing with the East Empire Company",
+    "desc": "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath for 5% more.",
+    "effects": []
+   },
+   {
+    "id": "good_arrow_through_the_window",
+    "name": "Arrow through the window",
+    "desc": "You saw a thief trying to rob a family friends house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage and your arrows have a 8% chance to ragdoll any enemy for 4 seconds",
+    "effects": []
+   },
+   {
+    "id": "good_the_freezing_argonian",
+    "name": "The freezing Argonian",
+    "desc": "When traveling in the snow, you came across a freezing Argonian, you helped them get somewhere warm and they taught you many things about potions to reward you. Poisons and potions are 15% stronger and last for 10% longer.",
+    "effects": []
+   },
+   {
+    "id": "good_watching_the_fighters",
+    "name": "Watching the fighters",
+    "desc": "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. weapons are drawn 15% faster and melee weapons swing 10% faster. You also move 5% faster in combat.",
+    "effects": []
+   },
+   {
+    "id": "good_struck_by_lightning",
+    "name": "Struck by lightning",
+    "desc": "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called. \"Shocking Comeback\"",
+    "effects": []
+   },
+   {
+    "id": "good_the_ingredient_hunter",
+    "name": "The ingredient hunter",
+    "desc": "Potions, they always need ingredients, and they can be oh so annoying to find, you however managed to master finding them. Whenever you harvest or collect ingredients for potions there is a 50% chance to collect double, and there is a 50% chance to not use an ingredient when making potions, potions are 25% stronger.",
+    "effects": []
+   },
+   {
+    "id": "good_the_shooting_star",
+    "name": "The shooting star",
+    "desc": "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15 % less magic",
+    "effects": []
+   },
+   {
+    "id": "good_throwing_hands",
+    "name": "Throwing hands",
+    "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive. \"Down you go.\"",
+    "effects": []
+   },
+   {
+    "id": "good_rage_against_the_dead",
+    "name": "Rage against the dead",
+    "desc": "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5 fire damage per second for 10 seconds.",
+    "effects": []
+   },
+   {
+    "id": "good_one_with_the_snow",
+    "name": "One with the snow",
+    "desc": "You have always been one with the snow and Ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage.",
+    "effects": []
+   },
+   {
+    "id": "good_born_to_smith",
+    "name": "Born to smith",
+    "desc": "When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the material. Smith items and improving them only costs half the normal amount, 25% chance to refund the item when improving gear.",
+    "effects": []
+   },
+   {
+    "id": "good_reading_the_dragon_tongue",
+    "name": "Reading the dragon tongue",
+    "desc": "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more damage. You also gain speech exp from absorbing word walls.",
+    "effects": []
+   },
+   {
+    "id": "good_a_vampire_friend",
+    "name": "A vampire friend",
+    "desc": "On a dark and stormy night, you wandered into a old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire dust when slain by your hand.",
+    "effects": []
+   },
+   {
+    "id": "good_pockets_and_pouches",
+    "name": "Pockets and pouches",
+    "desc": "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still cannot run or use fast travel",
+    "effects": []
+   },
+   {
+    "id": "good_fire_and_flame",
+    "name": "Fire and flame",
+    "desc": "Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire heal you for 1 hit point per second.",
+    "effects": []
+   },
+   {
+    "id": "good_the_atronach_returns",
+    "name": "The atronach returns",
+    "desc": "The atronach came back willingly. You gain an additional 5% fire resist and unlock the Friend-onach spell",
+    "requires": "good_the_runaway_atronach",
+    "effects": []
+   },
+   {
+    "id": "good_foxy_s_spirit",
+    "name": "Foxy's spirit",
+    "desc": "By some divine intervention foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon",
+    "requires": "bad_foxy_passes_away",
+    "effects": []
+   },
+   {
+    "id": "good_mechanical_defenders",
+    "name": "Mechanical defenders",
+    "desc": "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of what makes them work. You gain the power. \"Mechanical defenders\", a 5% bonus to smithing , heavy armor, and when wearing full dwemer armor gain +15 armor.",
+    "requires": "bad_the_dwemer_trap",
+    "effects": []
+   },
+   {
+    "id": "good_banisher_of_daedra",
+    "name": "Banisher of daedra",
+    "desc": "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all effected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or less health. This fireball can happen every 60 seconds.",
+    "requires": "good_joining_the_vigilants",
+    "effects": []
+   },
+   {
+    "id": "good_feared_by_the_daedra",
+    "name": "Feared by the daedra",
+    "desc": "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two vigilant of Stendarr to help you that are at your level. This is a power that can be used once a day.",
+    "requires": "good_banisher_of_daedra",
+    "effects": []
+   },
+   {
+    "id": "good_around_the_world",
+    "name": "Around the world",
+    "desc": "You have sailed all around the world and have learned all about the cultures of the world. Persuasion is 8% easier and intimidation is 5% easier.",
+    "requires": "good_sailing_with_the_east_empire_company",
+    "effects": []
+   }
+  ],
+  "bad": [
+   {
+    "id": "bad_the_bandit_raid",
+    "name": "The bandit raid",
+    "desc": "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your head. You take 10% more damage from bandits and find 50% less loot in their chests and dungeons.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_captured_by_the_falmer",
+    "name": "Captured by the Falmer",
+    "desc": "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more damage from their poisons and have -20 stamina and magic when fighting them.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_trapped_in_a_cave",
+    "name": "Trapped in a cave",
+    "desc": "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or underground, you move 5% slower and have -20 stamina, and -10 magic",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_the_spider_in_your_stomach",
+    "name": "The spider in your stomach",
+    "desc": "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10% more damage from them and their venom deals 15% more damage to you",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_wolves_took_your_sister",
+    "name": "Wolves took your sister",
+    "desc": "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_the_bear_attack",
+    "name": "The bear attack",
+    "desc": "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard enough. You take 15% more damage from them and are unable to harvest their furs or claws.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_the_haunted_house",
+    "name": "The haunted house",
+    "desc": "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_the_vampire_in_the_nursery",
+    "name": "The vampire in the nursery",
+    "desc": "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting vampires deal 10% less damage to them and take 5% more damage as well.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_the_werewolf_rampage",
+    "name": "The werewolf rampage",
+    "desc": "You were in the market one day when a werewolf broke out of the prison and went the a rampage in the city. It took the guards hours to Finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_the_melted_magician",
+    "name": "The melted magician",
+    "desc": "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said thats not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_kidnapped_by_necromancers",
+    "name": "Kidnapped by necromancers",
+    "desc": "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_the_forsworn_ambush",
+    "name": "The Forsworn ambush",
+    "desc": "Your caravan was attacked by the forsworn, they took great pleasure in killing the young Nord young ones, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": []
+   },
+   {
+    "id": "bad_trying_to_breathe_water",
+    "name": "Trying to breathe water",
+    "desc": "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged your lungs. Start with -25 stamina, regain stamina 20% slower, run 10% slower.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_ate_the_alchemist_s_shop",
+    "name": "Ate the alchemist's shop",
+    "desc": "You thought it would be a fun idea to eat all the ingredients in the alchemists shop. All. Of. Them. You were deemed a case study after that. Randomly gain any effect that is normally granted by any ingredient every 1 minute for 5 seconds.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_the_belly_flop",
+    "name": "The belly-flop",
+    "desc": "You wanted to see how high it would be to do a belly-flop. You don't remember as you broke all of your ribs. You lose 20 carry weight and stamina regenerates 15% slower",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_melted_the_forge",
+    "name": "Melted the forge",
+    "desc": "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become a iron dagger. 10% when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_allergic_to_the_sun",
+    "name": "Allergic to the sun",
+    "desc": "When traveling in the sun you found out that one day you had become allergic to it. Even though you are not a vampire. When in direct sunlight take 1 fire damage every second, move 15% slower, and you regenerate stamina 20% slower",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_can_t_swim",
+    "name": "Can't swim",
+    "desc": "Water, you hate water. You don't know why but you simply cannot swim. When in water or raining, move 15% slower, sink if you are not actively moving around in water.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_a_weak_stomach",
+    "name": "A weak stomach",
+    "desc": "When you were younger you tried to eat raw food like the Argonian kids. You all found out that you had a rather weak stomach. When you eat raw meat, you take 3 poison damage per second for 8 seconds, move 5% slower, and are unable to regenerate stamina in that time.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_the_fus_mishap",
+    "name": "The Fus mishap",
+    "desc": "When at a young age you randomly said the word Fus, instead of something good happening. Mudcrabs and spiders came out of your mouth. When using Thu'ums, random chance to spawn 5 mudcrabs and/or spiders that will be hostile to you.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_down_the_stairs",
+    "name": "Down the stairs",
+    "desc": "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 more stamina",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_the_snapped_bowstring",
+    "name": "The snapped bowstring",
+    "desc": "When your mother was showing you how to make a bow the string snapped and sliced your hand and fingers. They never worked quite as well after that. Bows and melee weapons swing/draw 15% slower and deal 5% less damage",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_magic_makes_you_sick",
+    "name": "Magic makes you sick",
+    "desc": "The school you were sent to had a week where you learned how to practice magic, it turns out you can't use magic, really at all. You nearly vomit whenever you try. You start with -50 magic, spells cost 50% more to use, and take twice as long to charge up/fire. You also have a 10% chance to burst into flames when using magic that deals 3 damage per second for 5 seconds.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_alchemy_disaster",
+    "name": "Alchemy disaster",
+    "desc": "A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions are 25% weaker, you may not get any ingredients when harvesting, and may randomly be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_headbutting_rocks",
+    "name": "Headbutting rocks",
+    "desc": "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slow and your speech is always reduced by 25%. Take 5% more damage to the head.",
+    "group": "Injuries",
+    "kind": "injury",
+    "effects": []
+   },
+   {
+    "id": "bad_foxy_passes_away",
+    "name": "Foxy passes away",
+    "desc": "The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals",
+    "group": "Losses",
+    "requires": "good_foxy",
+    "kind": "loss",
+    "effects": []
+   },
+   {
+    "id": "bad_the_dwemer_trap",
+    "name": "The Dwemer trap",
+    "desc": "Finding such a cool dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This event traumatized you greatly. When traveling with a companion in a dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12%",
+    "group": "Losses",
+    "requires": "good_lost_in_a_dwemer_factory",
+    "kind": "loss",
+    "effects": []
+   }
+  ],
+  "attraction": [
+   {
+    "id": "attr_humans",
+    "name": "Humans",
+    "group": "A people",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_elves",
+    "name": "Elves",
+    "group": "A people",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_beasts",
+    "name": "Beasts",
+    "group": "A people",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_nord",
+    "name": "Nord",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_imperial",
+    "name": "Imperial",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_breton",
+    "name": "Breton",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_redguard",
+    "name": "Redguard",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_orsimer",
+    "name": "Orsimer",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_dunmer",
+    "name": "Dunmer",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_bosmer",
+    "name": "Bosmer",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_altmer",
+    "name": "Altmer",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_khajiit",
+    "name": "Khajiit",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   },
+   {
+    "id": "attr_argonian",
+    "name": "Argonian",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled",
+    "effects": []
+   }
+  ],
+  "prejudice": [
+   {
+    "id": "prej_none",
+    "name": "None",
+    "desc": "Gain 5% persuasion, shields block 5% more, 5% more armor rating, and healing spells cost 5% less for being a good person",
+    "effects": []
+   },
+   {
+    "id": "prej_humans",
+    "name": "Humans",
+    "group": "A people",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_elves",
+    "name": "Elves",
+    "group": "A people",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_beasts",
+    "name": "Beasts",
+    "group": "A people",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_nord",
+    "name": "Nord",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_imperial",
+    "name": "Imperial",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_breton",
+    "name": "Breton",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_redguard",
+    "name": "Redguard",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_orsimer",
+    "name": "Orsimer",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_dunmer",
+    "name": "Dunmer",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_bosmer",
+    "name": "Bosmer",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_altmer",
+    "name": "Altmer",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_khajiit",
+    "name": "Khajiit",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   },
+   {
+    "id": "prej_argonian",
+    "name": "Argonian",
+    "group": "A single race",
+    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "effects": []
+   }
+  ]
+ }
+}

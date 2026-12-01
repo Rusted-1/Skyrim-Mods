@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+  <moduleName>Who Are You?</moduleName>
+  <requiredInstallFiles>
+    <folder source="Core" destination="" />
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="Alternate Perspective">
+      <optionalFileGroups order="Explicit">
+        <group name="Start patches" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Alternate Perspective pedestal">
+              <description>Places the "Who Are You?" pedestal in Alternate Perspective's start room, so you write your story before choosing where your life begins.
+
+Needs Alternate Perspective (AlternatePerspective.esp). Without it, leave this unticked: the "Who Are You?" journal appears in your pack instead.</description>
+              <files>
+                <folder source="AlternatePerspective" destination="" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="Optional" />
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="AlternatePerspective.esp" state="Active" />
+                      </dependencies>
+                      <type name="Recommended" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Alternate Perspective Reborn room">
+              <description>Moves the pedestal to fit Alternate Perspective Reborn's rebuilt start room.
+
+Needs Alternate Perspective Reborn AND the "Alternate Perspective pedestal" option above. Load it after Alternate Perspective Reborn.esp.</description>
+              <files>
+                <folder source="Reborn" destination="" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="Optional" />
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="Alternate Perspective Reborn.esp" state="Active" />
+                      </dependencies>
+                      <type name="Recommended" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>
