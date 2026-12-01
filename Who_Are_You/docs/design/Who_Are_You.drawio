@@ -1,0 +1,1576 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="LPlss2yPUFbU58KUAvbL">
+    <mxGraphModel dx="3109" dy="1409" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="xXU07kMvwADSvp4g04B3-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="3632" width="890" x="-1990" y="2310" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="2258.5" width="320" x="1940" y="2451.5" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-41" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="637" width="730" x="1310" y="1593" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-75" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="599" width="599" x="1341" y="-660" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-76" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Gods" vertex="1">
+          <mxGeometry height="30" width="60" x="1341" y="-660" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-61" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="827.5" width="827.5" x="1490" y="437.5" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-37" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="740" width="740" x="-900" y="-670" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-38" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="First records - An ancestor managed to get in bed with a rather curious creature, leading to benefits for the entire family linage." vertex="1">
+          <mxGeometry height="120" width="160" x="130" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="Nwi09f37Mdtf7XNJ0DzR-1" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-95">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Lineage" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="Nwi09f37Mdtf7XNJ0DzR-4" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Grandparents" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-176" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-173">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Parents" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="920.5" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Where were you raised?" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="1840" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-191" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-180">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="How were you born?" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="1272.5" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-24" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Defining Moment 1 (Good)" vertex="1">
+          <mxGeometry height="60" width="120" x="130" y="2700" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-25" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Defining Moment 2 (Bad)" vertex="1">
+          <mxGeometry height="60" width="120" x="130" y="2810" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-27" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Defining Moment 4 (Bad)" vertex="1">
+          <mxGeometry height="60" width="120" x="130" y="3020" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-26" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Defining Moment 3 (Good)" vertex="1">
+          <mxGeometry height="60" width="120" x="130" y="2920" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-63" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.402;entryY=0.039;entryDx=0;entryDy=0;entryPerimeter=0;" target="oLCUVczdq3yVoXKRW1s0-81">
+          <mxGeometry relative="1" x="-0.0336" as="geometry">
+            <mxPoint x="190" y="4170.000000000001" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Defining Moment 5 (Good)" vertex="1">
+          <mxGeometry height="60" width="120" x="130" y="3120" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-1" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="What did you do when you were young" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="2076" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Werewolf-You deal 5% more unarmed damage, start with 5 more stamina" vertex="1">
+          <mxGeometry height="60" width="120" x="-365" y="-630" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-15" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-126" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="First records - An ancestor did something rather interesting that defines your family line." vertex="1">
+          <mxGeometry height="120" width="160" x="340" y="-160" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-55" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-54">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="First records - An ancestor managed to Make a deal with a powerful entity" vertex="1">
+          <mxGeometry height="120" width="160" x="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-17" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.417;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Vampire Lord-You steal 2 points of health, stamina, and magic when you hit an enemy with a melee attack." vertex="1">
+          <mxGeometry height="80" width="170" x="-390" y="-560" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Werebear- You resist 5% of all damage and can move 5% faster" vertex="1">
+          <mxGeometry height="60" width="120" x="-365" y="-455" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Lich-You are able to summon a weak skeleton to fight for you for 30 seconds, does not count towards max summons, you regenerate magic 5% faster." vertex="1">
+          <mxGeometry height="80" width="170" x="-390" y="-380" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Giant-Your heavy attacks deal 5% more damage, You move 5% faster" vertex="1">
+          <mxGeometry height="80" width="170" x="-390" y="-280" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Hagraven-Your spells cast 5% faster, start with +5 more magic" vertex="1">
+          <mxGeometry height="80" width="170" x="-390" y="-170" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Troll-you regenerate health 5% faster, your melee attacks are 5% stronger" vertex="1">
+          <mxGeometry height="80" width="170" x="-390" y="-60" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Xivilai-You resist 5% of all fire damage, you deal 5% more damage with melee weapons" vertex="1">
+          <mxGeometry height="80" width="170" x="-670" y="-560" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Daedroth - You resist 5% of all fire damage, deal 5% more unarmed damage" vertex="1">
+          <mxGeometry height="80" width="170" x="-670" y="-650" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-30" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Spider Daedra-Move 5% faster, summon two weak frostbite spiders as a power for 30 seconds" vertex="1">
+          <mxGeometry height="80" width="170" x="-670" y="-455" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Winged Twilight-resist 5% of all fall damage, bows do 5% more damage" vertex="1">
+          <mxGeometry height="90" width="170" x="-670" y="-345" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Golden Saint (Aureal)-Intimidation is 5% easier, you deal 5% more damage to the opposite sex" vertex="1">
+          <mxGeometry height="90" width="170" x="-670" y="-235" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Dark Seducer (Mazken)- Persuasions are 5% easier, you deal 5% more damage to the same sex" vertex="1">
+          <mxGeometry height="90" width="170" x="-670" y="-125" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Dragon-Deal 5% more fire damage from all sources, resist 5% more fire damage" vertex="1">
+          <mxGeometry height="80" width="170" x="-890" y="-660" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Frost Dragon-Deal 5% more frost damage from all sources, resist 5% more frost damage" vertex="1">
+          <mxGeometry height="80" width="170" x="-890" y="-560" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Dragon Priest - Thu'ums do 5% more damage and recover 5% faster" vertex="1">
+          <mxGeometry height="80" width="170" x="-890" y="-455" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-39" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Azura-When you kill an animal, and not a person, refills the enchanted weapon by 5%, you deal 10% more damage during twilight" vertex="1">
+          <mxGeometry height="110" width="140" x="1810" y="445" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-40" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Boethiah-you are able to persuade and intimidate all people 5% more easily, gain 2% more experience when you kill an NPC" vertex="1">
+          <mxGeometry height="110" width="140" x="1810" y="605" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-41" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Clavicus Vile-Speech levels 5% faster and you buy for 5% less" vertex="1">
+          <mxGeometry height="110" width="140" x="1810" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-42" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Hermaeus Mora-you gain experience 5% faster - Start with the spell Drain Knowledge " vertex="1">
+          <mxGeometry height="110" width="140" x="1810" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-43" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Hircine You deal 5% more damage to animals and resist 5% more damage from animals" vertex="1">
+          <mxGeometry height="110" width="140" x="1800" y="1020" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-44" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Jyggalag-Deal 5% more damage to those who are not on the side of the law. (Bandits, forsworn, ect.)" vertex="1">
+          <mxGeometry height="110" width="140" x="1810" y="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-45" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Malacath - Power attacks deal 5% more damage and cost 5% less to swing" vertex="1">
+          <mxGeometry height="110" width="140" x="2000" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-46" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Mehrunes Dagon Destruction magic is 5% more powerful, two handed power attacks deal 5% more damage" vertex="1">
+          <mxGeometry height="110" width="140" x="2000" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-47" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Meridia Deal 5% more damage to the undead, take 5% less damage from them" vertex="1">
+          <mxGeometry height="110" width="140" x="1980" y="875" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-48" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Molag Bal - Soul trap any enemy if you have a soul gem. Intimidation checks are 5% easier." vertex="1">
+          <mxGeometry height="110" width="140" x="1985" y="1025" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-49" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Namira- Feed on corpses to gain +10 to health, stamina, and magic, for 30 seconds." vertex="1">
+          <mxGeometry height="110" width="140" x="1985" y="1155" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-50" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Nocturnal - You move 5% faster when crouching, pickpocketing and lock picking are 5% easier." vertex="1">
+          <mxGeometry height="110" width="140" x="2170" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-51" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Peryite Resist 5% of poisons and plagues" vertex="1">
+          <mxGeometry height="110" width="140" x="2160" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-52" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Sanguine - 5% easier to persuade the opposite sex, effects from drinks are doubled" vertex="1">
+          <mxGeometry height="110" width="140" x="2170" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-53" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Sheogorath - You are randomly teleported to a random persons house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and yourself for 20 seconds for 5 points of damage per second" vertex="1">
+          <mxGeometry height="170" width="150" x="2160" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-63" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-54" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-61">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-77" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-54" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1650" y="-60" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-54" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="With a god or Daedric Prince" vertex="1">
+          <mxGeometry height="60" width="120" x="830" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-58" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Mephala -  poisons last 5% longer, they deal 5% more damage" vertex="1">
+          <mxGeometry height="110" width="140" x="1990" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-59" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Vaermina-killing a sleeping enemy causes them to spawn a friendly ghost that will attack other enemies until it is dead." vertex="1">
+          <mxGeometry height="110" width="140" x="2170" y="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-62" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Daedra" vertex="1">
+          <mxGeometry height="30" width="60" x="1716" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-64" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Akatosh - Take 5% less damage from dragons, magic regens 5% faster" vertex="1">
+          <mxGeometry height="110" width="140" x="1366" y="-250" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Dibella - Speech levels 5% faster and it is 5% easier to persuade someone" vertex="1">
+          <mxGeometry height="110" width="140" x="1776" y="-260" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Arkay- You start with +5 health and heal 5% faster" vertex="1">
+          <mxGeometry height="110" width="140" x="1591" y="-250" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-69" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Julianos - You take 5% less magic, regenerate magic 5% faster" vertex="1">
+          <mxGeometry height="110" width="140" x="1366" y="-400" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-70" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Kynareth Animals no longer attack you, start with +5 stamina" vertex="1">
+          <mxGeometry height="110" width="140" x="1586" y="-400" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-71" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Mara Restoration spells are 5% more powerful and cost 5% less to cast, it is 5% easier to persuade the opposite sex" vertex="1">
+          <mxGeometry height="110" width="140" x="1776" y="-400" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-72" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Stendarr - Block 5% more with your shield, deal 5% more damage to daedra" vertex="1">
+          <mxGeometry height="110" width="140" x="1371" y="-550" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-73" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Talos - Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds " vertex="1">
+          <mxGeometry height="110" width="140" x="1591" y="-550" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-74" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Zenithar All prices are 5% cheaper and you can sell for 5% more." vertex="1">
+          <mxGeometry height="110" width="140" x="1781" y="-550" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-113" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-80" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-370" y="756.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-80" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="767" width="390" x="-860" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-84" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="4040" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-81" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="What species are you sexually attracted to?" vertex="1">
+          <mxGeometry height="60" width="120" x="120" y="3760" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-131" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-130">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-82" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Are you racist towards any species?" vertex="1">
+          <mxGeometry height="60" width="120" x="280" y="5031" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-83" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Nord +3% frost resist" vertex="1">
+          <mxGeometry height="120" width="140" x="-830" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-84" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Imperial +3% gold finding" vertex="1">
+          <mxGeometry height="120" width="140" x="-830" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-85" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Breton +3% magic resist" vertex="1">
+          <mxGeometry height="120" width="140" x="-830" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-86" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Redguard + 3% poison resistance" vertex="1">
+          <mxGeometry height="120" width="140" x="-830" y="831.5" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-87" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Altmer +3 starting magic" vertex="1">
+          <mxGeometry height="120" width="140" x="-640" y="990" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-88" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Dunmer + 3% fire resist" vertex="1">
+          <mxGeometry height="120" width="140" x="-640" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-89" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Bosmer +3% poison and plague resistance" vertex="1">
+          <mxGeometry height="120" width="140" x="-830" y="990" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-90" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Orsimer 3% better at heavy armor and smithing" vertex="1">
+          <mxGeometry height="120" width="140" x="-640" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-91" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Khajiit 3% increase to unarmed damage" vertex="1">
+          <mxGeometry height="120" width="140" x="-640" y="695" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-92" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Argonians 3% plague resistance (if a parent: gain water breathing)" vertex="1">
+          <mxGeometry height="120" width="140" x="-640" y="831.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Nwi09f37Mdtf7XNJ0DzR-3" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-94" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-94" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Great-Grand parents" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="Nwi09f37Mdtf7XNJ0DzR-2" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-95" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-94">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-95" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Ancestors" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="623" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-96" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="+1 to power percentage" vertex="1">
+          <mxGeometry height="60" width="100" x="-200" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-98" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=-0.021;entryY=0.609;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-95">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-105" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-102" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-94">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-102" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="+2 to power percentage" vertex="1">
+          <mxGeometry height="60" width="100" x="-200" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-103" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="+3 to power percentage" vertex="1">
+          <mxGeometry height="60" width="100" x="-210" y="861.5" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-107" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-104" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-104" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="+4 to power percentage" vertex="1">
+          <mxGeometry height="60" width="100" x="-270" y="960" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-106" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-103" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=-0.009;entryY=0.393;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-120" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-114" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;flowAnimation=0;libavoidRouting=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="oLCUVczdq3yVoXKRW1s0-2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-320" y="550" />
+            </Array>
+            <mxPoint x="-320" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-121" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-114" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-102">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-123" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-114" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-103">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-125" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-114" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-104">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-114" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="The female" vertex="1">
+          <mxGeometry height="60" width="100" x="-370" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-115" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Race" vertex="1">
+          <mxGeometry height="30" width="60" x="-860" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-122" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-114" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=-0.01;entryY=0.439;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-96">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-159" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-144" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-156">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-144" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="767" width="390" x="660" y="333" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-145" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Nord +3% frost resist" vertex="1">
+          <mxGeometry height="120" width="140" x="690" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-146" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Imperial +3% gold finding" vertex="1">
+          <mxGeometry height="120" width="140" x="690" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-147" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Breton +3% magic resist" vertex="1">
+          <mxGeometry height="120" width="140" x="690" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-148" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Redguard + 3% poison resistance" vertex="1">
+          <mxGeometry height="120" width="140" x="690" y="791.5" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-149" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Altmer +3 starting magic" vertex="1">
+          <mxGeometry height="120" width="140" x="880" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-150" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Dunmer + 3% fire resist" vertex="1">
+          <mxGeometry height="120" width="140" x="880" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-151" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Bosmer + 3% poison and plague resistance" vertex="1">
+          <mxGeometry height="120" width="140" x="690" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-152" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Orsimer +3% better at heavy armor and smithing" vertex="1">
+          <mxGeometry height="120" width="140" x="880" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-153" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Khajiit + 3% increase to unarmed damage" vertex="1">
+          <mxGeometry height="120" width="140" x="880" y="655" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-154" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Argonians +3% plague resistance (if a parent: gain water breathing)" vertex="1">
+          <mxGeometry height="120" width="140" x="880" y="791.5" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-160" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-156" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-161" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-156" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-95">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-162" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-156" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.75;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-94">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-163" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-156" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-164" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-156" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-156" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="The male" vertex="1">
+          <mxGeometry height="60" width="100" x="500" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-157" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Race" vertex="1">
+          <mxGeometry height="30" width="60" x="660" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-28" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-167" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-167" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="335" width="390" x="-345" y="1135" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-168" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Unique modifiers" vertex="1">
+          <mxGeometry height="30" width="60" x="-345" y="1135" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-169" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Genetic Soup: You have 1 of every race in the game selected on your family tree. You gain +1 to all connected modifiers" vertex="1">
+          <mxGeometry height="70" width="150" x="-330" y="1173" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-170" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Pure blood: You have no deviations in your family line, they are all the same race. +8 to that modifier" vertex="1">
+          <mxGeometry height="70" width="150" x="-330" y="1251" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-171" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="50-50: Half your family line is one race, and the other is another one, gain +3 to the bonuses" vertex="1">
+          <mxGeometry height="70" width="150" x="-130" y="1173" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-172" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Favored: one side of your family is one entire race, gain +6 to that bonus" vertex="1">
+          <mxGeometry height="60" width="150" x="-130" y="1251" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-174" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-173" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-167">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-175" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-173" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-173" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="If it meets the unique" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-177" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Outlier: One of your parents is a different race than the entire family line, who must be the same race, gain +1 to that races ability" vertex="1">
+          <mxGeometry height="80" width="160" x="-130" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-179" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="How?: You were born a completely different race than your parents, yet you share both their genetics. +1 to both of your parents races" vertex="1">
+          <mxGeometry height="80" width="160" x="-330" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="xXU07kMvwADSvp4g04B3-1" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-180" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-180" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="325" width="390" x="565" y="1405" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-181" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="How" vertex="1">
+          <mxGeometry height="30" width="60" x="565" y="1395" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-182" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="In a loving and healthy home. Gain +5 to stamina, magic, and health" vertex="1">
+          <mxGeometry height="70" width="150" x="580" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-183" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When your parents were fighting something: Gain +2 to health, heavy armor, and melee weapon damage" vertex="1">
+          <mxGeometry height="70" width="150" x="580" y="1530" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-184" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="In a bad home. Gain +2% to sneak, light armor, and blocking" vertex="1">
+          <mxGeometry height="70" width="150" x="780" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-185" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Gain +2% movement speed and stamina" vertex="1">
+          <mxGeometry height="95" width="150" x="785" y="1535" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-189" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="In a library: Gain +2 to magic, magic regen, and speech" vertex="1">
+          <mxGeometry height="70" width="150" x="580" y="1640" as="geometry" />
+        </mxCell>
+        <mxCell id="xXU07kMvwADSvp4g04B3-2" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-193" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-193" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="470" width="390" x="-500" y="1810" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-194" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Where" vertex="1">
+          <mxGeometry height="30" width="60" x="-500" y="1800" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-200" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Cyrodiil - Buy for 2% less and sell for 2% more" vertex="1">
+          <mxGeometry height="70" width="150" x="-500" y="1848" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-201" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Skyrim 3% more resistant to the cold" vertex="1">
+          <mxGeometry height="70" width="150" x="-260" y="1848" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-202" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="High Rock + 3% better at light armor" vertex="1">
+          <mxGeometry height="70" width="150" x="-500" y="1935" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-203" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Morrowind 3% more resistant to fire" vertex="1">
+          <mxGeometry height="70" width="150" x="-260" y="1944" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-204" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Black Marsh +3% more resistant to plagues and poisons " vertex="1">
+          <mxGeometry height="70" width="150" x="-500" y="2030" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-205" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Elsweyr  sneak 3% faster" vertex="1">
+          <mxGeometry height="70" width="150" x="-260" y="2040" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-206" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Valenwood - Deal 3% more damage to animals" vertex="1">
+          <mxGeometry height="70" width="150" x="-500" y="2120" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-207" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Summerset Isle - Recover magic 3% faster" vertex="1">
+          <mxGeometry height="70" width="150" x="-260" y="2136" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-209" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Hammerfell - Deal 3% more damage with two handed weapons" vertex="1">
+          <mxGeometry height="70" width="150" x="-500" y="2210" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-210" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.998;entryY=0.455;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-193">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OnjeG2Sn2rh3PjOK5u1v-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="540" width="390" x="530" y="1750" as="geometry" />
+        </mxCell>
+        <mxCell id="OnjeG2Sn2rh3PjOK5u1v-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="What" vertex="1">
+          <mxGeometry height="30" width="60" x="530" y="1740" as="geometry" />
+        </mxCell>
+        <mxCell id="OnjeG2Sn2rh3PjOK5u1v-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +5% movement speed, armor slows you down 8% less" vertex="1">
+          <mxGeometry height="92" width="150" x="530" y="1770" as="geometry" />
+        </mxCell>
+        <mxCell id="OnjeG2Sn2rh3PjOK5u1v-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests" vertex="1">
+          <mxGeometry height="92" width="150" x="770" y="1770" as="geometry" />
+        </mxCell>
+        <mxCell id="Pd1sWDdZK2Vdt-ngi0qj-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you Find slightly more gold in all containers  " vertex="1">
+          <mxGeometry height="92" width="150" x="530" y="1880" as="geometry" />
+        </mxCell>
+        <mxCell id="Pd1sWDdZK2Vdt-ngi0qj-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers" vertex="1">
+          <mxGeometry height="95" width="160" x="760" y="1880" as="geometry" />
+        </mxCell>
+        <mxCell id="Pd1sWDdZK2Vdt-ngi0qj-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster" vertex="1">
+          <mxGeometry height="110" width="150" x="530" y="2000" as="geometry" />
+        </mxCell>
+        <mxCell id="Pd1sWDdZK2Vdt-ngi0qj-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You were a minor helper to a un-noteworthy lord. However you picked up a few things when they would talk with the other nobles. 5% easier to persuade and intimidate someone. " vertex="1">
+          <mxGeometry height="110" width="150" x="770" y="2000" as="geometry" />
+        </mxCell>
+        <mxCell id="Pd1sWDdZK2Vdt-ngi0qj-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12% more and cost 6% less to cast" vertex="1">
+          <mxGeometry height="132" width="150" x="530" y="2128" as="geometry" />
+        </mxCell>
+        <mxCell id="Pd1sWDdZK2Vdt-ngi0qj-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The dwemer were always so fascinating to you and you learned a lot by studying their most basic books and automatons. You can improve weapons and armor 7% more and your soul gems charge 3% more of all enchanted weapons" vertex="1">
+          <mxGeometry height="152" width="150" x="770" y="2128" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="3666" width="570" x="-940" y="2300" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Good" vertex="1">
+          <mxGeometry height="30" width="60" x="-940" y="2300" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% to aid you in combat." vertex="1">
+          <mxGeometry height="200" width="150" x="-570" y="2387" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="By some divine intervention foxy has come back as a spirit to help you! You gain +5 to magic and unlock the &quot;Summon Foxy&quot; summon" vertex="1">
+          <mxGeometry height="110" width="150" x="-560" y="2637" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="2190" width="585" x="955" y="2460" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Bad" vertex="1">
+          <mxGeometry height="30" width="60" x="955" y="2460" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-33" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;flowAnimation=1;" target="5PHItvnpfRrBOVcnP1FO-8">
+          <mxGeometry relative="1" x="-0.0901" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="2790" />
+              <mxPoint x="205" y="2790" />
+              <mxPoint x="205" y="2760" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals" vertex="1">
+          <mxGeometry height="100" width="150" x="1010" y="2510" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Choosing this unlocks the Friend-onach chain." vertex="1">
+          <mxGeometry height="60" width="120" x="-725" y="2330" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-22" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.031;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5PHItvnpfRrBOVcnP1FO-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-23" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=-0.002;entryY=0.389;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5PHItvnpfRrBOVcnP1FO-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-30" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;flowAnimation=1;fontColor=#FF3333;" target="5PHItvnpfRrBOVcnP1FO-29" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-150" y="2570" as="sourcePoint" />
+            <mxPoint x="625" y="2770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Foxy Chain" vertex="1">
+          <mxGeometry height="40" width="120" x="1020" y="2470" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Foxy Chain" vertex="1">
+          <mxGeometry height="40" width="120" x="-545" y="2597" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Summon Foxy - Conjuration spell, costs 5 magic. Foxy has 15 health and attacks with his bite.  This does 3 hit points of damage and 5 points of frost damage over 30 seconds, slowing the target down by 20%. Does not count towards max summon cost." vertex="1">
+          <mxGeometry height="130" width="170" x="1310" y="1760" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-37" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.003;entryY=0.443;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="OnjeG2Sn2rh3PjOK5u1v-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your best friend became a werewolf after they got bit, yet they have found out that they are rather good at controlling their new powers. With this information in mind you decided to take them for a &quot;ride&quot;. Although you yourself may not have become a werewolf from this encounter you learned a lot from it. Melee attacks swing 10% faster and your stamina increases by 20 points" vertex="1">
+          <mxGeometry height="200" width="170" x="-930" y="2490" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-44" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-39" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5PHItvnpfRrBOVcnP1FO-43">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-39" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist" vertex="1">
+          <mxGeometry height="110" width="150" x="-740" y="2390" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-40" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Choosing this unlocks the Foxy chain." vertex="1">
+          <mxGeometry height="60" width="120" x="-555" y="2330" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-42" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Abilities" vertex="1">
+          <mxGeometry height="30" width="60" x="1310" y="1593" as="geometry" />
+        </mxCell>
+        <mxCell id="oLCUVczdq3yVoXKRW1s0-57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Drain Knowledge- Alteration spell- costs 5 magic per sec to cast, deals 2 damage per second, randomly gain a small amount of experience in a random skill every 5 seconds" vertex="1">
+          <mxGeometry height="130" width="150" x="1310" y="1623" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-43" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The atronach came back willingly. You gain an additional 5% fire resist and unlock the Friend-onach spell  " vertex="1">
+          <mxGeometry height="110" width="150" x="-740" y="2540" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-45" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Friend-onach spell - Conjuration. Costs 15 stamina to cast and its health and attack damage scales with stamina. Does not count towards max summon cost" vertex="1">
+          <mxGeometry height="130" width="150" x="1310" y="1897" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-23" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-46" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You helped save a man's life with restoration magic, putting your heart and soul into it. Something else beyond you noticed. Healing spells cost 5% less to cast and whenever you use one you send out a blast of healing every 5 seconds in a 15m radius that heals all allies for 5 hit points. " vertex="1">
+          <mxGeometry height="140" width="170" x="-930" y="2700" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-25" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-48" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have an additional 10 hit points and deal an additional 10 damage, you also gain the &lt;b&gt;Bone-ship&lt;/b&gt; spell." vertex="1">
+          <mxGeometry height="150" width="170" x="-930" y="2850" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-49" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Bone ship-Power spell, use this power once a day to summon 5 weak undead skeletons to fight for you for 60 seconds." vertex="1">
+          <mxGeometry height="80" width="150" x="1310" y="2030" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-33" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-50" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night sleep. They would wail about never having children or getting married, how they was always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal 10% less damage to you." vertex="1">
+          <mxGeometry height="200" width="170" x="-930" y="3010" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-36" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-52" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-52" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You saw a thief trying to rob a family friends house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage and your arrows have a 8% chance to ragdoll any enemy for 4 seconds" vertex="1">
+          <mxGeometry height="130" width="170" x="-930" y="3220" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-92" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-53" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-91">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-53" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15 % less magic" vertex="1">
+          <mxGeometry height="220" width="200" x="-930" y="4183" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-106" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-54" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-104">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-54" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When traveling with a friend of yours someone tried to rob the both of you. You said &quot;No&quot; and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive. &quot;Down you go.&quot;" vertex="1">
+          <mxGeometry height="160" width="200" x="-930" y="4420" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-55" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Down you go. Passive, if you are jumping and doing a power attack that lands, you rag doll the enemy for 15 seconds." vertex="1">
+          <mxGeometry height="80" width="150" x="1670" y="1600" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-44" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-56" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-43">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5PHItvnpfRrBOVcnP1FO-56" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When traveling in the snow, you came across a freezing Argonian, you helped them get somewhere warm and they taught you many things about potions to reward you. Poisons and potions are 15% stronger and last for 10% longer." vertex="1">
+          <mxGeometry height="140" width="170" x="-930" y="3360" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-113" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-112">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5 fire damage per second for 10 seconds." vertex="1">
+          <mxGeometry height="213" width="170" x="-915" y="4597" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You got lost in a dwemer factory when you but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer constructs are friendly towards you and will aid you in combat" vertex="1">
+          <mxGeometry height="130" width="170" x="-750" y="2747" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Choosing this unlocks the Dwemer chain." vertex="1">
+          <mxGeometry height="60" width="120" x="-725" y="2687" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-10" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;flowAnimation=1;" target="8RKIedOXPmYjS3BF9ADe-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Finding such a cool dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This event traumatized you greatly. When traveling with a companion in a dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12% " vertex="1">
+          <mxGeometry height="190" width="170" x="975" y="3332.25" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Dwemer Chain" vertex="1">
+          <mxGeometry height="40" width="120" x="1000" y="3297.25" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-5" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;flowAnimation=1;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="8RKIedOXPmYjS3BF9ADe-4">
+          <mxGeometry relative="1" x="0.0281" as="geometry">
+            <Array as="points">
+              <mxPoint x="635" y="2892" />
+              <mxPoint x="635" y="3382.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of what makes them work. You gain the power. &quot;Mechanical defenders&quot;, a 5% bonus to smithing , heavy armor, and when wearing full dwemer armor gain +15 armor." vertex="1">
+          <mxGeometry height="190" width="170" x="-740" y="2940" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Dwemer Chain" vertex="1">
+          <mxGeometry height="40" width="120" x="-725" y="2900" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="&lt;div&gt;Mechanical defenders-Power- use once a day, lasts 120 seconds. &lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;At level 1-10, summon two Dwarven Spider Worker and one Dwarven Spider.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt; Level 11-20 summon two Dwarven Spiders and one Dwarven Spider Guardian.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt; level 21-30 summon two Dwarven Spider Guardians and one Dwarven Sphere.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt; level 31-45 summon two Dwarven Spheres and one Dwarven Sphere Guardian. &lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;level 46-55 summon two Dwarven Sphere Guardians and one Dwarven Sphere Master.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Level 56-60 summon two Dwarven Sphere Masters, and one Dwarven Ballista&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Level 61-65 summon two Dwarven Sphere Masters, and one Dwarven Ballista Guardian&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Level 66+ summon two Dwarven Sphere Masters, and one Dwarven Ballista Master&lt;/div&gt;" vertex="1">
+          <mxGeometry height="587" width="150" x="1490" y="1593" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-18" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against their attacks. You deal 20% more damage to dragons and receive 15% Less damage in return." vertex="1">
+          <mxGeometry height="150" width="170" x="-930" y="2330" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-84" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-83">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Potions, they always need ingredients, and they can be oh so annoying to find, you however managed to master finding them. Whenever you harvest or collect ingredients for potions there is a 50% chance to collect double, and there is a 50% chance to not use an ingredient when making potions, potions are 25% stronger." vertex="1">
+          <mxGeometry height="180" width="170" x="-930" y="3986.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-123" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-122">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have always been one with the snow and Ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage." vertex="1">
+          <mxGeometry height="150" width="170" x="-915" y="4830" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-171" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-170">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire heal you for 1 hit point per second." vertex="1">
+          <mxGeometry height="141.5" width="170" x="-920" y="5808.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-143" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-142">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more damage. You also gain speech exp from absorbing word walls." vertex="1">
+          <mxGeometry height="150" width="170" x="-920" y="5180" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-152" edge="1" parent="1" source="8RKIedOXPmYjS3BF9ADe-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-151">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8RKIedOXPmYjS3BF9ADe-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="On a dark and stormy night, you wandered into a old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire dust when slain by your hand. " vertex="1">
+          <mxGeometry height="211.5" width="170" x="-920" y="5344.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-64" edge="1" parent="1" source="IQob2qbRkNF0-NB5EU72-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-63">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IQob2qbRkNF0-NB5EU72-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. weapons are drawn 15% faster and melee weapons swing 10% faster. You also move 5% faster in combat." vertex="1">
+          <mxGeometry height="140" width="170" x="-930" y="3520" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-74" edge="1" parent="1" source="IQob2qbRkNF0-NB5EU72-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-73">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IQob2qbRkNF0-NB5EU72-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called. &quot;Shocking Comeback&quot;" vertex="1">
+          <mxGeometry height="290" width="170" x="-930" y="3680" as="geometry" />
+        </mxCell>
+        <mxCell id="IQob2qbRkNF0-NB5EU72-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Shocking Comeback-Passive-When below 25% health you release a blast of shock damage that reaches 10 meters and stuns all enemies for 5 seconds. It deals 20 shock damage per second for 10 seconds. Can only happen once every 30 seconds" vertex="1">
+          <mxGeometry height="152" width="150" x="1670" y="1690" as="geometry" />
+        </mxCell>
+        <mxCell id="IQob2qbRkNF0-NB5EU72-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting vampires deal 10% less damage to them and take 5% more damage as well." vertex="1">
+          <mxGeometry height="150" width="150" x="1360" y="3740" as="geometry" />
+        </mxCell>
+        <mxCell id="IQob2qbRkNF0-NB5EU72-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You were in the market one day when a werewolf broke out of the prison and went the a rampage in the city. It took the guards hours to Finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more.  " vertex="1">
+          <mxGeometry height="141.5" width="150" x="1365" y="3930" as="geometry" />
+        </mxCell>
+        <mxCell id="IQob2qbRkNF0-NB5EU72-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said thats not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast." vertex="1">
+          <mxGeometry height="190" width="150" x="1360" y="4090" as="geometry" />
+        </mxCell>
+        <mxCell id="IQob2qbRkNF0-NB5EU72-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems" vertex="1">
+          <mxGeometry height="170" width="150" x="1360" y="4300" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-133" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-132">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the material. Smith items and improving them only costs half the normal amount, 25% chance to refund the item when improving gear." vertex="1">
+          <mxGeometry height="180" width="170" x="-915" y="4990" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-163" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-162">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still cannot run or use fast travel" vertex="1">
+          <mxGeometry height="207" width="170" x="-920" y="5572" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or underground, you move 5% slower and have -20 stamina, and -10 magic" vertex="1">
+          <mxGeometry height="150" width="150" x="1360" y="2830" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10% more damage from them and their venom deals 15% more damage to you" vertex="1">
+          <mxGeometry height="150" width="150" x="1362.5" y="3010.75" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina." vertex="1">
+          <mxGeometry height="110" width="150" x="1362.5" y="3180.75" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard enough. You take 15% more damage from them and are unable to harvest their furs or claws." vertex="1">
+          <mxGeometry height="170" width="150" x="1362.5" y="3315.75" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra." vertex="1">
+          <mxGeometry height="200" width="150" x="1365" y="3510" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="2178.5" width="320" x="1580" y="2451.5" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-10" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Overcome fears" vertex="1">
+          <mxGeometry height="30" width="60" x="1710" y="2458.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-20" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your head. You take 10% more damage from bandits and find 50% less loot in their chests and dungeons." vertex="1">
+          <mxGeometry height="160" width="150" x="1350" y="2488.5" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1370" y="2820" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1365" y="2478.5" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1375" y="3730" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1377.5" y="3000.75" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1382.5" y="3170.75" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1377.5" y="3305.75" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1380" y="3500" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1375" y="4290" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1375" y="4080" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1380" y="3920" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-21" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more damage from their poisons and have -20 stamina and magic when fighting them." vertex="1">
+          <mxGeometry height="141.5" width="150" x="1350" y="2668.5" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1365" y="2658.5" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 more stamina" vertex="1">
+          <mxGeometry height="110" width="150" x="1150" y="3725" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When your mother was showing you how to make a bow the string snapped and sliced your hand and fingers. They never worked quite as well after that. Bows and melee weapons swing/draw 15% slower and deal 5% less damage" vertex="1">
+          <mxGeometry height="141.5" width="150" x="1150" y="3845" as="geometry" />
+        </mxCell>
+        <mxCell id="qVA9EFcAbevIF0wpQMtn-34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The school you were sent to had a week where you learned how to practice magic, it turns out you can't use magic, really at all. You nearly vomit whenever you try. You start with -50 magic, spells cost 50% more to use, and take twice as long to charge up/fire. You also have a 10% chance to burst into flames when using magic that deals 3 damage per second for 5 seconds." vertex="1">
+          <mxGeometry height="220" width="150" x="1150" y="3995" as="geometry" />
+        </mxCell>
+        <mxCell id="MiGoIBO1bZZJyBfi9n5G-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions are 25% weaker, you may not get any ingredients when harvesting, and may randomly be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds." vertex="1">
+          <mxGeometry height="220" width="150" x="1150" y="4224" as="geometry" />
+        </mxCell>
+        <mxCell id="MiGoIBO1bZZJyBfi9n5G-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slow and your speech is always reduced by 25%. Take 5% more damage to the head." vertex="1">
+          <mxGeometry height="141.5" width="150" x="1150" y="4456.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MiGoIBO1bZZJyBfi9n5G-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged your lungs. Start with -25 stamina, regain stamina 20% slower, run 10% slower." vertex="1">
+          <mxGeometry height="160" width="150" x="1170" y="2470" as="geometry" />
+        </mxCell>
+        <mxCell id="MiGoIBO1bZZJyBfi9n5G-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You thought it would be a fun idea to eat all the ingredients in the alchemists shop. All. Of. Them. You were deemed a case study after that. Randomly gain any effect that is normally granted by any ingredient every 1 minute for 5 seconds." vertex="1">
+          <mxGeometry height="152" width="150" x="1160" y="2643.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MiGoIBO1bZZJyBfi9n5G-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You wanted to see how high it would be to do a belly-flop. You don't remember as you broke all of your ribs. You lose 20 carry weight and stamina regenerates 15% slower" vertex="1">
+          <mxGeometry height="110" width="150" x="1160" y="2815.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MiGoIBO1bZZJyBfi9n5G-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become a iron dagger. 10% when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds." vertex="1">
+          <mxGeometry height="160" width="150" x="1160" y="2933.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MiGoIBO1bZZJyBfi9n5G-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When traveling in the sun you found out that one day you had become allergic to it. Even though you are not a vampire. When in direct sunlight take 1 fire damage every second, move 15% slower, and you regenerate stamina 20% slower" vertex="1">
+          <mxGeometry height="141.5" width="150" x="1160" y="3103.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Water, you hate water. You don't know why but you simply cannot swim. When in water or raining, move 15% slower, sink if you are not actively moving around in water." vertex="1">
+          <mxGeometry height="103" width="150" x="1160" y="3255.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When you were younger you tried to eat raw food like the Argonian kids. You all found out that you had a rather weak stomach. When you eat raw meat, you take 3 poison damage per second for 8 seconds, move 5% slower, and are unable to regenerate stamina in that time." vertex="1">
+          <mxGeometry height="160" width="150" x="1160" y="3369.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="When at a young age you randomly said the word Fus, instead of something good happening. Mudcrabs and spiders came out of your mouth. When using Thu'ums, random chance to spawn 5 mudcrabs and/or spiders that will be hostile to you." vertex="1">
+          <mxGeometry height="160" width="150" x="1160" y="3547" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Conquered Fears" vertex="1">
+          <mxGeometry height="30" width="60" x="2070" y="2451.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-37" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 25 bandits" vertex="1">
+          <mxGeometry height="50" width="150" x="1665" y="2543.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 20 Falmer" vertex="1">
+          <mxGeometry height="40" width="150" x="1665" y="2719.25" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-43" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-42">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by exploring and completing 10 dungeons and caves." vertex="1">
+          <mxGeometry height="64.25" width="150" x="1660" y="2872.87" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-46" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-44">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 30 spiders" vertex="1">
+          <mxGeometry height="40" width="150" x="1660" y="3070" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-47" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 20 wolves" vertex="1">
+          <mxGeometry height="40" width="150" x="1660" y="3215.75" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-61" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-48">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 10 bears" vertex="1">
+          <mxGeometry height="40" width="150" x="1665" y="3380.75" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-50" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-49">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 10 daedra" vertex="1">
+          <mxGeometry height="33.5" width="150" x="1680" y="3591" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-52" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-51">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 8 vampires" vertex="1">
+          <mxGeometry height="40" width="150" x="1680" y="3795" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-54" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-53">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 8 werewolves" vertex="1">
+          <mxGeometry height="33.5" width="150" x="1680" y="3984" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-56" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-55">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 15 Magic users" vertex="1">
+          <mxGeometry height="40" width="150" x="1680" y="4200.25" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-58" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-57">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 40 undead or necromancers, Necromancers count double" vertex="1">
+          <mxGeometry height="72.5" width="150" x="1680" y="4357.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-24" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-25" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-26" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-27" edge="1" parent="1" source="IQob2qbRkNF0-NB5EU72-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-28" edge="1" parent="1" source="IQob2qbRkNF0-NB5EU72-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-29" edge="1" parent="1" source="IQob2qbRkNF0-NB5EU72-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-35" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-30" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your caravan was attacked by the forsworn, they took great pleasure in killing the young Nord young ones, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less" vertex="1">
+          <mxGeometry height="132" width="150" x="1360" y="4498" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Fear" vertex="1">
+          <mxGeometry height="10" width="120" x="1375" y="4488" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-22" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-32" edge="1" parent="1" source="IQob2qbRkNF0-NB5EU72-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-33" edge="1" parent="1" source="qVA9EFcAbevIF0wpQMtn-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-60" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-59">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have overcome the fear by Killing 25 forsworn" vertex="1">
+          <mxGeometry height="55" width="150" x="1680" y="4536.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Bandits as you now understand are nothing more than a disorganized rabble. You know how and where to strike to cause them the most amount of pain. When fighting bandits you move 10% faster, deal 10% more damage, find more valuables in their chests and when killing one, there is a 15% chance one bandit will flee from battle for 15 Seconds. Kill 75 bandits to unlock this perk" vertex="1">
+          <mxGeometry height="170" width="195" x="2002.5" y="2483.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The Falmer are blind beasts, smart but nothing more than beasts. You have figured out how to use this to your advantage. Falmer can no longer detect you when you are sneaking more than 3 meters away from them, and if you attack they have a much harder time tracking you down. You deal an additional 10% damage to them and take 10% less poison damage. Kill 60 of them to unlock this perk." vertex="1">
+          <mxGeometry height="170" width="195" x="2002.5" y="2665" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-39" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.009;entryY=0.449;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-38">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-42" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You now understand how these places work, they all have some similarities that you can go off of. When exploring caves/dungeons you move 10% faster, and gain an additional 20 stamina and magic when you are in them. Unlock this by completing 30 caves/dungons" vertex="1">
+          <mxGeometry height="123" width="195" x="2002.5" y="2847" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-44" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Spiders are nothing more than bugs to be stomped, but they do have some useful parts. You are now immune to frostbite venom and take 10% less damage from them. If you walk into a small spider it instantly kills them as you stepped on it. Harvest up to five bottles of frost bite venom from spiders, when you coat a weapon in frostbite venom the venom is three times more powerful. Kill 90 spiders to unlock this" vertex="1">
+          <mxGeometry height="180.75" width="195" x="2002.5" y="2980" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-45" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You understand wolves now and they understand you. Wolves are no longer hostile to you and will now aid you in combat. When wolves fight alongside you to move 10% faster and deal 5% more damage during combat. Kill 60 wolves to get this perk" vertex="1">
+          <mxGeometry height="123" width="195" x="2002.5" y="3174.25" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-48" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You get bears now. They are just rounded balls of fur. Bears are no longer hostile to you and will aid you in combat. When fighting alongside bears you take 10% less damage from all sources. 15% chance for a bear to walk up to you and give you a jar of honey and 10 bear claws. Kill 30 bears to unlock this perk. " vertex="1">
+          <mxGeometry height="141.5" width="195" x="2002.5" y="3330" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-49" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Daedra are creatures meant to be controlled. They must have a master and you have made yourself it. Summon one extra daedra, deal 20% more damage to them. your summons take 10% less damage and move 5% faster. Summoning spells cost 15% less and when a summon kills an enemy it spawns a weak Dremora warrior where the enemy died that will fight for you until it dies. It cannot spawn a Dremora itself. Kill 30 daedra to unlock this perk" vertex="1">
+          <mxGeometry height="200" width="195" x="2002.5" y="3485.75" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-51" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Vampires are simply puffed up undead that think they are worth something. You have proved them wrong. You deal an additional 10% damage to them and whenever you attack them gain Burning sun, they take 5 sun damage per second for 10 seconds. 10% chance when you kill one they explode dealing 150 sun damage to all hostile undead around them, spreading Burning sun to other undead. Kill 24 vampires to unlock this perk." vertex="1">
+          <mxGeometry height="190" width="195" x="2002.5" y="3702" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-53" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Werewolves are nothing more than big wolves. Werewolves are no longer hostile to you and will now aid you in combat. When werewolves fight alongside you deal 15% more melee/unarmed damage and take 5% less damage. Gain the power. &quot;Call Pack.&quot;" vertex="1">
+          <mxGeometry height="141.5" width="195" x="2002.5" y="3907.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-55" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You understand that particular magic user who melted that man was just a jerk, and a poor representation of most magic users. You now have a greater understanding of magic and it's uses. Gain +20 to magic, spells are 5% more powerful and cost 20% less to cast. Kill 45 Magic users" vertex="1">
+          <mxGeometry height="170" width="195" x="2002.5" y="4071.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The undead as you have learned are nothing more than puppets to use for the greater good of the living, although the dead should be respected, one must never waste them. You are able to raise/summon an additional undead, your summons deal 10% more damage and take 10% less. They cost 15% less magic to summon and cast 2x as fast. When a undead you summoned/raised kills a living enemy that enemy is raised back for 30 seconds from the dead if they are able to be. That undead can do the same. Kill 120 undead/necromancers to unlock this perk, necromancers count double" vertex="1">
+          <mxGeometry height="262.5" width="195" x="2002.5" y="4262.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-59" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The forsworn are nothing more than savages and you have brought a great lesson from your civilized lands to them. Fear. When fighting the forsworn you move 15% faster, deal 10% more damage, their armor rating is reduced by 15%, and have a 10% chance to send one fleeing. You also take 10% less damage from them. Kill 75 forsworn to unlock this perk." vertex="1">
+          <mxGeometry height="160" width="195" x="2002.5" y="4530" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-62" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Call Pack-Power-Call a pack of 6 high level friendly werewolves to aid you in combat for 60 seconds. Can only happen once a day, only at night." vertex="1">
+          <mxGeometry height="90" width="150" x="1670" y="1852" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-107" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="oLCUVczdq3yVoXKRW1s0-82">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-64" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="767" width="840" x="-80" y="4215" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-77" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="290" width="470" x="-70" y="4221" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Nord" vertex="1">
+          <mxGeometry height="120" width="140" x="-60" y="4236" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Imperial" vertex="1">
+          <mxGeometry height="120" width="140" x="90" y="4236" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Breton" vertex="1">
+          <mxGeometry height="120" width="140" x="240" y="4236" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-68" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Redguard" vertex="1">
+          <mxGeometry height="120" width="140" x="-60" y="4379.25" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-78" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="290" width="350" x="-70" y="4622" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-69" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Altmer " vertex="1">
+          <mxGeometry height="69" width="120" x="120" y="4787" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-70" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Dunmer" vertex="1">
+          <mxGeometry height="120" width="140" x="110" y="4632" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-71" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Bosmer " vertex="1">
+          <mxGeometry height="120" width="140" x="-60" y="4762" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-72" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Orsimer " vertex="1">
+          <mxGeometry height="120" width="140" x="-60" y="4632" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-79" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="190" width="310" x="450" y="4493.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-73" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Khajiit " vertex="1">
+          <mxGeometry height="120" width="140" x="450" y="4542" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-74" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Argonians" vertex="1">
+          <mxGeometry height="120" width="140" x="610" y="4542" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-75" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Humans" vertex="1">
+          <mxGeometry height="30" width="60" x="330" y="4470" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-80" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Race" vertex="1">
+          <mxGeometry height="30" width="60" x="700" y="4232" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-81" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Elves" vertex="1">
+          <mxGeometry height="30" width="60" x="220" y="4892" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-82" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Beasts" vertex="1">
+          <mxGeometry height="30" width="60" x="450" y="4493.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-85" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="If a group of species, such as &quot;Humans&quot; gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled" vertex="1">
+          <mxGeometry height="130" width="150" x="115" y="4030" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-86" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-85" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.52;entryY=0.001;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-64">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-134" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-108" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-133">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-108" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="" vertex="1">
+          <mxGeometry height="767" width="840" x="-70" y="5301" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-109" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="290" width="470" x="-60" y="5307" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-110" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Nord" vertex="1">
+          <mxGeometry height="120" width="140" x="-50" y="5322" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-111" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Imperial" vertex="1">
+          <mxGeometry height="120" width="140" x="100" y="5322" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-112" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Breton" vertex="1">
+          <mxGeometry height="120" width="140" x="250" y="5322" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-113" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Redguard" vertex="1">
+          <mxGeometry height="120" width="140" x="-50" y="5465.25" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-114" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="290" width="350" x="-60" y="5708" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-115" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Altmer " vertex="1">
+          <mxGeometry height="69" width="120" x="130" y="5873" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-116" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Dunmer" vertex="1">
+          <mxGeometry height="120" width="140" x="120" y="5718" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-117" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Bosmer " vertex="1">
+          <mxGeometry height="120" width="140" x="-50" y="5848" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-118" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Orsimer " vertex="1">
+          <mxGeometry height="120" width="140" x="-50" y="5718" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-119" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="190" width="310" x="460" y="5579.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-120" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Khajiit " vertex="1">
+          <mxGeometry height="120" width="140" x="460" y="5628" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-121" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Argonians" vertex="1">
+          <mxGeometry height="120" width="140" x="620" y="5628" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-122" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Humans" vertex="1">
+          <mxGeometry height="30" width="60" x="340" y="5556" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-123" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Race" vertex="1">
+          <mxGeometry height="30" width="60" x="710" y="5318" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-124" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Elves" vertex="1">
+          <mxGeometry height="30" width="60" x="230" y="5978" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-125" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Beasts" vertex="1">
+          <mxGeometry height="30" width="60" x="460" y="5579.5" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-128" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e51400;strokeColor=#B20000;fontColor=#ffffff;" value="" vertex="1">
+          <mxGeometry height="190" width="200" x="460" y="5318" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-129" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="None-Gain 5% persuasion, shields block 5% more, 5% more armor rating, and healing spells cost 5% less for being a good person" vertex="1">
+          <mxGeometry height="120" width="140" x="490" y="5345.25" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-130" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="If a group of species, such as &quot;Humans&quot; deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder." vertex="1">
+          <mxGeometry height="130" width="150" x="275" y="5131" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-132" edge="1" parent="1" source="TML42KRYBAYbpIGpdmSB-130" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.493;entryY=0.005;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="TML42KRYBAYbpIGpdmSB-108">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TML42KRYBAYbpIGpdmSB-133" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Done" vertex="1">
+          <mxGeometry height="60" width="120" x="290" y="6141" as="geometry" />
+        </mxCell>
+        <mxCell id="xXU07kMvwADSvp4g04B3-4" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Improves" vertex="1">
+          <mxGeometry height="30" width="60" x="-1290" y="2310" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-1" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.135;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5PHItvnpfRrBOVcnP1FO-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-2" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.203;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5PHItvnpfRrBOVcnP1FO-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-4" edge="1" parent="1" source="oLCUVczdq3yVoXKRW1s0-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.291;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5PHItvnpfRrBOVcnP1FO-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-9" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do something about it. You joined up with the Vigilant of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain &quot;Banish daedra spell&quot;" vertex="1">
+          <mxGeometry height="190" width="150" x="-740" y="3179.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Vigilant" vertex="1">
+          <mxGeometry height="40" width="120" x="-725" y="3139.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-12" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all effected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or less health. This fireball can happen every 60 seconds. " vertex="1">
+          <mxGeometry height="250" width="150" x="-740" y="3390" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two vigilant of Stendarr to help you that are at your level. This is a power that can be used once a day." vertex="1">
+          <mxGeometry height="160" width="150" x="-740" y="3660" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-16" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath for 5% more." vertex="1">
+          <mxGeometry height="120" width="150" x="-560" y="3180" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="East Empire company" vertex="1">
+          <mxGeometry height="40" width="120" x="-545" y="3140" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have sailed all around the world and have learned all about the cultures of the world. Persuasion is 8% easier and intimidation is 5% easier." vertex="1">
+          <mxGeometry height="100" width="150" x="-560" y="3320" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The dreams are back with that odd stranger, however the training has improved. You now deal 15% more damage to dragons, and take 10% less damage from their shouts. Kill 20 Dragons to unlock this perk" vertex="1">
+          <mxGeometry height="110" width="170" x="-1340" y="2370" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your &quot;Rides&quot; with your friend that you now remember taught you much about your limits, and how to break them. Stamina regenerates 15% faster, gain an additional 20 Stamina. Play the game for 12 in game days." vertex="1">
+          <mxGeometry height="130" width="170" x="-1340" y="2520" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-21" edge="1" parent="1" source="5PHItvnpfRrBOVcnP1FO-38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.982;entryY=0.495;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your practice in restoration magic has become legendary. Restoration magic costs 10% less, heals for 15% more, and randomly has a chance to heal 5 stamina or magic every two seconds when casting. Heal over 20,000 health for allies and enemies" vertex="1">
+          <mxGeometry height="130" width="170" x="-1320" y="2687" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-27" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The undead are just tools, to be used, and you have become the master at using these tools. Summon 100 undead when in combat to unlock this perk" vertex="1">
+          <mxGeometry height="75" width="170" x="-1270" y="2900" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-29" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-31" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1810" y="2922.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have learned that preserving your undead can lead to the best outcomes, build them up, make them better. Make them, more. Summon/raised undead last for 150% longer, have 30% more health and armor, and deal 10% more damage. You also gain +20 Magic" vertex="1">
+          <mxGeometry height="150" width="170" x="-1980" y="2760" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-30" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have learned that throwing as many bodies at a problem is a great solution. You gain +2 to your summon limit, summon double of any novice to apprentice undead summon, magic regenerates 10% faster for any allied undead in combat. When in combat 10% chance every 10 seconds a weak skeleton archer or melee unit will spawn in for 30 seconds" vertex="1">
+          <mxGeometry height="190" width="170" x="-1980" y="2955" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Over time you have learned the undead are just souls that need to go back to the afterlife, they are suffering, and just need love. You take an additional 30% less damage from the undead, you also gain the spell. &lt;b&gt;Return to rest. &lt;/b&gt;Kill 100 undead to unlock this perk" vertex="1">
+          <mxGeometry height="140" width="170" x="-1310" y="3039.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Return to Rest. Power, use this power to unleash a wave of energy that instantly kills any undead in a 15 meter radius. Can only be used once a day." vertex="1">
+          <mxGeometry height="90" width="150" x="1670" y="1952" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Using a bow is something you have mastered, and you gained an incredible insight into this tool. Kill 100 enemies with a bow. to unlock this perk" vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1310" y="3252.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-40" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-39">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-42" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-41">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1710" y="3287.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-38" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.961;entryY=0.447;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-39" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have figured out that shooting someone a lot usually works at killing them quickly. You shoot bows 25% faster, deal 10% more damage, when you shoot you fire two arrows at once, but it only costs one to fire." vertex="1">
+          <mxGeometry height="112.5" width="170" x="-1990" y="3179.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-41" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Patience, placement, and timing is everything when shooting someone. Your bows deal 30% more damage, your arrows deal 10% more damage, and hitting someone has a 20% chance to rag doll them, 30% to drop their weapon, and a 15% chance to slow them for 10 seconds." vertex="1">
+          <mxGeometry height="150" width="170" x="-1990" y="3325.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-43" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have since learned more about potions than you ever could have dreamed, and have gained a key insight into how they work. Brew 110 potions to unlock this perk" vertex="1">
+          <mxGeometry height="83" width="180" x="-1290" y="3396.25" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-48" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-47">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-45" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1390" y="3410" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-46" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.963;entryY=0.651;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-47" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="What better way to stop a target than by making them sicker than Peryite? Poisons deal 30% more damage, last for 15% longer. Enemies that die to your poisons vomit poison upon death, affecting all other enemies in a 5 meter radius with that poison." vertex="1">
+          <mxGeometry height="130" width="170" x="-1760" y="3325.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-49" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your potions are the stuff of legend and have made waves across Skyrim. All potions are 30% more powerful (Not poisons) Last for 15% longer, and give the same effect to all allies in a 10 meter radius. " vertex="1">
+          <mxGeometry height="130" width="170" x="-1790" y="3463.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-50" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1.006;entryY=0.539;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-49">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-1490" y="3425" />
+              <mxPoint x="-1490" y="3480" />
+              <mxPoint x="-1589" y="3480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-66" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-65">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-71" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-63" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have learned much about melee weapons, however you have come to favor a certain type. Kill 200 enemies with melee weapons to unlock this perk" vertex="1">
+          <mxGeometry height="73.75" width="180" x="-1300" y="3556.25" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-72" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-65" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-67">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1400" y="3573.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Two handed weapons are the stuff. The big swings never cease to make you smile. Deal 30% more damage with two handed weapons, 15% chance to paralyze an enemy for 10 seconds when you hit them. You also have a 5% chance to send them flying when you hit them " vertex="1">
+          <mxGeometry height="150" width="170" x="-1600" y="3540" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-70" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="One handed weapons are easier to swing and handle. Deal 25% more damage with one handed weapons, when using a shield gain 15% more armor, when dual wielding deal an additional 15% more damage, if you have a spell in one hand, that spell charges 15% faster and you swing 10% faster" vertex="1">
+          <mxGeometry height="160" width="170" x="-1430" y="3650" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-77" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-73" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-75">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-73" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have learned so much about electricity, it's shocking. Kill 100 enemies with shock spells. to unlock this perk" vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1665" y="3800" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-75" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1760" y="3818.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-79" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Consistency and unrelenting is the best course of action, shock spells cost 20% less to cast, cast 20% faster, and deal 20% more damage. They deal 15% more damage to enemies above 50% health." vertex="1">
+          <mxGeometry height="100" width="170" x="-1990" y="3700" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-80" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-75" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.475;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-79">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-81" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Oddness, strangeness, and unpredictability, that's what really shocks the opposition. Drain the magic of a target when you hit them with a shock spell. Shock spells now have a 20% chance to paralyze the target for 5 Seconds, 15% to cause them to explode, dealing 50 shock damage to all targets in a 5 meter range, have a 2% chance to instantly kill the target that then has a 5% chance to bring them back as an undead for 30 seconds or summon an storm atronach for 30 seconds." vertex="1">
+          <mxGeometry height="246.5" width="170" x="-1990" y="3830" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-82" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-75" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.986;entryY=0.497;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-81">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-86" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-83" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-85">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-83" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your knowledge of ingredients and how to find and use them is impressive, and how to brew potions as well. Gather 100 ingredients to unlock this perk" vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1290" y="4042.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-88" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-85" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-87">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-90" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-85" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-89">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-85" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1400" y="4061.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-87" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You figured out how to maximize ingredient profits. Gathering ingredients now gives you 2X the normal amount with a 50% chance to give 3X, a 30% chance to give 4X, and a 10% to give 5X the normal amount." vertex="1">
+          <mxGeometry height="110" width="170" x="-1620" y="3920" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-89" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Making the most amount of potions and preserving materials is a solid strategy. Potions are 50% stronger, and you now brew 3x more." vertex="1">
+          <mxGeometry height="67.5" width="170" x="-1630" y="4061.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-91" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="That shooting star in your chest has begun to beat of its own accord. Gain over 500 magic in base magic to unlock this perk." vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1665" y="4259.25" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-101" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-100">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-96" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1785" y="4270" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-97" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-91" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.956;entryY=0.587;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-96">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-98" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have been blessed with overflowing magic. Gain an additional 50 magic, magic regenerates 25% faster, all spells cost 15% less, and cast 10% faster. You gain the &lt;b&gt;second heart&lt;/b&gt; Power." vertex="1">
+          <mxGeometry height="110" width="180" x="-1990" y="4110.25" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-99" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.996;entryY=0.552;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-98">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-100" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have been blessed with powerful magic. Your spells deal 25% more damage, last for 30% longer, and upon killing a target  with a spell, summon an weak atronach of that spell type on their body, when dual wielding spells give off an aura of magic damage that damages health and absorbs enemy magic for 10 points per second, half this when wielding a single spell. Covers 5 Meters, You gain the &lt;b&gt;second heart&lt;/b&gt; Power." vertex="1">
+          <mxGeometry height="200" width="180" x="-1990" y="4300" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-103" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontColor=#ffffff;" value="Second Heart: Power, upon reaching 10% or less health unleash a burst of magic that deals 500 Magic damage around you in 10 meters, gain invulnerability for 5 seconds, magic regenerates 200% faster for 10 seconds. Can only happen once a day." vertex="1">
+          <mxGeometry height="170" width="150" x="1670" y="2050" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-104" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have learned much about throwing hands. You have gained a unique insight on it. Kill 100 enemies with unarmed damage to unlock this perk." vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1280" y="4466.25" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-109" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-108">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-111" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-110">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-105" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1565" y="4482" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-107" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-104" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1.006;entryY=0.581;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-105">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-108" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have learned that being the fastest is the best. When unarmed you move 20% faster, throw hands 30% faster, and deal 10% more damage. They also cost 20% less stamina." vertex="1">
+          <mxGeometry height="110" width="180" x="-1785" y="4367" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-110" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You have learned that being the strongest wins. Attacks deal 50% more damage, slow the target by 20%, and have a 10% chance to ragdoll the target for 10 seconds. Power attacks deal an additional 20% more damage and bypass 10% of armor." vertex="1">
+          <mxGeometry height="110" width="180" x="-1785" y="4512" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-115" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-112" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-114">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-112" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The undead never cease to anger you, however you have now channeled that anger. Kill 200 undead to unlock this perk." vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1290" y="4669.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-117" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-114" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-116">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-119" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-114" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-118">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-114" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1410" y="4688.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-116" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The undead have learned fear when hostile undead are around you. They take 5 sun damage per second within 3 meters of you, deal 30% less damage, attack/move 15% slower, and take 10% more damage. 5% chance to turn any hostile undead." vertex="1">
+          <mxGeometry height="110" width="180" x="-1570" y="4559.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-118" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The undead are practice for your martial skills. You deal 40% more damage to them, ignore 30% of their armor, and you heal 50 hit points when you kill one. You also attack 10% faster and move the same." vertex="1">
+          <mxGeometry height="102.75" width="180" x="-1580" y="4747.25" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-125" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-122" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-124">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-122" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The frost in you is stronger than ever. Kill 100 enemies with frost spells. to unlock this perk." vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1650" y="4873" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-135" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-126">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-136" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-128">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-124" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1750" y="4891.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-126" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Slowing and annoying is the best way to use these spells. Your frost spells slow the enemies' attack and movement by 60%, they also drain the targets stamina for 10 points per second. They also cost 30% less to cast, and cast 20% faster." vertex="1">
+          <mxGeometry height="110" width="180" x="-1990" y="4730" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-128" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The snow never bothered you anyway. Take 30% less frost damage, summon 3 weak frost atronachs supported by 6 weak ice wraiths as a power every 12 in game hours. When you kill an enemy 20% chance for them to explode into an icy ball that summons a weak frost atronach, the explosion deals 50 frost damage and slows all targets by 20% for 5 seconds." vertex="1">
+          <mxGeometry height="170" width="180" x="-1980" y="4898.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-137" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-132" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-134">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-132" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your smithing skills are legendary. Make 100 weapons and/or armors." vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1450" y="5050" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-139" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-134" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-138">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-141" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-134" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-140">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-134" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1550" y="5068.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-138" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You figure out a way to use far less materials and still get better gear than most smiths. Any gear you smith weighs half as much as the normal variant, you also use only 1/4th of the materials in their construction. Improving them now refunds 100% of the materials" vertex="1">
+          <mxGeometry height="128.75" width="180" x="-1770" y="4950" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-140" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You make the strongest, sharpest, and powerful blades and armor. Any gear you smith is 3X more protective or stronger than the normal one. You improve gear 30% stronger." vertex="1">
+          <mxGeometry height="102.75" width="180" x="-1770" y="5117.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-145" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-142" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-144">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-142" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="After reading so many word walls you could probably make a smut novel out of their language. Read 30 word walls to gain this perk." vertex="1">
+          <mxGeometry height="67.5" width="180" x="-1280" y="5221.25" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-147" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-144" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-146">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-149" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-144" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-148">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-144" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1370" y="5240" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-146" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your Thu'ums recharge 25% faster, and you gain 5x the speech experience from the word walls. You also deal 5% more damage with them." vertex="1">
+          <mxGeometry height="72.75" width="180" x="-1550" y="5159.63" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-148" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Your Thu'ums Deal 25% more damage and throw all targets off their feet for 5 seconds. They also recharge 5% faster." vertex="1">
+          <mxGeometry height="72.75" width="180" x="-1550" y="5271.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-157" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-151" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-156">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-151" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="The tales that old vampire told, combined with your experience with them has really turned the tables. Kill 50 vampires to unlock this perk." vertex="1">
+          <mxGeometry height="72.75" width="180" x="-1470" y="5408.38" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-159" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-156" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-158">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-161" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-156" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-160">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-156" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1570" y="5429.75" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-158" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You deal 20% more damage to vampires, and when fighting them gain 10% move speed and weapon attack. You also gather 4X the amount of vampire dust." vertex="1">
+          <mxGeometry height="72.75" width="180" x="-1750" y="5344.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-160" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Vampires of the opposite sex may randomly switch to the players side and flirt with them once the battle is over. You gain 10% persuasion chance with vampires." vertex="1">
+          <mxGeometry height="84" width="180" x="-1750" y="5472" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-165" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-162" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-164">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-162" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Carrying so much over such long distances has done wonders for your body. Gain 500 in base stamina to unlock this perk." vertex="1">
+          <mxGeometry height="72.75" width="180" x="-1350" y="5639.13" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-169" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-164" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-168">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-164" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1450" y="5660.5" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-166" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="All items under 10 pounds now weigh only 1 pound. You can fast travel when over encumbered." vertex="1">
+          <mxGeometry height="72.75" width="180" x="-1670" y="5590" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-167" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-164" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.995;entryY=0.437;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-166">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-168" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="You gain +50 carry weight and can now run and fast travel when over encumbered, running cost 5x as much stamina as before" vertex="1">
+          <mxGeometry height="72.75" width="180" x="-1670" y="5670" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-173" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-170" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.75;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-172">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-170" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Everything burns when you are around. Kill 100 targets with flame spells to unlock this perk." vertex="1">
+          <mxGeometry height="55.63" width="180" x="-1610" y="5817.37" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-177" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-172" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-176">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-179" edge="1" parent="1" source="Y8U4D8nT9xGJ8rqg56YX-172" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="Y8U4D8nT9xGJ8rqg56YX-178">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-172" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Choose one." vertex="1">
+          <mxGeometry height="30" width="70" x="-1715" y="5817.37" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-176" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Burn, burn them all. Flame spells apply pure burn to the target, this deals 20 fire damage to the target for 10 seconds. Fire spells cast 10% faster, deal 30% more damage, last 25% longer, and causes the Pure burn to jump to other target within 3 meters of the original target. When a target dies of fire damage summon a flame atronach for 30 seconds where the target died." vertex="1">
+          <mxGeometry height="190" width="170" x="-1990" y="5600" as="geometry" />
+        </mxCell>
+        <mxCell id="Y8U4D8nT9xGJ8rqg56YX-178" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Quick, fast, clean. Fire spells cast 30% faster, cost 40% less magic, and deal 15% more damage, when dual wielding fire spells but not combining them, they charge an additional 35% faster and deal 10% more damage." vertex="1">
+          <mxGeometry height="121.62" width="170" x="-1990" y="5798.38" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

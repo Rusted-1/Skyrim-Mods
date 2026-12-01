@@ -1,0 +1,170 @@
+"""Build SKSE/Plugins/WhoAreYou/options.json from the draw.io design.
+
+Usage:  py -I Tools/build_options.py "<design>.drawio"
+
+Option text comes straight from the diagram, so re-run this after editing the design.
+Short menu titles and chain requirements are set by hand below (keyed by draw.io cell id).
+"""
+import sys, re, html, json, os
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..', 'SKSE', 'Plugins', 'WhoAreYou', 'options.json')
+
+root = ET.parse(sys.argv[1]).getroot()
+cells = {c.get('id'): c for c in root.iter('mxCell')}
+
+def txt(cid):
+    v = cells[cid].get('value') or ''
+    v = re.sub(r'<br\s*/?>|</div>|</p>|</li>', ' ', v)
+    v = re.sub(r'<[^>]+>', '', v)
+    v = html.unescape(v).replace('\xa0', ' ')
+    return re.sub(r'\s+', ' ', v).strip()
+
+def body(cid, name):
+    """Text with the leading name ("Dragon-", "Akatosh - ") removed."""
+    t = txt(cid)
+    if t.lower().startswith(name.lower()):
+        t = t[len(name):].lstrip(' -:')
+    return t[:1].upper() + t[1:]
+
+def slug(s):
+    return re.sub(r'[^a-z0-9]+', '_', s.lower()).strip('_')
+
+def opt(prefix, cid, name, group='', requires='', kind='', effects=None, strip_name=True):
+    o = {'id': prefix + '_' + slug(name), 'name': name,
+         'desc': body(cid, name) if strip_name else txt(cid)}
+    if group: o['group'] = group
+    if requires: o['requires'] = requires
+    if kind: o['kind'] = kind
+    o['effects'] = effects or []
+    return o
+
+C = 'oLCUVczdq3yVoXKRW1s0-'
+WAY = 'WhoAreYou.esp'
+
+# ---- Stage 1 test effects (everything else is filled in during Stage 2+) ----
+TEST_NORD_SPELL = {'type': 'spell', 'form': '__formData|%s|0x801' % WAY}
+def av(name, value): return {'type': 'av', 'av': name, 'value': value}
+
+bloodline = []
+for n, name in [(34, 'Dragon'), (35, 'Frost Dragon'), (36, 'Dragon Priest'), (29, 'Daedroth'), (26, 'Xivilai'),
+                (30, 'Spider Daedra'), (31, 'Winged Twilight'), (32, 'Golden Saint (Aureal)'),
+                (33, 'Dark Seducer (Mazken)'), (13, 'Werewolf'), (18, 'Vampire Lord'), (21, 'Werebear'),
+                (22, 'Lich'), (23, 'Giant'), (24, 'Hagraven'), (25, 'Troll')]:
+    bloodline.append(opt('creature', C + str(n), name, group='A curious creature'))
+for n, name in [(64, 'Akatosh'), (66, 'Arkay'), (65, 'Dibella'), (69, 'Julianos'), (70, 'Kynareth'),
+                (71, 'Mara'), (72, 'Stendarr'), (73, 'Talos'), (74, 'Zenithar')]:
+    eff = {'Kynareth': [av('Stamina', 5)], 'Arkay': [av('Health', 5)]}.get(name, [])
+    bloodline.append(opt('divine', C + str(n), name, group='A pact with a Divine', effects=eff))
+for n, name in [(39, 'Azura'), (40, 'Boethiah'), (41, 'Clavicus Vile'), (42, 'Hermaeus Mora'), (43, 'Hircine'),
+                (44, 'Jyggalag'), (45, 'Malacath'), (46, 'Mehrunes Dagon'), (58, 'Mephala'), (47, 'Meridia'),
+                (48, 'Molag Bal'), (49, 'Namira'), (50, 'Nocturnal'), (51, 'Peryite'), (52, 'Sanguine'),
+                (53, 'Sheogorath'), (59, 'Vaermina')]:
+    bloodline.append(opt('daedric', C + str(n), name, group='A pact with a Daedric Prince'))
+
+races = []
+for n, name in [(83, 'Nord'), (84, 'Imperial'), (85, 'Breton'), (86, 'Redguard'), (90, 'Orsimer'),
+                (88, 'Dunmer'), (89, 'Bosmer'), (87, 'Altmer'), (91, 'Khajiit'), (92, 'Argonian')]:
+    o = opt('race', C + str(n), name, effects=[TEST_NORD_SPELL] if name == 'Nord' else [])
+    if name == 'Argonian':
+        o['desc'] = body(C + '92', 'Argonians')
+    races.append(o)
+
+birth = [opt('birth', C + str(n), name, strip_name=False) for n, name in
+         [(182, 'A loving home'), (184, 'A bad home'), (183, 'Born mid-battle'),
+          (185, 'You fell right out'), (189, 'Born in a library')]]
+
+homeland = [opt('home', C + str(n), name) for n, name in
+            [(201, 'Skyrim'), (200, 'Cyrodiil'), (202, 'High Rock'), (209, 'Hammerfell'), (203, 'Morrowind'),
+             (207, 'Summerset Isle'), (206, 'Valenwood'), (205, 'Elsweyr'), (204, 'Black Marsh')]]
+
+youth = [opt('youth', cid, name, strip_name=False) for cid, name in [
+    ('OnjeG2Sn2rh3PjOK5u1v-4', 'Market guard in training'), ('OnjeG2Sn2rh3PjOK5u1v-5', 'Minor clerk'),
+    ('Pd1sWDdZK2Vdt-ngi0qj-2', 'Street thief'), ('Pd1sWDdZK2Vdt-ngi0qj-3', 'Budding alchemist'),
+    ('Pd1sWDdZK2Vdt-ngi0qj-5', 'Inspired by a wizard'), ('Pd1sWDdZK2Vdt-ngi0qj-6', "A lord's helper"),
+    ('Pd1sWDdZK2Vdt-ngi0qj-7', 'Saved by a healer'), ('Pd1sWDdZK2Vdt-ngi0qj-8', 'Student of the Dwemer')]]
+
+P5 = '5PHItvnpfRrBOVcnP1FO-'; R8 = '8RKIedOXPmYjS3BF9ADe-'; Y8 = 'Y8U4D8nT9xGJ8rqg56YX-'
+IQ = 'IQob2qbRkNF0-NB5EU72-'; QV = 'qVA9EFcAbevIF0wpQMtn-'; MI = 'MiGoIBO1bZZJyBfi9n5G-'; TM = 'TML42KRYBAYbpIGpdmSB-'
+good = [opt('good', cid, name, requires=req, strip_name=False) for cid, name, req in [
+    (R8 + '13', 'The dragon dreams', ''), (P5 + '7', 'Foxy', ''), (P5 + '39', 'The runaway atronach', ''),
+    (P5 + '38', 'A werewolf best friend', ''), (P5 + '46', 'Heart and soul healing', ''),
+    (R8 + '2', 'Lost in a Dwemer factory', ''), (P5 + '48', 'Kinship with the dead', ''),
+    (P5 + '50', 'The lonely Khajiit ghost', ''), (Y8 + '5', 'Joining the Vigilants', ''),
+    (Y8 + '13', 'Sailing with the East Empire Company', ''), (P5 + '52', 'Arrow through the window', ''),
+    (P5 + '56', 'The freezing Argonian', ''), (IQ + '1', 'Watching the fighters', ''),
+    (IQ + '2', 'Struck by lightning', ''), (R8 + '14', 'The ingredient hunter', ''),
+    (P5 + '53', 'The shooting star', ''), (P5 + '54', 'Throwing hands', ''),
+    (R8 + '1', 'Rage against the dead', ''), (R8 + '15', 'One with the snow', ''), (QV + '1', 'Born to smith', ''),
+    (R8 + '17', 'Reading the dragon tongue', ''), (R8 + '18', 'A vampire friend', ''),
+    (QV + '2', 'Pockets and pouches', ''), (R8 + '16', 'Fire and flame', ''),
+    # chain follow-ups: only offered when the earlier moment was picked in an earlier slot
+    (P5 + '43', 'The atronach returns', 'good_the_runaway_atronach'),
+    (P5 + '8', "Foxy's spirit", 'bad_foxy_passes_away'),
+    (R8 + '7', 'Mechanical defenders', 'bad_the_dwemer_trap'),
+    (Y8 + '7', 'Banisher of daedra', 'good_joining_the_vigilants'),
+    (Y8 + '11', 'Feared by the daedra', 'good_banisher_of_daedra'),
+    (Y8 + '15', 'Around the world', 'good_sailing_with_the_east_empire_company')]]
+
+bad = []
+for cid, name, kind, req in [
+    (QV + '12', 'The bandit raid', 'fear', ''), (QV + '25', 'Captured by the Falmer', 'fear', ''),
+    (QV + '3', 'Trapped in a cave', 'fear', ''), (QV + '5', 'The spider in your stomach', 'fear', ''),
+    (QV + '6', 'Wolves took your sister', 'fear', ''), (QV + '7', 'The bear attack', 'fear', ''),
+    (QV + '8', 'The haunted house', 'fear', ''), (IQ + '4', 'The vampire in the nursery', 'fear', ''),
+    (IQ + '5', 'The werewolf rampage', 'fear', ''), (IQ + '6', 'The melted magician', 'fear', ''),
+    (IQ + '7', 'Kidnapped by necromancers', 'fear', ''), (TM + '30', 'The Forsworn ambush', 'fear', ''),
+    (MI + '3', 'Trying to breathe water', 'injury', ''), (MI + '4', "Ate the alchemist's shop", 'injury', ''),
+    (MI + '5', 'The belly-flop', 'injury', ''), (MI + '6', 'Melted the forge', 'injury', ''),
+    (MI + '7', 'Allergic to the sun', 'injury', ''), (TM + '1', "Can't swim", 'injury', ''),
+    (TM + '2', 'A weak stomach', 'injury', ''), (TM + '4', 'The Fus mishap', 'injury', ''),
+    (QV + '32', 'Down the stairs', 'injury', ''), (QV + '33', 'The snapped bowstring', 'injury', ''),
+    (QV + '34', 'Magic makes you sick', 'injury', ''), (MI + '1', 'Alchemy disaster', 'injury', ''),
+    (MI + '2', 'Headbutting rocks', 'injury', ''),
+    (P5 + '6', 'Foxy passes away', 'loss', 'good_foxy'),
+    (R8 + '4', 'The Dwemer trap', 'loss', 'good_lost_in_a_dwemer_factory')]:
+    group = {'fear': 'Fears', 'injury': 'Injuries', 'loss': 'Losses'}[kind]
+    bad.append(opt('bad', cid, name, group=group, requires=req, kind=kind, strip_name=False))
+
+ATTR = txt(TM + '85'); PREJ = txt(TM + '130'); NONE_P = txt(TM + '129')
+def peoples(prefix, desc):
+    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': desc, 'effects': []}
+           for g in ('Humans', 'Elves', 'Beasts')]
+    out += [{'id': prefix + '_' + r['id'][5:], 'name': r['name'], 'group': 'A single race',
+             'desc': desc, 'effects': []} for r in races]
+    return out
+attraction = peoples('attr', ATTR)
+prejudice = [{'id': 'prej_none', 'name': 'None', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': []}] \
+    + peoples('prej', PREJ)
+
+steps = [{'key': 'bloodline', 'title': 'What runs in your blood?', 'list': 'bloodline'}]
+for gen in ('Ancestors', 'Great-grandparents', 'Grandparents', 'Parents'):
+    for side, who in (('m', 'male'), ('f', 'female')):
+        steps.append({'key': 'tree_%s_%s' % (slug(gen), side), 'title': '%s - the %s line' % (gen, who),
+                      'list': 'races'})
+steps += [{'key': 'birth', 'title': 'How were you born?', 'list': 'birth'},
+          {'key': 'homeland', 'title': 'Where were you raised?', 'list': 'homeland'},
+          {'key': 'youth', 'title': 'What did you do when you were young?', 'list': 'youth'}]
+for i, kind in enumerate(('good', 'bad', 'good', 'bad', 'good'), 1):
+    steps.append({'key': 'moment%d' % i, 'title': 'Defining moment %d (%s)' % (i, kind.title()), 'list': kind})
+steps += [{'key': 'attraction', 'title': 'Who are you attracted to?', 'list': 'attraction'},
+          {'key': 'prejudice', 'title': 'Are you prejudiced against anyone?', 'list': 'prejudice'}]
+
+data = {'version': 1, 'steps': steps, 'lists': {
+    'bloodline': bloodline, 'races': races, 'birth': birth, 'homeland': homeland, 'youth': youth,
+    'good': good, 'bad': bad, 'attraction': attraction, 'prejudice': prejudice}}
+
+ids = [o['id'] for l in data['lists'].values() for o in l]
+dupes = {i for i in ids if ids.count(i) > 1 and not i.startswith(('attr_', 'prej_', 'race_'))}
+assert not dupes, dupes
+for l in data['lists'].values():
+    assert len(l) <= 120, 'UIListMenu holds at most 128 entries'
+    for o in l:
+        if o.get('requires'):
+            assert o['requires'] in ids, o['requires']
+
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+with open(OUT, 'w', encoding='utf-8') as f:
+    json.dump(data, f, indent=1, ensure_ascii=True)
+print('wrote', os.path.normpath(OUT), '-', len(steps), 'steps,', len(ids), 'options')

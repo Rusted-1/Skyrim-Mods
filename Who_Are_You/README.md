@@ -1,0 +1,92 @@
+# Who Are You?
+
+A character-history mod for Skyrim Special Edition. Before your life in Skyrim starts, you write
+who your character is, and every choice gives small bonuses, drawbacks or story hooks:
+
+1. **Bloodline:** an ancestor who bred with a curious creature, or made a pact with one of the
+   Nine Divines or a Daedric Prince.
+2. **Family tree:** the race of each generation's male and female line, from ancestors down to
+   parents. Closer generations count for more.
+3. **Childhood:** how you were born, where you were raised, and what you did when you were young.
+4. **Five defining moments:** Good, Bad, Good, Bad, Good. Good moments start chains that unlock
+   capstone perks as you play. Bad moments are Fears you can overcome and later conquer, or
+   permanent injuries.
+5. **Attraction and prejudice.**
+
+Every step can be picked by hand or randomized, and there's a "Randomize everything" button.
+
+The whole design is in [`docs/design/Who_Are_You.drawio`](docs/design/Who_Are_You.drawio).
+Open it with draw.io / diagrams.net.
+
+**Status: 0.1.0 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
+pending.
+
+## How it starts
+- **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate
+  patches place it for the vanilla AP room and for Alternate Perspective Reborn's room.
+- **Without AP, or if you leave AP's room unfinished:** a "Who Are You?" journal appears in your
+  pack. Reading it opens the creator, which picks up where you left off.
+- **MCM > Who Are You?** shows your story. Its testing buttons open the creator and reset your
+  story.
+
+## Mods it needs
+| Mod | Why |
+|---|---|
+| SKSE64 | scripts |
+| SkyUI | MCM page |
+| UIExtensions | the creator's list menus |
+| JContainers SE | reads `options.json` |
+| Alternate Perspective (optional) | pedestal start, with `WhoAreYou - Alternate Perspective.esp` |
+| Alternate Perspective Reborn (optional) | also install `WhoAreYou - Alternate Perspective Reborn.esp` |
+
+This repo holds only my own work. The two AP patches each contain one placed pedestal, plus the
+copy of AP's start-room cell header that any patch placing something in that room must carry.
+
+## Load order
+`WhoAreYou.esp` only needs Skyrim.esm. The AP patch goes after `AlternatePerspective.esp`. The
+Reborn patch goes after `Alternate Perspective Reborn.esp` and the AP patch. Their master lists
+enforce this. All three are ESL-flagged and use file version 1.70, so they also work on
+SE 1.5.97.
+
+## Files
+| Path | What |
+|---|---|
+| `WhoAreYou*.esp` | the plugins, **generated** by `tools/build_plugins.py` (no Creation Kit) |
+| `Source/Scripts/WAY_*.psc`, `Scripts/WAY_*.pex` | Papyrus sources and compiled scripts |
+| `SKSE/Plugins/WhoAreYou/options.json` | every step and option, **generated** from the draw.io design by `tools/build_options.py` |
+| `tools/` | the build tools (below) |
+| `docs/` | design file, analysis, per-version design notes |
+| `notes/stage1-testing.md` | what to test in game for Stage 1 |
+
+No FOMOD yet. The installer comes in Stage 6. Until then, copy the files into `Data` with
+`tools/Deploy-ToGame.ps1`.
+
+## Rebuilding
+Run everything from this folder. Paths default to my PC, and each tool takes a parameter to
+change them.
+
+1. **Options** (after editing the design):
+   `py -I tools/build_options.py "docs/design/Who_Are_You.drawio"`
+   Short menu titles and chain requirements are set inside the script, keyed by draw.io cell id.
+2. **Plugins:** `py -I tools/build_plugins.py --data "<Skyrim SE>\Data"`. This needs
+   AlternatePerspective.esp and Alternate Perspective Reborn.esp in that Data folder. Pedestal
+   positions and all FormIDs are constants at the top of the script.
+3. **Scripts:** `powershell -ExecutionPolicy Bypass -File tools\Build-Scripts.ps1 -Game "<Skyrim SE>"`.
+   This also needs UIExtensions' script sources, which are only shipped inside `UIExtensions.bsa`.
+   Extract them with
+   `py -I tools/bsa_extract.py "<Data>\UIExtensions.bsa" tools\deps .psc`, then move the three files
+   `uiextensions.psc`, `uilistmenu.psc` and `uimenubase.psc` into `tools\deps\UIExtensions\`.
+   They aren't in this repo because they're another author's files. `tools/stubs/SKI_ConfigBase.psc`
+   is a compile-only stub of SkyUI's MCM base script (signatures only, never shipped).
+4. **Test copy:** `powershell -ExecutionPolicy Bypass -File tools\Deploy-ToGame.ps1 -Data "<Skyrim SE>\Data"`.
+
+## Untested / known gaps
+- Not yet run in game: creator flow, pedestal, journal hand-off, MCM, test bonuses.
+- Both pedestal positions are calculated guesses. Reborn's will be replaced with in-game
+  coordinates.
+- Only three test bonuses are applied: Kynareth +5 stamina, Arkay +5 health, Nord in the family
+  tree adds 3% frost resist. The family-tree formula, chains, Fears and capstones come in later
+  stages (see `docs/patch/v1-design.md`).
+- If Gate to Sovngarde Edition is used **without** Reborn, the AP patch's copy of the start-room
+  cell header would undo Gate to Sovngarde's changes to that header.
