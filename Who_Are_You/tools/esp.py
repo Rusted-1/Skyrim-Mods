@@ -100,9 +100,11 @@ def group(label, gtype, contents):
         label = struct.pack('<I', label)
     return b'GRUP' + struct.pack('<I', 24 + len(contents)) + label + struct.pack('<iHHHH', gtype, 0, 0, 0, 0) + contents
 
-def header(masters, num_records, next_id, esl=True, author='Austin', desc=''):
-    # 1.70 (not 1.71) so the plugin also loads on Skyrim SE 1.5.97; our IDs stay in 0x800-0xFFF.
-    subs = [('HEDR', struct.pack('<fII', 1.70, num_records, next_id)), ('CNAM', zstr(author))]
+def header(masters, num_records, next_id, esl=True, author='Austin', desc='', version=1.70):
+    # 1.70 by default so the plugin also loads on Skyrim SE 1.5.97; our own IDs stay in 0x800-0xFFF.
+    # Use 1.71 when the plugin REFERENCES a master's object IDs below 0x800: under 1.70 those are
+    # redirected to Skyrim.esm (Reborn's lighting template 0xC4 / imagespace 0xC5 hit this).
+    subs = [('HEDR', struct.pack('<fII', version, num_records, next_id)), ('CNAM', zstr(author))]
     if desc:
         subs.append(('SNAM', zstr(desc)))
     for m in masters:
