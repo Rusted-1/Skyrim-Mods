@@ -123,10 +123,25 @@ def copy_cell(source_plugin_path, source_ap_index):
     rec = record('CELL', cell.formid, cell.subs, flags=cell.flags & ~0x40000)
     return rec, cell.formid, struct.unpack('<i', blk)[0], struct.unpack('<i', sub)[0], pl.masters
 
+FORMID_FIELDS = ('LTMP', 'XOWN', 'XCCM', 'XCAS', 'XCMO', 'XCIM', 'XCWT', 'XEZN', 'XLCN', 'XILL')
+
+def low_id_refs(cell_bytes):
+    """FormIDs in a copied cell header that point at a non-Skyrim.esm master's object ID < 0x800.
+    Those only resolve correctly in a plugin with file version 1.71."""
+    from esp import parse_subrecords
+    out = []
+    for sig, d in parse_subrecords(cell_bytes[24:]):
+        if sig in FORMID_FIELDS and len(d) == 4:
+            fid = struct.unpack('<I', d)[0]
+            if fid >> 24 and (fid & 0xFFFFFF) < 0x800:
+                out.append((sig, hex(fid)))
+    return out
+
 def ap_patch():
     masters = VANILLA + [AP, MAIN]
     rec, cfid, blk, sub, src_masters = copy_cell(os.path.join(DATA, AP), len(VANILLA))
     assert src_masters == VANILLA, src_masters
+    assert not low_id_refs(rec), 'AP patch needs version=1.71: %s' % low_id_refs(rec)
     me = len(masters) << 24
     ref = placed_ref(me | ID_PEDESTAL_REF, (masters.index(MAIN) << 24) | ID_PEDESTAL, PEDESTAL_AP)
     return header(masters, 2, 0x801, desc='Who Are You? - pedestal for Alternate Perspective.') + \
@@ -138,7 +153,9 @@ def reborn_patch():
     assert src_masters == VANILLA + [AP], src_masters
     ref = placed_ref((masters.index(AP_PATCH) << 24) | ID_PEDESTAL_REF, (masters.index(MAIN) << 24) | ID_PEDESTAL,
                      PEDESTAL_REBORN)
-    return header(masters, 2, 0x800, desc='Who Are You? - pedestal moved for Alternate Perspective Reborn.') + \
+    # Reborn's cell header points at Reborn's own low IDs (0xC4/0xC5), which need file version 1.71.
+    return header(masters, 2, 0x800, desc='Who Are You? - pedestal moved for Alternate Perspective Reborn.',
+                  version=1.71) + \
         cell_block(rec, cfid, blk, sub, ref)
 
 if __name__ == '__main__':

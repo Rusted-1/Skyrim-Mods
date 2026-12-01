@@ -18,7 +18,7 @@ Every step can be picked by hand or randomized, and there's a "Randomize everyth
 The whole design is in [`docs/design/Who_Are_You.drawio`](docs/design/Who_Are_You.drawio).
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.0 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+**Status: 0.1.1 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
 and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
 pending.
 
@@ -46,8 +46,9 @@ copy of AP's start-room cell header that any patch placing something in that roo
 ## Load order
 `WhoAreYou.esp` only needs Skyrim.esm. The AP patch goes after `AlternatePerspective.esp`. The
 Reborn patch goes after `Alternate Perspective Reborn.esp` and the AP patch. Their master lists
-enforce this. All three are ESL-flagged and use file version 1.70, so they also work on
-SE 1.5.97.
+enforce this. All three are ESL-flagged. `WhoAreYou.esp` and the AP patch use file version 1.70, so they
+also work on SE 1.5.97. The Reborn patch is 1.71, like Reborn itself. It has to be 1.71, because
+it refers to Reborn's low FormIDs (see `docs/patch/v2-reborn-file-version.md`).
 
 ## Files
 | Path | What |
@@ -82,6 +83,7 @@ change them.
 4. **Test copy:** `powershell -ExecutionPolicy Bypass -File tools\Deploy-ToGame.ps1 -Data "<Skyrim SE>\Data"`.
 
 ## Untested / known gaps
+- SSEEdit Check for Errors: main plugin and AP patch clean. Reborn patch recheck after the 0.1.1 fix pending.
 - Not yet run in game: creator flow, pedestal, journal hand-off, MCM, test bonuses.
 - Both pedestal positions are calculated guesses. Reborn's will be replaced with in-game
   coordinates.
