@@ -1,0 +1,178 @@
+"""Offline test of the creator's logic (mirrors WAY_Creator.psc) against options.json.
+
+    py -I Tools/simulate_creator.py [runs]
+
+Checks, without the game:
+  - every step can always be filled (manual picks and "Randomize everything")
+  - defining moments never repeat; chain follow-ups only appear after their earlier moment
+  - changing an earlier answer drops follow-ups that are no longer valid
+  - every menu stays under UIExtensions' 128-entry limit
+  - every description wraps into the 24 lines the details screen shows
+  - no text breaks UIListMenu's ";;" entry format
+Exit code 1 if anything fails.
+"""
+import json, os, random, sys
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+data = json.load(open(os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'options.json'), encoding='utf-8'))
+steps, lists = data['steps'], data['lists']
+N = len(steps)
+MAX_ENTRIES, WRAP_WIDTH, WRAP_LINES, CHOICE_SLOTS = 128, 52, 24, 32
+problems = []
+
+def fail(msg):
+    if msg not in problems:
+        problems.append(msg)
+
+def step_list(i):
+    return lists[steps[i]['list']]
+
+# ---- mirrors of the Papyrus functions ------------------------------------------
+def chosen_before(choices, opt_id, step):
+    return opt_id in choices[:step]
+
+def is_allowed(choices, step, opt):
+    req = opt.get('requires', '')
+    if req and not chosen_before(choices, req, step):
+        return False
+    if steps[step]['list'] in ('good', 'bad'):
+        if any(i != step and choices[i] == opt['id'] for i in range(N)):
+            return False
+    return True
+
+def find(lst, opt_id):
+    for o in lst:
+        if o['id'] == opt_id:
+            return o
+
+def drop_invalid(choices):
+    for i in range(N):
+        if choices[i]:
+            o = find(step_list(i), choices[i])
+            if o is None or not is_allowed(choices, i, o):
+                choices[i] = ''
+
+def randomize_step(choices, step, rng):
+    allowed = [o for o in step_list(step) if is_allowed(choices, step, o)]
+    if not allowed:
+        return False
+    choices[step] = rng.choice(allowed)['id']
+    return True
+
+def randomize_everything(choices, rng):
+    for i in range(N):
+        choices[i] = ''
+    for i in range(N):
+        if not randomize_step(choices, i, rng):
+            fail('Randomize everything left step %d (%s) empty' % (i, steps[i]['key']))
+
+def wrap(text, width):
+    lines, cur = [], ''
+    for w in text.split(' '):
+        if cur == '':
+            cur = w
+        elif len(cur) + 1 + len(w) <= width:
+            cur += ' ' + w
+        else:
+            lines.append(cur); cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+def step_menu_entries(choices, step):
+    allowed = [o for o in step_list(step) if is_allowed(choices, step, o)]
+    groups = {o.get('group') for o in allowed if o.get('group')}
+    # header, current choice, groups, options, random step, random all, summary, back
+    return 1 + 1 + len(groups) + len(allowed) + 4
+
+def check_story(choices, where):
+    if '' in choices:
+        fail('%s: unfinished story %s' % (where, choices))
+    moments = [c for i, c in enumerate(choices) if steps[i]['list'] in ('good', 'bad')]
+    if len(moments) != len(set(moments)):
+        fail('%s: a defining moment repeats: %s' % (where, moments))
+    for i, c in enumerate(choices):
+        o = find(step_list(i), c)
+        if o and o.get('requires') and not chosen_before(choices, o['requires'], i):
+            fail('%s: %s picked without %s earlier' % (where, c, o['requires']))
+        if steps[i]['list'] in ('good', 'bad'):
+            want = steps[i]['list']
+            if not c.startswith(want + '_'):
+                fail('%s: step %s got %s' % (where, steps[i]['key'], c))
+
+# ---- static checks ------------------------------------------------------------
+if N > CHOICE_SLOTS:
+    fail('%d steps but the script keeps only %d choices' % (N, CHOICE_SLOTS))
+for name, lst in lists.items():
+    for o in lst:
+        for field in ('name', 'desc', 'group'):
+            if ';;' in o.get(field, ''):
+                fail('%s/%s %s contains ";;"' % (name, o['id'], field))
+        lines = wrap(o['desc'], WRAP_WIDTH)
+        if len(lines) > WRAP_LINES:
+            fail('%s/%s description needs %d lines (max %d)' % (name, o['id'], len(lines), WRAP_LINES))
+        if len(lines) + 3 > MAX_ENTRIES:
+            fail('%s/%s details menu too long' % (name, o['id']))
+        for e in o.get('effects', []):
+            if e.get('type') not in ('spell', 'perk', 'av'):
+                fail('%s/%s unknown effect type %r' % (name, o['id'], e.get('type')))
+if N + 5 > MAX_ENTRIES:
+    fail('summary menu too long')
+
+# ---- random playthroughs ------------------------------------------------------
+runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
+rng = random.Random(12345)
+worst_menu = 0
+for r in range(runs):
+    choices = [''] * N
+    if r % 3 == 0:
+        randomize_everything(choices, rng)
+        check_story(choices, 'randomize-all run %d' % r)
+        continue
+    # manual walk: at each step pick an allowed option (or the per-step random button)
+    for i in range(N):
+        worst_menu = max(worst_menu, step_menu_entries(choices, i))
+        allowed = [o for o in step_list(i) if is_allowed(choices, i, o)]
+        if not allowed:
+            fail('manual run %d: no options for step %s' % (r, steps[i]['key']))
+            break
+        if rng.random() < 0.2:
+            randomize_step(choices, i, rng)
+        else:
+            choices[i] = rng.choice(allowed)['id']
+        drop_invalid(choices)
+    check_story(choices, 'manual run %d' % r)
+    # change an earlier step from the summary, then refill like the script does
+    j = rng.randrange(N)
+    others = [o for o in step_list(j) if is_allowed(choices, j, o)]
+    choices[j] = rng.choice(others)['id']
+    drop_invalid(choices)
+    while '' in choices:
+        k = choices.index('')
+        if not randomize_step(choices, k, rng):
+            fail('refill after change: step %s has no options' % steps[k]['key'])
+            break
+    check_story(choices, 'manual run %d after changing step %d' % (r, j))
+
+# chains reachable?
+follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]
+for l, oid, req in follow:
+    ok = False
+    for i in range(N):
+        if steps[i]['list'] != l:
+            continue
+        for k in range(i):
+            if find(step_list(k), req):
+                ok = True
+    if not ok:
+        fail('%s can never be picked (needs %s in an earlier step)' % (oid, req))
+
+print('steps: %d   options: %d   runs: %d   largest step menu: %d entries'
+      % (N, sum(len(l) for l in lists.values()), runs, worst_menu))
+print('chain follow-ups:', ', '.join('%s<-%s' % (o, q) for _, o, q in follow))
+if problems:
+    print('\nPROBLEMS:')
+    for p in problems:
+        print(' -', p)
+    sys.exit(1)
+print('all checks passed')

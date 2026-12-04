@@ -16,9 +16,12 @@ who your character is, and every choice gives small bonuses, drawbacks or story 
 Every step can be picked by hand or randomized, and there's a "Randomize everything" button.
 
 The whole design is in [`docs/design/Who_Are_You.drawio`](docs/design/Who_Are_You.drawio).
+Good chains now level up in three stages: starting moment → milestone → a choice of two perks →
+a bigger milestone → a Mastery perk. The undead Mastery powers (Summon the Legion, Summon the
+Swarm) are designed in [`docs/design/undead-powers.md`](docs/design/undead-powers.md).
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.1 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+**Status: 0.1.2 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
 and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
 pending.
 
@@ -82,17 +85,28 @@ change them.
 2. **Plugins:** `py -I tools/build_plugins.py --data "<Skyrim SE>\Data"`. This needs
    AlternatePerspective.esp and Alternate Perspective Reborn.esp in that Data folder. Pedestal
    positions and all FormIDs are constants at the top of the script.
-3. **Scripts:** `powershell -ExecutionPolicy Bypass -File tools\Build-Scripts.ps1 -Game "<Skyrim SE>"`.
-   This also needs UIExtensions' script sources, which are only shipped inside `UIExtensions.bsa`.
-   Extract them with
-   `py -I tools/bsa_extract.py "<Data>\UIExtensions.bsa" tools\deps .psc`, then move the three files
-   `uiextensions.psc`, `uilistmenu.psc` and `uimenubase.psc` into `tools\deps\UIExtensions\`.
-   They aren't in this repo because they're another author's files. `tools/stubs/SKI_ConfigBase.psc`
-   is a compile-only stub of SkyUI's MCM base script (signatures only, never shipped).
-4. **Test copy:** `powershell -ExecutionPolicy Bypass -File tools\Deploy-ToGame.ps1 -Data "<Skyrim SE>\Data"`.
+3. **Scripts:** `powershell -ExecutionPolicy Bypass -File tools\Build-Scripts.ps1 -Toolchain "<folder>"`.
+   The build uses only a self-contained toolchain folder, never the game:
+   - `Papyrus Compiler\`: copied from the Skyrim SE Creation Kit (Steam app 1946180). Only
+     install the Creation Kit to copy this out; don't run it.
+   - `vanilla-source\Source\Scripts\`: unpacked from the Creation Kit's `Data\Scripts.zip`
+     (includes `TESV_Papyrus_Flags.flg`).
+   - `skse-source\`: SKSE64 2.2.6's `Data\Scripts\Source`.
+   - `jcontainers-source\`: JContainers' `J*.psc`.
+
+   It also needs UIExtensions' script sources, which are only shipped inside `UIExtensions.bsa`.
+   Extract them with `py -I tools/bsa_extract.py "<Data>\UIExtensions.bsa" tools\deps .psc`, then
+   move `uiextensions.psc`, `uilistmenu.psc` and `uimenubase.psc` into `tools\deps\UIExtensions\`.
+   None of these are in this repo because they're other authors' files.
+   `tools/stubs/SKI_ConfigBase.psc` is a compile-only stub of SkyUI's MCM base script
+   (signatures only, never shipped).
+   Before packaging, run `py -I tools/simulate_creator.py`, an offline test of the creator's
+   logic against `options.json`.
+4. **Testing:** build the FOMOD zip and install it through Vortex. `tools\Deploy-ToGame.ps1`
+   (copying straight into Data) is retired: don't write into the game folder.
 
 ## Untested / known gaps
-- SSEEdit Check for Errors: main plugin and AP patch clean. Reborn patch recheck after the 0.1.1 fix pending.
+- SSEEdit Check for Errors: all three plugins clean (Reborn patch rechecked after the 0.1.1 fix).
 - Not yet run in game: creator flow, pedestal, journal hand-off, MCM, test bonuses.
 - Both pedestal positions are calculated guesses. Reborn's will be replaced with in-game
   coordinates.
