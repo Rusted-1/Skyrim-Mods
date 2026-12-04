@@ -78,7 +78,7 @@ Event OnUpdate()
 		RegisterForSingleUpdate(2.0)
 		return
 	EndIf
-	If IsPluginLoaded(AP_PATCH) && here == GetAPStartCell()
+	If IsAPPatchInstalled() && here == GetAPStartCell()
 		RegisterForSingleUpdate(2.0)
 		return
 	EndIf
@@ -104,8 +104,10 @@ Cell Function GetAPStartCell()
 	return Game.GetFormFromFile(AP_START_CELL, AP_PLUGIN) as Cell
 EndFunction
 
-bool Function IsPluginLoaded(string fileName) global
-	return Game.GetModByName(fileName) != 255 || Game.GetLightModByName(fileName) != 65535
+; True when the AP patch is active: looks up the pedestal it places (local ID 0x800). Works the same
+; for ESL and regular plugins, unlike GetModByName/GetLightModByName.
+bool Function IsAPPatchInstalled()
+	return Game.GetFormFromFile(0x800, AP_PATCH) != None
 EndFunction
 
 ; ============================================================ options.json access
@@ -341,10 +343,11 @@ int Function AddEntry(UIListMenu menu, string text, int actionCode, int parentEn
 EndFunction
 
 ; Opens the menu and returns the actionCode of the picked entry, or ACT_NONE if closed with Esc/Tab.
+; OpenMenu()'s return value is NOT used: UIListMenu treats a pick whose callback is -1 (the default)
+; like "Back" and returns 0 even though something was picked. GetResultInt() is -1 only when the
+; menu was closed without a pick.
 int Function RunMenu(UIListMenu menu)
-	If menu.OpenMenu() == 0
-		return ACT_NONE
-	EndIf
+	menu.OpenMenu()
 	int e = menu.GetResultInt()
 	If e < 0 || e >= entryAction.Length
 		return ACT_NONE
