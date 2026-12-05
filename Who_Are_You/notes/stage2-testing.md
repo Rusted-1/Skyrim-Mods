@@ -58,7 +58,7 @@ Totals (0.2.2) (they stack): frost 9 + 3 = 12%, magic 8%, move speed +10%.
 ## Not built yet (later steps)
 - [x] Step 2: perks (damage bonuses, prices, persuasion, armor, skill-rate and sneaking speed). Done in 0.3.1
 - [x] Step 3: scripts (fall damage, gold/ingredients/scrolls, Azura, Boethiah, Molag Bal, Kynareth, drinks). Done in 0.4.1
-- Casting speed: our own SKSE plugin. Built in 0.5.0; its in-game test is the last section below
+- [x] Casting speed: our own SKSE plugin. Done in 0.5.0 (passed in game)
 - Summons and powers: Stage 5
 
 ---
@@ -174,10 +174,12 @@ It is normally **50** (35 with vanilla's Persuasion perk). 5% easier = 47.5, 25%
 
 # Faster spellcasting testing (build 0.5.0: the SKSE plugin)
 
+**PASSED 2026-12-05:** 0.5.0 in game. The log shows the plugin loading and hooking, 7% with both choices (Ice Spike 0.500 s -> 0.467 s, both hands), 0% after Reset, and 5% with Hagraven alone (0.500 s -> 0.476 s).
+
 ## Before you start
-- [ ] Remove the old Who Are You? in Vortex and install `Outputs\Who Are You 0.5.0.zip`.
+- [x] Remove the old Who Are You? in Vortex and install `Outputs\Who Are You 0.5.0.zip`.
       **New requirement:** Address Library for SKSE Plugins (you already have it).
-- [ ] An existing 0.4.x save is fine (no new properties), but a **new game** is the cleanest test.
+- [x] An existing 0.4.x save is fine (no new properties), but a **new game** is the cleanest test.
 
 ## What's new
 **Hagraven** (5%) and **Inspired by a wizard** (2%) now make spells cast from your hands charge
@@ -188,27 +190,27 @@ It has one line per spell you cast with a bonus, e.g. `Firebolt (right hand): ch
 
 ## Run D: both bonuses
 - Bloodline: **Hagraven**. Youth: **Inspired by a wizard**
-- [ ] The log starts with `Hooked ActorMagicCaster::SetCastingTimerForCharge` and `Loaded`, then
+- [x] The log starts with `Hooked ActorMagicCaster::SetCastingTimerForCharge` and `Loaded`, then
       `Casting speed bonus set to 5%`, then `7%` once the story is written (`0%` lines before
       that are normal: the alias sends the bonus on every start and load)
-- [ ] Active Effects: **Hagraven's Quickness** says "You cast spells 5% faster."; **Wizard's
+- [x] Active Effects: **Hagraven's Quickness** says "You cast spells 5% faster."; **Wizard's
       Example** says "All spells cost 3% less, and you cast them 2% faster."
-- [ ] Cast a few spells from each hand (a fire-and-forget one, a concentration one like Flames, and
+- [x] Cast a few spells from each hand (a fire-and-forget one, a concentration one like Flames, and
       a slow one like a ritual or master spell if you have it): each gets a log line with the
       second number about **7% smaller** (2.000 -> 1.869)
-- [ ] Use a shout, a power, a scroll and a staff: **no** log lines for them
-- [ ] Watch a mage NPC fight: they cast as usual (no log lines either)
-- [ ] Save, quit to the main menu, load: the log says `Casting speed bonus set to 7%` again and
+- [x] Use a shout, a power, a scroll and a staff: **no** log lines for them
+- [x] Watch a mage NPC fight: they cast as usual (no log lines either)
+- [x] Save, quit to the main menu, load: the log says `Casting speed bonus set to 7%` again and
       spells still get log lines
 
 ## Run E (Reset my story): no bonus, then Hagraven only
-- [ ] Right after **Reset my story**: `Casting speed bonus set to 0%`, and casting gives no log lines
-- [ ] Pick **Hagraven** and anything but Inspired by a wizard: `5%`, and a 2.000 s charge becomes 1.905 s
-- [ ] Load a save from **before** you picked Hagraven: casting gives no log lines (nothing carried over)
+- [x] Right after **Reset my story**: `Casting speed bonus set to 0%`, and casting gives no log lines
+- [x] Pick **Hagraven** and anything but Inspired by a wizard: `5%`, and a 2.000 s charge becomes 1.905 s
+- [x] Load a save from **before** you picked Hagraven: casting gives no log lines (nothing carried over)
 
 ## MCM
-- [ ] Hagraven and Inspired by a wizard now say "Active: all of this choice's bonuses..."
-- [ ] Only Spider Daedra, Lich, Talos and Hermaeus Mora still say "Partly active"
-- [ ] (optional) Without the plugin: disable `WhoAreYou.dll` by hiding it in Vortex (or install the
+- [x] Hagraven and Inspired by a wizard now say "Active: all of this choice's bonuses..."
+- [x] Only Spider Daedra, Lich, Talos and Hermaeus Mora still say "Partly active"
+- [x] (optional) Without the plugin: disable `WhoAreYou.dll` by hiding it in Vortex (or install the
       0.5.0 package minus the DLL). Hagraven then says "Partly active: faster spellcasting needs the
       mod's SKSE plugin (WhoAreYou.dll), which isn't loaded..." and nothing else breaks

@@ -1,6 +1,6 @@
 # Plan: the casting-speed SKSE plugin
 
-Status: **built in 0.5.0, waiting for the in-game test** (`Stage2_Testing.md`, "Faster
+Status: **DONE: 0.5.0 passed in game 2026-12-05** (`Stage2_Testing.md`, "Faster
 spellcasting"). Austin installed Visual Studio Community 2026 with C++ instead of the Build Tools in
 section 4. The library is CommonLibSSE-NG (GPL-3.0). Austin approved the hook in section 3a on
 2026-12-05. Build: `powershell -ExecutionPolicy Bypass -File Plugin\Build-Plugin.ps1`.
@@ -110,7 +110,7 @@ Nothing goes into the Skyrim folder, Vortex, or `Documents\My Games`.
   bonus, and the package contains the DLL.
 - [x] 5. Build 0.5.0, push to GitHub, write a test checklist (`Stage2_Testing.md`, "Faster
   spellcasting").
-- [ ] 6. **You:** test in game. Check the log says the plugin loaded, that your spells' charge times
+- [x] 6. **You:** test in game (passed 2026-12-05). Check the log says the plugin loaded, that your spells' charge times
   drop by the bonus (one log line per cast), and that an NPC mage casts at normal speed.
 
 ## 7. Risks
