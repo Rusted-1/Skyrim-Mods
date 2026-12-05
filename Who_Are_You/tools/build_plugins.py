@@ -29,7 +29,7 @@ VANILLA = ['Skyrim.esm', 'Update.esm', 'Dawnguard.esm', 'HearthFires.esm', 'Drag
 
 # ---- where the pedestal stands (x, y, z) and which way it faces (degrees, 0 = north)
 PEDESTAL_AP = (2290.0, 2330.0, 112.0, 225.0)      # vanilla AP room: beside the player spawn, facing the Messenger
-PEDESTAL_REBORN = (2030.0, 2930.0, 101.0, 180.0)  # Reborn room: ESTIMATE in front of the Messenger - replace with player.getpos
+PEDESTAL_REBORN = (1583.38, 2507.62, -287.18, 141.78)  # Reborn room: chosen in game by Austin (player.getpos / getangle z), 2026-12-04
 
 # ---- fixed object IDs inside WhoAreYou.esp (top byte = the plugin's own index, added below)
 ID_GLOBAL = 0x800      # WAY_StoryWritten
