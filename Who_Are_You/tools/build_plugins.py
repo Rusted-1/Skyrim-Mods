@@ -16,6 +16,7 @@ Pedestal positions live in PEDESTAL_* - change them and re-run.
 import os, sys, struct, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from esp import Plugin, record, group, header, zstr, vmad, script, prop_object
+import bonuses, formids
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 DATA = r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data'
@@ -34,7 +35,7 @@ PEDESTAL_REBORN = (1583.38, 2507.62, -287.18, 321.78)  # Reborn room: Austin's s
 
 # ---- fixed object IDs inside WhoAreYou.esp (top byte = the plugin's own index, added below)
 ID_GLOBAL = 0x800      # WAY_StoryWritten
-ID_TEST_SPELL = 0x801  # WAY_TestNordFrost  (options.json: "__formData|WhoAreYou.esp|0x801")
+# 0x801 was WAY_TestNordFrost (Stage 1 test, retired in 0.2.0) - don't reuse
 ID_JOURNAL = 0x802     # WAY_JournalBook
 ID_CREATOR = 0x803     # WAY_CreatorQuest
 ID_PEDESTAL = 0x804    # WAY_PedestalActivator
@@ -44,26 +45,24 @@ ID_MCM = 0x805         # WAY_MCMQuest
 ID_DETAILS_MSG = 0x806 # WAY_DetailsMsg: "Take this into your past?"  Choose this (0) / Back (1)
 # 0x807 was WAY_TextCarrier (removed in 0.1.13) - don't reuse
 ID_CONFIRM_MSG = 0x808 # WAY_ConfirmMsg: "Write your past? ..."  Yes (0) / No (1)
-ID_TEST_KYNARETH = 0x809  # WAY_TestKynareth: "Kynareth's Gift (test)" +5 stamina ability
-ID_TEST_ARKAY = 0x80A     # WAY_TestArkay: "Arkay's Gift (test)" +5 health ability
+# 0x809 / 0x80A were the Stage 1 test abilities (Kynareth / Arkay, retired in 0.2.0) - don't reuse
 ID_START_OVER_MSG = 0x80B # WAY_StartOverMsg: "Clear every choice and start over?"  Yes (0) / No (1)
-ID_FX_FORTIFY_STAMINA = 0x80C  # WAY_FxFortifyStamina: our own visible Fortify Stamina effect
-ID_FX_FORTIFY_HEALTH = 0x80D   # WAY_FxFortifyHealth: our own visible Fortify Health effect
-ID_FX_RESIST_FROST = 0x80E     # WAY_FxResistFrost: our own visible Resist Frost effect
+# 0x80C-0x80E: the first three own effects (kept); everything from 0x810 up comes from
+# Tools/formids.json, which gives each generated record a permanent ID (see formids.py).
 ID_PEDESTAL_REF = 0x800  # the placed pedestal inside the AP patch
 
 # Our own magic effects are copies of vanilla's VISIBLE enchantment effects. Vanilla's
 # AbFortifyStamina / AbFortifyHealth have the "Hide in UI" flag, so abilities using them never showed
 # under Active Effects (in-game test, 0.1.13). Rule: every bonus uses an effect without that flag.
+# The effects and the abilities that use them are listed in Tools/bonuses.py.
 MGEF_HIDE_IN_UI = 0x8000
-OWN_EFFECTS = [  # (our id, editor id, vanilla template, name, description)
-    (ID_FX_FORTIFY_STAMINA, 'WAY_FxFortifyStamina', 'EnchFortifyStaminaConstantSelf', 'Fortify Stamina',
-     'Your stamina is increased by <mag> points.'),
-    (ID_FX_FORTIFY_HEALTH, 'WAY_FxFortifyHealth', 'EnchFortifyHealthConstantSelf', 'Fortify Health',
-     'Your health is increased by <mag> points.'),
-    (ID_FX_RESIST_FROST, 'WAY_FxResistFrost', 'EnchResistFrostConstantSelf', 'Resist Frost',
-     'You take <mag>% less frost damage.'),
-]
+IDS = formids.load()
+OWN_EFFECTS = [  # (our id, editor id, vanilla template, actor value override, name, description)
+    (formids.get(IDS, edid), edid, template, av, name, desc)
+    for key, (edid, template, av, name, desc) in bonuses.EFFECTS.items()]
+EFFECT_ID = {key: formids.get(IDS, v[0]) for key, v in bonuses.EFFECTS.items()}
+ABILITIES = [(formids.get(IDS, edid), edid, name, effs, oid, kind)
+             for edid, name, effs, oid, kind in bonuses.all_abilities()]
 
 # ---- vanilla forms (Skyrim.esm, index 0)
 PLAYER_REF = 0x00000014
@@ -81,7 +80,7 @@ def own_effects(me, hidden):
     the optional 'Hidden Bonuses' plugin, which overrides every one of them."""
     sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF'})
     out = b''
-    for own_id, edid, template, name, desc in OWN_EFFECTS:
+    for own_id, edid, template, av_override, name, desc in OWN_EFFECTS:
         t = sk.by_edid(template, 'MGEF')
         assert t, template
         subs = []
@@ -99,6 +98,8 @@ def own_effects(me, hidden):
                 if hidden:
                     flags |= MGEF_HIDE_IN_UI
                 d = struct.pack('<I', flags) + d[4:]
+                if av_override is not None:  # e.g. Fortify Health copied as a SpeedMult effect
+                    d = d[:0x44] + struct.pack('<i', av_override) + d[0x48:]
             subs.append((sig, d))
         for sig, d in subs:             # every FormID in the copy must point at Skyrim.esm (index 0)
             if sig in ('MDOB', 'ETYP', 'SNDD') and len(d) >= 4:
@@ -116,25 +117,24 @@ def hidden_bonuses_patch():
 
 def main_plugin():
     me = len(['Skyrim.esm']) << 24
-    gid, sid, bid, cid, aid, mid = (me | i for i in (ID_GLOBAL, ID_TEST_SPELL, ID_JOURNAL, ID_CREATOR, ID_PEDESTAL, ID_MCM))
+    gid, bid, cid, aid, mid = (me | i for i in (ID_GLOBAL, ID_JOURNAL, ID_CREATOR, ID_PEDESTAL, ID_MCM))
     obnd_book = struct.pack('<6h', -6, -9, 0, 6, 8, 1)
     obnd_pedestal = struct.pack('<6h', -36, -35, 1, 36, 35, 102)  # from vanilla NorBookPedestal
 
     glob = record('GLOB', gid, [('EDID', zstr('WAY_StoryWritten')), ('FNAM', b's'), ('FLTV', struct.pack('<f', 0.0))])
 
     spit = struct.pack('<IIIfIIffI', 0, 0, 4, 0.0, 0, 0, 0.0, 0.0, 0)  # cost, flags, type=Ability, charge, ConstantEffect, Self
-    def ability(formid, edid, name, effect, magnitude):
-        # Every bonus is an ability so it shows under Magic > Active Effects.
-        return record('SPEL', formid, [
-            ('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)),
-            ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)),
-            ('DESC', zstr('')), ('SPIT', spit),
-            ('EFID', struct.pack('<I', effect)), ('EFIT', struct.pack('<fII', magnitude, 0, 0))])
+    def ability(formid, edid, name, effects):
+        # Every bonus is an ability so it shows under Magic > Active Effects (one per choice, with
+        # all of that choice's effects). effects: [(effect key, magnitude)].
+        subs = [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)),
+                ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)),
+                ('DESC', zstr('')), ('SPIT', spit)]
+        for key, magnitude in effects:
+            subs += [('EFID', struct.pack('<I', me | EFFECT_ID[key])), ('EFIT', struct.pack('<fII', magnitude, 0, 0))]
+        return record('SPEL', formid, subs)
     mgef = own_effects(me, hidden=False)
-
-    spel = (ability(sid, 'WAY_TestNordFrost', 'Nord Blood (test)', me | ID_FX_RESIST_FROST, 3.0) +
-            ability(me | ID_TEST_KYNARETH, 'WAY_TestKynareth', "Kynareth's Gift (test)", me | ID_FX_FORTIFY_STAMINA, 5.0) +
-            ability(me | ID_TEST_ARKAY, 'WAY_TestArkay', "Arkay's Gift (test)", me | ID_FX_FORTIFY_HEALTH, 5.0))
+    spel = b''.join(ability(me | fid, edid, name, effs) for fid, edid, name, effs, _, _ in ABILITIES)
 
     acti = record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
@@ -170,10 +170,15 @@ def main_plugin():
                      prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', me | ID_DETAILS_MSG),
                      prop_object('WAY_ConfirmMsg', me | ID_CONFIRM_MSG),
                      prop_object('WAY_StartOverMsg', me | ID_START_OVER_MSG)]
+    # Alias 0 = the player, running WAY_PlayerAlias: on every save load it re-applies the family-tree
+    # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
     creator = record('QUST', cid, [
         ('EDID', zstr('WAY_CreatorQuest')),
-        ('VMAD', vmad([script('WAY_Creator', creator_props)], quest_aliases=[])),
-        ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''), ('ANAM', struct.pack('<I', 0))])
+        ('VMAD', vmad([script('WAY_Creator', creator_props)],
+                      quest_aliases=[(cid, 0, [script('WAY_PlayerAlias')])])),
+        ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''), ('ANAM', struct.pack('<I', 1)),
+        ('ALST', struct.pack('<I', 0)), ('ALID', zstr('Player')), ('FNAM', struct.pack('<I', 0)),
+        ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
     mcm = record('QUST', mid, [
         ('EDID', zstr('WAY_MCMQuest')),
@@ -186,7 +191,9 @@ def main_plugin():
     # Groups in the engine's standard order: GLOB, MGEF, SPEL, ACTI, BOOK, QUST, MESG.
     body = (group('GLOB', 0, glob) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('MESG', 0, messages))
-    return header(['Skyrim.esm'], 14, 0x80F, desc='Who Are You? - build your character\'s history.') + body
+    count = 1 + len(OWN_EFFECTS) + len(ABILITIES) + 1 + 1 + 2 + 3  # GLOB MGEF SPEL ACTI BOOK QUST MESG
+    formids.save(IDS)
+    return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 
 def placed_ref(formid, base, pos):
     x, y, z, facing = pos
