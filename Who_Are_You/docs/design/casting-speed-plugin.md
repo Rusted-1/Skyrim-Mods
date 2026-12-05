@@ -101,16 +101,17 @@ Nothing goes into the Skyrim folder, Vortex, or `Documents\My Games`.
   and README will list it.
 
 ## 6. Steps
-1. **You:** install the Build Tools (one command or one tick box). **Me:** set up vcpkg in
-   `Tools\vcpkg`, and check that a tiny "hello" plugin builds.
-2. Research the hook (section 3) and report back.
-3. Write the plugin and the `WAY_Native` script function. Add the bonus to `bonuses.py`, the creator,
-   and the MCM status.
-4. Checks without the game: it builds clean for both game versions, the checker knows the new
-   bonus, and the package contains the DLL.
-5. Build 0.5.0, push to GitHub, write a test checklist.
-6. **You:** test in game. Time a slow spell (e.g. a ritual or a master spell) with and without
-   Hagraven, check that an NPC mage casts at normal speed, and check the log says the plugin loaded.
+- [x] 1. **You:** install the C++ tools (you installed Visual Studio Community 2026). **Me:** set up
+  vcpkg in `Tools\vcpkg`, and check that a tiny "hello" plugin builds.
+- [x] 2. Research the hook (section 3a) and report back. Hook approved 2026-12-05.
+- [x] 3. Write the plugin and the `WAY_Native` script function. Add the bonus to `bonuses.py`, the
+  creator, and the MCM status.
+- [x] 4. Checks without the game: it builds clean (one DLL for SE and AE), the checker knows the new
+  bonus, and the package contains the DLL.
+- [x] 5. Build 0.5.0, push to GitHub, write a test checklist (`Stage2_Testing.md`, "Faster
+  spellcasting").
+- [ ] 6. **You:** test in game. Check the log says the plugin loaded, that your spells' charge times
+  drop by the bonus (one log line per cast), and that an NPC mage casts at normal speed.
 
 ## 7. Risks
 - A Skyrim update can break any SKSE plugin until it's rebuilt. Address Library limits that, and
