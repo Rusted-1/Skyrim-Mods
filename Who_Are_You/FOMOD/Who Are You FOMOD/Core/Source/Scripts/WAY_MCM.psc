@@ -112,6 +112,8 @@ Event OnOptionHighlight(int a_option)
 		SetInfoText("This choice has no bonuses. Select to read it.")
 	ElseIf !Creator.Confirmed
 		SetInfoText("Select to read what this choice gives. Bonuses apply once you confirm your story.")
+	ElseIf Creator.ChoiceHasScript(i, "cast_speed") && Creator.CastSpeedMissing()
+		SetInfoText("Partly active: faster spellcasting needs the mod's SKSE plugin (WhoAreYou.dll), which isn't loaded. Reinstall the mod, and check that SKSE and Address Library are installed.")
 	ElseIf status == "all"
 		SetInfoText("Active: all of this choice's bonuses are applied. Select to read what it gives.")
 	ElseIf status == "part"

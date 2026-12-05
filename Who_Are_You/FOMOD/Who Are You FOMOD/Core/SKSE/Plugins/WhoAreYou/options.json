@@ -476,9 +476,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x81A"
+     },
+     {
+      "type": "script",
+      "what": "cast_speed",
+      "value": 5.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Your spells cast 5% faster, start with +5 more magic."
     ],
@@ -1555,9 +1560,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8ED"
+     },
+     {
+      "type": "script",
+      "what": "cast_speed",
+      "value": 2.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster."
     ],

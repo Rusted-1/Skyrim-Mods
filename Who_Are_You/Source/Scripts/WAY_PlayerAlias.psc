@@ -9,6 +9,7 @@ on a reset (ClearBonuses).
 - Kills (seen through WAY_WatchEffect): XP to the skill used (Boethiah), weapon recharge on animal
   kills (Azura), soul trap (Molag Bal).
 - Drinks work twice (Sanguine).
+- Faster spellcasting (Hagraven, Inspired by a Wizard): passed on to the SKSE plugin (WAY_Native).
 Also: on every save load it asks the creator to re-apply the family-tree numbers, and on every
 location change to mark the targets of running bounty quests (Jyggalag).}
 
@@ -40,6 +41,7 @@ float killXpPct = 0.0         ; % of a level per person killed
 float rechargePct = 0.0       ; % of a full charge per animal killed
 bool soulTrapOn = false
 bool drinksOn = false
+float castSpeedPct = 0.0      ; % faster spellcasting (the SKSE plugin does it)
 
 ; persuasion: the difficulties as they were before the conversation
 bool speechChanged = false
@@ -96,6 +98,20 @@ Function Setup()
 	RegisterForMenu("Book Menu")
 	skillBooksRead = Game.QueryStat("Skill Books Read")
 	UpdateItemFilter()
+	SendCastSpeed()
+EndFunction
+
+; The plugin keeps the casting-speed bonus only until the next save load, so it's sent on every
+; load (Setup) and whenever it changes. Without WhoAreYou.dll nothing is sent (see CastSpeedMissing).
+Function SendCastSpeed()
+	If WAY_Native.Loaded()
+		WAY_Native.SetCastSpeed(castSpeedPct)
+	EndIf
+EndFunction
+
+; True when the story has a casting-speed bonus but WhoAreYou.dll isn't loaded (MCM).
+bool Function CastSpeedMissing()
+	return castSpeedPct > 0.0 && !WAY_Native.Loaded()
 EndFunction
 
 ; Item events only matter with a gold/ingredient/scroll bonus; otherwise only (rare) gold events come in.
@@ -107,7 +123,7 @@ Function UpdateItemFilter()
 EndFunction
 
 ; ============================================================ bonuses (from WAY_Creator)
-; what: persuade, gold, ingredients, scrolls, books, kill_xp, recharge, soul_trap, drinks,
+; what: persuade, gold, ingredients, scrolls, books, kill_xp, recharge, soul_trap, drinks, cast_speed,
 ; animals_ignore (nothing to do here: Kynareth's calm cloak does it). who: "" or "opposite_sex".
 ; races: JArray of races (attraction / prejudice) or 0.
 Function AddBonus(string what, float value, string who, int races)
@@ -141,6 +157,9 @@ Function AddBonus(string what, float value, string who, int races)
 		soulTrapOn = true
 	ElseIf what == "drinks"
 		drinksOn = true
+	ElseIf what == "cast_speed"
+		castSpeedPct += value
+		SendCastSpeed()
 	EndIf
 	UpdateItemFilter()
 EndFunction
@@ -178,6 +197,8 @@ Function ClearBonuses()
 	rechargePct = 0.0
 	soulTrapOn = false
 	drinksOn = false
+	castSpeedPct = 0.0
+	SendCastSpeed()
 	UpdateItemFilter()
 EndFunction
 

@@ -261,7 +261,7 @@ PERKS = {
         [E('pickpocket', 10, func='add')]),
     'youth_budding_alchemist': ('Budding Alchemist',
         'Potions you make are 10% stronger, and you find 10% more ingredients in containers.', [E('alchemy', up(10))]),
-    'youth_inspired_by_a_wizard': ("Wizard's Example", 'All spells cost 3% less.', [E('spell_cost', down(3))]),
+    'youth_inspired_by_a_wizard': ("Wizard's Example", 'All spells cost 3% less, and you cast them 2% faster.', [E('spell_cost', down(3))]),
     'youth_a_lord_s_helper': ("Courtly Manners", 'Persuasion and intimidation are 5% easier.',
         [E('intimidation', up(5))]),
     'youth_saved_by_a_healer': ("Healer's Gift", 'Healing spells heal 12% more and cost 6% less.',
@@ -330,6 +330,7 @@ for key in list(GROUPS) + list(RACE_FORMS):
 #   soul_trap    enemies you kill are soul trapped (vanilla TrapSoul) + Conjuration XP like casting Soul Trap
 #   drinks       every drink (food that uses the drinking sound) works twice
 #   animals_ignore  wild animals are calmed (Kyne's Peace's calm effect) unless you attacked them
+#   cast_speed   spells cast from your hands charge this % faster (the SKSE plugin WhoAreYou.dll, 0.5.0)
 # The numbers marked "picked" were not in the design; Rusted-1 approved them (2026-12-05).
 # ==========================================================================================
 SCRIPTS = {
@@ -337,6 +338,7 @@ SCRIPTS = {
     'divine_dibella':           [('persuade', 5, None)],
     'divine_kynareth':          [('animals_ignore', 1, None)],
     'divine_mara':              [('persuade', 5, 'opposite_sex')],
+    'creature_hagraven':        [('cast_speed', 5, None)],
     'daedric_azura':            [('recharge', 5, None)],
     'daedric_boethiah':         [('persuade', 5, None), ('kill_xp', 3, None)],        # 3% of a level: picked
     'daedric_molag_bal':        [('soul_trap', 1, None)],
@@ -345,6 +347,7 @@ SCRIPTS = {
     'youth_budding_alchemist':  [('ingredients', 10, None)],                          # picked
     'youth_minor_clerk':        [('books', 25, None), ('scrolls', 25, None)],         # both picked
     'youth_a_lord_s_helper':    [('persuade', 5, None)],
+    'youth_inspired_by_a_wizard': [('cast_speed', 2, None)],
     'prej_none':                [('persuade', 5, None)],
 }
 for key in list(GROUPS) + list(RACE_FORMS):
@@ -355,8 +358,9 @@ for key in list(GROUPS) + list(RACE_FORMS):
 # Script bonuses that need the kill/hit watcher (a hidden cloak on the player).
 WATCHER_NEEDED = {'animals_ignore', 'recharge', 'kill_xp', 'soul_trap'}
 
-# Choices whose bonuses are ALL scripts still get an effect under Active Effects (a carrier like the
-# perk ones, without a perk), so every choice is listed there.  option id -> (name, text)
+# Choices whose script bonuses no perk text describes (most have only scripts; Hagraven also has an
+# ability) get an effect under Active Effects (a carrier like the perk ones, without a perk), so
+# every bonus is listed there.  option id -> (name, text)
 SCRIPT_CARRIERS = {
     'divine_kynareth': ("Kynareth's Calm", 'Wild animals ignore you unless you attack them first.'),
     'daedric_sanguine': ("Sanguine's Revelry", 'Persuading the opposite sex is 5% easier, and drinks are twice '
@@ -364,12 +368,13 @@ SCRIPT_CARRIERS = {
     'youth_minor_clerk': ("Clerk's Learning", 'A new skill book also gives an extra 25% of a level, and you find 25% more '
                           'scrolls in containers.'),
     'race_imperial': ('Imperial Fortune', 'You find <mag>% more gold in containers.'),
+    'creature_hagraven': ("Hagraven's Quickness", 'You cast spells 5% faster.'),
 }
 
 # ==========================================================================================
 # ABILITIES per option: (ability name, [(effect key, number[, condition])], status)
 #   status 'all'  = everything the design says is built
-#          'part' = some of it is built; the rest (scripts, powers, the casting-speed plugin) later
+#          'part' = some of it is built; the rest (summons, powers) later
 #   A choice in PERKS gets its perk's carrier effect added to its ability automatically.
 # ==========================================================================================
 B = {
@@ -388,7 +393,7 @@ B = {
     'creature_werebear':        ('Bloodline: Werebear', [('speed', 5)], 'all'),
     'creature_lich':            ('Bloodline: Lich', [('regen_magicka', 5)], 'part'),           # summon: later
     'creature_giant':           ('Bloodline: Giant', [('speed', 5)], 'all'),
-    'creature_hagraven':        ('Bloodline: Hagraven', [('fortify_magicka', 5)], 'part'),     # casting speed: plugin
+    'creature_hagraven':        ('Bloodline: Hagraven', [('fortify_magicka', 5)], 'all'),      # casting speed: SCRIPTS (plugin)
     'creature_troll':           ('Bloodline: Troll', [('regen_health', 5)], 'all'),
     # bloodline: Divines
     'divine_akatosh':           ('Blessing of Akatosh', [('regen_magicka', 5)], 'all'),
@@ -436,7 +441,7 @@ B = {
     'youth_market_guard_in_training': ('Youth: Market Guard', [('speed', 5)], 'all'),
     'youth_street_thief':       ('Youth: Street Thief', [], 'all'),
     'youth_budding_alchemist':  ('Youth: Budding Alchemist', [], 'all'),
-    'youth_inspired_by_a_wizard': ('Youth: Inspired by a Wizard', [], 'part'),                 # casting speed: plugin
+    'youth_inspired_by_a_wizard': ('Youth: Inspired by a Wizard', [], 'all'),                  # casting speed: SCRIPTS (plugin)
     'youth_minor_clerk':        ('Youth: Minor Clerk', [], 'all'),
     'youth_a_lord_s_helper':    ("Youth: A Lord's Helper", [], 'all'),
     'youth_saved_by_a_healer':  ('Youth: Saved by a Healer', [], 'all'),

@@ -406,6 +406,27 @@ if wb in apply_story(family(['argonian', 'argonian', 'argonian', 'nord'], ['nord
 if wb not in apply_story(family(['nord'] * 4, ['nord', 'nord', 'nord', 'argonian'])):
     fail('water breathing missing with an Argonian parent')
 
+# casting speed (0.5.0): Hagraven 5% + Inspired by a Wizard 2%, sent to the SKSE plugin
+everything = [o for l in lists.values() for o in l]
+if script_bonus([], 'creature_hagraven', 'cast_speed') != 5 or \
+   script_bonus([], 'youth_inspired_by_a_wizard', 'cast_speed') != 2:
+    fail('casting speed: Hagraven should give 5% and Inspired by a Wizard 2%')
+speedy = sorted(o['id'] for o in everything
+                if any(e['type'] == 'script' and e['what'] == 'cast_speed' for e in o['effects']))
+if speedy != ['creature_hagraven', 'youth_inspired_by_a_wizard']:
+    fail('casting speed: unexpected options %r' % speedy)
+# WAY_Native's native functions are exactly the ones the plugin registers
+native_src = open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read()
+natives = set(re.findall(r'(?im)^\s*(?:\w+\s+)?Function\s+(\w+)\([^)]*\)\s+global\s+native', native_src))
+cpp_src = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+registered = set(re.findall(r'RegisterFunction\("(\w+)"sv,\s*"WAY_Native"sv', cpp_src))
+if not natives or natives != registered:
+    fail('WAY_Native natives %r differ from the plugin\'s %r' % (sorted(natives), sorted(registered)))
+if 'SendCastSpeed()' not in alias_src.split('Function Setup()')[1].split('EndFunction')[0]:
+    fail('WAY_PlayerAlias.Setup must send the casting speed on every load')
+if not os.path.exists(os.path.join(ROOT, 'Plugin', 'build', 'Release', 'WhoAreYou.dll')):
+    fail('Plugin/build/Release/WhoAreYou.dll is missing: run Plugin/Build-Plugin.ps1')
+
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
 rng = random.Random(12345)

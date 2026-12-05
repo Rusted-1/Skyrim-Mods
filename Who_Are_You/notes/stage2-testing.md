@@ -171,3 +171,44 @@ It is normally **50** (35 with vanilla's Persuasion perk). 5% easier = 47.5, 25%
 - [ ] "Active bonuses" lists no "Who Are You? watcher" or "Kynareth's Calm" helper lines
 - [ ] Only Spider Daedra, Lich, Hagraven, Talos, Hermaeus Mora and Inspired by a wizard still say
       "Partly active" (summons, powers, the spell and faster casting come later)
+
+# Faster spellcasting testing (build 0.5.0: the SKSE plugin)
+
+## Before you start
+- [ ] Remove the old Who Are You? in Vortex and install `Outputs\Who Are You 0.5.0.zip`.
+      **New requirement:** Address Library for SKSE Plugins (you already have it).
+- [ ] An existing 0.4.x save is fine (no new properties), but a **new game** is the cleanest test.
+
+## What's new
+**Hagraven** (5%) and **Inspired by a wizard** (2%) now make spells cast from your hands charge
+faster. Only you: NPCs, shouts, powers, scrolls and staffs are unchanged. They add up (both = 7%).
+The game writes the plugin's log to `Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log`.
+It has one line per spell you cast with a bonus, e.g. `Firebolt (right hand): charge 0.500 s -> 0.476 s`.
+5% is too small to time by hand, so the log is the check. (Send it to me if you want me to read it.)
+
+## Run D: both bonuses
+- Bloodline: **Hagraven**. Youth: **Inspired by a wizard**
+- [ ] The log starts with `Hooked ActorMagicCaster::SetCastingTimerForCharge` and `Loaded`, then
+      `Casting speed bonus set to 5%`, then `7%` once the story is written (`0%` lines before
+      that are normal: the alias sends the bonus on every start and load)
+- [ ] Active Effects: **Hagraven's Quickness** says "You cast spells 5% faster."; **Wizard's
+      Example** says "All spells cost 3% less, and you cast them 2% faster."
+- [ ] Cast a few spells from each hand (a fire-and-forget one, a concentration one like Flames, and
+      a slow one like a ritual or master spell if you have it): each gets a log line with the
+      second number about **7% smaller** (2.000 -> 1.869)
+- [ ] Use a shout, a power, a scroll and a staff: **no** log lines for them
+- [ ] Watch a mage NPC fight: they cast as usual (no log lines either)
+- [ ] Save, quit to the main menu, load: the log says `Casting speed bonus set to 7%` again and
+      spells still get log lines
+
+## Run E (Reset my story): no bonus, then Hagraven only
+- [ ] Right after **Reset my story**: `Casting speed bonus set to 0%`, and casting gives no log lines
+- [ ] Pick **Hagraven** and anything but Inspired by a wizard: `5%`, and a 2.000 s charge becomes 1.905 s
+- [ ] Load a save from **before** you picked Hagraven: casting gives no log lines (nothing carried over)
+
+## MCM
+- [ ] Hagraven and Inspired by a wizard now say "Active: all of this choice's bonuses..."
+- [ ] Only Spider Daedra, Lich, Talos and Hermaeus Mora still say "Partly active"
+- [ ] (optional) Without the plugin: disable `WhoAreYou.dll` by hiding it in Vortex (or install the
+      0.5.0 package minus the DLL). Hagraven then says "Partly active: faster spellcasting needs the
+      mod's SKSE plugin (WhoAreYou.dll), which isn't loaded..." and nothing else breaks

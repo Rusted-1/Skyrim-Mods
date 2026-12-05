@@ -236,3 +236,19 @@ Limits:
 3. Kills only count while the target is in watcher range (200 feet), which covers bows and spells.
 4. "No one" (prejudice) now has its bonuses: persuasion 5% (script), block 5%, armor 5% and healing
    spells 5% cheaper (perks). Until 0.4.0 it was wrongly treated as a choice with no bonuses.
+
+## Faster spellcasting (SKSE plugin, 0.5.0)
+Hagraven (5%) and Inspired by a wizard (2%) are a `cast_speed` script bonus that `WAY_PlayerAlias`
+passes to the mod's own SKSE plugin, `WhoAreYou.dll` (decision 4; source in `Plugin/`, plan and
+research in `Casting_Speed_Plugin_Plan.md`).
+
+| | |
+|---|---|
+| What's faster | Spells cast from your hands: the time until the spell is ready is divided by (1 + bonus). A 2 s charge takes 1.905 s with 5%, 1.869 s with 7%. |
+| Not affected | NPCs, shouts, powers, scrolls, staffs. The hand animation itself isn't sped up. |
+| Adds up | Like the other bonuses: both choices = 7%. |
+| Without the DLL | Nothing breaks. The MCM says those two choices are "Partly active" because the plugin isn't loaded. |
+| Active Effects | Hagraven gets a "Hagraven's Quickness" line; Inspired by a wizard's existing "Wizard's Example" text now mentions it. |
+
+The plugin is GPL-3.0-or-later because it's built with CommonLibSSE-NG. The rest of the mod isn't
+affected, and the package includes the license and a pointer to the source.
