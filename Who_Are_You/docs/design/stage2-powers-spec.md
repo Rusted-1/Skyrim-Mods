@@ -1,0 +1,77 @@
+# Who Are You? – Stage 2 leftovers: summons, powers and a spell (draft for review)
+
+These four bloodline choices are the last ones the MCM still calls "Partly active". Their other
+bonuses are already built. This spec covers only the parts marked **L** (later) in
+`Stage2_Bonus_Spec.md`. The rest of Stage 5 (the defining-moment powers: Mechanical Defenders,
+Foxy, the Undead Legion and Swarm, ...) waits until Stages 3 and 4 have built the moments
+(Rusted-1, 2026-12-05).
+
+Nothing here is built yet. Please answer the **questions at the bottom**.
+
+## The four parts
+
+| Choice | Design text (the part still missing) | Already built |
+|---|---|---|
+| Spider Daedra | "summon two weak frostbite spiders as a power for 30 seconds" | Move 5% faster |
+| Lich | "summon a weak skeleton to fight for you for 30 seconds, does not count towards max summons" | Magicka regenerates 5% faster |
+| Talos | "Shouts ... have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds" | Shouts 5% stronger |
+| Hermaeus Mora | "Start with the spell Drain Knowledge": Alteration, apprentice, 5 Magicka per second, 2 damage per second, "randomly gain a small amount of experience in a random skill every 5 seconds" | Skills improve 5% faster |
+
+## How it works in Skyrim
+
+### Summons that don't count toward the limit (Spider Daedra, Lich, Talos)
+The agreed rule is "summons ignore the summon limit". A normal Skyrim summon spell does count: your
+second summon sends the first one away, unless you have Twin Souls. So these summons work like
+vanilla's werewolf **Howl of the Pack**, whose wolves are placed by a script instead of a summon
+effect and don't count either:
+- A script places the creatures next to you, with the conjuring flash and sound of a normal summon.
+- They're on your side (they attack your enemies and ignore your followers) and follow you.
+- After **30 seconds** they vanish with the same banishing effect as a summon, or sooner if killed.
+- Your own Conjuration summons are never sent away by them, and theirs never send these away.
+
+### Spider Daedra: "Spider Call" (name picked; change it if you like)
+A power in your Powers list. Using it places **two frostbite spiders** for 30 seconds. They're
+copies of vanilla's normal frostbite spider (the small one, not the large or giant), so they're
+weak, as the design says.
+
+### Lich: "Raise Bones" (name picked)
+Places **one skeleton** for 30 seconds: a copy of vanilla's own summoned skeleton (sword and
+shield, the one Fort Snowhawk's necromancers raise). Weak, fixed level. **Question 2** asks whether
+it's a power or a Conjuration spell.
+
+### Talos: the ghost warrior
+No new power. Each time you **shout** (any shout, when it fires), there's a **chance** (question 3)
+that a Nord ghost warrior appears beside you for 30 seconds:
+- The ghost look of Ysgramor's Tomb's Companion ghosts (vanilla's blue, see-through ghost effect).
+- A Nord man in a **full iron set**: helmet, armor, gauntlets, boots and an iron shield, with an iron sword.
+- His level follows yours (like vanilla's ghosts) so he stays useful. "Weak" isn't in Talos's text.
+- **One ghost at a time:** shouting again while he's out doesn't add another.
+- SKSE tells the mod when a shout fires, so this is a short script. No new SKSE plugin code.
+
+### Hermaeus Mora: Drain Knowledge
+A new spell, given when the story is written (and taken back by Reset my story):
+- **Alteration, Apprentice.** It works like Flames: you hold it and a beam drains the target.
+  Casting it trains Alteration.
+- **5 Magicka per second** while you hold it. **2 damage per second** to the target's Health.
+- **Every 5 seconds** that the beam stays on a **living** target, one random skill gets a small
+  amount of experience (question 4 sets "small"). It shows as the usual skill bar progress. Any of
+  the 18 skills can be picked, so it's a slow way to train skills you don't use.
+- Because the XP comes from the target, it doesn't work on undead, Dwemer machines or other things
+  that aren't alive (assumed, see question 4).
+
+## What else changes
+- All four choices become "Active: all" in the MCM, and the powers and spell show in "Active
+  bonuses".
+- With the "hide bonuses" install option, powers and the spell are still listed in the Magic menu:
+  you have to be able to use them.
+- Everything is built with the existing tools (no Creation Kit), uses only `Skyrim.esm` forms as
+  templates, and stays inside the ESL's FormID range.
+
+## Questions
+1. **Spider Daedra's power:** once a day (a "greater power", like the racial powers), or usable
+   any time with only one pair out at a time?
+2. **Lich's skeleton:** a power usable any time (one skeleton at a time), a Conjuration spell
+   (Novice, small Magicka cost), or once a day?
+3. **Talos's chance per shout:** 10%? 25%?
+4. **Drain Knowledge's "small amount":** 2% of a level every 5 seconds? And should it only work on
+   living targets?
