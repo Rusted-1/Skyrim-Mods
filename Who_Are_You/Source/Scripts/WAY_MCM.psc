@@ -65,11 +65,16 @@ Event OnPageReset(string a_page)
 		AddEmptyOption()
 	Else
 		int a = 0
+		int shown = 0
 		While a < applied
-			AddTextOption(Creator.AppliedLabel(a), "", 0)
+			string label = Creator.AppliedLabel(a)
+			If label != "" ; "" = a hidden helper (e.g. the kill watcher)
+				AddTextOption(label, "", 0)
+				shown += 1
+			EndIf
 			a += 1
 		EndWhile
-		If applied % 2 == 1
+		If shown % 2 == 1
 			AddEmptyOption()
 		EndIf
 	EndIf

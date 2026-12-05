@@ -113,3 +113,58 @@ Whiterun) and your **armor rating** in heavy armor. Then pick and confirm:
 
 ## Hide option
 - [ ] With **Hide**, none of the new effects show under Active Effects, but prices still change
+
+# Stage 2 step 3 testing (build 0.4.0: scripts)
+
+## Before you start
+- [ ] Install `Outputs\Who Are You 0.4.0.zip` (Show for Active Effects) and run SSEEdit *Check for
+      Errors* on `WhoAreYou.esp` and `WhoAreYou - Hidden Bonuses.esp`.
+- [ ] **New game** (0.4.0 adds a script and properties to the player alias).
+
+## What's new
+Persuasion, gold/ingredient/scroll finds, skill books, kill rewards (Azura, Boethiah, Molag Bal),
+Kynareth's animals, Sanguine's drinks and Winged Twilight's fall damage now work. Almost every
+choice now says "Active: all..." in the MCM.
+
+**Persuasion check:** you can open the console while talking. Type `GetGlobalValue SpeechAverage`.
+It is normally **50** (35 with vanilla's Persuasion perk). 5% easier = 47.5, 25% easier = 37.5.
+
+## Run A: Molag Bal, Imperial luck, attraction
+- Bloodline: **Molag Bal**. Family tree: **Imperial** for both parents (2 + 4 + 4 = **10%** gold)
+- Youth: **Street thief** (+5% gold, so 15% in all). Attraction: **Nords**. Prejudice: **No one**
+- [ ] Active Effects: Heritage: Imperial says "You find **10**% more gold in containers."; Prejudice:
+      No One has its text
+- [ ] Open chests and loot bodies with gold: an extra "Gold added" message, about 15% more
+- [ ] Buy from a merchant: no extra gold or items. Put gold into a chest and take it back: no extra
+- [ ] Talk to a **Nord**: SpeechAverage = **37.5** (Nords 20% + No one 5%). A Breton: **47.5**
+- [ ] After the conversation: SpeechAverage is back to 50
+- [ ] Carry an empty soul gem, kill a wolf or bandit without Soul Trap: the soul is captured (sound,
+      gem filled), and Conjuration XP goes up a little
+
+## Run B (Reset my story): Boethiah, Minor clerk, Khajiit prejudice
+- Bloodline: **Boethiah**. Youth: **Minor clerk**. Prejudice: **Khajiit** (single race: 10% harder)
+- [ ] Talk to anyone: SpeechAverage = **47.5**. A Khajiit: **52.5** (5% easier, 10% harder)
+- [ ] Kill a bandit with a one-handed weapon: the One-Handed bar in Skills moves a bit more than a hit does
+- [ ] Kill one with a destruction spell: the Destruction bar moves
+- [ ] Read a skill book you haven't read: the skill goes up one level as usual, and its bar is then
+      about a quarter full
+- [ ] Scrolls in chests: sometimes one more ("added" message)
+
+## Run C (Reset): Kynareth, Budding alchemist
+- Bloodline: **Kynareth**. Youth: **Budding alchemist**
+- [ ] Wolves, bears and sabre cats walk past you without attacking
+- [ ] Hit one: it fights back (and keeps fighting)
+- [ ] A dog companion (e.g. Meeko) still fights for you
+- [ ] Ingredients from chests and bodies: sometimes more ("added" message)
+
+## Quick checks (Reset between them)
+- [ ] **Sanguine**: drink a mead or ale with low stamina: it restores twice as much, and only one
+      bottle leaves your pack. Talk to someone of the opposite sex: SpeechAverage = 47.5
+- [ ] **Azura**: use an enchanted weapon until its charge drops, kill an animal: the charge goes up
+      5%. Killing a person doesn't recharge it
+- [ ] **Winged Twilight**: jump from a height: a little less damage than without it
+
+## MCM
+- [ ] "Active bonuses" lists no "Who Are You? watcher" or "Kynareth's Calm" helper lines
+- [ ] Only Spider Daedra, Lich, Hagraven, Talos, Hermaeus Mora and Inspired by a wizard still say
+      "Partly active" (summons, powers, the spell and faster casting come later)

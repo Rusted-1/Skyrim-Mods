@@ -128,7 +128,7 @@ for name, lst in lists.items():
         if o['desc'][:1].islower() or o['desc'][-1] not in '.!?)"':
             fail('%s/%s description not capitalized/punctuated' % (name, o['id']))
         for e in o.get('effects', []):
-            if e.get('type') not in ('spell', 'perk', 'av'):
+            if e.get('type') not in ('spell', 'perk', 'av', 'script'):
                 fail('%s/%s unknown effect type %r' % (name, o['id'], e.get('type')))
 if N + 5 > MAX_ENTRIES:
     fail('summary menu too long')
@@ -183,6 +183,7 @@ for name, lst in lists.items():
                 fail('%s/%s ability %s is not in WhoAreYou.esp' % (name, o['id'], e['form']))
 
 # ---- perks (Stage 2 step 2): structure, links and conditions ------------------------------------
+import bonuses
 full = Plugin(esp_path)
 mine = {r.formid: r for r in full.records}
 sk_ids = {r.formid for r in Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
@@ -193,7 +194,11 @@ reached = set()
 for r in full.records:
     if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
         pk = struct.unpack_from('<I', r.get('DATA'), 0x88)[0]
-        if pk not in mine or mine[pk].type != 'PERK':
+        script_only = r.edid[len('WAY_FxPerk_'):] in bonuses.SCRIPT_CARRIERS
+        if script_only:
+            if pk != 0:
+                fail('%s is a script-only carrier but applies a perk' % r.edid)
+        elif pk not in mine or mine[pk].type != 'PERK':
             fail('%s does not point at one of our perks' % r.edid)
         reached.add(pk)
         if '<mag>' in r.get('DNAM').decode('cp1252') and not r.edid.startswith('WAY_FxPerk_race_'):
@@ -233,8 +238,116 @@ for r in hidden.records:
         fail('hidden patch: %s is not a hidden override of our effect' % r.edid)
     elif r.get('DATA')[4:] != m.get('DATA')[4:]:
         fail('hidden patch: %s differs from the main effect beyond the hide flag' % r.edid)
-if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF'):
+HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneCloak'}  # always hidden
+if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX):
     fail('hidden patch does not cover every effect')
+
+# ---- scripts (Stage 2 step 3) ---------------------------------------------------------------
+# every "script" bonus is one WAY_PlayerAlias.AddBonus handles; races resolve; helper cloaks are wired
+import re
+psc_dir = os.path.join(ROOT, 'Source', 'Scripts')
+alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8').read()
+handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore'}   # calm cloak does that one
+SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
+            types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR'})
+sk_type = {r.formid: r.type for r in SK.records}
+for name, lst in lists.items():
+    for o in lst:
+        for e in o['effects']:
+            if e['type'] != 'script':
+                continue
+            if e.get('what') not in handled:
+                fail('%s/%s script bonus %r is not handled by WAY_PlayerAlias' % (name, o['id'], e.get('what')))
+            if not isinstance(e.get('value'), float):
+                fail('%s/%s script bonus value must be a float' % (name, o['id']))
+            for rf in e.get('races', []):
+                plugin, fid = rf.split('|')[1:]
+                if plugin != 'Skyrim.esm' or sk_type.get(int(fid, 16)) != 'RACE':
+                    fail('%s/%s race %s is not a Skyrim.esm race' % (name, o['id'], rf))
+            needs = e['what'] in bonuses.WATCHER_NEEDED
+            if needs and not any(x.get('hidden') for x in o['effects']):
+                fail('%s/%s needs the watcher ability' % (name, o['id']))
+by_edid = {r.edid: r for r in full.records}
+for cloak, spell, applied in (('WAY_FxWatchCloak', 'WAY_SpWatch', 'WAY_FxWatch'),
+                              ('WAY_FxKyneCloak', 'WAY_SpKyneCalm', 'WAY_FxKyneCalm')):
+    c, sp, fx = by_edid.get(cloak), by_edid.get(spell), by_edid.get(applied)
+    if not (c and sp and fx):
+        fail('helper records missing: %s / %s / %s' % (cloak, spell, applied))
+        continue
+    d = c.get('DATA')
+    if struct.unpack_from('<I', d, 0x40)[0] != 35 or struct.unpack_from('<I', d, 8)[0] != sp.formid:
+        fail('%s is not a cloak applying %s' % (cloak, spell))
+    if struct.unpack('<I', sp.get('EFID'))[0] != fx.formid:
+        fail('%s does not apply %s' % (spell, applied))
+    for r in (c, fx):
+        if not struct.unpack_from('<I', r.get('DATA'), 0)[0] & 0x8000:
+            fail('%s should be hidden' % r.edid)
+    # the applied effect's casting type and delivery must match the spell's (concentration, aimed)
+    if struct.unpack_from('<II', fx.get('DATA'), 0x50) != struct.unpack_from('<II', sp.get('SPIT'), 16):
+        fail('%s casting type/delivery differs from %s' % (applied, spell))
+
+# every attached script exists and declares each property the plugin fills, with a fitting form type
+PROP_TYPES = {'Actor': {'REFR', 'ACHR', 'PLAYER'}, 'Faction': {'FACT'}, 'Keyword': {'KYWD'},
+              'GlobalVariable': {'GLOB'}, 'MiscObject': {'MISC'}, 'SoundDescriptor': {'SNDR'}, 'Sound': {'SOUN'},
+              'Spell': {'SPEL'}, 'Message': {'MESG'}, 'Book': {'BOOK'}}
+def rd_wstr(b, o):
+    n = struct.unpack_from('<H', b, o)[0]
+    return b[o + 2:o + 2 + n].decode('cp1252'), o + 2 + n
+def parse_vmad(b, is_quest):
+    scripts = []
+    def scripts_at(o):
+        n = struct.unpack_from('<H', b, o)[0]; o += 2
+        for _ in range(n):
+            name, o = rd_wstr(b, o)
+            o += 1                                   # status
+            pc = struct.unpack_from('<H', b, o)[0]; o += 2
+            props = []
+            for _ in range(pc):
+                pn, o = rd_wstr(b, o)
+                ptype = b[o]; o += 2                 # type, status
+                assert ptype == 1, 'only object properties are used'
+                _, alias, fid = struct.unpack_from('<HhI', b, o); o += 8
+                props.append((pn, alias, fid))
+            scripts.append((name, props))
+        return o
+    o = scripts_at(4)
+    if is_quest:
+        o += 1 + 2                                   # fragment version, count
+        _, o = rd_wstr(b, o)                         # (empty) fragment file name
+        na = struct.unpack_from('<H', b, o)[0]; o += 2
+        for _ in range(na):
+            o += 8 + 4                               # alias object, version + object format
+            o = scripts_at(o)
+    return scripts
+for r in full.records:
+    v = r.get('VMAD')
+    if not v:
+        continue
+    for sname, props in parse_vmad(v, r.type == 'QUST'):
+        path = os.path.join(psc_dir, sname + '.psc')
+        if not os.path.exists(path):
+            if not sname.startswith('SKI_'):
+                fail('%s: script %s has no source' % (r.edid, sname))
+            continue
+        src = open(path, encoding='utf-8').read()
+        if not os.path.exists(os.path.join(ROOT, 'Scripts', sname + '.pex')):
+            fail('%s: script %s is not compiled' % (r.edid, sname))
+        for pn, alias, fid in props:
+            m = re.search(r'^\s*(\w+)\s+Property\s+%s\b' % re.escape(pn), src, re.M | re.I)
+            if not m:
+                fail('%s: %s has no property %s' % (r.edid, sname, pn))
+                continue
+            ptype = m.group(1)
+            if alias >= 0 or ptype not in PROP_TYPES:
+                continue                             # aliases / own script types: checked by name only
+            if fid == 0x14:
+                kind = 'PLAYER'
+            elif fid >> 24 == 0:
+                kind = sk_type.get(fid)
+            else:
+                kind = mine[fid].type if fid in mine else None
+            if kind not in PROP_TYPES[ptype]:
+                fail('%s: %s.%s (%s) points at a %s' % (r.edid, sname, pn, ptype, kind))
 
 def apply_story(choices):
     """Mirror of ApplyStory for spells: {spell form string: magnitude or None}."""
@@ -268,6 +381,16 @@ if got.get(race_form('race_nord')) != 9 or got.get(race_form('race_breton')) != 
     fail('family-tree math: spec example should give Nord 9 / Breton 12, got %r' % got)
 if apply_story(family(['nord'] * 4, ['nord'] * 4)).get(race_form('race_nord')) != 22:
     fail('family-tree math: an all-Nord tree should give 22')
+def script_bonus(choices, oid, what):
+    """Mirror of ApplyEffect for one script bonus: its total (family-scaled like the races)."""
+    e = next(x for x in find(lists['races'] if oid.startswith('race_') else
+                             [o for l in lists.values() for o in l], oid)['effects']
+             if x['type'] == 'script' and x['what'] == what)
+    if e.get('scale') == 'family':
+        return e['base'] + sum(s.get('gen_bonus', 0) for s, cc in zip(steps, choices) if cc == oid)
+    return e['value']
+if script_bonus(family(['nord', 'nord', 'imperial', 'nord'], ['breton'] * 4), 'race_imperial', 'gold') != 5:
+    fail('Imperial gold: the spec example family should give 5%')
 wb = race_form('race_argonian', 1)
 if wb in apply_story(family(['argonian', 'argonian', 'argonian', 'nord'], ['nord'] * 4)):
     fail('water breathing given without an Argonian parent')

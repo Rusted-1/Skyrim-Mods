@@ -84,6 +84,7 @@ EP = {'buy_price': (8, 2),            # tab 1 merchant
       'soul_gem_recharge': (49, 2),
       'hit_spell': (51, 3),             # tab 1 weapon, 2 target
       'pickpocket': (56, 3),
+      'fall_damage': (58, 1),           # like Cushioned
       'detection': (57, 2),
       'lockpick': (59, 2),
       'sell_price': (60, 2),            # tab 1 merchant
@@ -170,12 +171,12 @@ PERKS = {
         [E('attack_damage', up(5), t0=UNARMED)]),
     'creature_xivilai': ('Xivilai Fury', 'Melee weapons deal 5% more damage.',
         [E('attack_damage', up(5), t1=MELEE)]),
-    'creature_winged_twilight': ('Twilight Archer', 'Bows deal 5% more damage.',
-        [E('attack_damage', up(5), t1=BOW)]),
+    'creature_winged_twilight': ('Twilight Wings', 'Bows deal 5% more damage, and you take 5% less fall damage.',
+        [E('attack_damage', up(5), t1=BOW), E('fall_damage', down(5))]),
     'creature_golden_saint_aureal': ('Aureal Presence',
         'Intimidation is 5% easier, and you deal 5% more damage to the opposite sex.',
         [E('intimidation', up(5))] + damage_to_sex(5, same=False)),
-    'creature_dark_seducer_mazken': ('Mazken Rivalry', 'You deal 5% more damage to the same sex.',
+    'creature_dark_seducer_mazken': ('Mazken Charm', 'Persuasion is 5% easier, and you deal 5% more damage to the same sex.',
         damage_to_sex(5, same=True)),
     'creature_werewolf': ('Werewolf Claws', 'Unarmed attacks deal 5% more damage.',
         [E('attack_damage', up(5), t0=UNARMED)]),
@@ -191,19 +192,22 @@ PERKS = {
         [E('attack_damage', up(5), t1=MELEE), E('attack_damage', up(5), t0=UNARMED)]),
     'divine_akatosh': ("Akatosh's Ward", 'You take 5% less damage from dragons, including their breath.',
         damage_from(5, KW('ActorTypeDragon')) + [E('incoming_spell', down(5), t1=DRAGON_BREATH)]),
-    'divine_dibella': ("Dibella's Voice", 'Speech improves 5% faster.',
+    'divine_dibella': ("Dibella's Voice", 'Speech improves 5% faster, and persuasion is 5% easier.',
         [E('skill_use', up(5), t0=[c('IsAdvanceSkill', SPEECH)])]),
-    'divine_mara': ("Mara's Mercy", 'Restoration spells are 5% stronger and cost 5% less.',
+    'divine_mara': ("Mara's Mercy",
+        'Restoration spells are 5% stronger and cost 5% less, and persuading the opposite sex is 5% easier.',
         [E('spell_magnitude', up(5), t1=SCHOOL('Restoration')), E('spell_cost', down(5), t1=SCHOOL('Restoration'))]),
     'divine_stendarr': ("Stendarr's Shield", 'You block 5% more damage and deal 5% more damage to daedra.',
         [E('block', up(5))] + damage_to(5, KW('ActorTypeDaedra'))),
     'divine_talos': ("Talos' Voice", 'Your shouts are 5% stronger.',
         [E('spell_magnitude', up(5), t1=any_of('SpellHasKeyword', ['MagicShout']))]),
     'divine_zenithar': ("Zenithar's Trade", 'You buy 5% cheaper and sell 5% higher.', prices(5)),
-    'daedric_azura': ("Azura's Twilight", 'You deal 10% more damage from 5 to 7 am and 6 to 8 pm.',
+    'daedric_azura': ("Azura's Twilight", 'You deal 10% more damage from 5 to 7 am and 6 to 8 pm, and killing '
+        'an animal recharges your equipped enchanted weapons by 5%.',
         [e for t in TWILIGHT for e in (E('attack_damage', up(10), t0=t),
                                        E('spell_magnitude', up(10), t0=t, t1=DAMAGE_SPELL))]),
-    'daedric_boethiah': ("Boethiah's Command", 'Intimidation is 5% easier.', [E('intimidation', up(5))]),
+    'daedric_boethiah': ("Boethiah's Command", 'Persuasion and intimidation are 5% easier, and every person you '
+        'kill trains the weapon or magic skill you killed them with.', [E('intimidation', up(5))]),
     'daedric_clavicus_vile': ("Clavicus Vile's Bargain", 'Speech improves 5% faster, and you buy 5% cheaper.',
         [E('skill_use', up(5), t0=[c('IsAdvanceSkill', SPEECH)]), E('buy_price', down(5))]),
     'daedric_hermaeus_mora': ("Hermaeus Mora's Lore", 'All skills improve 5% faster.', [E('skill_use', up(5))]),
@@ -223,7 +227,8 @@ PERKS = {
          E('spell_duration', up(5), t1=any_of('SpellHasKeyword', ['MagicAlchHarmful']))]),
     'daedric_meridia': ("Meridia's Light", 'You deal 5% more damage to the undead and take 5% less from them.',
         damage_to(5, KW('ActorTypeUndead')) + damage_from(5, KW('ActorTypeUndead'))),
-    'daedric_molag_bal': ("Molag Bal's Dominion", 'Intimidation is 5% easier.', [E('intimidation', up(5))]),
+    'daedric_molag_bal': ("Molag Bal's Dominion", 'Intimidation is 5% easier, and enemies you kill are soul '
+        'trapped if you carry an empty soul gem big enough for them.', [E('intimidation', up(5))]),
     'daedric_nocturnal': ("Nocturnal's Shadow", 'Pickpocketing is 5% easier, and locks are 5% easier to pick.',
         [E('pickpocket', 5, func='add'), E('lockpick', up(5))]),
     'birth_a_bad_home': ('Hard Lessons',
@@ -245,10 +250,13 @@ PERKS = {
         damage_to(3, KW('ActorTypeAnimal'))),
     'youth_market_guard_in_training': ('Guard Training', 'Armor weighs 8% less, so it slows you down less.',
         [E('armor_weight', down(8))]),
-    'youth_street_thief': ('Quick Hands', 'Pickpocketing is 10% easier.', [E('pickpocket', 10, func='add')]),
-    'youth_budding_alchemist': ('Budding Alchemist', 'Potions you make are 10% stronger.', [E('alchemy', up(10))]),
+    'youth_street_thief': ('Quick Hands', 'Pickpocketing is 10% easier, and you find 5% more gold in containers.',
+        [E('pickpocket', 10, func='add')]),
+    'youth_budding_alchemist': ('Budding Alchemist',
+        'Potions you make are 10% stronger, and you find 10% more ingredients in containers.', [E('alchemy', up(10))]),
     'youth_inspired_by_a_wizard': ("Wizard's Example", 'All spells cost 3% less.', [E('spell_cost', down(3))]),
-    'youth_a_lord_s_helper': ("Courtly Manners", 'Intimidation is 5% easier.', [E('intimidation', up(5))]),
+    'youth_a_lord_s_helper': ("Courtly Manners", 'Persuasion and intimidation are 5% easier.',
+        [E('intimidation', up(5))]),
     'youth_saved_by_a_healer': ("Healer's Gift", 'Healing spells heal 12% more and cost 6% less.',
         [E('spell_magnitude', up(12), t1=any_of('SpellHasKeyword', ['MagicRestoreHealth'])),
          E('spell_cost', down(6), t1=any_of('SpellHasKeyword', ['MagicRestoreHealth']))]),
@@ -261,6 +269,11 @@ PERKS = {
          E('smithing', up(2))]),
     'race_khajiit': ('Khajiit Claws', 'Unarmed attacks deal <mag>% more damage.',
         [E('attack_damage', up(2), t0=UNARMED)]),
+    # prejudice "No one" (Austin's text): persuasion is a script (SCRIPTS); block, armor and healing are perks
+    'prej_none': ('Fair-Minded', 'Persuasion is 5% easier, you block 5% more damage, armor gives 5% more '
+        'protection, and healing spells cost 5% less.',
+        [E('block', up(5)), E('armor_rating', up(5)),
+         E('spell_cost', down(5), t1=any_of('SpellHasKeyword', ['MagicRestoreHealth']))]),
 }
 
 # ---- attraction and prejudice: a people group = base numbers, a single race = doubled ---------
@@ -276,7 +289,7 @@ WHO = {'humans': 'Humans', 'elves': 'Elves', 'beasts': 'Beastfolk', 'nord': 'Nor
        'altmer': 'Altmer', 'khajiit': 'Khajiit', 'argonian': 'Argonians'}
 # The numbers for a people group; build_options' option text uses the same table.
 PREJ_BASE = {'damage': 5, 'taken': 2, 'intimidate': 5, 'trade': 5}
-ATTR_BASE = {'persuade': 10, 'prices': 5}   # persuasion: script, step 3
+ATTR_BASE = {'persuade': 10, 'prices': 5}   # persuasion: script (step 3), see SCRIPTS
 
 for key in list(GROUPS) + list(RACE_FORMS):
     k = 1 if key in GROUPS else 2
@@ -284,14 +297,67 @@ for key in list(GROUPS) + list(RACE_FORMS):
     them = any_of('GetIsRace', races)
     n = {x: v * k for x, v in ATTR_BASE.items()}
     PERKS['attr_' + key] = ('Fond of ' + WHO[key],
-        'You get %d%% better prices when trading with %s.' % (n['prices'], WHO[key]), prices(n['prices'], them))
+        'Persuading %s is %d%% easier, and you get %d%% better prices when trading with them.'
+        % (WHO[key], n['persuade'], n['prices']), prices(n['prices'], them))
     n = {x: v * k for x, v in PREJ_BASE.items()}
     PERKS['prej_' + key] = ('Grudge against ' + WHO[key],
         'You deal %d%% more damage to %s and take %d%% less weapon damage from them, and intimidating them is '
-        '%d%% easier. Trading with them is %d%% worse.' % (n['damage'], WHO[key], n['taken'], n['intimidate'], n['trade']),
+        '%d%% easier. Persuading and trading with them are %d%% harder.' % (n['damage'], WHO[key], n['taken'], n['intimidate'], n['trade']),
         damage_to(n['damage'], them) + damage_from(n['taken'], them) +
         [E('intimidation', up(n['intimidate']), t1=them),
          E('buy_price', up(n['trade']), t1=them), E('sell_price', down(n['trade']), t1=them)])
+
+# ==========================================================================================
+# SCRIPTS (step 3): bonuses Skyrim can't do with a perk. WAY_PlayerAlias runs them; the creator
+# hands it these numbers when the story is written (options.json "type": "script").
+#   persuade     the four speech-check difficulties (SpeechEasy..VeryHard, the globals vanilla's
+#                Persuasion perk lowers by 30%) are lowered by the total % while you talk to a
+#                matching person, then put back. Negative = harder (prejudice).
+#                who: None = anyone, 'opposite_sex', or a list of races (attraction / prejudice)
+#   gold / ingredients / scrolls   % more of them when you take them from a container or a body
+#                (never while trading). A fraction becomes a chance: 5% of 30 gold = 1, plus a 50%
+#                chance of 1 more.
+#   books        a skill book you read for the first time also gives this % of a level
+#   kill_xp      each person (ActorTypeNPC) you kill gives this % of a level to the skill you used
+#   recharge     each animal you kill recharges your equipped enchanted weapons by this % of a full charge
+#   soul_trap    enemies you kill are soul trapped (vanilla TrapSoul) + Conjuration XP like casting Soul Trap
+#   drinks       every drink (food that uses the drinking sound) works twice
+#   animals_ignore  wild animals are calmed (Kyne's Peace's calm effect) unless you attacked them
+# The numbers marked "picked" are not in the design yet - Austin to confirm.
+# ==========================================================================================
+SCRIPTS = {
+    'creature_dark_seducer_mazken': [('persuade', 5, None)],
+    'divine_dibella':           [('persuade', 5, None)],
+    'divine_kynareth':          [('animals_ignore', 1, None)],
+    'divine_mara':              [('persuade', 5, 'opposite_sex')],
+    'daedric_azura':            [('recharge', 5, None)],
+    'daedric_boethiah':         [('persuade', 5, None), ('kill_xp', 3, None)],        # 3% of a level: picked
+    'daedric_molag_bal':        [('soul_trap', 1, None)],
+    'daedric_sanguine':         [('persuade', 5, 'opposite_sex'), ('drinks', 1, None)],
+    'youth_street_thief':       [('gold', 5, None)],                                  # "slightly more": picked
+    'youth_budding_alchemist':  [('ingredients', 10, None)],                          # picked
+    'youth_minor_clerk':        [('books', 25, None), ('scrolls', 25, None)],         # both picked
+    'youth_a_lord_s_helper':    [('persuade', 5, None)],
+    'prej_none':                [('persuade', 5, None)],
+}
+for key in list(GROUPS) + list(RACE_FORMS):
+    k = 1 if key in GROUPS else 2
+    races = [f for r in GROUPS.get(key, [key]) for f in RACE_FORMS[r]]
+    SCRIPTS['attr_' + key] = [('persuade', ATTR_BASE['persuade'] * k, races)]
+    SCRIPTS['prej_' + key] = [('persuade', -PREJ_BASE['trade'] * k, races)]
+# Script bonuses that need the kill/hit watcher (a hidden cloak on the player).
+WATCHER_NEEDED = {'animals_ignore', 'recharge', 'kill_xp', 'soul_trap'}
+
+# Choices whose bonuses are ALL scripts still get an effect under Active Effects (a carrier like the
+# perk ones, without a perk), so every choice is listed there.  option id -> (name, text)
+SCRIPT_CARRIERS = {
+    'divine_kynareth': ("Kynareth's Calm", 'Wild animals ignore you unless you attack them first.'),
+    'daedric_sanguine': ("Sanguine's Revelry", 'Persuading the opposite sex is 5% easier, and drinks are twice '
+                         'as strong.'),
+    'youth_minor_clerk': ("Clerk's Learning", 'A new skill book also gives an extra 25% of a level, and you find 25% more '
+                          'scrolls in containers.'),
+    'race_imperial': ('Imperial Fortune', 'You find <mag>% more gold in containers.'),
+}
 
 # ==========================================================================================
 # ABILITIES per option: (ability name, [(effect key, number[, condition])], status)
@@ -307,9 +373,9 @@ B = {
     'creature_daedroth':        ('Bloodline: Daedroth', [('resist_fire', 5)], 'all'),
     'creature_xivilai':         ('Bloodline: Xivilai', [('resist_fire', 5)], 'all'),
     'creature_spider_daedra':   ('Bloodline: Spider Daedra', [('speed', 5)], 'part'),          # power: later
-    'creature_winged_twilight': ('Bloodline: Winged Twilight', [], 'part'),                    # fall damage: script
+    'creature_winged_twilight': ('Bloodline: Winged Twilight', [], 'all'),
     'creature_golden_saint_aureal': ('Bloodline: Golden Saint', [], 'all'),
-    'creature_dark_seducer_mazken': ('Bloodline: Dark Seducer', [], 'part'),                   # persuasion: script
+    'creature_dark_seducer_mazken': ('Bloodline: Dark Seducer', [], 'all'),
     'creature_werewolf':        ('Bloodline: Werewolf', [('fortify_stamina', 5)], 'all'),
     'creature_vampire_lord':    ('Bloodline: Vampire Lord', [], 'all'),
     'creature_werebear':        ('Bloodline: Werebear', [('speed', 5)], 'all'),
@@ -320,25 +386,26 @@ B = {
     # bloodline: Divines
     'divine_akatosh':           ('Blessing of Akatosh', [('regen_magicka', 5)], 'all'),
     'divine_arkay':             ('Blessing of Arkay', [('fortify_health', 5), ('regen_health', 5)], 'all'),
-    'divine_dibella':           ('Blessing of Dibella', [], 'part'),                           # persuasion: script
+    'divine_dibella':           ('Blessing of Dibella', [], 'all'),
     'divine_julianos':          ('Blessing of Julianos', [('resist_magic', 5), ('regen_magicka', 5)], 'all'),
-    'divine_kynareth':          ('Blessing of Kynareth', [('fortify_stamina', 5)], 'part'),    # animals: script
-    'divine_mara':              ('Blessing of Mara', [], 'part'),                              # persuasion: script
+    'divine_kynareth':          ('Blessing of Kynareth', [('fortify_stamina', 5)], 'all'),
+    'divine_mara':              ('Blessing of Mara', [], 'all'),
     'divine_stendarr':          ('Blessing of Stendarr', [], 'all'),
     'divine_talos':             ('Blessing of Talos', [], 'part'),                             # ghost: later
     'divine_zenithar':          ('Blessing of Zenithar', [], 'all'),
     # bloodline: Daedric Princes
-    'daedric_azura':            ("Azura's Pact", [], 'part'),                                  # recharge: script
-    'daedric_boethiah':         ("Boethiah's Pact", [], 'part'),                               # persuasion, XP: script
+    'daedric_azura':            ("Azura's Pact", [], 'all'),
+    'daedric_boethiah':         ("Boethiah's Pact", [], 'all'),
     'daedric_clavicus_vile':    ("Clavicus Vile's Pact", [], 'all'),
     'daedric_hermaeus_mora':    ("Hermaeus Mora's Pact", [], 'part'),                          # spell: later
     'daedric_hircine':          ("Hircine's Pact", [], 'all'),
     'daedric_jyggalag':         ("Jyggalag's Pact", [], 'all'),
     'daedric_malacath':         ("Malacath's Pact", [], 'all'),
     'daedric_mehrunes_dagon':   ("Mehrunes Dagon's Pact", [], 'all'),
+    'daedric_sanguine':         ("Sanguine's Pact", [], 'all'),
     'daedric_mephala':          ("Mephala's Pact", [], 'all'),
     'daedric_meridia':          ("Meridia's Pact", [], 'all'),
-    'daedric_molag_bal':        ("Molag Bal's Pact", [], 'part'),                              # soul trap: script
+    'daedric_molag_bal':        ("Molag Bal's Pact", [], 'all'),
     'daedric_nocturnal':        ("Nocturnal's Pact", [('speed', 5, 'sneaking')], 'all'),
     'daedric_peryite':          ("Peryite's Pact", [('resist_poison', 5), ('resist_disease', 5)], 'all'),
     # birth
@@ -360,22 +427,25 @@ B = {
     'home_black_marsh':         ('Raised in Black Marsh', [('resist_poison', 3), ('resist_disease', 3)], 'all'),
     # youth
     'youth_market_guard_in_training': ('Youth: Market Guard', [('speed', 5)], 'all'),
-    'youth_street_thief':       ('Youth: Street Thief', [], 'part'),                           # gold: script
-    'youth_budding_alchemist':  ('Youth: Budding Alchemist', [], 'part'),                      # ingredients: script
+    'youth_street_thief':       ('Youth: Street Thief', [], 'all'),
+    'youth_budding_alchemist':  ('Youth: Budding Alchemist', [], 'all'),
     'youth_inspired_by_a_wizard': ('Youth: Inspired by a Wizard', [], 'part'),                 # casting speed: plugin
-    'youth_a_lord_s_helper':    ("Youth: A Lord's Helper", [], 'part'),                        # persuasion: script
+    'youth_minor_clerk':        ('Youth: Minor Clerk', [], 'all'),
+    'youth_a_lord_s_helper':    ("Youth: A Lord's Helper", [], 'all'),
     'youth_saved_by_a_healer':  ('Youth: Saved by a Healer', [], 'all'),
     'youth_student_of_the_dwemer': ('Youth: Student of the Dwemer', [], 'all'),
 }
-# attraction / prejudice abilities (persuasion is a script, step 3 -> 'part')
+# attraction / prejudice abilities (prices etc. are perks, persuasion is a script)
 for key in list(GROUPS) + list(RACE_FORMS):
-    B['attr_' + key] = ('Attraction: ' + WHO[key], [], 'part')
-    B['prej_' + key] = ('Prejudice: ' + WHO[key], [], 'part')
+    B['attr_' + key] = ('Attraction: ' + WHO[key], [], 'all')
+    B['prej_' + key] = ('Prejudice: ' + WHO[key], [], 'all')
+B['prej_none'] = ('Prejudice: No One', [], 'all')
 
 # ---- family tree races: base 2 + generation bonuses, computed in game ---------------------
 RACE_BASE = 2
 RACES = {
     'race_nord':     ('Heritage: Nord', ['resist_frost'], 'all'),
+    'race_imperial': ('Heritage: Imperial', [], 'all'),     # gold: script (SCRIPTS)
     'race_breton':   ('Heritage: Breton', ['resist_magic'], 'all'),
     'race_redguard': ('Heritage: Redguard', ['resist_poison'], 'all'),
     'race_orsimer':  ('Heritage: Orsimer', [], 'all'),
@@ -389,6 +459,7 @@ RACES = {
 RACE_UNIT = {'race_altmer': ' Magicka'}  # everything else: '%'
 # Extra ability given when either PARENT pick is this race (decision 2).
 PARENT_BONUS = {'race_argonian': ('Argonian Lungs', [('water_breathing', 1)])}
+SCRIPTS['race_imperial'] = [('gold', RACE_BASE, 'family')]   # 2% + generation bonuses, like the other races
 GEN_BONUS = {'ancestors': 1, 'great_grandparents': 2, 'grandparents': 3, 'parents': 4}
 
 def perk_key(option_id):
@@ -403,13 +474,13 @@ def all_abilities():
     out = []
     for oid, (name, effs, _) in B.items():
         e = [(x[0], x[1] * EFFECT_SCALE.get(x[0], 1), x[2] if len(x) > 2 else None) for x in effs]
-        if oid in PERKS:
+        if oid in PERKS or oid in SCRIPT_CARRIERS:
             e.append((perk_key(oid), 0.0, None))
         assert e, oid + ' has no effects'
         out.append((ability_edid(oid), name, e, oid, 'plain'))
     for oid, (name, keys, _) in RACES.items():
         e = [(k, float(RACE_BASE), None) for k in keys]
-        if oid in PERKS:
+        if oid in PERKS or oid in SCRIPT_CARRIERS:
             e.append((perk_key(oid), float(RACE_BASE), None))
         out.append((ability_edid(oid), name, e, oid, 'race'))
     for oid, (name, effs) in PARENT_BONUS.items():

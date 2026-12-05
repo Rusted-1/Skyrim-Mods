@@ -2,8 +2,8 @@
 <fomod>
   <Name>Who Are You?</Name>
   <Author>Rusted-1</Author>
-  <Version MachineVersion="0.3.1">0.3.1</Version>
-  <Description>Write your character's history before your life in Skyrim begins: bloodline, family tree, childhood and five defining moments. Every step can be chosen or randomized. Stage 1 test build: the creator, journal, pedestal and MCM are in place, with only three test bonuses so far. Needs SKSE64, SkyUI, UIExtensions and JContainers SE.</Description>
+  <Version MachineVersion="0.4.0">0.4.0</Version>
+  <Description>Write your character's history before your life in Skyrim begins: bloodline, family tree, childhood and five defining moments. Every step can be chosen or randomized. Stage 2 test build: the bonuses are real abilities, perks and scripts; summons, powers and faster casting come in later stages. Needs SKSE64, SkyUI, UIExtensions and JContainers SE.</Description>
   <Groups>
     <element>Gameplay</element>
   </Groups>

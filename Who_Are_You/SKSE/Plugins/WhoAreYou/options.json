@@ -329,7 +329,7 @@
       "form": "__formData|WhoAreYou.esp|0x8D0"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Resist 5% of all fall damage, bows do 5% more damage."
     ],
@@ -363,9 +363,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8D2"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 5.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuasion is 5% easier, you deal 5% more damage to the same sex."
     ],
@@ -543,9 +548,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8D4"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 5.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Speech levels 5% faster and it is 5% easier to persuade someone."
     ],
@@ -579,9 +589,24 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x81F"
+     },
+     {
+      "type": "script",
+      "what": "animals_ignore",
+      "value": 1.0
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x91C",
+      "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Wild animals ignore you unless you attack them first, and you start with +5 stamina."
     ],
@@ -597,9 +622,15 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8D5"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 5.0,
+      "who": "opposite_sex"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Restoration spells are 5% more powerful and cost 5% less to cast, it is 5% easier to persuade the opposite sex."
     ],
@@ -669,9 +700,19 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8D9"
+     },
+     {
+      "type": "script",
+      "what": "recharge",
+      "value": 5.0
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When you kill an animal, and not a person, your equipped enchanted weapon is recharged by 5%. You deal 10% more damage during twilight (5 to 7 am and 6 to 8 pm)."
     ],
@@ -687,9 +728,24 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8DA"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 5.0
+     },
+     {
+      "type": "script",
+      "what": "kill_xp",
+      "value": 3.0
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You are able to persuade and intimidate all people 5% more easily, and every NPC you kill gives a little experience to the weapon or magic skill you killed them with."
     ],
@@ -849,9 +905,19 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8E3"
+     },
+     {
+      "type": "script",
+      "what": "soul_trap",
+      "value": 1.0
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Enemies you kill are soul trapped if you carry an empty soul gem big enough for them, which also trains Conjuration like casting Soul Trap. Intimidation checks are 5% easier."
     ],
@@ -912,8 +978,24 @@
     "name": "Sanguine",
     "desc": "5% easier to persuade the opposite sex, effects from drinks are doubled.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x91D"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 5.0,
+      "who": "opposite_sex"
+     },
+     {
+      "type": "script",
+      "what": "drinks",
+      "value": 1.0
+     }
+    ],
+    "status": "all",
     "chunks": [
      "5% easier to persuade the opposite sex, effects from drinks are doubled."
     ],
@@ -972,8 +1054,23 @@
     "id": "race_imperial",
     "name": "Imperial",
     "desc": "+2% gold finding.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x920",
+      "scale": "family",
+      "base": 2,
+      "unit": "%"
+     },
+     {
+      "type": "script",
+      "what": "gold",
+      "value": 2.0,
+      "scale": "family",
+      "base": 2
+     }
+    ],
+    "status": "all",
     "chunks": [
      "+2% gold finding."
     ],
@@ -1386,8 +1483,23 @@
     "id": "youth_minor_clerk",
     "name": "Minor clerk",
     "desc": "As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x91E"
+     },
+     {
+      "type": "script",
+      "what": "books",
+      "value": 25.0
+     },
+     {
+      "type": "script",
+      "what": "scrolls",
+      "value": 25.0
+     }
+    ],
+    "status": "all",
     "chunks": [
      "As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests."
     ],
@@ -1401,9 +1513,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8EB"
+     },
+     {
+      "type": "script",
+      "what": "gold",
+      "value": 5.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find slightly more gold in all containers."
     ],
@@ -1417,9 +1534,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8EC"
+     },
+     {
+      "type": "script",
+      "what": "ingredients",
+      "value": 10.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers."
     ],
@@ -1449,9 +1571,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8EE"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 5.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You were a minor helper to a un-noteworthy lord. However you picked up a few things when they would talk with the other nobles. 5% easier to persuade and intimidate someone."
     ],
@@ -2339,9 +2466,24 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F1"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13746",
+       "__formData|Skyrim.esm|0x88794",
+       "__formData|Skyrim.esm|0x13744",
+       "__formData|Skyrim.esm|0x88844",
+       "__formData|Skyrim.esm|0x13741",
+       "__formData|Skyrim.esm|0x8883C",
+       "__formData|Skyrim.esm|0x13748",
+       "__formData|Skyrim.esm|0x88846"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 10% easier, and you get 5% better prices when buying and selling with them."
     ],
@@ -2357,9 +2499,24 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F3"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13747",
+       "__formData|Skyrim.esm|0xA82B9",
+       "__formData|Skyrim.esm|0x13742",
+       "__formData|Skyrim.esm|0x8883D",
+       "__formData|Skyrim.esm|0x13749",
+       "__formData|Skyrim.esm|0x88884",
+       "__formData|Skyrim.esm|0x13743",
+       "__formData|Skyrim.esm|0x88840"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 10% easier, and you get 5% better prices when buying and selling with them."
     ],
@@ -2375,9 +2532,20 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F5"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13745",
+       "__formData|Skyrim.esm|0x88845",
+       "__formData|Skyrim.esm|0x13740",
+       "__formData|Skyrim.esm|0x8883A"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Beasts (Khajiit and Argonians) is 10% easier, and you get 5% better prices when buying and selling with them."
     ],
@@ -2393,9 +2561,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F7"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13746",
+       "__formData|Skyrim.esm|0x88794"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Nords is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2411,9 +2588,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F9"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13744",
+       "__formData|Skyrim.esm|0x88844"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Imperials is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2429,9 +2615,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8FB"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13741",
+       "__formData|Skyrim.esm|0x8883C"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Bretons is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2447,9 +2642,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8FD"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13748",
+       "__formData|Skyrim.esm|0x88846"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Redguards is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2465,9 +2669,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8FF"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13747",
+       "__formData|Skyrim.esm|0xA82B9"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Orsimer is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2483,9 +2696,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x901"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13742",
+       "__formData|Skyrim.esm|0x8883D"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Dunmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2501,9 +2723,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x903"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13749",
+       "__formData|Skyrim.esm|0x88884"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Bosmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2519,9 +2750,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x905"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13743",
+       "__formData|Skyrim.esm|0x88840"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Altmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2537,9 +2777,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x907"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13745",
+       "__formData|Skyrim.esm|0x88845"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Khajiit is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2555,9 +2804,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x909"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 20.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13740",
+       "__formData|Skyrim.esm|0x8883A"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Persuading Argonians is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2570,8 +2828,18 @@
     "id": "prej_none",
     "name": "No one",
     "desc": "Gain 5% persuasion, shields block 5% more, 5% more armor rating, and healing spells cost 5% less for being a good person.",
-    "effects": [],
-    "status": "nothing",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x91F"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 5.0
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Gain 5% persuasion, shields block 5% more, 5% more armor rating, and healing spells cost 5% less for being a good person."
     ],
@@ -2586,9 +2854,24 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F2"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -5.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13746",
+       "__formData|Skyrim.esm|0x88794",
+       "__formData|Skyrim.esm|0x13744",
+       "__formData|Skyrim.esm|0x88844",
+       "__formData|Skyrim.esm|0x13741",
+       "__formData|Skyrim.esm|0x8883C",
+       "__formData|Skyrim.esm|0x13748",
+       "__formData|Skyrim.esm|0x88846"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and",
      "persuasion with them are 5% harder."
@@ -2605,9 +2888,24 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F4"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -5.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13747",
+       "__formData|Skyrim.esm|0xA82B9",
+       "__formData|Skyrim.esm|0x13742",
+       "__formData|Skyrim.esm|0x8883D",
+       "__formData|Skyrim.esm|0x13749",
+       "__formData|Skyrim.esm|0x88884",
+       "__formData|Skyrim.esm|0x13743",
+       "__formData|Skyrim.esm|0x88840"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion",
      "with them are 5% harder."
@@ -2624,9 +2922,20 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F6"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -5.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13745",
+       "__formData|Skyrim.esm|0x88845",
+       "__formData|Skyrim.esm|0x13740",
+       "__formData|Skyrim.esm|0x8883A"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them",
      "are 5% harder."
@@ -2643,9 +2952,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8F8"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13746",
+       "__formData|Skyrim.esm|0x88794"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Nords and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2661,9 +2979,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8FA"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13744",
+       "__formData|Skyrim.esm|0x88844"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Imperials and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2679,9 +3006,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8FC"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13741",
+       "__formData|Skyrim.esm|0x8883C"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Bretons and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2697,9 +3033,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8FE"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13748",
+       "__formData|Skyrim.esm|0x88846"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Redguards and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2715,9 +3060,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x900"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13747",
+       "__formData|Skyrim.esm|0xA82B9"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Orsimer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2733,9 +3087,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x902"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13742",
+       "__formData|Skyrim.esm|0x8883D"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Dunmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2751,9 +3114,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x904"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13749",
+       "__formData|Skyrim.esm|0x88884"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Bosmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2769,9 +3141,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x906"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13743",
+       "__formData|Skyrim.esm|0x88840"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Altmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2787,9 +3168,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x908"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13745",
+       "__formData|Skyrim.esm|0x88845"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Khajiit and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2805,9 +3195,18 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x90A"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -10.0,
+      "races": [
+       "__formData|Skyrim.esm|0x13740",
+       "__formData|Skyrim.esm|0x8883A"
+      ]
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 10% more damage to Argonians and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
