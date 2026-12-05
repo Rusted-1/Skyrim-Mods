@@ -46,13 +46,24 @@ ID_CONFIRM_MSG = 0x808 # WAY_ConfirmMsg: "Write your past? ..."  Yes (0) / No (1
 ID_TEST_KYNARETH = 0x809  # WAY_TestKynareth: "Kynareth's Gift (test)" +5 stamina ability
 ID_TEST_ARKAY = 0x80A     # WAY_TestArkay: "Arkay's Gift (test)" +5 health ability
 ID_START_OVER_MSG = 0x80B # WAY_StartOverMsg: "Clear every choice and start over?"  Yes (0) / No (1)
+ID_FX_FORTIFY_STAMINA = 0x80C  # WAY_FxFortifyStamina: our own visible Fortify Stamina effect
+ID_FX_FORTIFY_HEALTH = 0x80D   # WAY_FxFortifyHealth: our own visible Fortify Health effect
 ID_PEDESTAL_REF = 0x800  # the placed pedestal inside the AP patch
+
+# Our own magic effects are copies of vanilla's VISIBLE enchantment effects. Vanilla's
+# AbFortifyStamina / AbFortifyHealth have the "Hide in UI" flag, so abilities using them never showed
+# under Active Effects (in-game test, 0.1.13). Rule: every bonus uses an effect without that flag.
+MGEF_HIDE_IN_UI = 0x8000
+OWN_EFFECTS = [  # (our id, editor id, vanilla template, name, description)
+    (ID_FX_FORTIFY_STAMINA, 'WAY_FxFortifyStamina', 'EnchFortifyStaminaConstantSelf', 'Fortify Stamina',
+     'Your stamina is increased by <mag> points.'),
+    (ID_FX_FORTIFY_HEALTH, 'WAY_FxFortifyHealth', 'EnchFortifyHealthConstantSelf', 'Fortify Health',
+     'Your health is increased by <mag> points.'),
+]
 
 # ---- vanilla forms (Skyrim.esm, index 0)
 PLAYER_REF = 0x00000014
 AB_RESIST_FROST = 0x00024315
-AB_FORTIFY_STAMINA = 0x00091F77   # Peak Value Modifier (Stamina), as vanilla abilities use
-AB_FORTIFY_HEALTH = 0x000A1A3F    # Peak Value Modifier (Health)
 VENDOR_ITEM_BOOK = 0x000937A2
 BOOK_INV_ART = 0x000B7E3D       # journal inventory art used by vanilla journals
 SPELL_MENU_OBJ = 0x000435A5     # MDOB used by vanilla abilities
@@ -77,9 +88,34 @@ def main_plugin():
             ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)),
             ('DESC', zstr('')), ('SPIT', spit),
             ('EFID', struct.pack('<I', effect)), ('EFIT', struct.pack('<fII', magnitude, 0, 0))])
+    # Own magic effects, copied from vanilla's visible enchantment effects (see OWN_EFFECTS).
+    sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF'})
+    mgef = b''
+    for own_id, edid, template, name, desc in OWN_EFFECTS:
+        t = sk.by_edid(template, 'MGEF')
+        assert t, template
+        subs = []
+        for sig, d in t.subs:
+            if sig == 'EDID':
+                d = zstr(edid)
+            elif sig == 'FULL':
+                d = zstr(name)          # vanilla's is a localized-string ID
+            elif sig == 'DNAM':
+                d = zstr(desc)
+            elif sig in ('KSIZ', 'KWDA'):
+                continue                # drop enchanting keywords
+            elif sig == 'DATA':
+                flags = struct.unpack_from('<I', d, 0)[0] & ~MGEF_HIDE_IN_UI
+                d = struct.pack('<I', flags) + d[4:]
+            subs.append((sig, d))
+        for sig, d in subs:             # every FormID in the copy must point at Skyrim.esm (index 0)
+            if sig in ('MDOB', 'ETYP', 'SNDD') and len(d) >= 4:
+                assert d[3] == 0, (edid, sig)
+        mgef += record('MGEF', me | own_id, subs)
+
     spel = (ability(sid, 'WAY_TestNordFrost', 'Nord Blood (test)', AB_RESIST_FROST, 3.0) +
-            ability(me | ID_TEST_KYNARETH, 'WAY_TestKynareth', "Kynareth's Gift (test)", AB_FORTIFY_STAMINA, 5.0) +
-            ability(me | ID_TEST_ARKAY, 'WAY_TestArkay', "Arkay's Gift (test)", AB_FORTIFY_HEALTH, 5.0))
+            ability(me | ID_TEST_KYNARETH, 'WAY_TestKynareth', "Kynareth's Gift (test)", me | ID_FX_FORTIFY_STAMINA, 5.0) +
+            ability(me | ID_TEST_ARKAY, 'WAY_TestArkay', "Arkay's Gift (test)", me | ID_FX_FORTIFY_HEALTH, 5.0))
 
     acti = record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
@@ -128,10 +164,10 @@ def main_plugin():
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('PlayerAlias')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
-    # Groups in the engine's standard order: GLOB, SPEL, ACTI, BOOK, QUST, MESG.
-    body = (group('GLOB', 0, glob) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
+    # Groups in the engine's standard order: GLOB, MGEF, SPEL, ACTI, BOOK, QUST, MESG.
+    body = (group('GLOB', 0, glob) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('MESG', 0, messages))
-    return header(['Skyrim.esm'], 11, 0x80C, desc='Who Are You? - build your character\'s history.') + body
+    return header(['Skyrim.esm'], 13, 0x80E, desc='Who Are You? - build your character\'s history.') + body
 
 def placed_ref(formid, base, pos):
     x, y, z, facing = pos
