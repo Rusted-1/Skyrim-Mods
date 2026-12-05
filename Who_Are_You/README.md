@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.14 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+**Status: 0.1.15 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
 and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
 pending.
 
@@ -67,12 +67,14 @@ it refers to Reborn's low FormIDs (see `docs/patch/v2-reborn-file-version.md`).
 | `FOMOD/Who Are You FOMOD/` | the Vortex installer, unzipped |
 
 ## Install
-Zip the contents of `FOMOD/Who Are You FOMOD/` (so `fomod/`, `Core/`, `AlternatePerspective/` and
+Zip the contents of `FOMOD/Who Are You FOMOD/` (so `fomod/`, `Core/`, `AlternatePerspective/`, `HiddenBonuses/` and
 `Reborn/` sit at the top of the zip), then drag the zip into Vortex. The main mod always installs.
 The installer then offers two options:
 - **Alternate Perspective pedestal**: recommended when `AlternatePerspective.esp` is active.
 - **Alternate Perspective Reborn room**: recommended when `Alternate Perspective Reborn.esp` is
   active. It also needs the pedestal option.
+- **Active Effects** (pick one): show bonuses under Magic > Active Effects (default), or hide them
+  (installs `WhoAreYou - Hidden Bonuses.esp`). Either way they're listed in the MCM's Active bonuses.
 
 For quick tests during development, `tools/Deploy-ToGame.ps1` copies the files straight into
 `Data` instead.
