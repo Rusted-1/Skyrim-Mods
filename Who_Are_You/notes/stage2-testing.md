@@ -3,10 +3,10 @@
 **PASSED 2026-12-05:** 0.2.0 in game (all items), 0.2.2 SSEEdit with no errors.
 
 ## Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.2.0.zip`.
+- [x] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.2.0.zip`.
       Choose **Show** for Active Effects (so you can see the bonuses).
-- [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp` and `WhoAreYou - Hidden Bonuses.esp`.
-- [ ] Start a **new game**. 0.2.0 adds a player alias to the creator quest, which old saves won't pick up.
+- [x] Run SSEEdit *Check for Errors* on `WhoAreYou.esp` and `WhoAreYou - Hidden Bonuses.esp`.
+- [x] Start a **new game**. 0.2.0 adds a player alias to the creator quest, which old saves won't pick up.
 
 ## What's new
 Every choice whose design includes a stat, resistance, regeneration, move speed, shout cooldown or
@@ -25,40 +25,40 @@ Pick these, then confirm:
 - Youth: **Market guard in training** (move 5% faster)
 
 Expected under Active Effects:
-- [ ] Bloodline: Werebear: Swiftness 5%
-- [ ] Heritage: Nord: **9%** frost (2 + ancestors 1 + great-grandparents 2 + parents 4)
-- [ ] Heritage: Breton: **8%** magic (2 + 1 + 2 + 3)
-- [ ] Heritage: Argonian: **6%** disease (2 + parents 4)
-- [ ] **Argonian Lungs** (water breathing): the female parent is Argonian. Try swimming under water.
-- [ ] Born: A Loving Home: +5 Health, +5 Stamina, +5 Magicka
-- [ ] Raised in Skyrim: Resist Frost 3%
-- [ ] Youth: Market Guard: Swiftness 5%
-- [ ] No Imperial ability (gold finding is a script, step 3)
+- [x] Bloodline: Werebear: Swiftness 5%
+- [x] Heritage: Nord: **9%** frost (2 + ancestors 1 + great-grandparents 2 + parents 4)
+- [x] Heritage: Breton: **8%** magic (2 + 1 + 2 + 3)
+- [x] Heritage: Argonian: **6%** disease (2 + parents 4)
+- [x] **Argonian Lungs** (water breathing): the female parent is Argonian. Try swimming under water.
+- [x] Born: A Loving Home: +5 Health, +5 Stamina, +5 Magicka
+- [x] Raised in Skyrim: Resist Frost 3%
+- [x] Youth: Market Guard: Swiftness 5%
+- [x] No Imperial ability (gold finding is a script, step 3)
 
 Totals (0.2.2) (they stack): frost 9 + 3 = 12%, magic 8%, move speed +10%.
-- [ ] You visibly walk/run a little faster than before confirming
+- [x] You visibly walk/run a little faster than before confirming
 
 ## 2. Save and load (family-tree numbers)
-- [ ] Save, quit to the main menu, load: Heritage: Nord still shows **9%** (not 2%)
-- [ ] Quit the game completely, start it again, load: still **9%**
+- [x] Save, quit to the main menu, load: Heritage: Nord still shows **9%** (not 2%)
+- [x] Quit the game completely, start it again, load: still **9%**
 
 ## 3. MCM
-- [ ] "Active bonuses" lists each ability, and the family ones with their total, e.g.
+- [x] "Active bonuses" lists each ability, and the family ones with their total, e.g.
       "Heritage: Nord +9%"
-- [ ] Highlight Werebear: "Partly active…" (its 5% less damage from any source is a perk, step 2)
-- [ ] Highlight A loving home: "Active: all of this choice's bonuses…"
-- [ ] Highlight Imperial or an attraction choice: "Not active yet…"
-- [ ] Prejudice "No one": "This choice has no bonuses."
-- [ ] "Reset my story" removes every ability, and move speed drops back
+- [x] Highlight Werebear: "Partly active…" (its 5% less damage from any source is a perk, step 2)
+- [x] Highlight A loving home: "Active: all of this choice's bonuses…"
+- [x] Highlight Imperial or an attraction choice: "Not active yet…"
+- [x] Prejudice "No one": "This choice has no bonuses."
+- [x] "Reset my story" removes every ability, and move speed drops back
 
 ## 4. Hide option
-- [ ] Reinstall and choose **Hide** for Active Effects: the abilities no longer show under Active
+- [x] Reinstall and choose **Hide** for Active Effects: the abilities no longer show under Active
       Effects, but the stats still change and the MCM still lists them
 
 ## Not built yet (later steps)
-- Step 2: perks (damage bonuses, prices, persuasion, armor, skill-rate and sneaking speed)
-- Step 3: scripts (fall damage, gold/ingredients/scrolls, Azura, Boethiah, Molag Bal, Kynareth, drinks)
-- Casting speed: our own SKSE plugin (needs a C++ toolchain; I'll ask before installing anything)
+- [x] Step 2: perks (damage bonuses, prices, persuasion, armor, skill-rate and sneaking speed). Done in 0.3.1
+- [x] Step 3: scripts (fall damage, gold/ingredients/scrolls, Azura, Boethiah, Molag Bal, Kynareth, drinks). Done in 0.4.1
+- Casting speed: our own SKSE plugin. Built in 0.5.0; its in-game test is the last section below
 - Summons and powers: Stage 5
 
 ---
@@ -68,9 +68,9 @@ Totals (0.2.2) (they stack): frost 9 + 3 = 12%, magic 8%, move speed +10%.
 **PASSED 2026-12-05:** 0.3.1 in game (all runs) and SSEEdit with no errors.
 
 ## Before you start
-- [ ] Install `Outputs\Who Are You 0.3.0.zip` (Show for Active Effects) and run SSEEdit *Check for
+- [x] Install `Outputs\Who Are You 0.3.0.zip` (Show for Active Effects) and run SSEEdit *Check for
       Errors* on `WhoAreYou.esp` and `WhoAreYou - Hidden Bonuses.esp`.
-- [ ] New game, or MCM > **Reset my story** and confirm again: a story confirmed in 0.2.x doesn't
+- [x] New game, or MCM > **Reset my story** and confirm again: a story confirmed in 0.2.x doesn't
       pick up the new perks on its own.
 
 ## What's new
@@ -86,42 +86,42 @@ Whiterun) and your **armor rating** in heavy armor. Then pick and confirm:
 - Birth: **A bad home**, Raised in: **Elsweyr**, Youth: **Street thief**
 - Attraction: **Nords** (5% better prices with Nords); Prejudice: **Khajiit** (single race: doubled)
 
-- [ ] Active Effects: Blessing of Zenithar, Heritage: Orsimer ("...**10**% more protection..."),
+- [x] Active Effects: Blessing of Zenithar, Heritage: Orsimer ("...**10**% more protection..."),
       Born: A Bad Home, Raised in Elsweyr, Youth: Street Thief, Attraction: Nords, Prejudice: Khajiit,
       each with its text
-- [ ] Ulfberth's price is lower than before (Zenithar 5% and Nords 5% stack)
-- [ ] Heavy armor rating is a little higher (Orsimer 10%)
-- [ ] Sneaking: you move a bit faster while crouched (Elsweyr 3%), normal speed standing
-- [ ] Pickpocket chance is 10% higher than before
-- [ ] Save, quit the game completely, load: Heritage: Orsimer still says 10%, and armor stays higher
+- [x] Ulfberth's price is lower than before (Zenithar 5% and Nords 5% stack)
+- [x] Heavy armor rating is a little higher (Orsimer 10%)
+- [x] Sneaking: you move a bit faster while crouched (Elsweyr 3%), normal speed standing
+- [x] Pickpocket chance is 10% higher than before
+- [x] Save, quit the game completely, load: Heritage: Orsimer still says 10%, and armor stays higher
 
 ## Run B (Reset my story first)
 - Bloodline: **Vampire Lord**: hit an enemy with a melee weapon or fists, and you get a little
   health, stamina and magicka back
-- [ ] The drain happens on melee hits and not with a bow
+- [x] The drain happens on melee hits and not with a bow
 
 ## Run C (optional): Jyggalag and bounties
 - Bloodline: **Jyggalag**. Take a bounty from a Jarl's steward or an innkeeper ("Bounty: ..."),
   then travel to the target
-- [ ] Console check when you find the target: click it and type `getfactionrank FEXXX90D`. Replace
+- [x] Console check when you find the target: click it and type `getfactionrank FEXXX90D`. Replace
       XXX with WhoAreYou.esp's light-plugin slot (Vortex's Plugins tab shows it, e.g. FE:012 = 012).
       **0** = marked as a bounty target (Jyggalag's 5% applies), **-1** = not marked
 
 ## MCM
-- [ ] Zenithar, Orsimer, A bad home, Elsweyr: "Active: all of this choice's bonuses..."
-- [ ] Street thief, Nords, Khajiit: "Partly active..." (gold finding and persuasion are scripts, step 3)
+- [x] Zenithar, Orsimer, A bad home, Elsweyr: "Active: all of this choice's bonuses..."
+- [x] Street thief, Nords, Khajiit: "Partly active..." (gold finding and persuasion are scripts, step 3)
 
 ## Hide option
-- [ ] With **Hide**, none of the new effects show under Active Effects, but prices still change
+- [x] With **Hide**, none of the new effects show under Active Effects, but prices still change
 
 # Stage 2 step 3 testing (build 0.4.1: scripts)
 
 **PASSED 2026-12-05:** 0.4.1 in game (all runs) and SSEEdit with no errors.
 
 ## Before you start
-- [ ] Install `Outputs\Who Are You 0.4.1.zip` (Show for Active Effects) and run SSEEdit *Check for
+- [x] Install `Outputs\Who Are You 0.4.1.zip` (Show for Active Effects) and run SSEEdit *Check for
       Errors* on `WhoAreYou.esp` and `WhoAreYou - Hidden Bonuses.esp`.
-- [ ] **New game** (0.4.0 adds a script and properties to the player alias).
+- [x] **New game** (0.4.0 adds a script and properties to the player alias).
 
 ## What's new
 Persuasion, gold/ingredient/scroll finds, skill books, kill rewards (Azura, Boethiah, Molag Bal),
@@ -134,42 +134,42 @@ It is normally **50** (35 with vanilla's Persuasion perk). 5% easier = 47.5, 25%
 ## Run A: Molag Bal, Imperial luck, attraction
 - Bloodline: **Molag Bal**. Family tree: **Imperial** for both parents (2 + 4 + 4 = **10%** gold)
 - Youth: **Street thief** (+5% gold, so 15% in all). Attraction: **Nords**. Prejudice: **No one**
-- [ ] Active Effects: Heritage: Imperial says "You find **10**% more gold in containers."; Prejudice:
+- [x] Active Effects: Heritage: Imperial says "You find **10**% more gold in containers."; Prejudice:
       No One has its text
-- [ ] Open chests and loot bodies with gold: an extra "Gold added" message, about 15% more
-- [ ] Buy from a merchant: no extra gold or items. Put gold into a chest and take it back: no extra
-- [ ] Talk to a **Nord**: SpeechAverage = **37.5** (Nords 20% + No one 5%). A Breton: **47.5**
-- [ ] After the conversation: SpeechAverage is back to 50
-- [ ] Carry an empty soul gem, kill a wolf or bandit without Soul Trap: the soul is captured (sound,
+- [x] Open chests and loot bodies with gold: an extra "Gold added" message, about 15% more
+- [x] Buy from a merchant: no extra gold or items. Put gold into a chest and take it back: no extra
+- [x] Talk to a **Nord**: SpeechAverage = **37.5** (Nords 20% + No one 5%). A Breton: **47.5**
+- [x] After the conversation: SpeechAverage is back to 50
+- [x] Carry an empty soul gem, kill a wolf or bandit without Soul Trap: the soul is captured (sound,
       gem filled), and Conjuration XP goes up a little
 
 ## Run B (Reset my story): Boethiah, Minor clerk, Khajiit prejudice
 - Bloodline: **Boethiah**. Youth: **Minor clerk**. Prejudice: **Khajiit** (single race: 10% harder)
-- [ ] Talk to anyone: SpeechAverage = **47.5**. A Khajiit: **52.5** (5% easier, 10% harder)
-- [ ] Kill a bandit with a one-handed weapon: the One-Handed bar in Skills moves a bit more than a hit does
-- [ ] Kill one with a destruction spell: the Destruction bar moves
-- [ ] Read a skill book you haven't read: the skill goes up one level as usual, and its bar is then
+- [x] Talk to anyone: SpeechAverage = **47.5**. A Khajiit: **52.5** (5% easier, 10% harder)
+- [x] Kill a bandit with a one-handed weapon: the One-Handed bar in Skills moves a bit more than a hit does
+- [x] Kill one with a destruction spell: the Destruction bar moves
+- [x] Read a skill book you haven't read: the skill goes up one level as usual, and its bar is then
       about a quarter full
-- [ ] Scrolls in chests: sometimes one more ("added" message)
+- [x] Scrolls in chests: sometimes one more ("added" message)
 
 ## Run C (Reset): Kynareth, Budding alchemist
 - Bloodline: **Kynareth**. Youth: **Budding alchemist**
-- [ ] Wolves, bears and sabre cats walk past you without attacking
-- [ ] Hit one: it fights back (and keeps fighting)
-- [ ] A dog companion (e.g. Meeko) still fights for you
-- [ ] Ingredients from chests and bodies: sometimes more ("added" message)
+- [x] Wolves, bears and sabre cats walk past you without attacking
+- [x] Hit one: it fights back (and keeps fighting)
+- [x] A dog companion (e.g. Meeko) still fights for you
+- [x] Ingredients from chests and bodies: sometimes more ("added" message)
 
 ## Quick checks (Reset between them)
-- [ ] **Sanguine**: drink a mead or ale with low stamina: it restores twice as much, and only one
+- [x] **Sanguine**: drink a mead or ale with low stamina: it restores twice as much, and only one
       bottle leaves your pack. Talk to someone of the opposite sex: SpeechAverage = 47.5
-- [ ] **Azura**: use an enchanted weapon until its charge drops, kill an animal: the charge goes up
+- [x] **Azura**: use an enchanted weapon until its charge drops, kill an animal: the charge goes up
       5%. Killing a person doesn't recharge it
-- [ ] **Winged Twilight**: jump from a height: a little less damage than without it
-- [ ] (optional) **Akatosh**: a dragon's fire or frost breath does a little less damage (fixed in 0.4.1)
+- [x] **Winged Twilight**: jump from a height: a little less damage than without it
+- [x] (optional) **Akatosh**: a dragon's fire or frost breath does a little less damage (fixed in 0.4.1)
 
 ## MCM
-- [ ] "Active bonuses" lists no "Who Are You? watcher" or "Kynareth's Calm" helper lines
-- [ ] Only Spider Daedra, Lich, Hagraven, Talos, Hermaeus Mora and Inspired by a wizard still say
+- [x] "Active bonuses" lists no "Who Are You? watcher" or "Kynareth's Calm" helper lines
+- [x] Only Spider Daedra, Lich, Hagraven, Talos, Hermaeus Mora and Inspired by a wizard still say
       "Partly active" (summons, powers, the spell and faster casting come later)
 
 # Faster spellcasting testing (build 0.5.0: the SKSE plugin)

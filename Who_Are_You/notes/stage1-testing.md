@@ -1,5 +1,7 @@
 # Who Are You? – Stage 1 testing checklist (build 0.1.11)
 
+**PASSED 2026-12-05:** 0.1.15 in game (all items), 0.1.16 SSEEdit with no errors. STAGE 1 COMPLETE.
+
 ## Recheck from the second test (fixed in 0.1.11) - PASSED 2026-12-05
 - [x] No option names in capitals (e.g. "Imperial" in the family tree)
 - [x] No selectable headers: the step title shows as a top-left notification instead, and your
@@ -14,10 +16,10 @@
   50-50, and whether overlapping modifiers stack.
 
 ## Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.1.11.zip`. Tick
+- [x] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.1.11.zip`. Tick
       the Alternate Perspective and Reborn options.
-- [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`. It's been regenerated since the last check.
-- [ ] Start a **new game**. Older saves may not pick up the creator's new parts.
+- [x] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`. It's been regenerated since the last check.
+- [x] Start a **new game**. Older saves may not pick up the creator's new parts.
 
 ## Already passed (first test, 0.1.3)
 - [x] The pedestal opens the creator
@@ -29,45 +31,45 @@
 - [x] The pedestal stands where you chose, on the floor, facing the right way (after the 180° turn)
 
 ## 2. Option details pop-up (new in 0.1.6)
-- [ ] Picking an option opens a Skyrim pop-up with its name and full description
-- [ ] Only two buttons, **Choose this** and **Back**, and nothing else can be highlighted
-- [ ] Works with mouse **and** controller
-- [ ] A long one shows all its text, with no odd capitals. *Struck by lightning* is the longest
+- [x] Picking an option opens a Skyrim pop-up with its name and full description
+- [x] Only two buttons, **Choose this** and **Back**, and nothing else can be highlighted
+- [x] Works with mouse **and** controller
+- [x] A long one shows all its text, with no odd capitals. *Struck by lightning* is the longest
       (Good moments)
-- [ ] If you see a plain box with just **OK** and then a small two-button menu, the fallback was
+- [x] If you see a plain box with just **OK** and then a small two-button menu, the fallback was
       used. Tell me, because the main pop-up didn't work
 
 ## 3. Creator menus
-- [ ] Back goes to the previous step
-- [ ] "Pick one at random" fills the step and moves on
-- [ ] "Randomize everything" fills all steps and goes to the summary
-- [ ] Summary: selecting a step lets you change it; "Start over" clears everything
-- [ ] Esc/Tab closes the creator, and reopening carries on where you left off
-- [ ] Chains: "Foxy passes away" only appears after "Foxy" was picked in an earlier moment
-- [ ] A defining moment can't be picked twice
+- [x] Back goes to the previous step
+- [x] "Pick one at random" fills the step and moves on
+- [x] "Randomize everything" fills all steps and goes to the summary
+- [x] Summary: selecting a step lets you change it; "Start over" clears everything
+- [x] Esc/Tab closes the creator, and reopening carries on where you left off
+- [x] Chains: "Foxy passes away" only appears after "Foxy" was picked in an earlier moment
+- [x] A defining moment can't be picked twice
 
 ## 4. Text (fixed in 0.1.4 / 0.1.7 / 0.1.8)
-- [ ] Attraction/prejudice options say what they do with that race or group, and a single race
+- [x] Attraction/prejudice options say what they do with that race or group, and a single race
       shows double the numbers of a group
-- [ ] Prejudice has "No one" (not "None")
+- [x] Prejudice has "No one" (not "None")
 
 ## 5. Confirming and test bonuses
-- [ ] Confirm, then confirm "Yes": you get "Your story is written." and the journal (if any) is removed
-- [ ] To check the 3 test bonuses, pick **Kynareth** or **Arkay** as your bloodline (it's one pick,
+- [x] Confirm, then confirm "Yes": you get "Your story is written." and the journal (if any) is removed
+- [x] To check the 3 test bonuses, pick **Kynareth** or **Arkay** as your bloodline (it's one pick,
       so try the other after "Reset my story") and put **Nord** somewhere in the family tree:
-  - [ ] Kynareth: +5 stamina, or Arkay: +5 health (check the stats)
-  - [ ] Nord: "Nord Blood (test)" under Magic > Active Effects
+  - [x] Kynareth: +5 stamina, or Arkay: +5 health (check the stats)
+  - [x] Nord: "Nord Blood (test)" under Magic > Active Effects
 
 ## 6. MCM (new in 0.1.5 / 0.1.9)
-- [ ] Questions on the left, answers on the right, no overlapping
-- [ ] Highlighting a choice: the bottom bar says if its bonuses are active / not built yet
-- [ ] Selecting a choice: a pop-up with its full description
-- [ ] "Active bonuses" lists exactly what was applied (or "None yet")
-- [ ] "Reset my story" removes the bonuses and gives the journal back
+- [x] Questions on the left, answers on the right, no overlapping
+- [x] Highlighting a choice: the bottom bar says if its bonuses are active / not built yet
+- [x] Selecting a choice: a pop-up with its full description
+- [x] "Active bonuses" lists exactly what was applied (or "None yet")
+- [x] "Reset my story" removes the bonuses and gives the journal back
 
 ## 7. Journal
-- [ ] Leave the start room without finishing: the "Who Are You?" journal appears in your pack
-- [ ] Reading it opens the creator where you left off
+- [x] Leave the start room without finishing: the "Who Are You?" journal appears in your pack
+- [x] Reading it opens the creator where you left off
 
 ## Optional
 - [ ] Without Reborn: the vanilla AP room pedestal (my estimated spot) looks right
