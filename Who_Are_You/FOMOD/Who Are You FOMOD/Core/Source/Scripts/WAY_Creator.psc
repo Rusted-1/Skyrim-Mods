@@ -14,6 +14,8 @@ Message Property WAY_DetailsMsg Auto
 {The option details pop-up: text from the TextSlot aliases, buttons "Choose this" (0) / "Back" (1).}
 MiscObject Property WAY_TextCarrier Auto
 {Hidden item; renamed copies of it carry the pop-up's text.}
+Message Property WAY_ConfirmMsg Auto
+{Yes (0) / No (1) pop-up; the question comes from the TextSlot0 (WAY_Title) alias.}
 ReferenceAlias Property TextSlot0 Auto
 {WAY_Title}
 ReferenceAlias Property TextSlot1 Auto
@@ -39,6 +41,7 @@ ObjectReference[] textCarriers ; hidden, disabled references held by the TextSlo
 Form[] appliedForms
 string[] appliedAV
 float[] appliedAVValue
+string[] appliedLabel ; display label for stat bonuses, e.g. "+5 Stamina "
 int appliedCount = 0
 
 ; Menu actions stored per list entry
@@ -71,6 +74,9 @@ Function InitArrays()
 		appliedForms = new Form[128]
 		appliedAV = new string[128]
 		appliedAVValue = new float[128]
+	EndIf
+	If !appliedLabel
+		appliedLabel = new string[128]
 	EndIf
 	If !entryAction
 		entryAction = new int[128]
@@ -140,8 +146,28 @@ int Function GetStep(int i)
 	return JArray.getObj(JMap.getObj(data, "steps"), i)
 EndFunction
 
+; DISPLAY TEXT RULE: everything the player sees comes from a "label" field in options.json. Labels
+; end in an invisible space, so they never match another mod's identical word: Papyrus keeps one
+; case-insensitive copy of every string ("Imperial" -> "IMPERIAL"). Never display "name"/"title".
+string Function Shown(int obj, string labelKey, string fallbackKey)
+	string s = JMap.getStr(obj, labelKey)
+	If s == ""
+		s = JMap.getStr(obj, fallbackKey) + " "
+	EndIf
+	return s
+EndFunction
+
 string Function StepTitle(int i)
-	return JMap.getStr(GetStep(i), "title")
+	return Shown(GetStep(i), "label", "title")
+EndFunction
+
+; Short step name with its colon for the summary list, e.g. "Moment 3: " (keeps rows on one line).
+string Function StepShort(int i)
+	string s = JMap.getStr(GetStep(i), "short_label")
+	If s == ""
+		s = JMap.getStr(GetStep(i), "short") + ": "
+	EndIf
+	return s
 EndFunction
 
 int Function StepList(int i)
@@ -163,14 +189,14 @@ int Function FindOption(int list, string optionId)
 	return -1
 EndFunction
 
-; Name of the option chosen for step i, or "" (used by the MCM too).
+; Display name of the option chosen for step i, or "" (used by the MCM too).
 string Function ChoiceName(int i)
 	int list = StepList(i)
 	int idx = FindOption(list, Choices[i])
 	If idx < 0
 		return ""
 	EndIf
-	return JMap.getStr(JArray.getObj(list, idx), "name")
+	return Shown(JArray.getObj(list, idx), "label", "name")
 EndFunction
 
 ; Full description of the option chosen for step i, or "" (MCM).
@@ -205,11 +231,11 @@ string Function AppliedLabel(int i)
 	If appliedForms[i]
 		return appliedForms[i].GetName()
 	EndIf
-	int amount = appliedAVValue[i] as int
-	If amount >= 0
-		return "+" + amount + " " + appliedAV[i]
+	If appliedLabel[i] != ""
+		return appliedLabel[i]
 	EndIf
-	return amount + " " + appliedAV[i]
+	int amount = appliedAVValue[i] as int
+	return amount + " " + appliedAV[i] + " "
 EndFunction
 
 ; May option `opt` be picked for step `stepIdx`?
@@ -410,12 +436,11 @@ int Function ShowStep(int stepIdx)
 	int list = StepList(stepIdx)
 	int count = JArray.count(list)
 	While true
+		; The list menu can't show plain (non-selectable) text, so every entry is something to act
+		; on. The step's title goes in a notification; the current pick is marked on its own entry.
+		Debug.Notification((stepIdx + 1) + "/" + n + ": " + StepTitle(stepIdx) + "(* = current pick)")
 		UIListMenu menu = NewMenu()
-		AddEntry(menu, "== " + StepTitle(stepIdx) + "  (" + (stepIdx + 1) + "/" + n + ") ==", ACT_NONE)
-		string current = ChoiceName(stepIdx)
-		If current != ""
-			AddEntry(menu, "   Current choice: " + current, ACT_NONE)
-		EndIf
+		string currentId = Choices[stepIdx]
 		; options, grouped when they carry a "group"
 		string[] groupNames = Utility.CreateStringArray(16, "")
 		int[] groupEntry = Utility.CreateIntArray(16, -1)
@@ -431,12 +456,16 @@ int Function ShowStep(int stepIdx)
 					If g < 0 && groups < 16
 						g = groups
 						groupNames[g] = group
-						groupEntry[g] = AddEntry(menu, group, ACT_NONE, -1, true)
+						groupEntry[g] = AddEntry(menu, Shown(opt, "group_label", "group"), ACT_NONE, -1, true)
 						groups += 1
 					EndIf
 					parentEntry = groupEntry[g]
 				EndIf
-				AddEntry(menu, JMap.getStr(opt, "name"), i, parentEntry)
+				string entryText = Shown(opt, "label", "name")
+				If currentId != "" && JMap.getStr(opt, "id") == currentId
+					entryText = "* " + entryText
+				EndIf
+				AddEntry(menu, entryText, i, parentEntry)
 			EndIf
 			i += 1
 		EndWhile
@@ -458,7 +487,7 @@ int Function ShowStep(int stepIdx)
 			EndIf
 		ElseIf act == ACT_RANDOM_STEP
 			RandomizeStep(stepIdx)
-			Debug.Notification(StepTitle(stepIdx) + " " + ChoiceName(stepIdx))
+			Debug.Notification(StepShort(stepIdx) + ChoiceName(stepIdx))
 			return GO_NEXT
 		ElseIf act == ACT_RANDOM_ALL
 			RandomizeEverything()
@@ -470,7 +499,7 @@ int Function ShowStep(int stepIdx)
 		ElseIf act == ACT_NONE && menu.GetResultInt() < 0
 			return GO_CLOSE ; Esc / Tab closes the creator; choices so far are kept
 		EndIf
-		; header or text line picked: just show the step again
+		; "Back" in the details pop-up: show the step again
 	EndWhile
 	return GO_CLOSE
 EndFunction
@@ -481,12 +510,12 @@ EndFunction
 ; the VM keeps one case-insensitive copy of every string, so single words pick up other scripts'
 ; capitals ("body" -> "BODY").
 bool Function ShowDetails(int opt)
-	If FillTextSlots(opt)
+	If WAY_DetailsMsg && FillTextSlots(opt)
 		return WAY_DetailsMsg.Show() == 0
 	EndIf
 	; Fallback if the text slots can't be filled: plain message box with the text, then a
 	; two-entry menu holding only the two buttons.
-	Debug.MessageBox(JMap.getStr(opt, "name") + "\n\n" + JMap.getStr(opt, "desc"))
+	Debug.MessageBox(Shown(opt, "label", "name") + "\n\n" + JMap.getStr(opt, "desc"))
 	WaitForMessageBox()
 	UIListMenu menu = NewMenu()
 	AddEntry(menu, ">> Choose this", ACT_CONFIRM)
@@ -494,47 +523,60 @@ bool Function ShowDetails(int opt)
 	return RunMenu(menu) == ACT_CONFIRM
 EndFunction
 
-; Puts the option's title and text pieces into the pop-up's text slots by renaming the hidden
-; carrier reference in each slot. Returns false if anything is missing, so the caller falls back.
+; Puts the option's title and text pieces into the pop-up's text slots. False = use the fallback.
 bool Function FillTextSlots(int opt)
-	If !WAY_DetailsMsg || !WAY_TextCarrier || !TextSlot0 || !TextSlot4
+	If !SetSlotText(0, Shown(opt, "label", "name"))
 		return false
-	EndIf
-	ReferenceAlias[] slots = new ReferenceAlias[5]
-	slots[0] = TextSlot0
-	slots[1] = TextSlot1
-	slots[2] = TextSlot2
-	slots[3] = TextSlot3
-	slots[4] = TextSlot4
-	If !textCarriers
-		textCarriers = new ObjectReference[5]
 	EndIf
 	int chunks = JMap.getObj(opt, "chunks")
 	int count = JArray.count(chunks)
-	int i = 0
+	int i = 1
 	While i < 5
-		If !textCarriers[i]
-			textCarriers[i] = PlayerRef.PlaceAtMe(WAY_TextCarrier, 1, true, true) ; persistent, disabled
-		EndIf
-		If !textCarriers[i]
-			return false
-		EndIf
-		If slots[i].GetReference() != textCarriers[i]
-			slots[i].ForceRefTo(textCarriers[i])
-		EndIf
 		string text = " "
-		If i == 0
-			text = JMap.getStr(opt, "name")
-		ElseIf i - 1 < count
+		If i - 1 < count
 			text = JArray.getStr(chunks, i - 1)
 		EndIf
-		textCarriers[i].SetDisplayName(text, true)
-		If text != " " && textCarriers[i].GetDisplayName() != text
-			return false ; rename didn't take: use the fallback
+		If !SetSlotText(i, text)
+			return false
 		EndIf
 		i += 1
 	EndWhile
 	return true
+EndFunction
+
+; Text slot `slot` (0 = WAY_Title, 1-4 = WAY_Text1-4) shows `text`: the hidden carrier reference
+; held by that alias is renamed to it. Returns false if anything is missing or the rename didn't take.
+bool Function SetSlotText(int slot, string text)
+	If !WAY_TextCarrier
+		return false
+	EndIf
+	ReferenceAlias slotAlias = TextSlot0
+	If slot == 1
+		slotAlias = TextSlot1
+	ElseIf slot == 2
+		slotAlias = TextSlot2
+	ElseIf slot == 3
+		slotAlias = TextSlot3
+	ElseIf slot == 4
+		slotAlias = TextSlot4
+	EndIf
+	If !slotAlias
+		return false
+	EndIf
+	If !textCarriers
+		textCarriers = new ObjectReference[5]
+	EndIf
+	If !textCarriers[slot]
+		textCarriers[slot] = PlayerRef.PlaceAtMe(WAY_TextCarrier, 1, true, true) ; persistent, disabled
+		If !textCarriers[slot]
+			return false
+		EndIf
+	EndIf
+	If slotAlias.GetReference() != textCarriers[slot]
+		slotAlias.ForceRefTo(textCarriers[slot])
+	EndIf
+	textCarriers[slot].SetDisplayName(text, true)
+	return text == " " || textCarriers[slot].GetDisplayName() == text
 EndFunction
 
 ; Waits until a Debug.MessageBox has been opened and closed again.
@@ -553,11 +595,12 @@ EndFunction
 int Function ShowSummary()
 	int n = StepCount()
 	While true
+		; Every entry is something to act on (select a line to change that step).
+		Debug.Notification("Your story: select a line to change it.")
 		UIListMenu menu = NewMenu()
-		AddEntry(menu, "== Your story ==", ACT_NONE)
 		int i = 0
 		While i < n
-			AddEntry(menu, StepTitle(i) + "  " + ChoiceName(i), 100 + i)
+			AddEntry(menu, StepShort(i) + ChoiceName(i), 100 + i)
 			i += 1
 		EndWhile
 		AddEntry(menu, ">> Confirm - this is who I am", ACT_CONFIRM)
@@ -588,9 +631,14 @@ int Function ShowSummary()
 	return GO_CLOSE
 EndFunction
 
+; A Skyrim pop-up with the question and only two buttons, Yes and No.
 bool Function AskYesNo(string question)
+	If WAY_ConfirmMsg && SetSlotText(0, question)
+		return WAY_ConfirmMsg.Show() == 0
+	EndIf
+	; Fallback: the question as a notification, then a menu holding only Yes and No.
+	Debug.Notification(question)
 	UIListMenu menu = NewMenu()
-	AddEntry(menu, "== " + question + " ==", ACT_NONE)
 	AddEntry(menu, ">> Yes", ACT_CONFIRM)
 	AddEntry(menu, "<< No", ACT_BACK)
 	return RunMenu(menu) == ACT_CONFIRM
@@ -653,6 +701,7 @@ Function ApplyEffect(int eff)
 		If appliedCount < appliedAV.Length
 			appliedAV[appliedCount] = avName
 			appliedAVValue[appliedCount] = value
+			appliedLabel[appliedCount] = JMap.getStr(eff, "label")
 			appliedCount += 1
 		EndIf
 	EndIf
@@ -685,6 +734,7 @@ Function ResetStory()
 		appliedForms[i] = None
 		appliedAV[i] = ""
 		appliedAVValue[i] = 0.0
+		appliedLabel[i] = ""
 		i += 1
 	EndWhile
 	appliedCount = 0

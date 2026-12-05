@@ -4,97 +4,154 @@
   {
    "key": "bloodline",
    "title": "What runs in your blood?",
-   "list": "bloodline"
+   "short": "Blood",
+   "list": "bloodline",
+   "label": "What runs in your blood? ",
+   "short_label": "Blood: "
   },
   {
    "key": "tree_ancestors_m",
    "title": "Ancestors - the male line",
-   "list": "races"
+   "short": "Ancestors, male",
+   "list": "races",
+   "label": "Ancestors - the male line ",
+   "short_label": "Ancestors, male: "
   },
   {
    "key": "tree_ancestors_f",
    "title": "Ancestors - the female line",
-   "list": "races"
+   "short": "Ancestors, female",
+   "list": "races",
+   "label": "Ancestors - the female line ",
+   "short_label": "Ancestors, female: "
   },
   {
    "key": "tree_great_grandparents_m",
    "title": "Great-grandparents - the male line",
-   "list": "races"
+   "short": "Great-grandparents, male",
+   "list": "races",
+   "label": "Great-grandparents - the male line ",
+   "short_label": "Great-grandparents, male: "
   },
   {
    "key": "tree_great_grandparents_f",
    "title": "Great-grandparents - the female line",
-   "list": "races"
+   "short": "Great-grandparents, female",
+   "list": "races",
+   "label": "Great-grandparents - the female line ",
+   "short_label": "Great-grandparents, female: "
   },
   {
    "key": "tree_grandparents_m",
    "title": "Grandparents - the male line",
-   "list": "races"
+   "short": "Grandparents, male",
+   "list": "races",
+   "label": "Grandparents - the male line ",
+   "short_label": "Grandparents, male: "
   },
   {
    "key": "tree_grandparents_f",
    "title": "Grandparents - the female line",
-   "list": "races"
+   "short": "Grandparents, female",
+   "list": "races",
+   "label": "Grandparents - the female line ",
+   "short_label": "Grandparents, female: "
   },
   {
    "key": "tree_parents_m",
    "title": "Parents - the male line",
-   "list": "races"
+   "short": "Parents, male",
+   "list": "races",
+   "label": "Parents - the male line ",
+   "short_label": "Parents, male: "
   },
   {
    "key": "tree_parents_f",
    "title": "Parents - the female line",
-   "list": "races"
+   "short": "Parents, female",
+   "list": "races",
+   "label": "Parents - the female line ",
+   "short_label": "Parents, female: "
   },
   {
    "key": "birth",
    "title": "How were you born?",
-   "list": "birth"
+   "short": "Born",
+   "list": "birth",
+   "label": "How were you born? ",
+   "short_label": "Born: "
   },
   {
    "key": "homeland",
    "title": "Where were you raised?",
-   "list": "homeland"
+   "short": "Raised in",
+   "list": "homeland",
+   "label": "Where were you raised? ",
+   "short_label": "Raised in: "
   },
   {
    "key": "youth",
    "title": "What did you do when you were young?",
-   "list": "youth"
+   "short": "Youth",
+   "list": "youth",
+   "label": "What did you do when you were young? ",
+   "short_label": "Youth: "
   },
   {
    "key": "moment1",
    "title": "Defining moment 1 (Good)",
-   "list": "good"
+   "short": "Moment 1",
+   "list": "good",
+   "label": "Defining moment 1 (Good) ",
+   "short_label": "Moment 1: "
   },
   {
    "key": "moment2",
    "title": "Defining moment 2 (Bad)",
-   "list": "bad"
+   "short": "Moment 2",
+   "list": "bad",
+   "label": "Defining moment 2 (Bad) ",
+   "short_label": "Moment 2: "
   },
   {
    "key": "moment3",
    "title": "Defining moment 3 (Good)",
-   "list": "good"
+   "short": "Moment 3",
+   "list": "good",
+   "label": "Defining moment 3 (Good) ",
+   "short_label": "Moment 3: "
   },
   {
    "key": "moment4",
    "title": "Defining moment 4 (Bad)",
-   "list": "bad"
+   "short": "Moment 4",
+   "list": "bad",
+   "label": "Defining moment 4 (Bad) ",
+   "short_label": "Moment 4: "
   },
   {
    "key": "moment5",
    "title": "Defining moment 5 (Good)",
-   "list": "good"
+   "short": "Moment 5",
+   "list": "good",
+   "label": "Defining moment 5 (Good) ",
+   "short_label": "Moment 5: "
   },
   {
    "key": "attraction",
    "title": "Who are you attracted to?",
-   "list": "attraction"
+   "short": "Attracted to",
+   "list": "attraction",
+   "label": "Who are you attracted to? ",
+   "short_label": "Attracted to: "
   },
   {
    "key": "prejudice",
    "title": "Are you prejudiced against anyone?",
-   "list": "prejudice"
+   "short": "Prejudice",
+   "list": "prejudice",
+   "label": "Are you prejudiced against anyone? ",
+   "short_label": "Prejudice: "
   }
  ],
  "lists": {
@@ -107,7 +164,9 @@
     "effects": [],
     "chunks": [
      "Deal 5% more fire damage from all sources, resist 5% more fire damage."
-    ]
+    ],
+    "label": "Dragon ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_frost_dragon",
@@ -117,7 +176,9 @@
     "effects": [],
     "chunks": [
      "Deal 5% more frost damage from all sources, resist 5% more frost damage."
-    ]
+    ],
+    "label": "Frost Dragon ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_dragon_priest",
@@ -127,7 +188,9 @@
     "effects": [],
     "chunks": [
      "Thu'ums do 5% more damage and recover 5% faster."
-    ]
+    ],
+    "label": "Dragon Priest ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_daedroth",
@@ -137,7 +200,9 @@
     "effects": [],
     "chunks": [
      "You resist 5% of all fire damage, deal 5% more unarmed damage."
-    ]
+    ],
+    "label": "Daedroth ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_xivilai",
@@ -147,7 +212,9 @@
     "effects": [],
     "chunks": [
      "You resist 5% of all fire damage, you deal 5% more damage with melee weapons."
-    ]
+    ],
+    "label": "Xivilai ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_spider_daedra",
@@ -157,7 +224,9 @@
     "effects": [],
     "chunks": [
      "Move 5% faster, summon two weak frostbite spiders as a power for 30 seconds."
-    ]
+    ],
+    "label": "Spider Daedra ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_winged_twilight",
@@ -167,7 +236,9 @@
     "effects": [],
     "chunks": [
      "Resist 5% of all fall damage, bows do 5% more damage."
-    ]
+    ],
+    "label": "Winged Twilight ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_golden_saint_aureal",
@@ -177,7 +248,9 @@
     "effects": [],
     "chunks": [
      "Intimidation is 5% easier, you deal 5% more damage to the opposite sex."
-    ]
+    ],
+    "label": "Golden Saint (Aureal) ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_dark_seducer_mazken",
@@ -187,7 +260,9 @@
     "effects": [],
     "chunks": [
      "Persuasions are 5% easier, you deal 5% more damage to the same sex."
-    ]
+    ],
+    "label": "Dark Seducer (Mazken) ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_werewolf",
@@ -197,7 +272,9 @@
     "effects": [],
     "chunks": [
      "You deal 5% more unarmed damage, start with 5 more stamina."
-    ]
+    ],
+    "label": "Werewolf ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_vampire_lord",
@@ -207,7 +284,9 @@
     "effects": [],
     "chunks": [
      "You steal 2 points of health, stamina, and magic when you hit an enemy with a melee attack."
-    ]
+    ],
+    "label": "Vampire Lord ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_werebear",
@@ -217,7 +296,9 @@
     "effects": [],
     "chunks": [
      "You resist 5% of all damage and can move 5% faster."
-    ]
+    ],
+    "label": "Werebear ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_lich",
@@ -227,7 +308,9 @@
     "effects": [],
     "chunks": [
      "You are able to summon a weak skeleton to fight for you for 30 seconds, does not count towards max summons, you regenerate magic 5% faster."
-    ]
+    ],
+    "label": "Lich ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_giant",
@@ -237,7 +320,9 @@
     "effects": [],
     "chunks": [
      "Your heavy attacks deal 5% more damage, You move 5% faster."
-    ]
+    ],
+    "label": "Giant ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_hagraven",
@@ -247,7 +332,9 @@
     "effects": [],
     "chunks": [
      "Your spells cast 5% faster, start with +5 more magic."
-    ]
+    ],
+    "label": "Hagraven ",
+    "group_label": "A curious creature "
    },
    {
     "id": "creature_troll",
@@ -257,7 +344,9 @@
     "effects": [],
     "chunks": [
      "You regenerate health 5% faster, your melee attacks are 5% stronger."
-    ]
+    ],
+    "label": "Troll ",
+    "group_label": "A curious creature "
    },
    {
     "id": "divine_akatosh",
@@ -267,7 +356,9 @@
     "effects": [],
     "chunks": [
      "Take 5% less damage from dragons, magic regens 5% faster."
-    ]
+    ],
+    "label": "Akatosh ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "divine_arkay",
@@ -278,12 +369,15 @@
      {
       "type": "av",
       "av": "Health",
-      "value": 5
+      "value": 5,
+      "label": "+5 Health "
      }
     ],
     "chunks": [
      "You start with +5 health and heal 5% faster."
-    ]
+    ],
+    "label": "Arkay ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "divine_dibella",
@@ -293,7 +387,9 @@
     "effects": [],
     "chunks": [
      "Speech levels 5% faster and it is 5% easier to persuade someone."
-    ]
+    ],
+    "label": "Dibella ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "divine_julianos",
@@ -303,7 +399,9 @@
     "effects": [],
     "chunks": [
      "You take 5% less magic, regenerate magic 5% faster."
-    ]
+    ],
+    "label": "Julianos ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "divine_kynareth",
@@ -314,12 +412,15 @@
      {
       "type": "av",
       "av": "Stamina",
-      "value": 5
+      "value": 5,
+      "label": "+5 Stamina "
      }
     ],
     "chunks": [
      "Animals no longer attack you, start with +5 stamina."
-    ]
+    ],
+    "label": "Kynareth ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "divine_mara",
@@ -329,7 +430,9 @@
     "effects": [],
     "chunks": [
      "Restoration spells are 5% more powerful and cost 5% less to cast, it is 5% easier to persuade the opposite sex."
-    ]
+    ],
+    "label": "Mara ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "divine_stendarr",
@@ -339,7 +442,9 @@
     "effects": [],
     "chunks": [
      "Block 5% more with your shield, deal 5% more damage to daedra."
-    ]
+    ],
+    "label": "Stendarr ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "divine_talos",
@@ -349,7 +454,9 @@
     "effects": [],
     "chunks": [
      "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds."
-    ]
+    ],
+    "label": "Talos ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "divine_zenithar",
@@ -359,7 +466,9 @@
     "effects": [],
     "chunks": [
      "All prices are 5% cheaper and you can sell for 5% more."
-    ]
+    ],
+    "label": "Zenithar ",
+    "group_label": "A pact with a Divine "
    },
    {
     "id": "daedric_azura",
@@ -369,7 +478,9 @@
     "effects": [],
     "chunks": [
      "When you kill an animal, and not a person, refills the enchanted weapon by 5%, you deal 10% more damage during twilight."
-    ]
+    ],
+    "label": "Azura ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_boethiah",
@@ -379,7 +490,9 @@
     "effects": [],
     "chunks": [
      "You are able to persuade and intimidate all people 5% more easily, gain 2% more experience when you kill an NPC."
-    ]
+    ],
+    "label": "Boethiah ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_clavicus_vile",
@@ -389,7 +502,9 @@
     "effects": [],
     "chunks": [
      "Speech levels 5% faster and you buy for 5% less."
-    ]
+    ],
+    "label": "Clavicus Vile ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_hermaeus_mora",
@@ -399,7 +514,9 @@
     "effects": [],
     "chunks": [
      "You gain experience 5% faster - Start with the spell Drain Knowledge."
-    ]
+    ],
+    "label": "Hermaeus Mora ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_hircine",
@@ -409,7 +526,9 @@
     "effects": [],
     "chunks": [
      "You deal 5% more damage to animals and resist 5% more damage from animals."
-    ]
+    ],
+    "label": "Hircine ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_jyggalag",
@@ -419,7 +538,9 @@
     "effects": [],
     "chunks": [
      "Deal 5% more damage to those those who are not on the side of the law. (Bandits, forsworn, ect.)"
-    ]
+    ],
+    "label": "Jyggalag ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_malacath",
@@ -429,7 +550,9 @@
     "effects": [],
     "chunks": [
      "Power attacks deal 5% more damage and cost 5% less to swing."
-    ]
+    ],
+    "label": "Malacath ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_mehrunes_dagon",
@@ -439,7 +562,9 @@
     "effects": [],
     "chunks": [
      "Destruction magic is 5% more powerful, two handed power attacks deal 5% more damage."
-    ]
+    ],
+    "label": "Mehrunes Dagon ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_mephala",
@@ -449,7 +574,9 @@
     "effects": [],
     "chunks": [
      "Poisons last 5% longer, they deal 5% more damage."
-    ]
+    ],
+    "label": "Mephala ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_meridia",
@@ -459,7 +586,9 @@
     "effects": [],
     "chunks": [
      "Deal 5% more damage to the undead, take 5% less damage from them."
-    ]
+    ],
+    "label": "Meridia ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_molag_bal",
@@ -469,7 +598,9 @@
     "effects": [],
     "chunks": [
      "Soul trap any enemy if you have a soul gem. Intimidation checks are 5% easier."
-    ]
+    ],
+    "label": "Molag Bal ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_namira",
@@ -479,7 +610,9 @@
     "effects": [],
     "chunks": [
      "Feed on corpses to gain +10 to health, stamina, and magic, for 30 seconds."
-    ]
+    ],
+    "label": "Namira ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_nocturnal",
@@ -489,7 +622,9 @@
     "effects": [],
     "chunks": [
      "You move 5% faster when crouching, pickpocketing and lock picking are 5% easier."
-    ]
+    ],
+    "label": "Nocturnal ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_peryite",
@@ -499,7 +634,9 @@
     "effects": [],
     "chunks": [
      "Resist 5% of poisons and plagues."
-    ]
+    ],
+    "label": "Peryite ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_sanguine",
@@ -509,7 +646,9 @@
     "effects": [],
     "chunks": [
      "5% easier to persuade the opposite sex, effects from drinks are doubled."
-    ]
+    ],
+    "label": "Sanguine ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_sheogorath",
@@ -520,7 +659,9 @@
     "chunks": [
      "You are randomly teleported to a random persons house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and",
      "yourself for 20 seconds for 5 points of damage per second."
-    ]
+    ],
+    "label": "Sheogorath ",
+    "group_label": "A pact with a Daedric Prince "
    },
    {
     "id": "daedric_vaermina",
@@ -530,7 +671,9 @@
     "effects": [],
     "chunks": [
      "Killing a sleeping enemy causes them to spawn a friendly ghost that will attack other enemies until it is dead."
-    ]
+    ],
+    "label": "Vaermina ",
+    "group_label": "A pact with a Daedric Prince "
    }
   ],
   "races": [
@@ -546,7 +689,8 @@
     ],
     "chunks": [
      "+3% frost resist."
-    ]
+    ],
+    "label": "Nord "
    },
    {
     "id": "race_imperial",
@@ -555,7 +699,8 @@
     "effects": [],
     "chunks": [
      "+3% gold finding."
-    ]
+    ],
+    "label": "Imperial "
    },
    {
     "id": "race_breton",
@@ -564,7 +709,8 @@
     "effects": [],
     "chunks": [
      "+3% magic resist."
-    ]
+    ],
+    "label": "Breton "
    },
    {
     "id": "race_redguard",
@@ -573,7 +719,8 @@
     "effects": [],
     "chunks": [
      "+3% poison resistance."
-    ]
+    ],
+    "label": "Redguard "
    },
    {
     "id": "race_orsimer",
@@ -582,7 +729,8 @@
     "effects": [],
     "chunks": [
      "3% better at heavy armor and smithing."
-    ]
+    ],
+    "label": "Orsimer "
    },
    {
     "id": "race_dunmer",
@@ -591,7 +739,8 @@
     "effects": [],
     "chunks": [
      "+3% fire resist."
-    ]
+    ],
+    "label": "Dunmer "
    },
    {
     "id": "race_bosmer",
@@ -600,7 +749,8 @@
     "effects": [],
     "chunks": [
      "+3% poison and plague resistance."
-    ]
+    ],
+    "label": "Bosmer "
    },
    {
     "id": "race_altmer",
@@ -609,7 +759,8 @@
     "effects": [],
     "chunks": [
      "+3 starting magic."
-    ]
+    ],
+    "label": "Altmer "
    },
    {
     "id": "race_khajiit",
@@ -618,7 +769,8 @@
     "effects": [],
     "chunks": [
      "3% increase to unarmed damage."
-    ]
+    ],
+    "label": "Khajiit "
    },
    {
     "id": "race_argonian",
@@ -627,7 +779,8 @@
     "effects": [],
     "chunks": [
      "3% plague resistance (if a parent: gain water breathing)"
-    ]
+    ],
+    "label": "Argonian "
    }
   ],
   "birth": [
@@ -638,7 +791,8 @@
     "effects": [],
     "chunks": [
      "In a loving and healthy home. Gain +5 to stamina, magic, and health."
-    ]
+    ],
+    "label": "A loving home "
    },
    {
     "id": "birth_a_bad_home",
@@ -647,7 +801,8 @@
     "effects": [],
     "chunks": [
      "In a bad home. Gain +2% to sneak, light armor, and blocking."
-    ]
+    ],
+    "label": "A bad home "
    },
    {
     "id": "birth_born_mid_battle",
@@ -656,7 +811,8 @@
     "effects": [],
     "chunks": [
      "When your parents were fighting something: Gain +2 to health, heavy armor, and melee weapon damage."
-    ]
+    ],
+    "label": "Born mid-battle "
    },
    {
     "id": "birth_you_fell_right_out",
@@ -665,7 +821,8 @@
     "effects": [],
     "chunks": [
      "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Gain +2% movement speed and stamina."
-    ]
+    ],
+    "label": "You fell right out "
    },
    {
     "id": "birth_born_in_a_library",
@@ -674,7 +831,8 @@
     "effects": [],
     "chunks": [
      "In a library: Gain +2 to magic, magic regen, and speech."
-    ]
+    ],
+    "label": "Born in a library "
    }
   ],
   "homeland": [
@@ -685,7 +843,8 @@
     "effects": [],
     "chunks": [
      "3% more resistant to the cold."
-    ]
+    ],
+    "label": "Skyrim "
    },
    {
     "id": "home_cyrodiil",
@@ -694,7 +853,8 @@
     "effects": [],
     "chunks": [
      "Buy for 2% less and sell for 2% more."
-    ]
+    ],
+    "label": "Cyrodiil "
    },
    {
     "id": "home_high_rock",
@@ -703,7 +863,8 @@
     "effects": [],
     "chunks": [
      "+3% better at light armor."
-    ]
+    ],
+    "label": "High Rock "
    },
    {
     "id": "home_hammerfell",
@@ -712,7 +873,8 @@
     "effects": [],
     "chunks": [
      "Deal 3% more damage with two handed weapons."
-    ]
+    ],
+    "label": "Hammerfell "
    },
    {
     "id": "home_morrowind",
@@ -721,7 +883,8 @@
     "effects": [],
     "chunks": [
      "3% more resistant to fire."
-    ]
+    ],
+    "label": "Morrowind "
    },
    {
     "id": "home_summerset_isle",
@@ -730,7 +893,8 @@
     "effects": [],
     "chunks": [
      "Recover magic 3% faster."
-    ]
+    ],
+    "label": "Summerset Isle "
    },
    {
     "id": "home_valenwood",
@@ -739,7 +903,8 @@
     "effects": [],
     "chunks": [
      "Deal 3% more damage to animals."
-    ]
+    ],
+    "label": "Valenwood "
    },
    {
     "id": "home_elsweyr",
@@ -748,7 +913,8 @@
     "effects": [],
     "chunks": [
      "Sneak 3% faster."
-    ]
+    ],
+    "label": "Elsweyr "
    },
    {
     "id": "home_black_marsh",
@@ -757,7 +923,8 @@
     "effects": [],
     "chunks": [
      "+3% more resistant to plagues and poisons."
-    ]
+    ],
+    "label": "Black Marsh "
    }
   ],
   "youth": [
@@ -768,7 +935,8 @@
     "effects": [],
     "chunks": [
      "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +5% movement speed, armor slows you down 8% less."
-    ]
+    ],
+    "label": "Market guard in training "
    },
    {
     "id": "youth_minor_clerk",
@@ -777,7 +945,8 @@
     "effects": [],
     "chunks": [
      "As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests."
-    ]
+    ],
+    "label": "Minor clerk "
    },
    {
     "id": "youth_street_thief",
@@ -786,7 +955,8 @@
     "effects": [],
     "chunks": [
      "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you Find slightly more gold in all containers."
-    ]
+    ],
+    "label": "Street thief "
    },
    {
     "id": "youth_budding_alchemist",
@@ -795,7 +965,8 @@
     "effects": [],
     "chunks": [
      "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers."
-    ]
+    ],
+    "label": "Budding alchemist "
    },
    {
     "id": "youth_inspired_by_a_wizard",
@@ -804,7 +975,8 @@
     "effects": [],
     "chunks": [
      "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster."
-    ]
+    ],
+    "label": "Inspired by a wizard "
    },
    {
     "id": "youth_a_lord_s_helper",
@@ -813,7 +985,8 @@
     "effects": [],
     "chunks": [
      "You were a minor helper to a un-noteworthy lord. However you picked up a few things when they would talk with the other nobles. 5% easier to persuade and intimidate someone."
-    ]
+    ],
+    "label": "A lord's helper "
    },
    {
     "id": "youth_saved_by_a_healer",
@@ -823,7 +996,8 @@
     "chunks": [
      "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12%",
      "more and cost 6% less to cast."
-    ]
+    ],
+    "label": "Saved by a healer "
    },
    {
     "id": "youth_student_of_the_dwemer",
@@ -833,7 +1007,8 @@
     "chunks": [
      "The dwemer were always so fascinating to you and you learned a lot by studying their most basic books and automatons. You can improve weapons and armor 7% more and your soul gems",
      "charge 3% more of all enchanted weapons."
-    ]
+    ],
+    "label": "Student of the Dwemer "
    }
   ],
   "good": [
@@ -845,7 +1020,8 @@
     "chunks": [
      "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against",
      "their attacks. You deal 20% more damage to dragons and receive 15% Less damage in return."
-    ]
+    ],
+    "label": "The dragon dreams "
    },
    {
     "id": "good_foxy",
@@ -855,7 +1031,8 @@
     "chunks": [
      "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got",
      "a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% to aid you in combat."
-    ]
+    ],
+    "label": "Foxy "
    },
    {
     "id": "good_the_runaway_atronach",
@@ -864,7 +1041,8 @@
     "effects": [],
     "chunks": [
      "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist."
-    ]
+    ],
+    "label": "The runaway atronach "
    },
    {
     "id": "good_a_werewolf_best_friend",
@@ -875,7 +1053,8 @@
      "Your best friend became a werewolf after they got bit, yet they have found out that they are rather good at controlling their new powers. With this information in mind you decided",
      "to take them for a \"ride\". Although you yourself may not have become a werewolf from this encounter you learned a lot from it. Melee attacks swing 10% faster and your stamina",
      "increases by 20 points."
-    ]
+    ],
+    "label": "A werewolf best friend "
    },
    {
     "id": "good_heart_and_soul_healing",
@@ -885,7 +1064,8 @@
     "chunks": [
      "You helped save a man's life with restoration magic, putting your heart and soul into it. Something else beyond you noticed. Healing spells cost 5% less to cast and whenever you",
      "use one you send out a blast of healing every 5 seconds in a 15m radius that heals all allies for 5 hit points."
-    ]
+    ],
+    "label": "Heart and soul healing "
    },
    {
     "id": "good_lost_in_a_dwemer_factory",
@@ -895,7 +1075,8 @@
     "chunks": [
      "You got lost in a dwemer factory when you but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer",
      "constructs are friendly towards you and will aid you in combat."
-    ]
+    ],
+    "label": "Lost in a Dwemer factory "
    },
    {
     "id": "good_kinship_with_the_dead",
@@ -905,7 +1086,8 @@
     "chunks": [
      "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have",
      "an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell."
-    ]
+    ],
+    "label": "Kinship with the dead "
    },
    {
     "id": "good_the_lonely_khajiit_ghost",
@@ -916,7 +1098,8 @@
      "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night sleep. They would wail about never having children or getting married,",
      "how they was always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal",
      "10% less damage to you."
-    ]
+    ],
+    "label": "The lonely Khajiit ghost "
    },
    {
     "id": "good_joining_the_vigilants",
@@ -926,17 +1109,19 @@
     "chunks": [
      "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do",
      "something about it. You joined up with the Vigilant of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain \"Banish daedra spell\""
-    ]
+    ],
+    "label": "Joining the Vigilants "
    },
    {
-    "id": "good_sailing_with_the_east_empire_company",
-    "name": "Sailing with the East Empire Company",
+    "id": "good_east_empire_sailor",
+    "name": "East Empire sailor",
     "desc": "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath for 5% more.",
     "effects": [],
     "chunks": [
      "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath",
      "for 5% more."
-    ]
+    ],
+    "label": "East Empire sailor "
    },
    {
     "id": "good_arrow_through_the_window",
@@ -946,7 +1131,8 @@
     "chunks": [
      "You saw a thief trying to rob a family friends house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage",
      "and your arrows have a 8% chance to ragdoll any enemy for 4 seconds."
-    ]
+    ],
+    "label": "Arrow through the window "
    },
    {
     "id": "good_the_freezing_argonian",
@@ -956,7 +1142,8 @@
     "chunks": [
      "When traveling in the snow, you came across a freezing Argonian, you helped them get somewhere warm and they taught you many things about potions to reward you. Poisons and potions",
      "are 15% stronger and last for 10% longer."
-    ]
+    ],
+    "label": "The freezing Argonian "
    },
    {
     "id": "good_watching_the_fighters",
@@ -966,7 +1153,8 @@
     "chunks": [
      "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. weapons are drawn 15% faster and melee weapons swing 10% faster. You",
      "also move 5% faster in combat."
-    ]
+    ],
+    "label": "Watching the fighters "
    },
    {
     "id": "good_struck_by_lightning",
@@ -978,7 +1166,8 @@
      "experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also",
      "drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called. \"Shocking",
      "Comeback\""
-    ]
+    ],
+    "label": "Struck by lightning "
    },
    {
     "id": "good_the_ingredient_hunter",
@@ -988,7 +1177,8 @@
     "chunks": [
      "Potions, they always need ingredients, and they can be oh so annoying to find, you however managed to master finding them. Whenever you harvest or collect ingredients for potions",
      "there is a 50% chance to collect double, and there is a 50% chance to not use an ingredient when making potions, potions are 25% stronger."
-    ]
+    ],
+    "label": "The ingredient hunter "
    },
    {
     "id": "good_the_shooting_star",
@@ -999,7 +1189,8 @@
      "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror",
      "the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round",
      "hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15 % less magic."
-    ]
+    ],
+    "label": "The shooting star "
    },
    {
     "id": "good_throwing_hands",
@@ -1009,7 +1200,8 @@
     "chunks": [
      "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for",
      "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive. \"Down you go.\""
-    ]
+    ],
+    "label": "Throwing hands "
    },
    {
     "id": "good_rage_against_the_dead",
@@ -1020,7 +1212,8 @@
      "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead",
      "dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5",
      "fire damage per second for 10 seconds."
-    ]
+    ],
+    "label": "Rage against the dead "
    },
    {
     "id": "good_one_with_the_snow",
@@ -1030,7 +1223,8 @@
     "chunks": [
      "You have always been one with the snow and Ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also",
      "15% more powerful and take 10% less damage."
-    ]
+    ],
+    "label": "One with the snow "
    },
    {
     "id": "good_born_to_smith",
@@ -1040,7 +1234,8 @@
     "chunks": [
      "When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the",
      "material. Smith items and improving them only costs half the normal amount, 25% chance to refund the item when improving gear."
-    ]
+    ],
+    "label": "Born to smith "
    },
    {
     "id": "good_reading_the_dragon_tongue",
@@ -1050,7 +1245,8 @@
     "chunks": [
      "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more",
      "damage. You also gain speech exp from absorbing word walls."
-    ]
+    ],
+    "label": "Reading the dragon tongue "
    },
    {
     "id": "good_a_vampire_friend",
@@ -1061,7 +1257,8 @@
      "On a dark and stormy night, you wandered into a old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first",
      "encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire",
      "dust when slain by your hand."
-    ]
+    ],
+    "label": "A vampire friend "
    },
    {
     "id": "good_pockets_and_pouches",
@@ -1072,7 +1269,8 @@
      "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as",
      "light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still",
      "cannot run or use fast travel."
-    ]
+    ],
+    "label": "Pockets and pouches "
    },
    {
     "id": "good_fire_and_flame",
@@ -1082,7 +1280,8 @@
     "chunks": [
      "Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire",
      "heal you for 1 hit point per second."
-    ]
+    ],
+    "label": "Fire and flame "
    },
    {
     "id": "good_born_to_sneak",
@@ -1091,7 +1290,8 @@
     "effects": [],
     "chunks": [
      "Sneaking has always been easy and natural to you. You are 15% harder to detect and move 10% faster when sneaking."
-    ]
+    ],
+    "label": "Born to sneak "
    },
    {
     "id": "good_the_useful_lockpick",
@@ -1100,7 +1300,8 @@
     "effects": [],
     "chunks": [
      "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks."
-    ]
+    ],
+    "label": "The useful lockpick "
    },
    {
     "id": "good_the_ice_cream_prank",
@@ -1110,7 +1311,8 @@
     "chunks": [
      "The second you found out you could make fake ice cream to prank your younger sister you learned everything you could about Illusion magic as a kid. Your Illusion spells cost 10%",
      "less and cast 5% faster."
-    ]
+    ],
+    "label": "The ice cream prank "
    },
    {
     "id": "good_bending_the_world",
@@ -1120,7 +1322,8 @@
     "chunks": [
      "Changing the world around you to benefit yourself has always come very natural to you. Alteration spells are 15% more powerful and cost 5% less. You also start with the spell mage",
      "light."
-    ]
+    ],
+    "label": "Bending the world "
    },
    {
     "id": "good_scamps_for_chores",
@@ -1131,7 +1334,8 @@
      "The daedra have always interested you. When you were younger, you dabbled in conjuration magic and were able to summon and control the lesser daedra. Much to the terror of your",
      "parents when they came home to see you having a bunch of scamps help you clean and fix the house. Summoning daedra costs 15% less, you also summon one extra daedra onto the field",
      "that is Apprentice level or lower. They also last for 5% longer."
-    ]
+    ],
+    "label": "Scamps for chores "
    },
    {
     "id": "good_the_atronach_returns",
@@ -1141,7 +1345,8 @@
     "effects": [],
     "chunks": [
      "The atronach came back willingly. You gain an additional 5% fire resist and unlock the Friend-onach spell."
-    ]
+    ],
+    "label": "The atronach returns "
    },
    {
     "id": "good_foxy_s_spirit",
@@ -1151,7 +1356,8 @@
     "effects": [],
     "chunks": [
      "By some divine intervention foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon."
-    ]
+    ],
+    "label": "Foxy's spirit "
    },
    {
     "id": "good_mechanical_defenders",
@@ -1162,7 +1368,8 @@
     "chunks": [
      "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of",
      "what makes them work. You gain the power. \"Mechanical defenders\", a 5% bonus to smithing , heavy armor, and when wearing full dwemer armor gain +15 armor."
-    ]
+    ],
+    "label": "Mechanical defenders "
    },
    {
     "id": "good_banisher_of_daedra",
@@ -1174,7 +1381,8 @@
      "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage",
      "to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all effected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or",
      "less health. This fireball can happen every 60 seconds."
-    ]
+    ],
+    "label": "Banisher of daedra "
    },
    {
     "id": "good_feared_by_the_daedra",
@@ -1185,17 +1393,19 @@
     "chunks": [
      "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two",
      "vigilant of Stendarr to help you that are at your level. This is a power that can be used once a day."
-    ]
+    ],
+    "label": "Feared by the daedra "
    },
    {
     "id": "good_around_the_world",
     "name": "Around the world",
     "desc": "You have sailed all around the world and have learned all about the cultures of the world. Persuasion is 8% easier and intimidation is 5% easier.",
-    "requires": "good_sailing_with_the_east_empire_company",
+    "requires": "good_east_empire_sailor",
     "effects": [],
     "chunks": [
      "You have sailed all around the world and have learned all about the cultures of the world. Persuasion is 8% easier and intimidation is 5% easier."
-    ]
+    ],
+    "label": "Around the world "
    }
   ],
   "bad": [
@@ -1209,7 +1419,9 @@
     "chunks": [
      "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your",
      "head. You take 10% more damage from bandits and find 50% less loot in their chests and dungeons."
-    ]
+    ],
+    "label": "The bandit raid ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_captured_by_the_falmer",
@@ -1221,7 +1433,9 @@
     "chunks": [
      "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more",
      "damage from their poisons and have -20 stamina and magic when fighting them."
-    ]
+    ],
+    "label": "Captured by the Falmer ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_trapped_in_a_cave",
@@ -1233,7 +1447,9 @@
     "chunks": [
      "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or",
      "underground, you move 5% slower and have -20 stamina, and -10 magic."
-    ]
+    ],
+    "label": "Trapped in a cave ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_the_spider_in_your_stomach",
@@ -1245,7 +1461,9 @@
     "chunks": [
      "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10%",
      "more damage from them and their venom deals 15% more damage to you."
-    ]
+    ],
+    "label": "The spider in your stomach ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_wolves_took_your_sister",
@@ -1256,7 +1474,9 @@
     "effects": [],
     "chunks": [
      "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina."
-    ]
+    ],
+    "label": "Wolves took your sister ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_the_bear_attack",
@@ -1268,7 +1488,9 @@
     "chunks": [
      "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard",
      "enough. You take 15% more damage from them and are unable to harvest their furs or claws."
-    ]
+    ],
+    "label": "The bear attack ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_the_haunted_house",
@@ -1280,7 +1502,9 @@
     "chunks": [
      "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric",
      "blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra."
-    ]
+    ],
+    "label": "The haunted house ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_the_vampire_in_the_nursery",
@@ -1292,7 +1516,9 @@
     "chunks": [
      "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting",
      "vampires deal 10% less damage to them and take 5% more damage as well."
-    ]
+    ],
+    "label": "The vampire in the nursery ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_the_werewolf_rampage",
@@ -1304,7 +1530,9 @@
     "chunks": [
      "You were in the market one day when a werewolf broke out of the prison and went the a rampage in the city. It took the guards hours to Finally kill it. Leaving you terrified of",
      "them. When fighting a werewolf you deal 10% less damage and take 15% more."
-    ]
+    ],
+    "label": "The werewolf rampage ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_the_melted_magician",
@@ -1316,7 +1544,9 @@
     "chunks": [
      "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said thats not real magic. Then",
      "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast."
-    ]
+    ],
+    "label": "The melted magician ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_kidnapped_by_necromancers",
@@ -1328,7 +1558,9 @@
     "chunks": [
      "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You",
      "survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems."
-    ]
+    ],
+    "label": "Kidnapped by necromancers ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_the_forsworn_ambush",
@@ -1340,7 +1572,9 @@
     "chunks": [
      "Your caravan was attacked by the forsworn, they took great pleasure in killing the young Nord young ones, many of whom were your friends. You now fear them. Take 15% more damage",
      "from the forsworn and deal 5% less."
-    ]
+    ],
+    "label": "The Forsworn ambush ",
+    "group_label": "Fears "
    },
    {
     "id": "bad_trying_to_breathe_water",
@@ -1352,7 +1586,9 @@
     "chunks": [
      "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged",
      "your lungs. Start with -25 stamina, regain stamina 20% slower, run 10% slower."
-    ]
+    ],
+    "label": "Trying to breathe water ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_ate_the_alchemist_s_shop",
@@ -1364,7 +1600,9 @@
     "chunks": [
      "You thought it would be a fun idea to eat all the ingredients in the alchemists shop. All. Of. Them. You were deemed a case study after that. Randomly gain any effect that is",
      "normally granted by any ingredient every 1 minute for 5 seconds."
-    ]
+    ],
+    "label": "Ate the alchemist's shop ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_the_belly_flop",
@@ -1375,7 +1613,9 @@
     "effects": [],
     "chunks": [
      "You wanted to see how high it would be to do a belly-flop. You don't remember as you broke all of your ribs. You lose 20 carry weight and stamina regenerates 15% slower."
-    ]
+    ],
+    "label": "The belly-flop ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_melted_the_forge",
@@ -1387,7 +1627,9 @@
     "chunks": [
      "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become a iron dagger.",
      "10% when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds."
-    ]
+    ],
+    "label": "Melted the forge ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_allergic_to_the_sun",
@@ -1399,7 +1641,9 @@
     "chunks": [
      "When traveling in the sun you found out that one day you had become allergic to it. Even though you are not a vampire. When in direct sunlight take 1 fire damage every second, move",
      "15% slower, and you regenerate stamina 20% slower."
-    ]
+    ],
+    "label": "Allergic to the sun ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_can_t_swim",
@@ -1410,7 +1654,9 @@
     "effects": [],
     "chunks": [
      "Water, you hate water. You don't know why but you simply cannot swim. When in water or raining, move 15% slower, sink if you are not actively moving around in water."
-    ]
+    ],
+    "label": "Can't swim ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_a_weak_stomach",
@@ -1422,7 +1668,9 @@
     "chunks": [
      "When you were younger you tried to eat raw food like the Argonian kids. You all found out that you had a rather weak stomach. When you eat raw meat, you take 3 poison damage per",
      "second for 8 seconds, move 5% slower, and are unable to regenerate stamina in that time."
-    ]
+    ],
+    "label": "A weak stomach ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_the_fus_mishap",
@@ -1434,7 +1682,9 @@
     "chunks": [
      "When at a young age you randomly said the word Fus, instead of something good happening. Mudcrabs and spiders came out of your mouth. When using Thu'ums, random chance to spawn 5",
      "mudcrabs and/or spiders that will be hostile to you."
-    ]
+    ],
+    "label": "The Fus mishap ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_down_the_stairs",
@@ -1445,7 +1695,9 @@
     "effects": [],
     "chunks": [
      "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 more stamina."
-    ]
+    ],
+    "label": "Down the stairs ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_the_snapped_bowstring",
@@ -1457,7 +1709,9 @@
     "chunks": [
      "When your mother was showing you how to make a bow the string snapped and sliced your hand and fingers. They never worked quite as well after that. Bows and melee weapons",
      "swing/draw 15% slower and deal 5% less damage."
-    ]
+    ],
+    "label": "The snapped bowstring ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_magic_makes_you_sick",
@@ -1470,7 +1724,9 @@
      "The school you were sent to had a week where you learned how to practice magic, it turns out you can't use magic, really at all. You nearly vomit whenever you try. You start with",
      "-50 magic, spells cost 50% more to use, and take twice as long to charge up/fire. You also have a 10% chance to burst into flames when using magic that deals 3 damage per second",
      "for 5 seconds."
-    ]
+    ],
+    "label": "Magic makes you sick ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_alchemy_disaster",
@@ -1482,7 +1738,9 @@
     "chunks": [
      "A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions",
      "are 25% weaker, you may not get any ingredients when harvesting, and may randomly be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds."
-    ]
+    ],
+    "label": "Alchemy disaster ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_headbutting_rocks",
@@ -1494,7 +1752,9 @@
     "chunks": [
      "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slow and your speech is always reduced by",
      "25%. Take 5% more damage to the head."
-    ]
+    ],
+    "label": "Headbutting rocks ",
+    "group_label": "Injuries "
    },
    {
     "id": "bad_foxy_passes_away",
@@ -1506,7 +1766,9 @@
     "effects": [],
     "chunks": [
      "The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals."
-    ]
+    ],
+    "label": "Foxy passes away ",
+    "group_label": "Losses "
    },
    {
     "id": "bad_the_dwemer_trap",
@@ -1519,7 +1781,9 @@
     "chunks": [
      "Finding such a cool dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This",
      "event traumatized you greatly. When traveling with a companion in a dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12%."
-    ]
+    ],
+    "label": "The Dwemer trap ",
+    "group_label": "Losses "
    }
   ],
   "attraction": [
@@ -1531,7 +1795,9 @@
     "effects": [],
     "chunks": [
      "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 10% easier, and you get 5% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Humans ",
+    "group_label": "A people "
    },
    {
     "id": "attr_elves",
@@ -1541,7 +1807,9 @@
     "effects": [],
     "chunks": [
      "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 10% easier, and you get 5% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Elves ",
+    "group_label": "A people "
    },
    {
     "id": "attr_beasts",
@@ -1551,7 +1819,9 @@
     "effects": [],
     "chunks": [
      "Persuading Beasts (Khajiit and Argonians) is 10% easier, and you get 5% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Beasts ",
+    "group_label": "A people "
    },
    {
     "id": "attr_nord",
@@ -1561,7 +1831,9 @@
     "effects": [],
     "chunks": [
      "Persuading Nords is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Nord ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_imperial",
@@ -1571,7 +1843,9 @@
     "effects": [],
     "chunks": [
      "Persuading Imperials is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Imperial ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_breton",
@@ -1581,7 +1855,9 @@
     "effects": [],
     "chunks": [
      "Persuading Bretons is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Breton ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_redguard",
@@ -1591,7 +1867,9 @@
     "effects": [],
     "chunks": [
      "Persuading Redguards is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Redguard ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_orsimer",
@@ -1601,7 +1879,9 @@
     "effects": [],
     "chunks": [
      "Persuading Orsimer is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Orsimer ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_dunmer",
@@ -1611,7 +1891,9 @@
     "effects": [],
     "chunks": [
      "Persuading Dunmer is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Dunmer ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_bosmer",
@@ -1621,7 +1903,9 @@
     "effects": [],
     "chunks": [
      "Persuading Bosmer is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Bosmer ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_altmer",
@@ -1631,7 +1915,9 @@
     "effects": [],
     "chunks": [
      "Persuading Altmer is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Altmer ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_khajiit",
@@ -1641,7 +1927,9 @@
     "effects": [],
     "chunks": [
      "Persuading Khajiit is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Khajiit ",
+    "group_label": "A single race "
    },
    {
     "id": "attr_argonian",
@@ -1651,7 +1939,9 @@
     "effects": [],
     "chunks": [
      "Persuading Argonians is 20% easier, and you get 10% better prices when buying and selling with them."
-    ]
+    ],
+    "label": "Argonian ",
+    "group_label": "A single race "
    }
   ],
   "prejudice": [
@@ -1662,7 +1952,8 @@
     "effects": [],
     "chunks": [
      "Gain 5% persuasion, shields block 5% more, 5% more armor rating, and healing spells cost 5% less for being a good person."
-    ]
+    ],
+    "label": "No one "
    },
    {
     "id": "prej_humans",
@@ -1673,7 +1964,9 @@
     "chunks": [
      "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and",
      "persuasion with them are 5% harder."
-    ]
+    ],
+    "label": "Humans ",
+    "group_label": "A people "
    },
    {
     "id": "prej_elves",
@@ -1684,7 +1977,9 @@
     "chunks": [
      "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion",
      "with them are 5% harder."
-    ]
+    ],
+    "label": "Elves ",
+    "group_label": "A people "
    },
    {
     "id": "prej_beasts",
@@ -1695,7 +1990,9 @@
     "chunks": [
      "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them",
      "are 5% harder."
-    ]
+    ],
+    "label": "Beasts ",
+    "group_label": "A people "
    },
    {
     "id": "prej_nord",
@@ -1705,7 +2002,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Nords and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Nord ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_imperial",
@@ -1715,7 +2014,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Imperials and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Imperial ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_breton",
@@ -1725,7 +2026,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Bretons and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Breton ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_redguard",
@@ -1735,7 +2038,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Redguards and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Redguard ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_orsimer",
@@ -1745,7 +2050,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Orsimer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Orsimer ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_dunmer",
@@ -1755,7 +2062,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Dunmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Dunmer ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_bosmer",
@@ -1765,7 +2074,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Bosmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Bosmer ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_altmer",
@@ -1775,7 +2086,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Altmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Altmer ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_khajiit",
@@ -1785,7 +2098,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Khajiit and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Khajiit ",
+    "group_label": "A single race "
    },
    {
     "id": "prej_argonian",
@@ -1795,7 +2110,9 @@
     "effects": [],
     "chunks": [
      "You deal 10% more damage to Argonians and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
-    ]
+    ],
+    "label": "Argonian ",
+    "group_label": "A single race "
    }
   ]
  }

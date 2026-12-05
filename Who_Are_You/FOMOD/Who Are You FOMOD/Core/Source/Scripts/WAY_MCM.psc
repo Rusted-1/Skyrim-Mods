@@ -18,6 +18,8 @@ Event OnConfigInit()
 	Pages[0] = "Your Story"
 EndEvent
 
+; Displayed literals end in a space so they never pick up another mod's capitals (Papyrus keeps
+; one case-insensitive copy of each string). Step titles and answers come from WAY_Creator labels.
 ; Two-column layout: question in the left column, answer in the right column of the same row.
 ; (One option per row with the answer as its value made long questions and answers overlap.)
 Event OnPageReset(string a_page)
@@ -35,9 +37,9 @@ Event OnPageReset(string a_page)
 		return
 	EndIf
 	If Creator.Confirmed
-		AddHeaderOption("Your story", 0)
+		AddHeaderOption("Your story ", 0)
 	Else
-		AddHeaderOption("Your story (not written yet)", 0)
+		AddHeaderOption("Your story (not written yet) ", 0)
 	EndIf
 	AddEmptyOption()
 	int n = Creator.StepCount()
@@ -45,7 +47,7 @@ Event OnPageReset(string a_page)
 	While i < n && i < 32
 		string choice = Creator.ChoiceName(i)
 		If choice == ""
-			choice = "-"
+			choice = "- "
 		EndIf
 		questionIds[i] = AddTextOption(Creator.StepTitle(i), "", 0)
 		answerIds[i] = AddTextOption(choice, "", 0)
@@ -55,11 +57,11 @@ Event OnPageReset(string a_page)
 	; What the mod has actually given the character.
 	AddEmptyOption()
 	AddEmptyOption()
-	AddHeaderOption("Active bonuses", 0)
+	AddHeaderOption("Active bonuses ", 0)
 	AddEmptyOption()
 	int applied = Creator.AppliedCount()
 	If applied == 0
-		AddTextOption("None yet", "", 0)
+		AddTextOption("None yet ", "", 0)
 		AddEmptyOption()
 	Else
 		int a = 0
@@ -74,12 +76,12 @@ Event OnPageReset(string a_page)
 
 	AddEmptyOption()
 	AddEmptyOption()
-	AddHeaderOption("Testing", 0)
+	AddHeaderOption("Testing ", 0)
 	AddEmptyOption()
 	If Creator.Confirmed
-		AddTextOptionST("ResetStory", "Reset my story", "", 0)
+		AddTextOptionST("ResetStory", "Reset my story ", "", 0)
 	Else
-		AddTextOptionST("OpenCreator", "Open the creator", "", 0)
+		AddTextOptionST("OpenCreator", "Open the creator ", "", 0)
 	EndIf
 EndEvent
 
