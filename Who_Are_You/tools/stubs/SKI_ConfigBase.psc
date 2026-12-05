@@ -28,6 +28,10 @@ Event OnConfigClose()
 EndEvent
 Event OnSelectST()
 EndEvent
+Event OnOptionSelect(int a_option)
+EndEvent
+Event OnOptionHighlight(int a_option)
+EndEvent
 Event OnHighlightST()
 EndEvent
 

@@ -1,10 +1,16 @@
 Scriptname WAY_MCM extends SKI_ConfigBase
-{Who Are You? - Mod Configuration Menu: shows the player's story, plus testing tools.
+{Who Are You? - Mod Configuration Menu: shows the player's story, what each part gives, the
+bonuses actually applied, plus testing tools.
 Attach to quest WAY_MCMQuest.}
 
 WAY_Creator Property Creator Auto
 
 bool openCreatorOnClose = false
+
+; Option ids of each step's question / answer cell on the page, so highlight and select can tell
+; which step was touched.
+int[] questionIds
+int[] answerIds
 
 Event OnConfigInit()
 	ModName = "Who Are You?"
@@ -16,6 +22,14 @@ EndEvent
 ; (One option per row with the answer as its value made long questions and answers overlap.)
 Event OnPageReset(string a_page)
 	SetCursorFillMode(LEFT_TO_RIGHT)
+	questionIds = new int[32]
+	answerIds = new int[32]
+	int k = 0
+	While k < 32
+		questionIds[k] = -1
+		answerIds[k] = -1
+		k += 1
+	EndWhile
 	If !Creator.LoadData()
 		AddHeaderOption("options.json could not be read", 0)
 		return
@@ -28,15 +42,36 @@ Event OnPageReset(string a_page)
 	AddEmptyOption()
 	int n = Creator.StepCount()
 	int i = 0
-	While i < n
+	While i < n && i < 32
 		string choice = Creator.ChoiceName(i)
 		If choice == ""
 			choice = "-"
 		EndIf
-		AddTextOption(Creator.StepTitle(i), "", 0)
-		AddTextOption(choice, "", 0)
+		questionIds[i] = AddTextOption(Creator.StepTitle(i), "", 0)
+		answerIds[i] = AddTextOption(choice, "", 0)
 		i += 1
 	EndWhile
+
+	; What the mod has actually given the character.
+	AddEmptyOption()
+	AddEmptyOption()
+	AddHeaderOption("Active bonuses", 0)
+	AddEmptyOption()
+	int applied = Creator.AppliedCount()
+	If applied == 0
+		AddTextOption("None yet", "", 0)
+		AddEmptyOption()
+	Else
+		int a = 0
+		While a < applied
+			AddTextOption(Creator.AppliedLabel(a), "", 0)
+			a += 1
+		EndWhile
+		If applied % 2 == 1
+			AddEmptyOption()
+		EndIf
+	EndIf
+
 	AddEmptyOption()
 	AddEmptyOption()
 	AddHeaderOption("Testing", 0)
@@ -46,6 +81,38 @@ Event OnPageReset(string a_page)
 	Else
 		AddTextOptionST("OpenCreator", "Open the creator", "", 0)
 	EndIf
+EndEvent
+
+int Function StepOfOption(int a_option)
+	int i = answerIds.Find(a_option)
+	If i < 0
+		i = questionIds.Find(a_option)
+	EndIf
+	return i
+EndFunction
+
+Event OnOptionHighlight(int a_option)
+	int i = StepOfOption(a_option)
+	If i < 0
+		return
+	EndIf
+	If Creator.ChoiceName(i) == ""
+		SetInfoText("Not chosen yet.")
+	ElseIf !Creator.Confirmed
+		SetInfoText("Select to read what this choice gives. Bonuses apply once you confirm your story.")
+	ElseIf Creator.ChoiceEffectCount(i) > 0
+		SetInfoText("Active: this choice's bonuses are applied. Select to read what it gives.")
+	Else
+		SetInfoText("Not active yet: this choice's bonuses arrive in a later version. Select to read what it will give.")
+	EndIf
+EndEvent
+
+Event OnOptionSelect(int a_option)
+	int i = StepOfOption(a_option)
+	If i < 0 || Creator.ChoiceName(i) == ""
+		return
+	EndIf
+	ShowMessage(Creator.ChoiceName(i) + "\n\n" + Creator.ChoiceDesc(i), false, "OK", "")
 EndEvent
 
 State ResetStory
