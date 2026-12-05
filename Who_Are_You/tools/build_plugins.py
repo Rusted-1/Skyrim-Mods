@@ -23,6 +23,7 @@ DATA = r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data'
 MAIN = 'WhoAreYou.esp'
 AP_PATCH = 'WhoAreYou - Alternate Perspective.esp'
 REBORN_PATCH = 'WhoAreYou - Alternate Perspective Reborn.esp'
+HIDDEN_PATCH = 'WhoAreYou - Hidden Bonuses.esp'
 AP = 'AlternatePerspective.esp'
 REBORN = 'Alternate Perspective Reborn.esp'
 VANILLA = ['Skyrim.esm', 'Update.esm', 'Dawnguard.esm', 'HearthFires.esm', 'Dragonborn.esm']
@@ -48,6 +49,7 @@ ID_TEST_ARKAY = 0x80A     # WAY_TestArkay: "Arkay's Gift (test)" +5 health abili
 ID_START_OVER_MSG = 0x80B # WAY_StartOverMsg: "Clear every choice and start over?"  Yes (0) / No (1)
 ID_FX_FORTIFY_STAMINA = 0x80C  # WAY_FxFortifyStamina: our own visible Fortify Stamina effect
 ID_FX_FORTIFY_HEALTH = 0x80D   # WAY_FxFortifyHealth: our own visible Fortify Health effect
+ID_FX_RESIST_FROST = 0x80E     # WAY_FxResistFrost: our own visible Resist Frost effect
 ID_PEDESTAL_REF = 0x800  # the placed pedestal inside the AP patch
 
 # Our own magic effects are copies of vanilla's VISIBLE enchantment effects. Vanilla's
@@ -59,11 +61,12 @@ OWN_EFFECTS = [  # (our id, editor id, vanilla template, name, description)
      'Your stamina is increased by <mag> points.'),
     (ID_FX_FORTIFY_HEALTH, 'WAY_FxFortifyHealth', 'EnchFortifyHealthConstantSelf', 'Fortify Health',
      'Your health is increased by <mag> points.'),
+    (ID_FX_RESIST_FROST, 'WAY_FxResistFrost', 'EnchResistFrostConstantSelf', 'Resist Frost',
+     'You take <mag>% less frost damage.'),
 ]
 
 # ---- vanilla forms (Skyrim.esm, index 0)
 PLAYER_REF = 0x00000014
-AB_RESIST_FROST = 0x00024315
 VENDOR_ITEM_BOOK = 0x000937A2
 BOOK_INV_ART = 0x000B7E3D       # journal inventory art used by vanilla journals
 SPELL_MENU_OBJ = 0x000435A5     # MDOB used by vanilla abilities
@@ -71,6 +74,45 @@ SPELL_EQUIP_TYPE = 0x00013F44   # ETYP used by vanilla abilities
 AP_START_CELL = 0x2C1D00
 
 QUEST_DNAM = bytes.fromhex('110100ff0000000000000000')  # Start Game Enabled + Run Once, as SkyUI's quests
+
+def own_effects(me, hidden):
+    """The mod's own magic effects (OWN_EFFECTS), copied from vanilla's visible enchantment effects.
+    `me` is WhoAreYou.esp's index in the plugin being written. hidden=True sets Hide in UI: that's
+    the optional 'Hidden Bonuses' plugin, which overrides every one of them."""
+    sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF'})
+    out = b''
+    for own_id, edid, template, name, desc in OWN_EFFECTS:
+        t = sk.by_edid(template, 'MGEF')
+        assert t, template
+        subs = []
+        for sig, d in t.subs:
+            if sig == 'EDID':
+                d = zstr(edid)
+            elif sig == 'FULL':
+                d = zstr(name)          # vanilla's is a localized-string ID
+            elif sig == 'DNAM':
+                d = zstr(desc)
+            elif sig in ('KSIZ', 'KWDA'):
+                continue                # drop enchanting keywords
+            elif sig == 'DATA':
+                flags = struct.unpack_from('<I', d, 0)[0] & ~MGEF_HIDE_IN_UI
+                if hidden:
+                    flags |= MGEF_HIDE_IN_UI
+                d = struct.pack('<I', flags) + d[4:]
+            subs.append((sig, d))
+        for sig, d in subs:             # every FormID in the copy must point at Skyrim.esm (index 0)
+            if sig in ('MDOB', 'ETYP', 'SNDD') and len(d) >= 4:
+                assert d[3] == 0, (edid, sig)
+        out += record('MGEF', me | own_id, subs)
+    return out
+
+def hidden_bonuses_patch():
+    """Optional FOMOD choice: overrides every own effect with Hide in UI, so bonuses don't appear under
+    Active Effects (they stay listed in the MCM)."""
+    masters = ['Skyrim.esm', MAIN]
+    return header(masters, len(OWN_EFFECTS), 0x800,
+                  desc="Who Are You? - hides the mod's bonuses from Active Effects (see the MCM).") + \
+        group('MGEF', 0, own_effects(masters.index(MAIN) << 24, hidden=True))
 
 def main_plugin():
     me = len(['Skyrim.esm']) << 24
@@ -88,32 +130,9 @@ def main_plugin():
             ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)),
             ('DESC', zstr('')), ('SPIT', spit),
             ('EFID', struct.pack('<I', effect)), ('EFIT', struct.pack('<fII', magnitude, 0, 0))])
-    # Own magic effects, copied from vanilla's visible enchantment effects (see OWN_EFFECTS).
-    sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF'})
-    mgef = b''
-    for own_id, edid, template, name, desc in OWN_EFFECTS:
-        t = sk.by_edid(template, 'MGEF')
-        assert t, template
-        subs = []
-        for sig, d in t.subs:
-            if sig == 'EDID':
-                d = zstr(edid)
-            elif sig == 'FULL':
-                d = zstr(name)          # vanilla's is a localized-string ID
-            elif sig == 'DNAM':
-                d = zstr(desc)
-            elif sig in ('KSIZ', 'KWDA'):
-                continue                # drop enchanting keywords
-            elif sig == 'DATA':
-                flags = struct.unpack_from('<I', d, 0)[0] & ~MGEF_HIDE_IN_UI
-                d = struct.pack('<I', flags) + d[4:]
-            subs.append((sig, d))
-        for sig, d in subs:             # every FormID in the copy must point at Skyrim.esm (index 0)
-            if sig in ('MDOB', 'ETYP', 'SNDD') and len(d) >= 4:
-                assert d[3] == 0, (edid, sig)
-        mgef += record('MGEF', me | own_id, subs)
+    mgef = own_effects(me, hidden=False)
 
-    spel = (ability(sid, 'WAY_TestNordFrost', 'Nord Blood (test)', AB_RESIST_FROST, 3.0) +
+    spel = (ability(sid, 'WAY_TestNordFrost', 'Nord Blood (test)', me | ID_FX_RESIST_FROST, 3.0) +
             ability(me | ID_TEST_KYNARETH, 'WAY_TestKynareth', "Kynareth's Gift (test)", me | ID_FX_FORTIFY_STAMINA, 5.0) +
             ability(me | ID_TEST_ARKAY, 'WAY_TestArkay', "Arkay's Gift (test)", me | ID_FX_FORTIFY_HEALTH, 5.0))
 
@@ -167,7 +186,7 @@ def main_plugin():
     # Groups in the engine's standard order: GLOB, MGEF, SPEL, ACTI, BOOK, QUST, MESG.
     body = (group('GLOB', 0, glob) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('MESG', 0, messages))
-    return header(['Skyrim.esm'], 13, 0x80E, desc='Who Are You? - build your character\'s history.') + body
+    return header(['Skyrim.esm'], 14, 0x80F, desc='Who Are You? - build your character\'s history.') + body
 
 def placed_ref(formid, base, pos):
     x, y, z, facing = pos
@@ -230,7 +249,8 @@ if __name__ == '__main__':
     ap.add_argument('--out', default=ROOT, help='folder to write the plugins into')
     args = ap.parse_args()
     DATA, ROOT = args.data, args.out
-    for name, build in ((MAIN, main_plugin), (AP_PATCH, ap_patch), (REBORN_PATCH, reborn_patch)):
+    for name, build in ((MAIN, main_plugin), (AP_PATCH, ap_patch), (REBORN_PATCH, reborn_patch),
+                        (HIDDEN_PATCH, hidden_bonuses_patch)):
         data = build()
         with open(os.path.join(ROOT, name), 'wb') as f:
             f.write(data)
