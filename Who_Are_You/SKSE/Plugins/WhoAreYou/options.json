@@ -1527,130 +1527,130 @@
     "id": "attr_humans",
     "name": "Humans",
     "group": "A people",
-    "desc": "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 20% easier, and you get 10% better prices when buying and selling with them.",
+    "desc": "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 20% easier, and you get 10% better prices when buying and selling with them."
+     "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_elves",
     "name": "Elves",
     "group": "A people",
-    "desc": "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 20% easier, and you get 10% better prices when buying and selling with them.",
+    "desc": "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 20% easier, and you get 10% better prices when buying and selling with them."
+     "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_beasts",
     "name": "Beasts",
     "group": "A people",
-    "desc": "Persuading Beasts (Khajiit and Argonians) is 20% easier, and you get 10% better prices when buying and selling with them.",
+    "desc": "Persuading Beasts (Khajiit and Argonians) is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Beasts (Khajiit and Argonians) is 20% easier, and you get 10% better prices when buying and selling with them."
+     "Persuading Beasts (Khajiit and Argonians) is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_nord",
     "name": "Nord",
     "group": "A single race",
-    "desc": "Persuading Nords is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Nords is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Nords is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Nords is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_imperial",
     "name": "Imperial",
     "group": "A single race",
-    "desc": "Persuading Imperials is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Imperials is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Imperials is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Imperials is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_breton",
     "name": "Breton",
     "group": "A single race",
-    "desc": "Persuading Bretons is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Bretons is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Bretons is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Bretons is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_redguard",
     "name": "Redguard",
     "group": "A single race",
-    "desc": "Persuading Redguards is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Redguards is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Redguards is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Redguards is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_orsimer",
     "name": "Orsimer",
     "group": "A single race",
-    "desc": "Persuading Orsimer is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Orsimer is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Orsimer is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Orsimer is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_dunmer",
     "name": "Dunmer",
     "group": "A single race",
-    "desc": "Persuading Dunmer is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Dunmer is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Dunmer is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Dunmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_bosmer",
     "name": "Bosmer",
     "group": "A single race",
-    "desc": "Persuading Bosmer is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Bosmer is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Bosmer is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Bosmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_altmer",
     "name": "Altmer",
     "group": "A single race",
-    "desc": "Persuading Altmer is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Altmer is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Altmer is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Altmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_khajiit",
     "name": "Khajiit",
     "group": "A single race",
-    "desc": "Persuading Khajiit is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Khajiit is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Khajiit is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Khajiit is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_argonian",
     "name": "Argonian",
     "group": "A single race",
-    "desc": "Persuading Argonians is 10% easier, and you get 5% better prices when buying and selling with them.",
+    "desc": "Persuading Argonians is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "Persuading Argonians is 10% easier, and you get 5% better prices when buying and selling with them."
+     "Persuading Argonians is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    }
   ],
@@ -1668,133 +1668,133 @@
     "id": "prej_humans",
     "name": "Humans",
     "group": "A people",
-    "desc": "You deal 10% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "You deal 10% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and",
-     "persuasion with them are 10% harder."
+     "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and",
+     "persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_elves",
     "name": "Elves",
     "group": "A people",
-    "desc": "You deal 10% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "You deal 10% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and",
-     "persuasion with them are 10% harder."
+     "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion",
+     "with them are 5% harder."
     ]
    },
    {
     "id": "prej_beasts",
     "name": "Beasts",
     "group": "A people",
-    "desc": "You deal 10% more damage to Beasts (Khajiit and Argonians) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "You deal 10% more damage to Beasts (Khajiit and Argonians) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them",
-     "are 10% harder."
+     "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them",
+     "are 5% harder."
     ]
    },
    {
     "id": "prej_nord",
     "name": "Nord",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Nords and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Nords and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Nords and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Nords and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_imperial",
     "name": "Imperial",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Imperials and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Imperials and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Imperials and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Imperials and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_breton",
     "name": "Breton",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Bretons and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Bretons and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Bretons and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Bretons and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_redguard",
     "name": "Redguard",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Redguards and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Redguards and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Redguards and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Redguards and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_orsimer",
     "name": "Orsimer",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Orsimer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Orsimer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Orsimer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Orsimer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_dunmer",
     "name": "Dunmer",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Dunmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Dunmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Dunmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Dunmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_bosmer",
     "name": "Bosmer",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Bosmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Bosmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Bosmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Bosmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_altmer",
     "name": "Altmer",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Altmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Altmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Altmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Altmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_khajiit",
     "name": "Khajiit",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Khajiit and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Khajiit and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Khajiit and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Khajiit and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_argonian",
     "name": "Argonian",
     "group": "A single race",
-    "desc": "You deal 5% more damage to Argonians and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 10% more damage to Argonians and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "You deal 5% more damage to Argonians and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
+     "You deal 10% more damage to Argonians and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ]
    }
   ]
