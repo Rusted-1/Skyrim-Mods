@@ -116,7 +116,7 @@ Whiterun) and your **armor rating** in heavy armor. Then pick and confirm:
 
 # Stage 2 step 3 testing (build 0.4.1: scripts)
 
-**SSEEdit PASSED 2026-12-05:** 0.4.1, no errors. In-game test still to do.
+**PASSED 2026-12-05:** 0.4.1 in game (all runs) and SSEEdit with no errors.
 
 ## Before you start
 - [ ] Install `Outputs\Who Are You 0.4.1.zip` (Show for Active Effects) and run SSEEdit *Check for
