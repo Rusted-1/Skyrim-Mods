@@ -105,6 +105,8 @@ if N > CHOICE_SLOTS:
     fail('%d steps but the script keeps only %d choices' % (N, CHOICE_SLOTS))
 for name, lst in lists.items():
     for o in lst:
+        if o['name'].strip().lower() == 'none':
+            fail('%s/%s is named "None": SkyUI shows that as an empty value in the MCM' % (name, o['id']))
         for field in ('name', 'desc', 'group'):
             if ';;' in o.get(field, ''):
                 fail('%s/%s %s contains ";;"' % (name, o['id'], field))

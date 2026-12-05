@@ -2207,7 +2207,7 @@
   "prejudice": [
    {
     "id": "prej_none",
-    "name": "None",
+    "name": "No one",
     "desc": "Gain 5% persuasion, shields block 5% more, 5% more armor rating, and healing spells cost 5% less for being a good person.",
     "effects": [],
     "lines": [

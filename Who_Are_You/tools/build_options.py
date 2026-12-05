@@ -167,7 +167,7 @@ def peoples(prefix, desc):
              'desc': desc, 'effects': []} for r in races]
     return out
 attraction = peoples('attr', ATTR)
-prejudice = [{'id': 'prej_none', 'name': 'None', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': []}] \
+prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': []}] \
     + peoples('prej', PREJ)
 
 steps = [{'key': 'bloodline', 'title': 'What runs in your blood?', 'list': 'bloodline'}]

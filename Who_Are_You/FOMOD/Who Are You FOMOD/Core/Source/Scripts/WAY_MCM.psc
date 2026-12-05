@@ -12,8 +12,10 @@ Event OnConfigInit()
 	Pages[0] = "Your Story"
 EndEvent
 
+; Two-column layout: question in the left column, answer in the right column of the same row.
+; (One option per row with the answer as its value made long questions and answers overlap.)
 Event OnPageReset(string a_page)
-	SetCursorFillMode(TOP_TO_BOTTOM)
+	SetCursorFillMode(LEFT_TO_RIGHT)
 	If !Creator.LoadData()
 		AddHeaderOption("options.json could not be read", 0)
 		return
@@ -23,6 +25,7 @@ Event OnPageReset(string a_page)
 	Else
 		AddHeaderOption("Your story (not written yet)", 0)
 	EndIf
+	AddEmptyOption()
 	int n = Creator.StepCount()
 	int i = 0
 	While i < n
@@ -30,11 +33,14 @@ Event OnPageReset(string a_page)
 		If choice == ""
 			choice = "-"
 		EndIf
-		AddTextOption(Creator.StepTitle(i), choice, 0)
+		AddTextOption(Creator.StepTitle(i), "", 0)
+		AddTextOption(choice, "", 0)
 		i += 1
 	EndWhile
 	AddEmptyOption()
+	AddEmptyOption()
 	AddHeaderOption("Testing", 0)
+	AddEmptyOption()
 	If Creator.Confirmed
 		AddTextOptionST("ResetStory", "Reset my story", "", 0)
 	Else
