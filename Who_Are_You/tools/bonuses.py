@@ -121,8 +121,15 @@ DAMAGE_SPELL = any_of('SpellHasKeyword', ['MagicDamageFire', 'MagicDamageFrost',
 DAMAGE_EFFECT = KW('MagicDamageFire', 'MagicDamageFrost', 'MagicDamageShock')
 SCHOOL = lambda s: any_of('SpellHasCastingPerk', [s + p for p in ('Novice00', 'Apprentice25', 'Adept50',
                                                                'Expert75', 'Master100')])
-DRAGON_BREATH = any_of('GetIsID', ['VoiceDragonFireBreathEffect1', 'VoiceDragonFrostBreathEffect1',
-                                   'VoiceDragonFireballEffect1', 'VoiceDragonFrostIceStormEffect'])
+# Dragon breath: in "incoming spell" the second tab is the SPELL, so GetIsID must name spells, not
+# their magic effects (SSEEdit flagged the effect version in 0.4.0, and it could never match).
+# Every Skyrim.esm spell that uses a dragon fire/frost breath or ball effect (Dragonrend is not breath).
+DRAGON_BREATH = any_of('GetIsID', ['VoiceDragonFire%02d' % i for i in range(1, 6)] +
+                       ['VoiceDragonFrost%02d' % i for i in range(1, 6)] +
+                       ['VoiceDragonFireBall%02d' % i for i in range(1, 6)] +
+                       ['VoiceDragonFrostBall%02d' % i for i in range(1, 6)] +
+                       ['L_VoiceDragonFire01', 'L_VoiceDragonFrost01', 'L_VoiceDragonFireBall01',
+                        'L_VoiceDragonFrostBall01'])
 SPEECH, = (17,)
 MALE, FEMALE = 0, 1
 
