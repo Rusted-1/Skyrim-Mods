@@ -143,7 +143,8 @@ def ctda(cond):
     """One 32-byte condition (layout checked against vanilla PerkFistsOfSteel)."""
     func, p1, op, value, OR = cond
     if isinstance(p1, str):
-        p1 = skyrim_id(p1)
+        # our own records (WAY_...) live in WhoAreYou.esp, index 1 in the main plugin
+        p1 = (1 << 24 | formids.get(IDS, p1)) if p1.startswith('WAY_') else skyrim_id(p1)
     return struct.pack('<B3xfHHIIIIi', (CTDA_OPS.index(op) << 5) | (1 if OR else 0), value, func, 0, p1, 0, 0, 0, -1)
 
 def perk_record(formid, edid, name, entries, me):
@@ -180,6 +181,11 @@ def main_plugin():
     obnd_pedestal = struct.pack('<6h', -36, -35, 1, 36, 35, 102)  # from vanilla NorBookPedestal
 
     glob = record('GLOB', gid, [('EDID', zstr('WAY_StoryWritten')), ('FNAM', b's'), ('FLTV', struct.pack('<f', 0.0))])
+    # Marker faction for the targets of the Jarls' bounty quests (Jyggalag's perk checks it). No
+    # relations, so joining it changes nothing else. Layout as vanilla MarriageWitnessFaction.
+    fact_id = me | formids.get(IDS, 'WAY_BountyTargetFaction')
+    fact = record('FACT', fact_id, [('EDID', zstr('WAY_BountyTargetFaction')), ('DATA', struct.pack('<I', 1)),
+                                    ('CRVA', bytes.fromhex('01010000000000000000000000000000'))])
 
     spit = struct.pack('<IIIfIIffI', 0, 0, 4, 0.0, 0, 0, 0.0, 0.0, 0)  # cost, flags, type=Ability, charge, ConstantEffect, Self
     def ability(formid, edid, name, effects):
@@ -245,7 +251,8 @@ def main_plugin():
     creator_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('WAY_JournalBook', bid),
                      prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', me | ID_DETAILS_MSG),
                      prop_object('WAY_ConfirmMsg', me | ID_CONFIRM_MSG),
-                     prop_object('WAY_StartOverMsg', me | ID_START_OVER_MSG)]
+                     prop_object('WAY_StartOverMsg', me | ID_START_OVER_MSG),
+                     prop_object('WAY_BountyTargetFaction', fact_id)]
     # Alias 0 = the player, running WAY_PlayerAlias: on every save load it re-applies the family-tree
     # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
     creator = record('QUST', cid, [
@@ -264,11 +271,11 @@ def main_plugin():
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('PlayerAlias')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
-    # Groups in the engine's standard order: GLOB, MGEF, SPEL, ACTI, BOOK, QUST, PERK, MESG.
-    body = (group('GLOB', 0, glob) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
+    # Groups in the engine's standard order: GLOB, FACT, MGEF, SPEL, ACTI, BOOK, QUST, PERK, MESG.
+    body = (group('GLOB', 0, glob) + group('FACT', 0, fact) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('PERK', 0, perks) +
             group('MESG', 0, messages))
-    count = (1 + len(OWN_EFFECTS) + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 1 + 1 + 2 + len(bonuses.PERKS)
+    count = (1 + 1 + len(OWN_EFFECTS) + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 1 + 1 + 2 + len(bonuses.PERKS)
              + 3)  # GLOB MGEF SPEL ACTI BOOK QUST PERK MESG
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body

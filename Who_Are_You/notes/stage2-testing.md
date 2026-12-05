@@ -98,6 +98,13 @@ Whiterun) and your **armor rating** in heavy armor. Then pick and confirm:
   health, stamina and magicka back
 - [ ] The drain happens on melee hits and not with a bow
 
+## Run C (optional): Jyggalag and bounties
+- Bloodline: **Jyggalag**. Take a bounty from a Jarl's steward or an innkeeper ("Bounty: ..."),
+  then travel to the target
+- [ ] Console check when you find the target: click it and type `getfactionrank FEXXX90D`. Replace
+      XXX with WhoAreYou.esp's light-plugin slot (Vortex's Plugins tab shows it, e.g. FE:012 = 012).
+      **0** = marked as a bounty target (Jyggalag's 5% applies), **-1** = not marked
+
 ## MCM
 - [ ] Zenithar, Orsimer, A bad home, Elsweyr: "Active: all of this choice's bonuses..."
 - [ ] Street thief, Nords, Khajiit: "Partly active..." (gold finding and persuasion are scripts, step 3)
