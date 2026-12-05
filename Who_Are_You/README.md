@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.5.0 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05. 0.5.0 adds the mod's own SKSE plugin for faster spellcasting (Hagraven, Inspired by a wizard): passed in game 2026-12-05.** Next: summons and powers (Stage 5).
+**Status: 0.5.0 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05. 0.5.0 adds the mod's own SKSE plugin for faster spellcasting (Hagraven, Inspired by a wizard): passed in game 2026-12-05. 0.6.0 completes Stage 2: Spider Call, Raise Bones, Talos' ghost warrior and Drain Knowledge (summons that don't count toward the summon limit); in-game test pending.** Next: Stage 3 (tracking and fears).
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate

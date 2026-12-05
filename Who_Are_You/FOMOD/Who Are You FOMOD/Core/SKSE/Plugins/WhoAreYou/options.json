@@ -309,9 +309,13 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x815"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x92A"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Move 5% faster, summon two weak frostbite spiders as a power for 30 seconds."
     ],
@@ -440,9 +444,13 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x818"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x92B"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You are able to summon a weak skeleton to fight for you for 30 seconds, does not count towards max summons, you regenerate magic 5% faster."
     ],
@@ -669,9 +677,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8D7"
+     },
+     {
+      "type": "script",
+      "what": "talos_ghost",
+      "value": 10.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds."
     ],
@@ -784,9 +797,13 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x8DC"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x92C"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You gain experience 5% faster. Start with the spell Drain Knowledge."
     ],

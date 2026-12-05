@@ -206,7 +206,8 @@ PERKS = {
         [E('spell_magnitude', up(5), t1=SCHOOL('Restoration')), E('spell_cost', down(5), t1=SCHOOL('Restoration'))]),
     'divine_stendarr': ("Stendarr's Shield", 'You block 5% more damage and deal 5% more damage to daedra.',
         [E('block', up(5))] + damage_to(5, KW('ActorTypeDaedra'))),
-    'divine_talos': ("Talos' Voice", 'Your shouts are 5% stronger.',
+    'divine_talos': ("Talos' Voice", 'Your shouts are 5% stronger, and each shout has a 10% chance to call a Nord '
+        'ghost warrior in iron armor to fight beside you for 30 seconds.',
         [E('spell_magnitude', up(5), t1=any_of('SpellHasKeyword', ['MagicShout']))]),
     'divine_zenithar': ("Zenithar's Trade", 'You buy 5% cheaper and sell 5% higher.', prices(5)),
     'daedric_azura': ("Azura's Twilight", 'You deal 10% more damage from 5 to 7 am and 6 to 8 pm, and killing '
@@ -331,6 +332,8 @@ for key in list(GROUPS) + list(RACE_FORMS):
 #   drinks       every drink (food that uses the drinking sound) works twice
 #   animals_ignore  wild animals are calmed (Kyne's Peace's calm effect) unless you attacked them
 #   cast_speed   spells cast from your hands charge this % faster (the SKSE plugin WhoAreYou.dll, 0.5.0)
+#   talos_ghost  each shout has this % chance to place a Nord ghost warrior (WAY_TalosGhost) for
+#                SUMMON_SECONDS; one at a time (Docs/Stage2_Powers_Spec.md, 0.6.0)
 # The numbers marked "picked" were not in the design; Rusted-1 approved them (2026-12-05).
 # ==========================================================================================
 SCRIPTS = {
@@ -348,6 +351,7 @@ SCRIPTS = {
     'youth_minor_clerk':        [('books', 25, None), ('scrolls', 25, None)],         # both picked
     'youth_a_lord_s_helper':    [('persuade', 5, None)],
     'youth_inspired_by_a_wizard': [('cast_speed', 2, None)],
+    'divine_talos':             [('talos_ghost', 10, None)],                          # 10%: Rusted-1, 2026-12-05
     'prej_none':                [('persuade', 5, None)],
 }
 for key in list(GROUPS) + list(RACE_FORMS):
@@ -372,6 +376,25 @@ SCRIPT_CARRIERS = {
 }
 
 # ==========================================================================================
+# POWERS (Docs/Stage2_Powers_Spec.md, 0.6.0): powers and spells a choice gives (added when the story
+# is written, removed by Reset). Summons are placed by WAY_PlayerAlias, like vanilla Howl of the Pack's
+# wolves, so they never count toward the summon limit.
+#   option id -> (kind, name, spell editor id, description)
+# ==========================================================================================
+SUMMON_SECONDS = 30          # every summon: design text
+DRAIN_KNOWLEDGE = {'cost': 5, 'damage': 2,  # Magicka per second, Health damage per second (design)
+                   'every': 5, 'xp_pct': 5} # every 5 s on a living target: 5% of a level to a random skill (Rusted-1)
+POWERS = {
+    'creature_spider_daedra': ('greater', 'Spider Call', 'WAY_PowerSpiderCall',
+        'Two frostbite spiders come to fight for you for 30 seconds. Once a day.'),
+    'creature_lich': ('lesser', 'Raise Bones', 'WAY_PowerRaiseBones',
+        'A skeleton rises to fight for you for 30 seconds. Only one at a time.'),
+    'daedric_hermaeus_mora': ('spell', 'Drain Knowledge', 'WAY_SpellDrainKnowledge',
+        'A beam that drains <mag> points of Health per second. Every 5 seconds it stays on a living '
+        'target, one of your skills, picked at random, gains 5% of a level.'),
+}
+
+# ==========================================================================================
 # ABILITIES per option: (ability name, [(effect key, number[, condition])], status)
 #   status 'all'  = everything the design says is built
 #          'part' = some of it is built; the rest (summons, powers) later
@@ -384,14 +407,14 @@ B = {
     'creature_dragon_priest':   ('Bloodline: Dragon Priest', [('shout_recovery', 5)], 'all'),
     'creature_daedroth':        ('Bloodline: Daedroth', [('resist_fire', 5)], 'all'),
     'creature_xivilai':         ('Bloodline: Xivilai', [('resist_fire', 5)], 'all'),
-    'creature_spider_daedra':   ('Bloodline: Spider Daedra', [('speed', 5)], 'part'),          # power: later
+    'creature_spider_daedra':   ('Bloodline: Spider Daedra', [('speed', 5)], 'all'),           # + power: POWERS
     'creature_winged_twilight': ('Bloodline: Winged Twilight', [], 'all'),
     'creature_golden_saint_aureal': ('Bloodline: Golden Saint', [], 'all'),
     'creature_dark_seducer_mazken': ('Bloodline: Dark Seducer', [], 'all'),
     'creature_werewolf':        ('Bloodline: Werewolf', [('fortify_stamina', 5)], 'all'),
     'creature_vampire_lord':    ('Bloodline: Vampire Lord', [], 'all'),
     'creature_werebear':        ('Bloodline: Werebear', [('speed', 5)], 'all'),
-    'creature_lich':            ('Bloodline: Lich', [('regen_magicka', 5)], 'part'),           # summon: later
+    'creature_lich':            ('Bloodline: Lich', [('regen_magicka', 5)], 'all'),            # + power: POWERS
     'creature_giant':           ('Bloodline: Giant', [('speed', 5)], 'all'),
     'creature_hagraven':        ('Bloodline: Hagraven', [('fortify_magicka', 5)], 'all'),      # casting speed: SCRIPTS (plugin)
     'creature_troll':           ('Bloodline: Troll', [('regen_health', 5)], 'all'),
@@ -403,13 +426,13 @@ B = {
     'divine_kynareth':          ('Blessing of Kynareth', [('fortify_stamina', 5)], 'all'),
     'divine_mara':              ('Blessing of Mara', [], 'all'),
     'divine_stendarr':          ('Blessing of Stendarr', [], 'all'),
-    'divine_talos':             ('Blessing of Talos', [], 'part'),                             # ghost: later
+    'divine_talos':             ('Blessing of Talos', [], 'all'),                              # ghost: SCRIPTS
     'divine_zenithar':          ('Blessing of Zenithar', [], 'all'),
     # bloodline: Daedric Princes
     'daedric_azura':            ("Azura's Pact", [], 'all'),
     'daedric_boethiah':         ("Boethiah's Pact", [], 'all'),
     'daedric_clavicus_vile':    ("Clavicus Vile's Pact", [], 'all'),
-    'daedric_hermaeus_mora':    ("Hermaeus Mora's Pact", [], 'part'),                          # spell: later
+    'daedric_hermaeus_mora':    ("Hermaeus Mora's Pact", [], 'all'),                           # + spell: POWERS
     'daedric_hircine':          ("Hircine's Pact", [], 'all'),
     'daedric_jyggalag':         ("Jyggalag's Pact", [], 'all'),
     'daedric_malacath':         ("Malacath's Pact", [], 'all'),
