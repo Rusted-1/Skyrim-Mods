@@ -114,10 +114,10 @@ Whiterun) and your **armor rating** in heavy armor. Then pick and confirm:
 ## Hide option
 - [ ] With **Hide**, none of the new effects show under Active Effects, but prices still change
 
-# Stage 2 step 3 testing (build 0.4.0: scripts)
+# Stage 2 step 3 testing (build 0.4.1: scripts)
 
 ## Before you start
-- [ ] Install `Outputs\Who Are You 0.4.0.zip` (Show for Active Effects) and run SSEEdit *Check for
+- [ ] Install `Outputs\Who Are You 0.4.1.zip` (Show for Active Effects) and run SSEEdit *Check for
       Errors* on `WhoAreYou.esp` and `WhoAreYou - Hidden Bonuses.esp`.
 - [ ] **New game** (0.4.0 adds a script and properties to the player alias).
 
@@ -163,6 +163,7 @@ It is normally **50** (35 with vanilla's Persuasion perk). 5% easier = 47.5, 25%
 - [ ] **Azura**: use an enchanted weapon until its charge drops, kill an animal: the charge goes up
       5%. Killing a person doesn't recharge it
 - [ ] **Winged Twilight**: jump from a height: a little less damage than without it
+- [ ] (optional) **Akatosh**: a dragon's fire or frost breath does a little less damage (fixed in 0.4.1)
 
 ## MCM
 - [ ] "Active bonuses" lists no "Who Are You? watcher" or "Kynareth's Calm" helper lines

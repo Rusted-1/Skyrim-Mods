@@ -186,8 +186,12 @@ for name, lst in lists.items():
 import bonuses
 full = Plugin(esp_path)
 mine = {r.formid: r for r in full.records}
-sk_ids = {r.formid for r in Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
-                                   types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK'}).records}
+sk_kind = {r.formid: r.type for r in Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
+                                            types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'SPEL'}).records}
+sk_ids = set(sk_kind)
+# form types each condition function accepts (as SSEEdit checks them)
+COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', 'SCRL', 'NPC_', 'MISC', 'BOOK'},
+              501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}}
 FORM_FUNCS = {69, 71, 72, 501, 560, 693, 713}      # condition functions whose first parameter is a form
 KNOWN_FUNCS = FORM_FUNCS | {18, 70, 286, 500, 597, 681}
 reached = set()
@@ -226,6 +230,11 @@ for r in full.records:
                 fail('%s uses an unchecked condition function %d' % (r.edid, func))
             if func in FORM_FUNCS and p1 not in sk_ids and p1 not in mine:
                 fail('%s: condition %d points at a missing form %s' % (r.edid, func, hex(p1)))
+            elif func in FORM_FUNCS:
+                kind = mine[p1].type if p1 in mine else sk_kind.get(p1)
+                if kind not in COND_TYPES[func]:
+                    fail('%s: condition %d points at a %s (it takes %s)' % (r.edid, func, kind,
+                                                                          '/'.join(sorted(COND_TYPES[func]))))
             prev_or = bool(d[0] & 1)
         elif s in ('PRKC', 'EPFT'):
             prev_or = False
