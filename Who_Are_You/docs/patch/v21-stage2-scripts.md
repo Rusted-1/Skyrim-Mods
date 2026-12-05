@@ -28,7 +28,7 @@ story's numbers ("type": "script" in options.json). Full details: `docs/design/s
 - Script-only choices (Kynareth's calm, Sanguine, Minor clerk, Imperial) get an Active Effects line.
   The MCM's "Active bonuses" list hides the two helper cloaks.
 
-Picked numbers (not in the design, Rusted-1 to confirm): Street thief 5%, alchemist 10%, clerk 25% /
+Picked numbers (not in the design, approved by Rusted-1 2026-12-05): Street thief 5%, alchemist 10%, clerk 25% /
 25% of a level, Boethiah 3% of a level.
 
 ## Verification

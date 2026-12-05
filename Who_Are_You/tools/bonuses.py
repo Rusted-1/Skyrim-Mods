@@ -323,7 +323,7 @@ for key in list(GROUPS) + list(RACE_FORMS):
 #   soul_trap    enemies you kill are soul trapped (vanilla TrapSoul) + Conjuration XP like casting Soul Trap
 #   drinks       every drink (food that uses the drinking sound) works twice
 #   animals_ignore  wild animals are calmed (Kyne's Peace's calm effect) unless you attacked them
-# The numbers marked "picked" are not in the design yet - Rusted-1 to confirm.
+# The numbers marked "picked" were not in the design; Rusted-1 approved them (2026-12-05).
 # ==========================================================================================
 SCRIPTS = {
     'creature_dark_seducer_mazken': [('persuade', 5, None)],

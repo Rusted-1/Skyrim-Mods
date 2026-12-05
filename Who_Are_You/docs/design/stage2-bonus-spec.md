@@ -225,7 +225,7 @@ Active Effects line, like the perk ones.
 | Winged Twilight | 5% less fall damage is a **perk** after all (vanilla's Cushioned works the same way), not a script. |
 | Imperial | Vanilla's own Imperial Luck is a leveled list of 2-10 extra gold on some bodies, which can't scale with the family tree, so ours is the container script: 2% + generation bonuses. |
 
-Numbers the design didn't give (Rusted-1 to confirm): Street thief **5%** gold, Budding alchemist
+Numbers the design didn't give (picked, approved by Rusted-1 2026-12-05): Street thief **5%** gold, Budding alchemist
 **10%** ingredients, Minor clerk **25%** scrolls and **25% of a level** per book, Boethiah **3% of a
 level** per kill.
 
