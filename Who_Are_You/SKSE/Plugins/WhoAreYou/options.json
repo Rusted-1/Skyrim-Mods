@@ -7,7 +7,9 @@
    "short": "Blood",
    "list": "bloodline",
    "label": "What runs in your blood? ",
-   "short_label": "Blood: "
+   "short_label": "Blood: ",
+   "head_label": "== What runs in your blood? == ",
+   "help": "Something unusual runs in your family. Long ago an ancestor bred with a curious creature, or made a pact with one of the Nine Divines or a Daedric Prince. Pick which."
   },
   {
    "key": "tree_ancestors_m",
@@ -15,7 +17,9 @@
    "short": "Ancestors, male",
    "list": "races",
    "label": "Ancestors - the male line ",
-   "short_label": "Ancestors, male: "
+   "short_label": "Ancestors, male: ",
+   "head_label": "== Ancestors - the male line == ",
+   "help": "Pick the race of the male line of your ancestors. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +1 to its race's bonus."
   },
   {
    "key": "tree_ancestors_f",
@@ -23,7 +27,9 @@
    "short": "Ancestors, female",
    "list": "races",
    "label": "Ancestors - the female line ",
-   "short_label": "Ancestors, female: "
+   "short_label": "Ancestors, female: ",
+   "head_label": "== Ancestors - the female line == ",
+   "help": "Pick the race of the female line of your ancestors. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +1 to its race's bonus."
   },
   {
    "key": "tree_great_grandparents_m",
@@ -31,7 +37,9 @@
    "short": "Great-grandparents, male",
    "list": "races",
    "label": "Great-grandparents - the male line ",
-   "short_label": "Great-grandparents, male: "
+   "short_label": "Great-grandparents, male: ",
+   "head_label": "== Great-grandparents, male == ",
+   "help": "Pick the race of the male line of your great-grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +2 to its race's bonus."
   },
   {
    "key": "tree_great_grandparents_f",
@@ -39,7 +47,9 @@
    "short": "Great-grandparents, female",
    "list": "races",
    "label": "Great-grandparents - the female line ",
-   "short_label": "Great-grandparents, female: "
+   "short_label": "Great-grandparents, female: ",
+   "head_label": "== Great-grandparents, female == ",
+   "help": "Pick the race of the female line of your great-grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +2 to its race's bonus."
   },
   {
    "key": "tree_grandparents_m",
@@ -47,7 +57,9 @@
    "short": "Grandparents, male",
    "list": "races",
    "label": "Grandparents - the male line ",
-   "short_label": "Grandparents, male: "
+   "short_label": "Grandparents, male: ",
+   "head_label": "== Grandparents - the male line == ",
+   "help": "Pick the race of the male line of your grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +3 to its race's bonus."
   },
   {
    "key": "tree_grandparents_f",
@@ -55,7 +67,9 @@
    "short": "Grandparents, female",
    "list": "races",
    "label": "Grandparents - the female line ",
-   "short_label": "Grandparents, female: "
+   "short_label": "Grandparents, female: ",
+   "head_label": "== Grandparents - the female line == ",
+   "help": "Pick the race of the female line of your grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +3 to its race's bonus."
   },
   {
    "key": "tree_parents_m",
@@ -63,7 +77,9 @@
    "short": "Parents, male",
    "list": "races",
    "label": "Parents - the male line ",
-   "short_label": "Parents, male: "
+   "short_label": "Parents, male: ",
+   "head_label": "== Parents - the male line == ",
+   "help": "Pick the race of the male line of your parents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +4 to its race's bonus."
   },
   {
    "key": "tree_parents_f",
@@ -71,7 +87,9 @@
    "short": "Parents, female",
    "list": "races",
    "label": "Parents - the female line ",
-   "short_label": "Parents, female: "
+   "short_label": "Parents, female: ",
+   "head_label": "== Parents - the female line == ",
+   "help": "Pick the race of the female line of your parents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +4 to its race's bonus."
   },
   {
    "key": "birth",
@@ -79,7 +97,9 @@
    "short": "Born",
    "list": "birth",
    "label": "How were you born? ",
-   "short_label": "Born: "
+   "short_label": "Born: ",
+   "head_label": "== How were you born? == ",
+   "help": "How you came into the world."
   },
   {
    "key": "homeland",
@@ -87,7 +107,9 @@
    "short": "Raised in",
    "list": "homeland",
    "label": "Where were you raised? ",
-   "short_label": "Raised in: "
+   "short_label": "Raised in: ",
+   "head_label": "== Where were you raised? == ",
+   "help": "The land you grew up in."
   },
   {
    "key": "youth",
@@ -95,7 +117,9 @@
    "short": "Youth",
    "list": "youth",
    "label": "What did you do when you were young? ",
-   "short_label": "Youth: "
+   "short_label": "Youth: ",
+   "head_label": "== When you were young == ",
+   "help": "What you spent your childhood doing."
   },
   {
    "key": "moment1",
@@ -103,7 +127,9 @@
    "short": "Moment 1",
    "list": "good",
    "label": "Defining moment 1 (Good) ",
-   "short_label": "Moment 1: "
+   "short_label": "Moment 1: ",
+   "head_label": "== Defining moment 1 (Good) == ",
+   "help": "A good moment from your past. It gives a starting bonus and begins a chain you can build on as you play."
   },
   {
    "key": "moment2",
@@ -111,7 +137,9 @@
    "short": "Moment 2",
    "list": "bad",
    "label": "Defining moment 2 (Bad) ",
-   "short_label": "Moment 2: "
+   "short_label": "Moment 2: ",
+   "head_label": "== Defining moment 2 (Bad) == ",
+   "help": "A hard moment from your past: a fear you can overcome later, an injury, or a loss."
   },
   {
    "key": "moment3",
@@ -119,7 +147,9 @@
    "short": "Moment 3",
    "list": "good",
    "label": "Defining moment 3 (Good) ",
-   "short_label": "Moment 3: "
+   "short_label": "Moment 3: ",
+   "head_label": "== Defining moment 3 (Good) == ",
+   "help": "A good moment from your past. It gives a starting bonus and begins a chain you can build on as you play."
   },
   {
    "key": "moment4",
@@ -127,7 +157,9 @@
    "short": "Moment 4",
    "list": "bad",
    "label": "Defining moment 4 (Bad) ",
-   "short_label": "Moment 4: "
+   "short_label": "Moment 4: ",
+   "head_label": "== Defining moment 4 (Bad) == ",
+   "help": "A hard moment from your past: a fear you can overcome later, an injury, or a loss."
   },
   {
    "key": "moment5",
@@ -135,7 +167,9 @@
    "short": "Moment 5",
    "list": "good",
    "label": "Defining moment 5 (Good) ",
-   "short_label": "Moment 5: "
+   "short_label": "Moment 5: ",
+   "head_label": "== Defining moment 5 (Good) == ",
+   "help": "A good moment from your past. It gives a starting bonus and begins a chain you can build on as you play."
   },
   {
    "key": "attraction",
@@ -143,7 +177,9 @@
    "short": "Attracted to",
    "list": "attraction",
    "label": "Who are you attracted to? ",
-   "short_label": "Attracted to: "
+   "short_label": "Attracted to: ",
+   "head_label": "== Who are you attracted to? == ",
+   "help": "Who you are drawn to. A whole people (Humans, Elves or Beasts) gives a small bonus with all of them; a single race gives double the bonus with just that race."
   },
   {
    "key": "prejudice",
@@ -151,7 +187,9 @@
    "short": "Prejudice",
    "list": "prejudice",
    "label": "Are you prejudiced against anyone? ",
-   "short_label": "Prejudice: "
+   "short_label": "Prejudice: ",
+   "head_label": "== Who do you resent? == ",
+   "help": "Who you hold a grudge against. A whole people gives a small bonus and drawback with all of them; a single race doubles both with just that race."
   }
  ],
  "lists": {
@@ -367,10 +405,8 @@
     "group": "A pact with a Divine",
     "effects": [
      {
-      "type": "av",
-      "av": "Health",
-      "value": 5,
-      "label": "+5 Health "
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x80A"
      }
     ],
     "chunks": [
@@ -410,10 +446,8 @@
     "group": "A pact with a Divine",
     "effects": [
      {
-      "type": "av",
-      "av": "Stamina",
-      "value": 5,
-      "label": "+5 Stamina "
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x809"
      }
     ],
     "chunks": [
