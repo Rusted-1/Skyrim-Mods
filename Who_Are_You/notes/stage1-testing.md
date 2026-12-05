@@ -8,6 +8,11 @@
 - [x] Summary rows fit on screen ("Moment 3: …", "Youth: …")
 - [x] The Reborn pedestal now faces you (turned 180°)
 
+## Not built yet (later)
+- Family-tree unique modifiers (Genetic Soup, Pure Blood, 50-50, Favored, Outlier, How?). On hold
+  by choice; open questions: Genetic Soup needs 10 races but the tree has 8 picks, what counts as
+  50-50, and whether overlapping modifiers stack.
+
 ## Before you start
 - [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.1.11.zip`. Tick
       the Alternate Perspective and Reborn options.
