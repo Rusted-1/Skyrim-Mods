@@ -28,6 +28,33 @@ def body(cid, name):
         t = t[len(name):].lstrip(' -:')
     return t[:1].upper() + t[1:]
 
+WRAP_WIDTH = 36  # characters per line on the creator's details screen (52 ran off the edge in game)
+
+def tidy(t):
+    """Start with a capital letter and end with punctuation."""
+    t = re.sub(r'\+ (?=\d)', '+', t.strip())  # "+ 3%" -> "+3%"
+    if t:
+        t = t[:1].upper() + t[1:]
+        if t[-1] not in '.!?)"':
+            t += '.'
+    return t
+
+def wrap(text, width=WRAP_WIDTH):
+    """Pre-wrap here, NOT in Papyrus: Papyrus keeps one shared, case-insensitive copy of every
+    string, so splitting text into single words in-game picks up other scripts' capitals
+    ("body" -> "BODY", "a" -> "A"). Whole lines are safe."""
+    lines, cur = [], ''
+    for w in text.split(' '):
+        if not cur:
+            cur = w
+        elif len(cur) + 1 + len(w) <= width:
+            cur += ' ' + w
+        else:
+            lines.append(cur); cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
 def slug(s):
     return re.sub(r'[^a-z0-9]+', '_', s.lower()).strip('_')
 
@@ -159,6 +186,12 @@ steps += [{'key': 'attraction', 'title': 'Who are you attracted to?', 'list': 'a
 data = {'version': 1, 'steps': steps, 'lists': {
     'bloodline': bloodline, 'races': races, 'birth': birth, 'homeland': homeland, 'youth': youth,
     'good': good, 'bad': bad, 'attraction': attraction, 'prejudice': prejudice}}
+
+# Tidy every description and store it pre-wrapped; the creator shows "lines" as-is.
+for lst in data['lists'].values():
+    for o in lst:
+        o['desc'] = tidy(o['desc'])
+        o['lines'] = wrap(o['desc'])
 
 ids = [o['id'] for l in data['lists'].values() for o in l]
 dupes = {i for i in ids if ids.count(i) > 1 and not i.startswith(('attr_', 'prej_', 'race_'))}
