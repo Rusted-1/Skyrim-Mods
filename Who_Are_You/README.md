@@ -19,9 +19,11 @@ The whole design is in [`docs/design/Who_Are_You.drawio`](docs/design/Who_Are_Yo
 Good chains now level up in three stages: starting moment → milestone → a choice of two perks →
 a bigger milestone → a Mastery perk. The undead Mastery powers (Summon the Legion, Summon the
 Swarm) are designed in [`docs/design/undead-powers.md`](docs/design/undead-powers.md).
+Perks stack: percentages add together, and every effect and summon stays active (summons
+ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.2 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+**Status: 0.1.3 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
 and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
 pending.
 

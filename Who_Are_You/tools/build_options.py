@@ -86,6 +86,7 @@ youth = [opt('youth', cid, name, strip_name=False) for cid, name in [
     ('Pd1sWDdZK2Vdt-ngi0qj-7', 'Saved by a healer'), ('Pd1sWDdZK2Vdt-ngi0qj-8', 'Student of the Dwemer')]]
 
 P5 = '5PHItvnpfRrBOVcnP1FO-'; R8 = '8RKIedOXPmYjS3BF9ADe-'; Y8 = 'Y8U4D8nT9xGJ8rqg56YX-'
+W6 = '6wZrKN6YzL9mPwM5yt_1-'
 IQ = 'IQob2qbRkNF0-NB5EU72-'; QV = 'qVA9EFcAbevIF0wpQMtn-'; MI = 'MiGoIBO1bZZJyBfi9n5G-'; TM = 'TML42KRYBAYbpIGpdmSB-'
 good = [opt('good', cid, name, requires=req, strip_name=False) for cid, name, req in [
     (R8 + '13', 'The dragon dreams', ''), (P5 + '7', 'Foxy', ''), (P5 + '39', 'The runaway atronach', ''),
@@ -99,6 +100,10 @@ good = [opt('good', cid, name, requires=req, strip_name=False) for cid, name, re
     (R8 + '1', 'Rage against the dead', ''), (R8 + '15', 'One with the snow', ''), (QV + '1', 'Born to smith', ''),
     (R8 + '17', 'Reading the dragon tongue', ''), (R8 + '18', 'A vampire friend', ''),
     (QV + '2', 'Pockets and pouches', ''), (R8 + '16', 'Fire and flame', ''),
+    # added in diagram Version IV(2), 2026-12-04
+    (W6 + '1', 'Born to sneak', ''), (W6 + '19', 'The useful lockpick', ''),
+    (W6 + '37', 'The ice cream prank', ''), (W6 + '55', 'Bending the world', ''),
+    (W6 + '56', 'Scamps for chores', ''),
     # chain follow-ups: only offered when the earlier moment was picked in an earlier slot
     (P5 + '43', 'The atronach returns', 'good_the_runaway_atronach'),
     (P5 + '8', "Foxy's spirit", 'bad_foxy_passes_away'),

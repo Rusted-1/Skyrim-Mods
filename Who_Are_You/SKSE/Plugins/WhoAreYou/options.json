@@ -324,7 +324,7 @@
    {
     "id": "daedric_jyggalag",
     "name": "Jyggalag",
-    "desc": "Deal 5% more damage to those who are not on the side of the law. (Bandits, forsworn, ect.)",
+    "desc": "Deal 5% more damage to those those who are not on the side of the law. (Bandits, forsworn, ect.)",
     "group": "A pact with a Daedric Prince",
     "effects": []
    },
@@ -754,6 +754,36 @@
     "id": "good_fire_and_flame",
     "name": "Fire and flame",
     "desc": "Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire heal you for 1 hit point per second.",
+    "effects": []
+   },
+   {
+    "id": "good_born_to_sneak",
+    "name": "Born to sneak",
+    "desc": "Sneaking has always been easy and natural to you. You are 15% harder to detect and move 10% faster when sneaking.",
+    "effects": []
+   },
+   {
+    "id": "good_the_useful_lockpick",
+    "name": "The useful lockpick",
+    "desc": "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks",
+    "effects": []
+   },
+   {
+    "id": "good_the_ice_cream_prank",
+    "name": "The ice cream prank",
+    "desc": "The second you found out you could make fake ice cream to prank your younger sister you learned everything you could about Illusion magic as a kid. Your Illusion spells cost 10% less and cast 5% faster.",
+    "effects": []
+   },
+   {
+    "id": "good_bending_the_world",
+    "name": "Bending the world",
+    "desc": "Changing the world around you to benefit yourself has always come very natural to you. Alteration spells are 15% more powerful and cost 5% less. You also start with the spell mage light.",
+    "effects": []
+   },
+   {
+    "id": "good_scamps_for_chores",
+    "name": "Scamps for chores",
+    "desc": "The daedra have always interested you. When you were younger, you dabbled in conjuration magic and were able to summon and control the lesser daedra. Much to the terror of your parents when they came home to see you having a bunch of scamps help you clean and fix the house. Summoning daedra costs 15% less, you also summon one extra daedra onto the field that is Apprentice level or lower. They also last for 5% longer.",
     "effects": []
    },
    {

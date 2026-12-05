@@ -11,9 +11,29 @@ from the grave" chain.
 - **Waves:** the undead arrive group by group, 1–2 seconds apart, so the game isn't hit all at
   once: warriors → archers → mages → guardians / commander (Legion).
 
+## Formation and spawn order (from the diagram, confirmed 2026-12-03)
+The square to the right of the Abilities box, linked from both powers. Top = front:
+
+```
+              [ ======= Warriors (front line) ======= ]
+    [ Warriors ]   [ ======= Archers ======= ]   [ Warriors ]
+         [ Archers ]                       [ Archers ]
+                    [ Mages ]     [ Mages ]
+                     [ Commander + Guards ]
+```
+
+- **Spawning:** both armies appear in these positions, front to back, in the 1–2 second waves:
+  warriors → archers → mages → commander + guards. The formation faces the way the player is
+  facing.
+- **The Legion marches in this formation** when it advances.
+- **The Swarm only arrives in it,** then breaks up into its small hunting groups.
+- **Implementation:** each slot is an offset from the player, rotated to the player's facing.
+  Spawned skeletons use travel/escort packages to hold their slot while the Legion is advancing,
+  and switch to their combat style when the fight starts.
+
 ## Summon the Legion: coordinated and defensive
 **Who:** 8 warriors (steel plate, shield, sword), 4 archers (Elven armor, bow, dagger), 2 mages
-(Adept fire / Adept frost, robes), 2 guardians (Orcish armor) and the **commander**.
+(Adept fire / Adept frost, robes), 2 guardians (Orcish armor, shields, war axes) and the **commander** (Ebony armor, greatsword).
 
 - **The commander** is the heart of the Legion. **Aura:** all nearby allies, summons included,
   within **20 meters** get **+25% damage** and **+25% to all damage resistances**.
@@ -26,7 +46,7 @@ from the grave" chain.
 
 ## Summon the Swarm: aggressive and spread out
 **Who:** 16 warriors (iron armor, shield, sword), 8 archers (leather, hunting bow, iron dagger),
-4 mages (novice fire / frost), 2 guardians (steel armor) and **1 commander**.
+4 mages (novice fire / frost), 2 guardians (steel armor, shields, war axes) and **1 commander** (Orcish armor, greatsword).
 - **The Swarm's commander (reworked 2026-12-03)** gives an **aura**: all nearby allies, summons
   included, within **35 meters** get **+10% movement speed** and **+10% attack speed**. His two
   guardians stay with him. Assumed: he stays near the player (his earlier role) unless Austin says
