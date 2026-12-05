@@ -34,15 +34,15 @@ Defining moments and their chains are Stage 3/4.
 | Daedroth | +5% fire resistance; unarmed attacks +5% damage | A, P (like Fists of Steel) |
 | Xivilai | +5% fire resistance; melee weapons +5% damage | A, P (like Armsman/Barbarian) |
 | Spider Daedra | Move 5% faster; **power:** summon two weak frostbite spiders for 30 s | A, **L** |
-| Winged Twilight | Bows +5% damage (like Overdraw); 5% less fall damage | P, **? Q3** |
+| Winged Twilight | Bows +5% damage (like Overdraw); 5% less fall damage | P, S (fall-damage script) |
 | Golden Saint (Aureal) | Intimidation 5% easier (like Intimidation); +5% damage to the opposite sex | P, P (sex condition, like Allure) |
 | Dark Seducer (Mazken) | Persuasion 5% easier (like Persuasion); +5% damage to the same sex | P, P |
 | Werewolf | Unarmed +5% damage; +5 Stamina | P, A |
 | Vampire Lord | Melee hits drain 2 Health, 2 Stamina and 2 Magicka from the target to you | P (hit spell) |
-| Werebear | 5% less damage taken; move 5% faster | P (like Agile Defender), A — **Q12** |
+| Werebear | 5% less weapon damage taken and 5% magic resistance; move 5% faster | P (like Agile Defender), A |
 | Lich | **Power:** summon a weak skeleton for 30 s; Magicka regenerates 5% faster | **L**, A |
 | Giant | Power attacks +5% damage; move 5% faster | P, A |
-| Hagraven | Spells cast 5% faster; +5 Magicka | **? Q4**, A |
+| Hagraven | Spells cast 5% faster; +5 Magicka | **SKSE plugin** (casting speed), A |
 | Troll | Health regenerates 5% faster; melee attacks +5% damage | A, P |
 
 ## Bloodline: a pact with a Divine
@@ -52,7 +52,7 @@ Defining moments and their chains are Stage 3/4.
 | Arkay | +5 Health; Health regenerates 5% faster | A, A |
 | Dibella | Speech skill levels 5% faster; persuasion 5% easier | A (skill rate), P |
 | Julianos | 5% magic resistance; Magicka regenerates 5% faster | A, A |
-| Kynareth | Animals don't attack you; +5 Stamina | **? Q5**, A |
+| Kynareth | Wild animals ignore you unless you attack them first; +5 Stamina | S/faction, A |
 | Mara | Restoration spells 5% stronger and 5% cheaper; persuasion 5% easier with the opposite sex | P (like Restoration perks), P (like Allure) |
 | Stendarr | Shields block 5% more (like Shield Wall); +5% damage to daedra | P, P |
 | Talos | Shouts +5% damage; shouts have a chance to summon a friendly Nord ghost warrior in iron armor for 30 s | P, **L** |
@@ -61,39 +61,39 @@ Defining moments and their chains are Stage 3/4.
 ## Bloodline: a pact with a Daedric Prince
 | Option | How it works | Built as |
 |---|---|---|
-| Azura | Killing an animal (not a person) recharges your equipped enchanted weapon by 5%; +10% damage during twilight | S, P (time condition) — **? Q6** |
-| Boethiah | Persuasion and intimidation 5% easier; "2% more experience when you kill an NPC" | P, **? Q7** |
+| Azura | Killing an animal (not a person) recharges your equipped enchanted weapon by 5%; +10% damage during twilight (5–7 am and 6–8 pm) | S, P (time condition) |
+| Boethiah | Persuasion and intimidation 5% easier; each NPC you kill gives a little XP to the weapon or magic skill you killed them with | P, S |
 | Clavicus Vile | Speech levels 5% faster; buy 5% cheaper | A, P |
 | Hermaeus Mora | All skills level 5% faster; start with the spell **Drain Knowledge** | A, **L** (the spell) |
 | Hircine | +5% damage to animals; 5% less damage from animals | P, P |
-| Jyggalag | +5% damage to lawbreakers: bandits, Forsworn, and other outlaw factions | P (target faction list) — **? Q10** |
+| Jyggalag | +5% damage to bandits, Forsworn, and any NPC with a bounty | P (target conditions) |
 | Malacath | Power attacks +5% damage and cost 5% less Stamina | P, P |
 | Mehrunes Dagon | Destruction spells +5% stronger; two-handed power attacks +5% damage | P, P |
 | Mephala | Poisons +5% damage and last 5% longer (like Poisoner / Concentrated Poison) | P |
 | Meridia | +5% damage to the undead; 5% less damage from them | P, P |
-| Molag Bal | Enemies you kill are soul trapped if you carry a fitting empty soul gem; intimidation 5% easier | S or P (hit spell), P — **? Q11** |
+| Molag Bal | Enemies you kill are soul trapped if you carry a fitting empty soul gem, and it gives Conjuration XP like casting Soul Trap; intimidation 5% easier | S or P (hit spell), P |
 | Namira | New "Feed" option when activating a corpse: +10 Health, Stamina and Magicka for 30 s | **L** (activation choice + script) |
 | Nocturnal | Move 5% faster while sneaking; pickpocket and lockpicking 5% easier (like Light Fingers / lock perks) | A (sneaking condition), P |
 | Peryite | 5% poison resistance; 5% disease resistance | A |
-| Sanguine | Persuasion 5% easier with the opposite sex; alcoholic drinks are twice as strong | P, S/P — **? Q13** |
+| Sanguine | Persuasion 5% easier with the opposite sex; all drinks are twice as strong | P, S/P |
 | Sheogorath | Random teleport to a stranger's house for 5 s and back; random flame/frost bursts hurting everyone near you, you included | **L** |
 | Vaermina | Killing a sleeping enemy raises a friendly ghost that fights until destroyed | **L** |
 
 ## Family tree (races)
-Each pick adds that race's bonus. **How picks add up is Q1.**
+Each race's base bonus is **2%** (lowered from 3% for balance, 2026-12-05). **How picks add up is Q1** (still open).
 
 | Race | How it works | Built as |
 |---|---|---|
-| Nord | +3% frost resistance | A |
-| Imperial | +3% more gold found in containers (same method as vanilla Imperial Luck, which is a script) | S |
-| Breton | +3% magic resistance | A |
-| Redguard | +3% poison resistance | A |
-| Orsimer | Heavy armor rating +3%; smithing improvements +3% | P (like Juggernaut / smithing perks) |
-| Dunmer | +3% fire resistance | A |
-| Bosmer | +3% poison and disease resistance | A |
-| Altmer | +3 Magicka | A |
-| Khajiit | Unarmed +3% damage | P |
-| Argonian | +3% disease resistance; **water breathing if one of your parents is Argonian** | A, A — **Q2** |
+| Nord | +2% frost resistance | A |
+| Imperial | +2% more gold found in containers (same method as vanilla Imperial Luck, which is a script) | S |
+| Breton | +2% magic resistance | A |
+| Redguard | +2% poison resistance | A |
+| Orsimer | Heavy armor rating +2%; smithing improvements +2% | P (like Juggernaut / smithing perks) |
+| Dunmer | +2% fire resistance | A |
+| Bosmer | +2% poison and disease resistance | A |
+| Altmer | +2 Magicka | A |
+| Khajiit | Unarmed +2% damage | P |
+| Argonian | +2% disease resistance; **water breathing if either parent pick is Argonian** | A, A |
 
 Generation bonus (agreed earlier): ancestors **+1**, great-grandparents **+2**, grandparents **+3**,
 parents **+4**, added to that race's percentage.
@@ -102,10 +102,10 @@ parents **+4**, added to that race's percentage.
 | Option | How it works | Built as |
 |---|---|---|
 | A loving home | +5 Health, +5 Stamina, +5 Magicka | A |
-| A bad home | Sneak, light armor and blocking each 2% better | P — **? Q8** |
-| Born mid-battle | +2 Health, heavy armor and melee damage each a bit better | A, P — **? Q8** |
-| You fell right out | Move 2% faster; Stamina +2 | A — **? Q8** |
-| Born in a library | +2 Magicka, Magicka regenerates 2% faster, Speech +2 | A — **? Q8** |
+| A bad home | Sneak, light armor and blocking each 2% better | P |
+| Born mid-battle | +2 Health; heavy armor and melee damage each 2% better | A, P |
+| You fell right out | Move 2% faster; +2 Stamina | A |
+| Born in a library | +2 Magicka; Magicka regenerates 2% faster; Speech 2% better | A, P |
 
 ## Homeland
 | Option | How it works | Built as |
@@ -117,7 +117,7 @@ parents **+4**, added to that race's percentage.
 | Morrowind | +3% fire resistance | A |
 | Summerset Isle | Magicka regenerates 3% faster | A |
 | Valenwood | +3% damage to animals | P |
-| Elsweyr | "Sneak 3% faster" | A — **? Q9** |
+| Elsweyr | Move 3% faster while sneaking | A |
 | Black Marsh | +3% poison and disease resistance | A |
 
 ## Youth
@@ -127,7 +127,7 @@ parents **+4**, added to that race's percentage.
 | Minor clerk | Skill books give more experience; find more scrolls in chests | S, S |
 | Street thief | Pickpocket 10% easier; find a little more gold in containers | P, S |
 | Budding alchemist | Potions you brew 10% stronger (like Alchemist); find more ingredients in containers | P, S |
-| Inspired by a wizard | All spells 3% cheaper; spells cast 2% faster | P, **? Q4** |
+| Inspired by a wizard | All spells 3% cheaper; spells cast 2% faster | P, **SKSE plugin** (casting speed) |
 | A lord's helper | Persuasion and intimidation 5% easier | P |
 | Saved by a healer | Healing spells heal 12% more (like Regeneration) and cost 6% less | P |
 | Student of the Dwemer | Improve weapons and armor 7% better; soul gems recharge enchanted weapons 3% more (like Soul Squeezer) | P, P |
@@ -142,40 +142,43 @@ Single race = double the group numbers. Built as **P** perks with "target's race
 
 ---
 
-## Questions for you
-1. **Family tree math.** Say you have Nord ancestors (+1) and a Nord parent (+4). Which?
-   - **(a) Race bonus once, plus every generation bonus:** 3% + 1 + 4 = **8%** frost resist.
-     *(my suggestion)*
-   - **(b) Every pick adds the full race bonus plus its generation:** (3+1) + (3+4) = **11%**.
-2. **Argonian water breathing:** "if a parent" means **either** parent pick (male or female line)
-   is Argonian? *(my suggestion: yes)*
-3. **Fall damage (Winged Twilight):** Skyrim has no built-in way to reduce fall damage. Options:
-   **(a)** a script that gives back 5% of fall damage right after you land; **(b)** swap it for
-   something similar, e.g. "jump 5% higher". *(my suggestion: b)*
-4. **Spell casting speed (Hagraven, Inspired by a wizard):** Skyrim can't make spells cast faster
-   without an extra SKSE plugin. Replace with **"spells cost X% less"**, or **"Magicka regenerates
-   X% faster"**? *(my suggestion: cost less)*
-5. **Kynareth, "animals no longer attack you":** **(a)** wild animals ignore you unless you attack
-   them first *(my suggestion)*, or **(b)** they're fully friendly and never fight you.
-6. **Azura, "twilight":** which hours? *(my suggestion: 5–7 am and 6–8 pm)*
-7. **Boethiah, "2% more experience when you kill an NPC":** Skyrim gives no XP for kills. Options:
-   **(a)** each NPC you kill gives a little XP to the weapon or magic skill you killed them with
-   *(my suggestion)*; **(b)** all skills level 2% faster.
-8. **Birth numbers: points or percent?** For example, "+2 to heavy armor": +2 **skill levels**, or
-   heavy armor **2% better**? My suggestion: where you wrote **%**, it means "that much better";
-   where you wrote a plain number for Health/Stamina/Magicka, it's **points**; plain numbers on
-   skills ("+2 speech", "+2 heavy armor") are **skill levels**.
-9. **Elsweyr, "sneak 3% faster":** **move 3% faster while sneaking** *(my suggestion)*, or the Sneak
-   skill levels 3% faster?
-10. **Lawbreakers (Jyggalag):** who counts? *(my suggestion: **bandits and Forsworn**, plus any
-    NPC who attacks you while they have a bounty. Necromancers, vampires, warlocks and Thalmor
-    are left out unless you want them in.)*
-11. **Molag Bal soul trap:** every enemy you kill is soul trapped automatically when you carry a
-    fitting empty soul gem, like casting Soul Trap on them. OK?
-12. **Werebear, "resist 5% of all damage":** weapons only, or weapons **and** 5% magic resistance?
-    *(my suggestion: both)*
-13. **Sanguine, "effects from drinks are doubled":** alcoholic drinks only (ale, mead, wine…)?
-    *(my suggestion: yes)*
+## Decisions (2026-12-05)
+| # | Decision |
+|---|---|
+| 1 | **Still open:** how family-tree picks add up. See the examples below. |
+| 2 | Water breathing if **either** parent pick is Argonian. |
+| 3 | Fall damage: a **basic script** that reduces fall damage (Winged Twilight). |
+| 4 | Casting speed matters a lot to this mod, so we'll make **our own SKSE plugin** for it. |
+| 5 | Kynareth: wild animals ignore you unless you attack them first. |
+| 6 | Azura's twilight: 5–7 am and 6–8 pm. |
+| 7 | Boethiah: each NPC kill gives a little XP to the weapon or magic skill used. |
+| 8 | Birth bonuses on skills are **percentages** (that much better). Health/Stamina/Magicka numbers stay points. |
+| 9 | Elsweyr: move 3% faster while sneaking. |
+| 10 | Jyggalag: bandits, Forsworn, and NPCs with a bounty. |
+| 11 | Molag Bal: automatic soul trap on kill with a fitting empty gem; it also gives Conjuration XP. |
+| 12 | Werebear: 5% less weapon damage **and** 5% magic resistance. |
+| 13 | Sanguine: **all** drinks are twice as strong. |
+| — | Race base bonus lowered from **3% to 2%**. |
+
+## Q1 explained: how family-tree picks add up
+The tree has **8 picks**: a male and a female line for each of 4 generations. Each generation has
+a bonus: ancestors **+1**, great-grandparents **+2**, grandparents **+3**, parents **+4**. Each race
+gives **2%** of its bonus (e.g. Nord = frost resistance).
+
+**Example family:**
+- male line: Nord, Nord, Imperial, Nord
+- female line: Breton, Breton, Breton, Breton
+
+| Way of adding it up | Nord (frost resist) | Breton (magic resist) | Imperial (gold) | Everything Nord (max) |
+|---|---|---|---|---|
+| **(a) Race 2% once, plus each generation it appears in** | 2 + 1 + 2 + 4 = **9%** | 2 + 1 + 2 + 3 + 4 = **12%** | 2 + 3 = **5%** | 2 + 2×(1+2+3+4) = **22%** |
+| **(b) Every pick gives 2% plus its generation** | (2+1) + (2+2) + (2+4) = **13%** | 3 + 4 + 5 + 6 = **18%** | 2 + 3 = **5%** | 8×2 + 20 = **36%** |
+| **(c) Only the generation numbers** (the 2% is just a label) | 1 + 2 + 4 = **7%** | 1 + 2 + 3 + 4 = **10%** | **3%** | 2×(1+2+3+4) = **20%** |
+
+The unique modifiers (Pure Blood +8, Favored +6, …) are on hold, but they would add on top of this.
+
+**(a)** is my suggestion: a mixed family still gets small bonuses from every race, and a pure
+family tops out around 22%.
 
 **Small text fixes** I'll make in the diagram text when we build: Jyggalag "those those who",
 Street thief "you Find".
