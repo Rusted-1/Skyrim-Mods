@@ -10,6 +10,16 @@ Book Property WAY_JournalBook Auto
 {The inventory copy of the "Who Are You?" journal.}
 GlobalVariable Property WAY_StoryWritten Auto
 {Set to 1 once the player confirms their story.}
+Message Property WAY_DetailsMsg Auto
+{The option details pop-up: text from the TextSlot aliases, buttons "Choose this" (0) / "Back" (1).}
+MiscObject Property WAY_TextCarrier Auto
+{Hidden item; renamed copies of it carry the pop-up's text.}
+ReferenceAlias Property TextSlot0 Auto
+{WAY_Title}
+ReferenceAlias Property TextSlot1 Auto
+ReferenceAlias Property TextSlot2 Auto
+ReferenceAlias Property TextSlot3 Auto
+ReferenceAlias Property TextSlot4 Auto
 
 string Property OPTIONS_PATH = "Data/SKSE/Plugins/WhoAreYou/options.json" AutoReadOnly
 string Property AP_PLUGIN = "AlternatePerspective.esp" AutoReadOnly
@@ -23,6 +33,7 @@ bool Property JournalGiven = false Auto Hidden
 
 bool busy = false
 int data = 0 ; JContainers handle for options.json
+ObjectReference[] textCarriers ; hidden, disabled references held by the TextSlot aliases
 
 ; Undo log of what ApplyStory() did, so ResetStory() can take it back while testing.
 Form[] appliedForms
@@ -425,31 +436,78 @@ int Function ShowStep(int stepIdx)
 	return GO_CLOSE
 EndFunction
 
-; Shows an option's full text. Returns true if the player chooses it.
-; The text comes PRE-WRAPPED from options.json ("lines"). Never split text into words in Papyrus:
+; Shows an option's full text in a standard Skyrim pop-up with two buttons, "Choose this" and
+; "Back" (mouse and controller). Returns true if the player chooses it.
+; The text comes PRE-SPLIT from options.json ("chunks"). Never split text into words in Papyrus:
 ; the VM keeps one case-insensitive copy of every string, so single words pick up other scripts'
 ; capitals ("body" -> "BODY").
 bool Function ShowDetails(int opt)
-	While true
-		UIListMenu menu = NewMenu()
-		AddEntry(menu, "== " + JMap.getStr(opt, "name") + " ==", ACT_NONE)
-		int lines = JMap.getObj(opt, "lines")
-		int count = JArray.count(lines)
-		int i = 0
-		While i < count
-			AddEntry(menu, JArray.getStr(lines, i), ACT_NONE)
-			i += 1
-		EndWhile
-		AddEntry(menu, ">> Choose this", ACT_CONFIRM)
-		AddEntry(menu, "<< Back to the list", ACT_BACK)
-		int act = RunMenu(menu)
-		If act == ACT_CONFIRM
-			return true
-		ElseIf act == ACT_BACK || menu.GetResultInt() < 0
+	If FillTextSlots(opt)
+		return WAY_DetailsMsg.Show() == 0
+	EndIf
+	; Fallback if the text slots can't be filled: plain message box with the text, then a
+	; two-entry menu holding only the two buttons.
+	Debug.MessageBox(JMap.getStr(opt, "name") + "\n\n" + JMap.getStr(opt, "desc"))
+	WaitForMessageBox()
+	UIListMenu menu = NewMenu()
+	AddEntry(menu, ">> Choose this", ACT_CONFIRM)
+	AddEntry(menu, "<< Back", ACT_BACK)
+	return RunMenu(menu) == ACT_CONFIRM
+EndFunction
+
+; Puts the option's title and text pieces into the pop-up's text slots by renaming the hidden
+; carrier reference in each slot. Returns false if anything is missing, so the caller falls back.
+bool Function FillTextSlots(int opt)
+	If !WAY_DetailsMsg || !WAY_TextCarrier || !TextSlot0 || !TextSlot4
+		return false
+	EndIf
+	ReferenceAlias[] slots = new ReferenceAlias[5]
+	slots[0] = TextSlot0
+	slots[1] = TextSlot1
+	slots[2] = TextSlot2
+	slots[3] = TextSlot3
+	slots[4] = TextSlot4
+	If !textCarriers
+		textCarriers = new ObjectReference[5]
+	EndIf
+	int chunks = JMap.getObj(opt, "chunks")
+	int count = JArray.count(chunks)
+	int i = 0
+	While i < 5
+		If !textCarriers[i]
+			textCarriers[i] = PlayerRef.PlaceAtMe(WAY_TextCarrier, 1, true, true) ; persistent, disabled
+		EndIf
+		If !textCarriers[i]
 			return false
 		EndIf
+		If slots[i].GetReference() != textCarriers[i]
+			slots[i].ForceRefTo(textCarriers[i])
+		EndIf
+		string text = " "
+		If i == 0
+			text = JMap.getStr(opt, "name")
+		ElseIf i - 1 < count
+			text = JArray.getStr(chunks, i - 1)
+		EndIf
+		textCarriers[i].SetDisplayName(text, true)
+		If text != " " && textCarriers[i].GetDisplayName() != text
+			return false ; rename didn't take: use the fallback
+		EndIf
+		i += 1
 	EndWhile
-	return false
+	return true
+EndFunction
+
+; Waits until a Debug.MessageBox has been opened and closed again.
+Function WaitForMessageBox()
+	int tries = 20
+	While !UI.IsMenuOpen("MessageBoxMenu") && tries > 0
+		Utility.WaitMenuMode(0.1)
+		tries -= 1
+	EndWhile
+	While UI.IsMenuOpen("MessageBoxMenu")
+		Utility.WaitMenuMode(0.2)
+	EndWhile
 EndFunction
 
 ; Returns GO_NEXT when confirmed, GO_BACK, GO_CLOSE, or 100 + step index to change a step.

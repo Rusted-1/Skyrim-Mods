@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.5 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+**Status: 0.1.6 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
 and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
 pending.
 
@@ -110,6 +110,7 @@ change them.
 ## Untested / known gaps
 - First in-game test (0.1.3): creator works; details text ran off screen and had random capitals. Fixed in 0.1.4 (`docs/patch/v5-text-display.md`); recheck pending.
 - MCM story page: questions and answers overlapped, and a "None" answer showed blank. Fixed in 0.1.5 (`docs/patch/v6-mcm-layout.md`); recheck pending.
+- Option details: every description line was selectable. Now a Skyrim pop-up with only "Choose this" / "Back" buttons (0.1.6, `docs/patch/v7-details-popup.md`); needs a new game, SSEEdit check and in-game test.
 - SSEEdit Check for Errors: all three plugins clean (Reborn patch rechecked after the 0.1.1 fix).
 - Not yet run in game: creator flow, pedestal, journal hand-off, MCM, test bonuses.
 - Both pedestal positions are calculated guesses. Reborn's will be replaced with in-game

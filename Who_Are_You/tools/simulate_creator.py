@@ -17,7 +17,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 data = json.load(open(os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'options.json'), encoding='utf-8'))
 steps, lists = data['steps'], data['lists']
 N = len(steps)
-MAX_ENTRIES, WRAP_WIDTH, WRAP_LINES, CHOICE_SLOTS = 128, 36, 24, 32
+MAX_ENTRIES, CHUNK_CHARS, CHUNK_SLOTS, CHOICE_SLOTS = 128, 180, 4, 32
 problems = []
 
 def fail(msg):
@@ -112,19 +112,19 @@ for name, lst in lists.items():
                 fail('%s/%s %s contains ";;"' % (name, o['id'], field))
             if any(ord(ch) < 32 for ch in o.get(field, '')):
                 fail('%s/%s %s contains a hidden control character' % (name, o['id'], field))
-        lines = o.get('lines')
-        if not lines:
-            fail('%s/%s has no pre-wrapped "lines"' % (name, o['id']))
+        chunks = o.get('chunks')
+        if not chunks:
+            fail('%s/%s has no pre-split "chunks"' % (name, o['id']))
             continue
-        if ' '.join(lines) != o['desc']:
-            fail('%s/%s "lines" do not match the description' % (name, o['id']))
-        for ln in lines:
-            if len(ln) > WRAP_WIDTH and ' ' in ln:
-                fail('%s/%s line longer than %d characters: %r' % (name, o['id'], WRAP_WIDTH, ln))
-        if len(lines) > WRAP_LINES:
-            fail('%s/%s description needs %d lines (max %d)' % (name, o['id'], len(lines), WRAP_LINES))
-        if len(lines) + 3 > MAX_ENTRIES:
-            fail('%s/%s details menu too long' % (name, o['id']))
+        if ' '.join(chunks) != o['desc']:
+            fail('%s/%s "chunks" do not match the description' % (name, o['id']))
+        for ch in chunks:
+            if len(ch) > CHUNK_CHARS and ' ' in ch:
+                fail('%s/%s text piece longer than %d characters' % (name, o['id'], CHUNK_CHARS))
+            if ch.strip() == '':
+                fail('%s/%s has an empty text piece' % (name, o['id']))
+        if len(chunks) > CHUNK_SLOTS:
+            fail('%s/%s needs %d text slots (the pop-up has %d)' % (name, o['id'], len(chunks), CHUNK_SLOTS))
         if o['desc'][:1].islower() or o['desc'][-1] not in '.!?)"':
             fail('%s/%s description not capitalized/punctuated' % (name, o['id']))
         for e in o.get('effects', []):
