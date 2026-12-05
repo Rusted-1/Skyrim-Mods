@@ -65,6 +65,8 @@ Totals (0.2.2) (they stack): frost 9 + 3 = 12%, magic 8%, move speed +10%.
 
 # Stage 2 step 2 testing (build 0.3.0: perks)
 
+**PASSED 2026-12-05:** 0.3.1 in game (all runs) and SSEEdit with no errors.
+
 ## Before you start
 - [ ] Install `Outputs\Who Are You 0.3.0.zip` (Show for Active Effects) and run SSEEdit *Check for
       Errors* on `WhoAreYou.esp` and `WhoAreYou - Hidden Bonuses.esp`.
