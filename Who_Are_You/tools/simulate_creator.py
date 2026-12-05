@@ -182,6 +182,60 @@ for name, lst in lists.items():
             if plugin != 'WhoAreYou.esp' or int(fid, 16) not in spells:
                 fail('%s/%s ability %s is not in WhoAreYou.esp' % (name, o['id'], e['form']))
 
+# ---- perks (Stage 2 step 2): structure, links and conditions ------------------------------------
+full = Plugin(esp_path)
+mine = {r.formid: r for r in full.records}
+sk_ids = {r.formid for r in Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
+                                   types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK'}).records}
+FORM_FUNCS = {69, 71, 72, 501, 560, 693, 713}      # condition functions whose first parameter is a form
+KNOWN_FUNCS = FORM_FUNCS | {18, 70, 286, 500, 597, 681}
+reached = set()
+for r in full.records:
+    if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
+        pk = struct.unpack_from('<I', r.get('DATA'), 0x88)[0]
+        if pk not in mine or mine[pk].type != 'PERK':
+            fail('%s does not point at one of our perks' % r.edid)
+        reached.add(pk)
+        if '<mag>' in r.get('DNAM').decode('cp1252') and not r.edid.startswith('WAY_FxPerk_race_'):
+            fail('%s shows <mag> but its number is not set in game' % r.edid)
+    if r.type == 'SPEL':
+        for e in r.all('EFID'):
+            fid = struct.unpack('<I', e)[0]
+            if fid not in mine and fid not in sk_ids:
+                fail('%s uses an effect that does not exist (%s)' % (r.edid, hex(fid)))
+for r in full.records:
+    if r.type != 'PERK':
+        continue
+    if r.formid not in reached:
+        fail('%s is not carried by any effect' % r.edid)
+    sigs = [s for s, _ in r.subs]
+    if sigs.count('PRKE') != sigs.count('PRKF') or sigs.count('PRKE') != sigs.count('EPFT'):
+        fail('%s: entries are not closed properly' % r.edid)
+    prev_or = False
+    for s, d in r.subs:
+        if s in ('PRKC', 'EPFT') and prev_or:
+            fail('%s: a condition group ends with OR (it would swallow the next condition)' % r.edid)
+        if s == 'CTDA':
+            func, p1 = struct.unpack_from('<H', d, 8)[0], struct.unpack_from('<I', d, 12)[0]
+            if func not in KNOWN_FUNCS:
+                fail('%s uses an unchecked condition function %d' % (r.edid, func))
+            if func in FORM_FUNCS and p1 not in sk_ids:
+                fail('%s: condition %d points at a missing form %s' % (r.edid, func, hex(p1)))
+            prev_or = bool(d[0] & 1)
+        elif s in ('PRKC', 'EPFT'):
+            prev_or = False
+        if s == 'EPFD' and r.get('EPFT') == bytes([5]) and struct.unpack('<I', d)[0] not in mine:
+            fail('%s: hit spell missing' % r.edid)
+hidden = Plugin(os.path.join(ROOT, 'WhoAreYou - Hidden Bonuses.esp'))
+for r in hidden.records:
+    m = mine.get(r.formid)
+    if not m or not (struct.unpack_from('<I', r.get('DATA'), 0)[0] & 0x8000):
+        fail('hidden patch: %s is not a hidden override of our effect' % r.edid)
+    elif r.get('DATA')[4:] != m.get('DATA')[4:]:
+        fail('hidden patch: %s differs from the main effect beyond the hide flag' % r.edid)
+if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF'):
+    fail('hidden patch does not cover every effect')
+
 def apply_story(choices):
     """Mirror of ApplyStory for spells: {spell form string: magnitude or None}."""
     got = {}

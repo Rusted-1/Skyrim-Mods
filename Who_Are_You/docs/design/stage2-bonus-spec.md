@@ -182,3 +182,27 @@ and a pure family tops out at 22%.
 
 **Small text fixes** I'll make in the diagram text when we build: Jyggalag "those those who",
 Street thief "you Find".
+
+## Step 2 (perks, 0.3.0): how the design maps to Skyrim
+Built as 73 perks modelled on vanilla perks. Each perk rides on an effect inside the choice's
+ability, so it is listed under Active Effects (and the Hide option covers it).
+
+Where Skyrim can't do exactly what the text says:
+1. **Persuasion can't be a perk.** Vanilla's Persuasion perk changes the global speech-check
+   difficulty, so it can't single out a race or sex. All persuasion parts (Dark Seducer,
+   Dibella, Mara, Boethiah, Sanguine, A lord's helper, attraction, prejudice) move to step 3 as a
+   script that helps while you talk to a matching person. Those choices say "Partly active".
+2. **"Less damage from X"** covers weapon damage only: Skyrim can't tell who cast a spell at you.
+   Exception: Akatosh also covers dragon breath (the 4 dragon breath effects are known).
+3. **"More damage to X"** covers weapons, fists and fire/frost/shock spells.
+4. **NPCs don't have bounties in Skyrim** (only the player does). Jyggalag covers bandits and the
+   Forsworn.
+5. **Skyrim multiplies perk bonuses:** two +5% perks give +10.25%, not +10%.
+6. Birth "2% better": sneak = 2% harder to detect (like Stealth); light/heavy armor = armor
+   rating; blocking = blocks 2% more (like Shield Wall); speech (library) = 2% better prices.
+7. Market guard "armor slows you 8% less" = armor weighs 8% less (Skyrim's armor slowdown comes
+   from its weight).
+8. Unarmed bonuses apply when both hands are empty.
+9. Werebear: 5% less weapon damage and 5% less from damaging (fire/frost/shock) spells. Fall
+   damage isn't included.
+
