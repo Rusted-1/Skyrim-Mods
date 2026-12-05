@@ -173,6 +173,45 @@ string Function ChoiceName(int i)
 	return JMap.getStr(JArray.getObj(list, idx), "name")
 EndFunction
 
+; Full description of the option chosen for step i, or "" (MCM).
+string Function ChoiceDesc(int i)
+	int list = StepList(i)
+	int idx = FindOption(list, Choices[i])
+	If idx < 0
+		return ""
+	EndIf
+	return JMap.getStr(JArray.getObj(list, idx), "desc")
+EndFunction
+
+; How many bonuses the chosen option for step i actually has built so far (MCM).
+int Function ChoiceEffectCount(int i)
+	int list = StepList(i)
+	int idx = FindOption(list, Choices[i])
+	If idx < 0
+		return 0
+	EndIf
+	return JArray.count(JMap.getObj(JArray.getObj(list, idx), "effects"))
+EndFunction
+
+; The bonuses ApplyStory actually gave the character (MCM "Active bonuses").
+int Function AppliedCount()
+	return appliedCount
+EndFunction
+
+string Function AppliedLabel(int i)
+	If i < 0 || i >= appliedCount
+		return ""
+	EndIf
+	If appliedForms[i]
+		return appliedForms[i].GetName()
+	EndIf
+	int amount = appliedAVValue[i] as int
+	If amount >= 0
+		return "+" + amount + " " + appliedAV[i]
+	EndIf
+	return amount + " " + appliedAV[i]
+EndFunction
+
 ; May option `opt` be picked for step `stepIdx`?
 ; - chain follow-ups need their earlier moment picked in an EARLIER step
 ; - a defining moment can't be picked twice

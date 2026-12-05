@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.8 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+**Status: 0.1.9 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
 and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
 pending.
 
@@ -112,6 +112,7 @@ change them.
 - MCM story page: questions and answers overlapped, and a "None" answer showed blank. Fixed in 0.1.5 (`docs/patch/v6-mcm-layout.md`); recheck pending.
 - Option details: every description line was selectable. Now a Skyrim pop-up with only "Choose this" / "Back" buttons (0.1.6, `docs/patch/v7-details-popup.md`); needs a new game, SSEEdit check and in-game test.
 - Attraction/prejudice options showed the design note instead of player text. Each option now says what it does; a single race gets doubled numbers (0.1.7 had it reversed, fixed in 0.1.8) (0.1.7, `docs/patch/v8-attraction-prejudice-text.md`).
+- MCM: highlight a choice to see if its bonuses are active; select it for the full description; new "Active bonuses" list. Only 3 test bonuses exist in Stage 1 (0.1.9, `docs/patch/v9-mcm-effects.md`).
 - SSEEdit Check for Errors: all three plugins clean (Reborn patch rechecked after the 0.1.1 fix).
 - Not yet run in game: creator flow, pedestal, journal hand-off, MCM, test bonuses.
 - Both pedestal positions are calculated guesses. Reborn's will be replaced with in-game
