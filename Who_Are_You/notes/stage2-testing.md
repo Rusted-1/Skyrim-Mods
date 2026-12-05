@@ -1,5 +1,7 @@
 # Who Are You? – Stage 2 step 1 testing (build 0.2.0: abilities)
 
+**PASSED 2026-12-05:** 0.2.0 in game (all items), 0.2.2 SSEEdit with no errors.
+
 ## Before you start
 - [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.2.0.zip`.
       Choose **Show** for Active Effects (so you can see the bonuses).
