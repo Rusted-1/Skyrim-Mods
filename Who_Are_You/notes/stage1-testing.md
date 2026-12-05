@@ -1,7 +1,15 @@
-# Who Are You? – Stage 1 testing checklist (build 0.1.10)
+# Who Are You? – Stage 1 testing checklist (build 0.1.11)
+
+## Recheck from the second test (fixed in 0.1.11) - PASSED 2026-12-05
+- [x] No option names in capitals (e.g. "Imperial" in the family tree)
+- [x] No selectable headers: the step title shows as a top-left notification instead, and your
+      current pick is marked with "*"
+- [x] Confirm / Start over are pop-ups with only **Yes** and **No**, and the question fits
+- [x] Summary rows fit on screen ("Moment 3: …", "Youth: …")
+- [x] The Reborn pedestal now faces you (turned 180°)
 
 ## Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.1.10.zip`. Tick
+- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.1.11.zip`. Tick
       the Alternate Perspective and Reborn options.
 - [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`. It's been regenerated since the last check.
 - [ ] Start a **new game**. Older saves may not pick up the creator's new parts.
@@ -13,8 +21,7 @@
 
 ## 1. Pedestal
 - [x] Send the start-room coordinates: x 1583.38, y 2507.62, z −287.18, facing 141.78° (Reborn room)
-- [ ] The pedestal stands where you chose, on the floor. If its reading side faces away from you,
-      tell me and I'll turn it around (180°)
+- [x] The pedestal stands where you chose, on the floor, facing the right way (after the 180° turn)
 
 ## 2. Option details pop-up (new in 0.1.6)
 - [ ] Picking an option opens a Skyrim pop-up with its name and full description
