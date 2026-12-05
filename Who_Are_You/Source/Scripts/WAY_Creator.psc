@@ -11,17 +11,12 @@ Book Property WAY_JournalBook Auto
 GlobalVariable Property WAY_StoryWritten Auto
 {Set to 1 once the player confirms their story.}
 Message Property WAY_DetailsMsg Auto
-{The option details pop-up: text from the TextSlot aliases, buttons "Choose this" (0) / "Back" (1).}
-MiscObject Property WAY_TextCarrier Auto
-{Hidden item; renamed copies of it carry the pop-up's text.}
+{Fixed pop-up "Take this into your past?": "Choose this" (0) / "Back" (1). The option's description is
+shown first in a Debug.MessageBox (alias text replacement only showed "[...]" in game).}
 Message Property WAY_ConfirmMsg Auto
-{Yes (0) / No (1) pop-up; the question comes from the TextSlot0 (WAY_Title) alias.}
-ReferenceAlias Property TextSlot0 Auto
-{WAY_Title}
-ReferenceAlias Property TextSlot1 Auto
-ReferenceAlias Property TextSlot2 Auto
-ReferenceAlias Property TextSlot3 Auto
-ReferenceAlias Property TextSlot4 Auto
+{Fixed pop-up "Write your past? It can't be changed afterwards.": Yes (0) / No (1).}
+Message Property WAY_StartOverMsg Auto
+{Fixed pop-up "Clear every choice and start over?": Yes (0) / No (1).}
 
 string Property OPTIONS_PATH = "Data/SKSE/Plugins/WhoAreYou/options.json" AutoReadOnly
 string Property AP_PLUGIN = "AlternatePerspective.esp" AutoReadOnly
@@ -35,7 +30,6 @@ bool Property JournalGiven = false Auto Hidden
 
 bool busy = false
 int data = 0 ; JContainers handle for options.json
-ObjectReference[] textCarriers ; hidden, disabled references held by the TextSlot aliases
 
 ; Undo log of what ApplyStory() did, so ResetStory() can take it back while testing.
 Form[] appliedForms
@@ -520,79 +514,20 @@ int Function ShowStep(int stepIdx)
 	return GO_CLOSE
 EndFunction
 
-; Shows an option's full text in a standard Skyrim pop-up with two buttons, "Choose this" and
-; "Back" (mouse and controller). Returns true if the player chooses it.
-; The text comes PRE-SPLIT from options.json ("chunks"). Never split text into words in Papyrus:
-; the VM keeps one case-insensitive copy of every string, so single words pick up other scripts'
-; capitals ("body" -> "BODY").
+; Shows an option's name and full description in a plain message box (OK), then asks with a fixed
+; pop-up "Take this into your past?" - Choose this / Back. Returns true if the player chooses it.
+; The description is ONE whole string from options.json; never split text into words in Papyrus
+; (the VM keeps one case-insensitive copy of every string: "body" -> "BODY").
 bool Function ShowDetails(int opt)
-	If WAY_DetailsMsg && FillTextSlots(opt)
-		return WAY_DetailsMsg.Show() == 0
-	EndIf
-	; Fallback if the text slots can't be filled: plain message box with the text, then a
-	; two-entry menu holding only the two buttons.
 	Debug.MessageBox(Shown(opt, "label", "name") + "\n\n" + JMap.getStr(opt, "desc"))
 	WaitForMessageBox()
-	UIListMenu menu = NewMenu()
+	If WAY_DetailsMsg
+		return WAY_DetailsMsg.Show() == 0
+	EndIf
+	UIListMenu menu = NewMenu() ; fallback if the pop-up record is missing
 	AddEntry(menu, ">> Choose this", ACT_CONFIRM)
 	AddEntry(menu, "<< Back", ACT_BACK)
 	return RunMenu(menu) == ACT_CONFIRM
-EndFunction
-
-; Puts the option's title and text pieces into the pop-up's text slots. False = use the fallback.
-bool Function FillTextSlots(int opt)
-	If !SetSlotText(0, Shown(opt, "label", "name"))
-		return false
-	EndIf
-	int chunks = JMap.getObj(opt, "chunks")
-	int count = JArray.count(chunks)
-	int i = 1
-	While i < 5
-		string text = " "
-		If i - 1 < count
-			text = JArray.getStr(chunks, i - 1)
-		EndIf
-		If !SetSlotText(i, text)
-			return false
-		EndIf
-		i += 1
-	EndWhile
-	return true
-EndFunction
-
-; Text slot `slot` (0 = WAY_Title, 1-4 = WAY_Text1-4) shows `text`: the hidden carrier reference
-; held by that alias is renamed to it. Returns false if anything is missing or the rename didn't take.
-bool Function SetSlotText(int slot, string text)
-	If !WAY_TextCarrier
-		return false
-	EndIf
-	ReferenceAlias slotAlias = TextSlot0
-	If slot == 1
-		slotAlias = TextSlot1
-	ElseIf slot == 2
-		slotAlias = TextSlot2
-	ElseIf slot == 3
-		slotAlias = TextSlot3
-	ElseIf slot == 4
-		slotAlias = TextSlot4
-	EndIf
-	If !slotAlias
-		return false
-	EndIf
-	If !textCarriers
-		textCarriers = new ObjectReference[5]
-	EndIf
-	If !textCarriers[slot]
-		textCarriers[slot] = PlayerRef.PlaceAtMe(WAY_TextCarrier, 1, true, true) ; persistent, disabled
-		If !textCarriers[slot]
-			return false
-		EndIf
-	EndIf
-	If slotAlias.GetReference() != textCarriers[slot]
-		slotAlias.ForceRefTo(textCarriers[slot])
-	EndIf
-	textCarriers[slot].SetDisplayName(text, true)
-	return text == " " || textCarriers[slot].GetDisplayName() == text
 EndFunction
 
 ; Waits until a Debug.MessageBox has been opened and closed again.
@@ -627,14 +562,14 @@ int Function ShowSummary()
 		If act >= 100
 			return act
 		ElseIf act == ACT_CONFIRM
-			If AskYesNo("Write your past? It can't be changed afterwards.")
+			If AskYesNo(WAY_ConfirmMsg, "Write your past? It can't be changed afterwards.")
 				ApplyStory()
 				return GO_NEXT
 			EndIf
 		ElseIf act == ACT_RANDOM_ALL
 			RandomizeEverything()
 		ElseIf act == ACT_START_OVER
-			If AskYesNo("Clear every choice and start over?")
+			If AskYesNo(WAY_StartOverMsg, "Clear every choice and start over?")
 				ClearChoices()
 				return 100
 			EndIf
@@ -647,13 +582,12 @@ int Function ShowSummary()
 	return GO_CLOSE
 EndFunction
 
-; A Skyrim pop-up with the question and only two buttons, Yes and No.
-bool Function AskYesNo(string question)
-	If WAY_ConfirmMsg && SetSlotText(0, question)
-		return WAY_ConfirmMsg.Show() == 0
+; A fixed Skyrim pop-up with the question and only two buttons, Yes (0) and No (1).
+bool Function AskYesNo(Message popup, string question)
+	If popup
+		return popup.Show() == 0
 	EndIf
-	; Fallback: the question as a notification, then a menu holding only Yes and No.
-	Debug.Notification(question)
+	Debug.Notification(question) ; fallback if the pop-up record is missing
 	UIListMenu menu = NewMenu()
 	AddEntry(menu, ">> Yes", ACT_CONFIRM)
 	AddEntry(menu, "<< No", ACT_BACK)

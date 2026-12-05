@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.12 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+**Status: 0.1.13 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
 and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
 pending.
 
@@ -116,7 +116,7 @@ change them.
 - SSEEdit Check for Errors: all three plugins clean (Reborn patch rechecked after the 0.1.1 fix).
 - Not yet run in game: creator flow, pedestal, journal hand-off, MCM, test bonuses.
 - Second in-game test: option names in capitals, selectable headers/questions, text off screen. Full menu audit + automated display check in 0.1.11 (`docs/patch/v10-menu-audit.md`); recheck PASSED in game (2026-12-05), pedestal facing confirmed.
-- Third in-game test: most of Stage 1 passed. 0.1.12 adds step title entries, shows every bonus as an ability (Active Effects), and says "past" instead of "story" (`docs/patch/v11-step-titles-abilities.md`). Open: the option description pop-up in the creator (screenshot requested).
+- Third in-game test: most of Stage 1 passed. 0.1.12 adds step title entries, shows every bonus as an ability (Active Effects), and says "past" instead of "story" (`docs/patch/v11-step-titles-abilities.md`). The creator's text-slot pop-ups showed "[...]"; 0.1.13 replaces them with fixed-text pop-ups plus a plain description box (`docs/patch/v12-fixed-popups.md`).
 - Reborn room pedestal: Rusted-1's in-game spot (0.1.10), turned 180° in 0.1.11. The vanilla AP room pedestal is still
   a calculated estimate beside the player spawn.
 - Only three test bonuses are applied: Kynareth +5 stamina, Arkay +5 health, Nord in the family
