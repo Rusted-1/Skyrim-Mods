@@ -209,8 +209,10 @@ PERKS = {
     'daedric_hermaeus_mora': ("Hermaeus Mora's Lore", 'All skills improve 5% faster.', [E('skill_use', up(5))]),
     'daedric_hircine': ("Hircine's Hunt", 'You deal 5% more damage to animals and take 5% less from them.',
         damage_to(5, KW('ActorTypeAnimal')) + damage_from(5, KW('ActorTypeAnimal'))),
-    'daedric_jyggalag': ("Jyggalag's Order", 'You deal 5% more damage to bandits and the Forsworn.',
-        damage_to(5, any_of('GetInFaction', ['BanditFaction', 'ForswornFaction']))),
+    # Bounty targets: the creator puts the target of any running Jarl bounty quest (BQ01-BQ04, alias
+    # "Bounty") into WAY_BountyTargetFaction, since a perk can't look into another quest's aliases.
+    'daedric_jyggalag': ("Jyggalag's Order", 'You deal 5% more damage to bandits, the Forsworn and bounty targets.',
+        damage_to(5, any_of('GetInFaction', ['BanditFaction', 'ForswornFaction', 'WAY_BountyTargetFaction']))),
     'daedric_malacath': ("Malacath's Might", 'Power attacks deal 5% more damage and cost 5% less stamina.',
         [E('power_attack_damage', up(5)), E('power_attack_stamina', down(5))]),
     'daedric_mehrunes_dagon': ("Dagon's Ruin",

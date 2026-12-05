@@ -1,5 +1,5 @@
 {
- "next": "0x90D",
+ "next": "0x90E",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -256,7 +256,8 @@
   "WAY_Ab_attr_argonian": "0x909",
   "WAY_Ab_prej_argonian": "0x90A",
   "WAY_Ab_race_orsimer": "0x90B",
-  "WAY_Ab_race_khajiit": "0x90C"
+  "WAY_Ab_race_khajiit": "0x90C",
+  "WAY_BountyTargetFaction": "0x90D"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

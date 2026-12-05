@@ -219,7 +219,7 @@ for r in full.records:
             func, p1 = struct.unpack_from('<H', d, 8)[0], struct.unpack_from('<I', d, 12)[0]
             if func not in KNOWN_FUNCS:
                 fail('%s uses an unchecked condition function %d' % (r.edid, func))
-            if func in FORM_FUNCS and p1 not in sk_ids:
+            if func in FORM_FUNCS and p1 not in sk_ids and p1 not in mine:
                 fail('%s: condition %d points at a missing form %s' % (r.edid, func, hex(p1)))
             prev_or = bool(d[0] & 1)
         elif s in ('PRKC', 'EPFT'):

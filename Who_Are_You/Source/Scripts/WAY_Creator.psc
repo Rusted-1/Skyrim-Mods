@@ -17,6 +17,8 @@ Message Property WAY_ConfirmMsg Auto
 {Fixed pop-up "Write your past? It can't be changed afterwards.": Yes (0) / No (1).}
 Message Property WAY_StartOverMsg Auto
 {Fixed pop-up "Clear every choice and start over?": Yes (0) / No (1).}
+Faction Property WAY_BountyTargetFaction Auto
+{Targets of the Jarls' bounty quests are put in here; Jyggalag's perk deals extra damage to them.}
 
 string Property OPTIONS_PATH = "Data/SKSE/Plugins/WhoAreYou/options.json" AutoReadOnly
 string Property AP_PLUGIN = "AlternatePerspective.esp" AutoReadOnly
@@ -107,6 +109,36 @@ Function OnGameLoaded()
 		i += 1
 	EndWhile
 	RefreshSpeed()
+	MarkBountyTargets()
+EndFunction
+
+; Jyggalag: a perk can't look into another quest's aliases, so the target of every running Jarl
+; bounty quest (Skyrim.esm BQ01-BQ04, alias 7 "Bounty") goes into WAY_BountyTargetFaction, which
+; the perk checks. Runs on every location change, save load and when the story is confirmed.
+; Joining the faction changes nothing else (it has no relations).
+Function MarkBountyTargets()
+	If !Confirmed || !WAY_BountyTargetFaction
+		return
+	EndIf
+	MarkBountyTarget(0x095125) ; BQ01
+	MarkBountyTarget(0x0BD77F) ; BQ02
+	MarkBountyTarget(0x0BD78C) ; BQ03
+	MarkBountyTarget(0x0CBA9A) ; BQ04
+EndFunction
+
+Function MarkBountyTarget(int questId)
+	Quest q = Game.GetFormFromFile(questId, "Skyrim.esm") as Quest
+	If !q || !q.IsRunning()
+		return
+	EndIf
+	ReferenceAlias target = q.GetAlias(7) as ReferenceAlias
+	If !target
+		return
+	EndIf
+	Actor a = target.GetActorReference()
+	If a && !a.IsInFaction(WAY_BountyTargetFaction)
+		a.AddToFaction(WAY_BountyTargetFaction)
+	EndIf
 EndFunction
 
 ; Sets a family-tree ability's number: every effect's magnitude, and for an effect that carries a
@@ -699,6 +731,7 @@ Function ApplyStory()
 	EndWhile
 	RefreshSpeed()
 	Confirmed = true
+	MarkBountyTargets()
 	WAY_StoryWritten.SetValue(1)
 	PlayerRef.RemoveItem(WAY_JournalBook, PlayerRef.GetItemCount(WAY_JournalBook), true)
 	Debug.Notification("Your past has been written.")

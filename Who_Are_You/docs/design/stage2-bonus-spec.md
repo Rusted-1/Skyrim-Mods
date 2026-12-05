@@ -195,8 +195,10 @@ Where Skyrim can't do exactly what the text says:
 2. **"Less damage from X"** covers weapon damage only: Skyrim can't tell who cast a spell at you.
    Exception: Akatosh also covers dragon breath (the 4 dragon breath effects are known).
 3. **"More damage to X"** covers weapons, fists and fire/frost/shock spells.
-4. **NPCs don't have bounties in Skyrim** (only the player does). Jyggalag covers bandits and the
-   Forsworn.
+4. **Jyggalag:** bandits, the Forsworn, and **bounty targets**. NPCs don't carry a bounty in Skyrim, but
+   the Jarls' bounty quests (BQ01-BQ04: bandit leader, giant, dragon, Forsworn) keep their target in
+   an alias. A script puts each running bounty's target into our own faction, which the perk checks
+   (Austin, 2026-12-05).
 5. **Skyrim multiplies perk bonuses:** two +5% perks give +10.25%, not +10%.
 6. Birth "2% better": sneak = 2% harder to detect (like Stealth); light/heavy armor = armor
    rating; blocking = blocks 2% more (like Shield Wall); speech (library) = 2% better prices.
