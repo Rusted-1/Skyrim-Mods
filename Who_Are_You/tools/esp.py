@@ -127,7 +127,10 @@ def vmad(scripts, quest_aliases=None):
     """scripts: list of script() blobs. quest_aliases: for QUST only -> list of (quest_formid, alias_id, [script blobs])."""
     out = struct.pack('<hhH', 5, 2, len(scripts)) + b''.join(scripts)
     if quest_aliases is not None:
-        out += struct.pack('<bH', 2, 0)  # fragments: version, count 0 (no fragment file)
+        # fragments: version 2, count 0, then an EMPTY file name (u16 length 0). The CK always writes
+        # the file name, even with no fragments; leaving it out made SSEEdit (and the game) read the
+        # alias count as the name length -> 'Unused data' on WAY_MCMQuest (0.1.15).
+        out += struct.pack('<bHH', 2, 0, 0)
         out += struct.pack('<H', len(quest_aliases))
         for qid, aid, scr in quest_aliases:
             out += struct.pack('<HhI', 0, aid, qid) + struct.pack('<hhH', 5, 2, len(scr)) + b''.join(scr)
