@@ -113,6 +113,9 @@ for oid, items in bonuses.SCRIPTS.items():
         effs.append({'type': 'spell', 'form': form('WAY_AbWatcher'), 'hidden': 1})
     if 'animals_ignore' in whats:
         effs.append({'type': 'spell', 'form': form('WAY_AbKyneCalm'), 'hidden': 1})
+# Powers and spells a choice gives (bonuses.POWERS): listed in the MCM like the abilities.
+for oid, (kind, name, edid, desc) in bonuses.POWERS.items():
+    ABILITY_EFFECTS.setdefault(oid, []).append({'type': 'spell', 'form': form(edid)})
 
 bloodline = []
 for n, name in [(34, 'Dragon'), (35, 'Frost Dragon'), (36, 'Dragon Priest'), (29, 'Daedroth'), (26, 'Xivilai'),

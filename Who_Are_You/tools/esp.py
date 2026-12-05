@@ -120,6 +120,14 @@ def prop_object(name, formid, alias=-1):
     """Object property, VMAD object format 2: unused u16, alias s16, formid u32."""
     return wstr(name) + struct.pack('<BB', 1, 1) + struct.pack('<HhI', 0, alias, formid)
 
+def prop_int(name, value):
+    """Int property (type 3)."""
+    return wstr(name) + struct.pack('<BBi', 3, 1, value)
+
+def prop_float(name, value):
+    """Float property (type 4)."""
+    return wstr(name) + struct.pack('<BBf', 4, 1, value)
+
 def script(name, props=()):
     return wstr(name) + struct.pack('<BH', 0, len(props)) + b''.join(props)
 

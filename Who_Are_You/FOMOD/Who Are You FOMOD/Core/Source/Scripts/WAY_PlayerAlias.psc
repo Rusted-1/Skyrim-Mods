@@ -10,6 +10,9 @@ on a reset (ClearBonuses).
   kills (Azura), soul trap (Molag Bal).
 - Drinks work twice (Sanguine).
 - Faster spellcasting (Hagraven, Inspired by a Wizard): passed on to the SKSE plugin (WAY_Native).
+- Summons (0.6.0): the powers Spider Call and Raise Bones (WAY_PowerEffect calls UsePower) and
+  Talos' ghost warrior (a chance on every shout) are placed here, like vanilla Howl of the Pack's
+  wolves, so they never count toward the summon limit. Drain Knowledge's skill XP (DrainKnowledgeTick).
 Also: on every save load it asks the creator to re-apply the family-tree numbers, and on every
 location change to mark the targets of running bounty quests (Jyggalag).}
 
@@ -26,6 +29,11 @@ Spell Property SoulTrap Auto
 Sound Property SoulCaptureSound Auto
 Keyword Property ActorTypeAnimal Auto
 Keyword Property ActorTypeNPC Auto
+ActorBase Property SummonSpider Auto
+ActorBase Property SummonSkeleton Auto
+ActorBase Property TalosGhost Auto
+Activator Property SummonFX Auto
+{Vanilla SummonTargetFXActivator: the flash and sound of a summon.}
 
 ; ============================================================ the story's script bonuses
 float persuadeAll = 0.0       ; % easier with anyone
@@ -42,6 +50,11 @@ float rechargePct = 0.0       ; % of a full charge per animal killed
 bool soulTrapOn = false
 bool drinksOn = false
 float castSpeedPct = 0.0      ; % faster spellcasting (the SKSE plugin does it)
+float talosChance = 0.0       ; % chance per shout of Talos' ghost warrior
+
+; summons: one skeleton and one ghost at a time
+Actor lichSkeleton
+Actor talosGhostRef
 
 ; persuasion: the difficulties as they were before the conversation
 bool speechChanged = false
@@ -99,6 +112,16 @@ Function Setup()
 	skillBooksRead = Game.QueryStat("Skill Books Read")
 	UpdateItemFilter()
 	SendCastSpeed()
+	UpdateShoutWatch()
+EndFunction
+
+; Talos: SKSE reports every shout (actor action 4, "voice fire") only while the story has the ghost.
+Function UpdateShoutWatch()
+	If talosChance > 0.0
+		RegisterForActorAction(4)
+	Else
+		UnregisterForActorAction(4)
+	EndIf
 EndFunction
 
 ; The plugin keeps the casting-speed bonus only until the next save load, so it's sent on every
@@ -123,7 +146,7 @@ Function UpdateItemFilter()
 EndFunction
 
 ; ============================================================ bonuses (from WAY_Creator)
-; what: persuade, gold, ingredients, scrolls, books, kill_xp, recharge, soul_trap, drinks, cast_speed,
+; what: persuade, gold, ingredients, scrolls, books, kill_xp, recharge, soul_trap, drinks, cast_speed, talos_ghost,
 ; animals_ignore (nothing to do here: Kynareth's calm cloak does it). who: "" or "opposite_sex".
 ; races: JArray of races (attraction / prejudice) or 0.
 Function AddBonus(string what, float value, string who, int races)
@@ -160,6 +183,9 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "cast_speed"
 		castSpeedPct += value
 		SendCastSpeed()
+	ElseIf what == "talos_ghost"
+		talosChance += value
+		UpdateShoutWatch()
 	EndIf
 	UpdateItemFilter()
 EndFunction
@@ -199,6 +225,8 @@ Function ClearBonuses()
 	drinksOn = false
 	castSpeedPct = 0.0
 	SendCastSpeed()
+	talosChance = 0.0
+	UpdateShoutWatch()
 	UpdateItemFilter()
 EndFunction
 
@@ -358,6 +386,56 @@ Function GiveSkillXP(ActorValueInfo avi, float pct)
 		int level = avi.GetBaseValue(PlayerRef) as int
 		avi.AddSkillExperience(avi.GetExperienceForLevel(level) * pct / 100.0)
 	EndIf
+EndFunction
+
+; ============================================================ summons and Drain Knowledge (0.6.0)
+; power: 1 = Spider Call (two spiders), 2 = Raise Bones (one skeleton; nothing while one is out)
+Function UsePower(int power)
+	If power == 1
+		Summon(SummonSpider, -35.0)
+		Summon(SummonSpider, 35.0)
+	ElseIf power == 2
+		If !StillOut(lichSkeleton)
+			lichSkeleton = Summon(SummonSkeleton, 0.0)
+		EndIf
+	EndIf
+EndFunction
+
+Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
+	If actionType == 4 && akActor == PlayerRef && talosChance > 0.0 && !StillOut(talosGhostRef)
+		If Utility.RandomFloat(0.0, 100.0) < talosChance
+			talosGhostRef = Summon(TalosGhost, 0.0)
+		EndIf
+	EndIf
+EndEvent
+
+bool Function StillOut(Actor a)
+	return a && !a.IsDisabled() && !a.IsDead()
+EndFunction
+
+; Places one summon 150 units in front of the player (turned by angle degrees), with the summoning
+; flash first, like vanilla summons. WAY_SummonedActor sends it away after 30 seconds.
+Actor Function Summon(ActorBase who, float angle)
+	If !who
+		return None
+	EndIf
+	float a = PlayerRef.GetAngleZ() + angle
+	ObjectReference fx = PlayerRef.PlaceAtMe(SummonFX, 1, false, true)
+	fx.MoveTo(PlayerRef, 150.0 * Math.Sin(a), 150.0 * Math.Cos(a), 0.0)
+	fx.Enable()
+	Utility.Wait(0.33)
+	Actor summoned = fx.PlaceAtMe(who, 1, false, true) as Actor
+	summoned.SetAngle(0.0, 0.0, PlayerRef.GetAngleZ())
+	summoned.Enable()
+	return summoned
+EndFunction
+
+; Drain Knowledge: pct % of a level to one random skill.
+Function DrainKnowledgeTick(float pct)
+	string all = "OneHanded,TwoHanded,Marksman,Block,Smithing,HeavyArmor,LightArmor,Pickpocket,Lockpicking,"
+	all += "Sneak,Alchemy,Speechcraft,Alteration,Conjuration,Destruction,Illusion,Restoration,Enchanting"
+	string[] skills = StringUtil.Split(all, ",")
+	GiveSkillXP(ActorValueInfo.GetActorValueInfoByName(skills[Utility.RandomInt(0, skills.Length - 1)]), pct)
 EndFunction
 
 ; ============================================================ kills (from WAY_WatchEffect)

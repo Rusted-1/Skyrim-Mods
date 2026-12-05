@@ -15,7 +15,7 @@ Pedestal positions live in PEDESTAL_* - change them and re-run.
 """
 import os, sys, struct, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from esp import Plugin, record, group, header, zstr, vmad, script, prop_object
+from esp import Plugin, record, group, header, zstr, vmad, script, prop_object, prop_int, prop_float
 import bonuses, formids
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -83,6 +83,11 @@ HIT_SPELL_ID = {edid: formids.get(IDS, edid) for edid in bonuses.HIT_SPELLS}
 HELPER_EDIDS = ['WAY_ProvokedFaction', 'WAY_FxWatch', 'WAY_SpWatch', 'WAY_FxWatchCloak', 'WAY_AbWatcher',
                 'WAY_FxKyneCalm', 'WAY_SpKyneCalm', 'WAY_FxKyneCloak', 'WAY_AbKyneCalm']
 HELPER_ID = {edid: formids.get(IDS, edid) for edid in HELPER_EDIDS}
+# Stage 2 leftovers (Docs/Stage2_Powers_Spec.md): summoned actors, the powers and Drain Knowledge.
+POWER_EDIDS = ['WAY_SummonFaction', 'WAY_SummonSpider', 'WAY_SummonSkeleton', 'WAY_TalosGhost',
+               'WAY_TalosGhostOutfit', 'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge',
+               'WAY_PowerSpiderCall', 'WAY_PowerRaiseBones', 'WAY_SpellDrainKnowledge']
+POWER_ID = {edid: formids.get(IDS, edid) for edid in POWER_EDIDS}
 WATCH_RADIUS = 200      # feet: far enough for bow and spell kills
 KYNE_RADIUS = 100       # feet: Kyne's Peace (vanilla shout) reaches 75
 KYNE_MAX_LEVEL = 1000   # calm works on animals up to this level, i.e. all of them
@@ -150,7 +155,8 @@ def skyrim_id(edid):
     global _SK
     if _SK is None:
         sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB',
-                                                             'SPEL', 'MISC', 'SOUN', 'SNDR'})
+                                                             'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
+                                                             'EFSH', 'LVLI', 'ARMO', 'WEAP'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -213,6 +219,195 @@ def perk_record(formid, edid, name, entries, me):
             subs += [('EPFT', bytes([1])), ('EPFD', struct.pack('<f', e['value']))]
         subs.append(('PRKF', b''))
     return record('PERK', formid, subs)
+
+# ---- Stage 2 leftovers: summoned actors, powers, Drain Knowledge -------------------------------
+# NPC_ template flags ("use template for ..."): the copies keep what they don't override.
+TPL_STATS, TPL_FACTIONS, TPL_AI_DATA, TPL_AI_PACKS, TPL_BASE_DATA, TPL_INVENTORY, TPL_SCRIPT = \
+    0x2, 0x4, 0x10, 0x20, 0x80, 0x100, 0x200
+ACBS_RESPAWN, ACBS_PC_LEVEL_MULT = 0x8, 0x80
+SUMMON_FOLLOW_PACKAGE = 'HowlSummonedWolfFollowPlayer'   # vanilla: Howl of the Pack's wolves follow the player
+
+def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, pc_level=False,
+               outfit=None, items=()):
+    """A copy of a vanilla actor that fights for the player, like vanilla HowlSummonWolf: the mod's
+    summon faction (allied to the player), unaggressive but helps allies, follows the player
+    (Howl's follow package), no respawn, and WAY_SummonedActor attached (30 s, then banished)."""
+    t = _sk_record(src_edid, 'NPC_')
+    assert t, src_edid
+    pack = skyrim_id(SUMMON_FOLLOW_PACKAGE)
+    subs, did_faction, did_items = [], False, False
+    for sig, d in t.subs:
+        if sig == 'EDID':
+            subs += [('EDID', zstr(edid)), ('VMAD', vmad([script_blob]))]
+            continue
+        if sig == 'VMAD' or sig in ('SHRT', 'FULL', 'PKID'):
+            continue                                    # our script / our name / our package instead
+        if sig == 'ACBS':
+            # ACBS (24 bytes, checked against vanilla): flags u32 @0, magicka/stamina offsets @4/@6,
+            # level @8, calc min @10, calc max @12, speed @14, disposition @16, template flags @18.
+            d = bytearray(d)
+            flags, tpl = struct.unpack_from('<I', d, 0)[0], struct.unpack_from('<H', d, 18)[0]
+            flags &= ~ACBS_RESPAWN
+            if pc_level:                                # level = player's level x 1.000, between 1 and 81
+                flags |= ACBS_PC_LEVEL_MULT
+                struct.pack_into('<hHH', d, 8, 1000, 1, 81)
+            struct.pack_into('<I', d, 0, flags)
+            struct.pack_into('<H', d, 18, tpl & ~(TPL_FACTIONS | TPL_AI_DATA | TPL_AI_PACKS | TPL_SCRIPT | tpl_clear))
+            d = bytes(d)
+        if sig == 'SNAM':
+            if not did_faction:
+                subs.append(('SNAM', struct.pack('<IB3x', faction, 0)))
+                did_faction = True
+            continue
+        if sig in ('COCT', 'CNTO') and items:
+            if not did_items:
+                subs.append(('COCT', struct.pack('<I', len(items))))
+                subs += [('CNTO', struct.pack('<Ii', skyrim_id(i), 1)) for i in items]
+                did_items = True
+            continue
+        if sig == 'AIDT':
+            if items and not did_items:
+                subs.append(('COCT', struct.pack('<I', len(items))))
+                subs += [('CNTO', struct.pack('<Ii', skyrim_id(i), 1)) for i in items]
+                did_items = True
+            d = bytearray(d)
+            d[0], d[1], d[5] = 0, 4, 1                  # aggression unaggressive, confidence foolhardy, helps allies
+            subs += [('AIDT', bytes(d)), ('PKID', struct.pack('<I', pack))]
+            continue
+        if sig == 'CNAM':
+            subs += [('CNAM', d), ('FULL', zstr(name))]
+            continue
+        if sig == 'DOFT' and outfit:
+            d = struct.pack('<I', outfit)
+        subs.append((sig, d))
+    assert did_faction and (did_items or not items), edid
+    for sig, d in subs:                                  # every reference must point at Skyrim.esm or us
+        if sig in ('SNAM', 'PKID', 'DOFT', 'TPLT', 'CNTO', 'CNAM', 'RNAM') and len(d) >= 4:
+            assert d[3] in (0, 1), (edid, sig)
+    return record('NPC_', formid, subs)
+
+def named_effect(formid, template, edid, name, desc, archetype=None, av=None, skill=None, min_skill=None,
+                 flags_on=(), flags_off=(), cast=None, delivery=None, scripts=(), keep_vmad=True, drop=()):
+    """A visible magic effect copied from a vanilla one, with our name, text and (optionally) changed
+    archetype, actor value, magic skill, minimum skill level, flags and attached scripts. Our scripts
+    are added after the template's own (e.g. vanilla's absorb visuals script)."""
+    t = _sk_record(template, 'MGEF')
+    assert t, template
+    subs = []
+    for sig, d in t.subs:
+        if sig in drop:
+            continue
+        if sig == 'EDID':
+            subs.append(('EDID', zstr(edid)))
+            old = t.get('VMAD') if keep_vmad else None
+            if old or scripts:
+                if old:
+                    ver, objfmt, n = struct.unpack_from('<hhH', old, 0)
+                    assert objfmt == 2, template
+                    blob = struct.pack('<hhH', 5, 2, n + len(scripts)) + old[6:] + b''.join(scripts)
+                else:
+                    blob = vmad(list(scripts))
+                subs.append(('VMAD', blob))
+            continue
+        if sig == 'VMAD':
+            continue
+        if sig == 'FULL':
+            d = zstr(name)
+        elif sig == 'DNAM':
+            d = zstr(desc)
+        elif sig == 'DATA':
+            d = bytearray(d)
+            fl = struct.unpack_from('<I', d, 0)[0]
+            for f in flags_on:
+                fl |= MGEF_FLAG[f]
+            for f in flags_off:
+                fl &= ~MGEF_FLAG[f]
+            struct.pack_into('<I', d, 0, fl)
+            if skill is not None:
+                struct.pack_into('<i', d, 0xC, skill)
+            if min_skill is not None:
+                struct.pack_into('<I', d, 0x28, min_skill)
+            if archetype is not None:
+                struct.pack_into('<I', d, 0x40, archetype)
+            if av is not None:
+                struct.pack_into('<i', d, 0x44, av)
+            if cast is not None:
+                struct.pack_into('<I', d, 0x50, cast)
+            if delivery is not None:
+                struct.pack_into('<I', d, 0x54, delivery)
+            struct.pack_into('<I', d, MGEF_PERK_OFFSET, 0)
+            d = bytes(d)
+        subs.append((sig, d))
+    return record('MGEF', formid, subs)
+
+SPELL_TYPE = {'spell': 0, 'greater': 2, 'lesser': 3}
+POWER_EQUIP_TYPE = 0x00025BEE    # ETYP vanilla powers use (PowerNordBattleCry, PowerKhajiitNightEye)
+EITHER_HAND = 0x00013F44         # ETYP of hand spells (Flames)
+HAND_SPELL_MENU_OBJ = 0x00109AC2 # MDOB of vanilla Alteration spells (Stoneflesh)
+AV_HEALTH, AV_ALTERATION = 24, 18
+
+def power_records(me):
+    """(MGEF bytes, SPEL bytes, NPC_ bytes, OTFT bytes, FACT bytes) for Docs/Stage2_Powers_Spec.md."""
+    P = {k: me | v for k, v in POWER_ID.items()}
+    cid = me | ID_CREATOR
+    story = prop_object('Story', cid, alias=0)
+    # Faction of everything the mod summons: allied to the player (like a follower's).
+    fact = record('FACT', P['WAY_SummonFaction'], [
+        ('EDID', zstr('WAY_SummonFaction')),
+        ('XNAM', struct.pack('<IiI', skyrim_id('PlayerFaction'), 0, 2)),       # 2 = Ally
+        ('XNAM', struct.pack('<IiI', skyrim_id('PlayerFollowerFaction'), 0, 2)),
+        ('XNAM', struct.pack('<IiI', P['WAY_SummonFaction'], 0, 2)),
+        ('DATA', struct.pack('<I', 1)), ('CRVA', bytes.fromhex('01010000000000000000000000000000'))])
+    fx = skyrim_id('SummonTargetFXActivator')
+    def actor_script(ghost):
+        props = [prop_object('SummonFX', fx), prop_float('Lifetime', float(bonuses.SUMMON_SECONDS))]
+        if ghost:
+            props.append(prop_object('GhostShader', skyrim_id('GhostFXShader')))
+        return script('WAY_SummonedActor', props)
+    outfit = record('OTFT', P['WAY_TalosGhostOutfit'], [
+        ('EDID', zstr('WAY_TalosGhostOutfit')),
+        ('INAM', struct.pack('<II', skyrim_id('ArmorIronSetAll'), skyrim_id('ArmorIronShield')))])
+    npcs = (summon_npc(P['WAY_SummonSpider'], 'EncFrostbiteSpider', 'WAY_SummonSpider', 'Frostbite Spider',
+                       P['WAY_SummonFaction'], actor_script(False)) +
+            summon_npc(P['WAY_SummonSkeleton'], 'dunSummonedSkeleton01Melee1HShield', 'WAY_SummonSkeleton',
+                       'Skeleton', P['WAY_SummonFaction'], actor_script(False)) +
+            # A Nord man (the bandit template's own race and sex) whose level follows the player's,
+            # in a full iron set with an iron sword, and the ghost look.
+            summon_npc(P['WAY_TalosGhost'], 'EncBandit01Melee1HNordM', 'WAY_TalosGhost', 'Nord Ghost Warrior',
+                       P['WAY_SummonFaction'], actor_script(True), tpl_clear=TPL_STATS | TPL_BASE_DATA | TPL_INVENTORY,
+                       pc_level=True, outfit=P['WAY_TalosGhostOutfit'], items=['IronSword']))
+    # Powers: a script effect that asks WAY_PlayerAlias to place the summons.
+    def power_effect(edid, name, desc, which):
+        return named_effect(P[edid], 'NN01PerkEffect', edid, name, desc, archetype=ARCHETYPE_SCRIPT, av=-1,
+                            flags_on=('no_magnitude', 'no_area', 'no_duration'), cast=1, delivery=DELIVERY_SELF,
+                            scripts=[script('WAY_PowerEffect', [story, prop_int('Power', which)])])
+    pw = bonuses.POWERS
+    mgef = power_effect('WAY_FxSpiderCall', pw['creature_spider_daedra'][1], pw['creature_spider_daedra'][3], 1)
+    mgef += power_effect('WAY_FxRaiseBones', pw['creature_lich'][1], pw['creature_lich'][3], 2)
+    D = bonuses.DRAIN_KNOWLEDGE
+    drain_script = script('WAY_DrainKnowledgeEffect', [
+        story, prop_object('PlayerRef', PLAYER_REF), prop_object('ActorTypeUndead', skyrim_id('ActorTypeUndead')),
+        prop_object('ActorTypeDwarven', skyrim_id('ActorTypeDwarven')),
+        prop_float('Every', float(D['every'])), prop_float('XpPercent', float(D['xp_pct']))])
+    # Vanilla Absorb Health's beam and visuals, as a plain Health damage effect in Alteration (Apprentice).
+    mgef += named_effect(P['WAY_FxDrainKnowledge'], 'AbsorbHealthConcAimed', 'WAY_FxDrainKnowledge',
+                         pw['daedric_hermaeus_mora'][1], pw['daedric_hermaeus_mora'][3],
+                         archetype=0, av=AV_HEALTH, skill=AV_ALTERATION, min_skill=25, scripts=[drain_script],
+                         drop=('CTDA',))   # damage hits anything; only the XP needs a living target (script)
+    def spell(edid, name, kind, effect, magnitude, cost=0, cast=1, delivery=DELIVERY_SELF, duration=0,
+              charge=0.0, perk=0, etyp=POWER_EQUIP_TYPE, mdob=SPELL_MENU_OBJ):
+        flags = 1 if kind == 'spell' else 0             # 1 = manual cost (the design's 5 Magicka per second)
+        sp = struct.pack('<IIIfIIffI', cost, flags, SPELL_TYPE[kind], charge, cast, delivery, 0.0, 0.0, perk)
+        return record('SPEL', P[edid], [
+            ('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)), ('MDOB', struct.pack('<I', mdob)),
+            ('ETYP', struct.pack('<I', etyp)), ('DESC', zstr('')), ('SPIT', sp),
+            ('EFID', struct.pack('<I', P[effect])), ('EFIT', struct.pack('<fII', magnitude, 0, duration))])
+    spel = spell('WAY_PowerSpiderCall', pw['creature_spider_daedra'][1], 'greater', 'WAY_FxSpiderCall', 0.0)
+    spel += spell('WAY_PowerRaiseBones', pw['creature_lich'][1], 'lesser', 'WAY_FxRaiseBones', 0.0)
+    spel += spell('WAY_SpellDrainKnowledge', pw['daedric_hermaeus_mora'][1], 'spell', 'WAY_FxDrainKnowledge',
+                  float(D['damage']), cost=D['cost'], cast=CAST_CONCENTRATION, delivery=DELIVERY_AIMED, duration=1,
+                  perk=skyrim_id('AlterationApprentice25'), etyp=EITHER_HAND, mdob=HAND_SPELL_MENU_OBJ)
+    return mgef, spel, npcs, outfit, fact
 
 def hidden_bonuses_patch():
     """Optional FOMOD choice: overrides every own effect with Hide in UI, so bonuses don't appear under
@@ -303,6 +498,11 @@ def main_plugin():
     spel += helper_ability(H['WAY_AbKyneCalm'], 'WAY_AbKyneCalm', "Kynareth's Calm", H['WAY_FxKyneCloak'], KYNE_RADIUS)
     perks = b''.join(perk_record(me | PERK_ID[oid], 'WAY_Perk_' + oid, name, entries, me)
                      for oid, (name, desc, entries) in bonuses.PERKS.items())
+    # ---- Stage 2 leftovers: summons, powers, Drain Knowledge (see power_records)
+    p_mgef, p_spel, p_npcs, p_outfit, p_fact = power_records(me)
+    mgef += p_mgef
+    spel += p_spel
+    fact += p_fact
 
     acti = record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
@@ -349,7 +549,11 @@ def main_plugin():
                    prop_object('SoulTrap', skyrim_id('SoulTrap')),
                    prop_object('SoulCaptureSound', skyrim_id('MAGMysticismSoulTrapCapture')),
                    prop_object('ActorTypeAnimal', skyrim_id('ActorTypeAnimal')),
-                   prop_object('ActorTypeNPC', skyrim_id('ActorTypeNPC'))]
+                   prop_object('ActorTypeNPC', skyrim_id('ActorTypeNPC')),
+                   prop_object('SummonSpider', me | POWER_ID['WAY_SummonSpider']),
+                   prop_object('SummonSkeleton', me | POWER_ID['WAY_SummonSkeleton']),
+                   prop_object('TalosGhost', me | POWER_ID['WAY_TalosGhost']),
+                   prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))]
     # Alias 0 = the player, running WAY_PlayerAlias: on every save load it re-applies the family-tree
     # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
     creator = record('QUST', cid, [
@@ -368,12 +572,13 @@ def main_plugin():
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('PlayerAlias')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
-    # Groups in the engine's standard order: GLOB, FACT, MGEF, SPEL, ACTI, BOOK, QUST, PERK, MESG.
+    # Groups in the engine's standard order: GLOB, FACT, MGEF, SPEL, ACTI, BOOK, NPC_, QUST, PERK, MESG, OTFT.
     body = (group('GLOB', 0, glob) + group('FACT', 0, fact) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
-            group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('PERK', 0, perks) +
-            group('MESG', 0, messages))
+            group('BOOK', 0, book) + group('NPC_', 0, p_npcs) + group('QUST', 0, creator + mcm) + group('PERK', 0, perks) +
+            group('MESG', 0, messages) + group('OTFT', 0, p_outfit))
     count = (1 + 2 + len(OWN_EFFECTS) + 4 + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 4 + 1 + 1 + 2
-             + len(bonuses.PERKS) + 3)  # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG
+             + len(bonuses.PERKS) + 3   # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG
+             + len(POWER_EDIDS))        # summons: FACT, 3 NPC_, OTFT, 3 MGEF, 3 SPEL
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

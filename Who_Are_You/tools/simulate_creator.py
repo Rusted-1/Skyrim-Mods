@@ -248,7 +248,8 @@ for r in hidden.records:
     elif r.get('DATA')[4:] != m.get('DATA')[4:]:
         fail('hidden patch: %s differs from the main effect beyond the hide flag' % r.edid)
 HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneCloak'}  # always hidden
-if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX):
+POWER_FX = {'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge'}             # always shown (0.6.0)
+if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX | POWER_FX):
     fail('hidden patch does not cover every effect')
 
 # ---- scripts (Stage 2 step 3) ---------------------------------------------------------------
@@ -258,7 +259,8 @@ psc_dir = os.path.join(ROOT, 'Source', 'Scripts')
 alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8').read()
 handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore'}   # calm cloak does that one
 SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
-            types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR'})
+            types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
+                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS'})
 sk_type = {r.formid: r.type for r in SK.records}
 for name, lst in lists.items():
     for o in lst:
@@ -298,7 +300,9 @@ for cloak, spell, applied in (('WAY_FxWatchCloak', 'WAY_SpWatch', 'WAY_FxWatch')
 # every attached script exists and declares each property the plugin fills, with a fitting form type
 PROP_TYPES = {'Actor': {'REFR', 'ACHR', 'PLAYER'}, 'Faction': {'FACT'}, 'Keyword': {'KYWD'},
               'GlobalVariable': {'GLOB'}, 'MiscObject': {'MISC'}, 'SoundDescriptor': {'SNDR'}, 'Sound': {'SOUN'},
-              'Spell': {'SPEL'}, 'Message': {'MESG'}, 'Book': {'BOOK'}}
+              'Spell': {'SPEL'}, 'Message': {'MESG'}, 'Book': {'BOOK'}, 'ActorBase': {'NPC_'},
+              'Activator': {'ACTI'}, 'EffectShader': {'EFSH'}, 'int': {'int'}, 'float': {'float'}}
+VANILLA_PSC = r'C:\My very own mods\Skyrim_Mods\Tools\Papyrus\vanilla-source\Source\Scripts'
 def rd_wstr(b, o):
     n = struct.unpack_from('<H', b, o)[0]
     return b[o + 2:o + 2 + n].decode('cp1252'), o + 2 + n
@@ -314,9 +318,14 @@ def parse_vmad(b, is_quest):
             for _ in range(pc):
                 pn, o = rd_wstr(b, o)
                 ptype = b[o]; o += 2                 # type, status
-                assert ptype == 1, 'only object properties are used'
-                _, alias, fid = struct.unpack_from('<HhI', b, o); o += 8
-                props.append((pn, alias, fid))
+                if ptype == 1:                       # object
+                    _, alias, fid = struct.unpack_from('<HhI', b, o); o += 8
+                    props.append((pn, alias, fid))
+                elif ptype in (3, 4):                # int, float
+                    val = struct.unpack_from('<i' if ptype == 3 else '<f', b, o)[0]; o += 4
+                    props.append((pn, -2, ('int' if ptype == 3 else 'float', val)))
+                else:
+                    raise AssertionError('property type %d is not used' % ptype)
             scripts.append((name, props))
         return o
     o = scripts_at(4)
@@ -335,9 +344,9 @@ for r in full.records:
     for sname, props in parse_vmad(v, r.type == 'QUST'):
         path = os.path.join(psc_dir, sname + '.psc')
         if not os.path.exists(path):
-            if not sname.startswith('SKI_'):
+            if not sname.startswith('SKI_') and not os.path.exists(os.path.join(VANILLA_PSC, sname + '.psc')):
                 fail('%s: script %s has no source' % (r.edid, sname))
-            continue
+            continue                                 # SkyUI's / vanilla's own script
         src = open(path, encoding='utf-8').read()
         if not os.path.exists(os.path.join(ROOT, 'Scripts', sname + '.pex')):
             fail('%s: script %s is not compiled' % (r.edid, sname))
@@ -347,6 +356,10 @@ for r in full.records:
                 fail('%s: %s has no property %s' % (r.edid, sname, pn))
                 continue
             ptype = m.group(1)
+            if alias == -2:                          # int / float value
+                if ptype.lower() != fid[0]:
+                    fail('%s: %s.%s is %s but the plugin fills a %s' % (r.edid, sname, pn, ptype, fid[0]))
+                continue
             if alias >= 0 or ptype not in PROP_TYPES:
                 continue                             # aliases / own script types: checked by name only
             if fid == 0x14:
@@ -426,6 +439,98 @@ if 'SendCastSpeed()' not in alias_src.split('Function Setup()')[1].split('EndFun
     fail('WAY_PlayerAlias.Setup must send the casting speed on every load')
 if not os.path.exists(os.path.join(ROOT, 'Plugin', 'build', 'Release', 'WhoAreYou.dll')):
     fail('Plugin/build/Release/WhoAreYou.dll is missing: run Plugin/Build-Plugin.ps1')
+
+# ---- summons, powers and Drain Knowledge (0.6.0, Docs/Stage2_Powers_Spec.md) ---------------------
+def props_of(rec, sname):
+    for n, props in parse_vmad(rec.get('VMAD') or b'', rec.type == 'QUST'):
+        if n == sname:
+            return {pn: (fid[1] if alias == -2 else fid) for pn, alias, fid in props}
+    return None
+SPELL_KIND = {'spell': 0, 'greater': 2, 'lesser': 3}
+for oid, (kind, pname, edid, desc) in bonuses.POWERS.items():
+    o = find(everything, oid)
+    sp = by_edid.get(edid)
+    if not o or not sp or o['status'] != 'all':
+        fail('power %s: option or spell missing, or the option is not "all"' % oid)
+        continue
+    if not any(e['type'] == 'spell' and not e.get('hidden') and int(e['form'].split('|')[2], 16) == sp.formid & 0xFFFFFF
+               for e in o['effects']):
+        fail('power %s: the option does not give %s' % (oid, edid))
+    spit = struct.unpack('<IIIfIIffI', sp.get('SPIT'))
+    if spit[2] != SPELL_KIND[kind]:
+        fail('%s: spell type %d, should be %s' % (edid, spit[2], kind))
+    fx = mine.get(struct.unpack('<I', sp.get('EFID'))[0])
+    if not fx or fx.get('FULL') != (pname + '\0').encode() or struct.unpack_from('<I', fx.get('DATA'), 0)[0] & 0x8000:
+        fail('%s: its effect is missing, misnamed or hidden' % edid)
+    elif struct.unpack_from('<II', fx.get('DATA'), 0x50) != struct.unpack_from('<II', sp.get('SPIT'), 16):
+        fail('%s: effect casting type/delivery differ from the spell' % edid)
+# the two powers: WAY_PowerEffect with the number UsePower expects
+for edid, power in (('WAY_FxSpiderCall', 1), ('WAY_FxRaiseBones', 2)):
+    pr = props_of(by_edid[edid], 'WAY_PowerEffect')
+    if not pr or pr.get('Power') != power or pr.get('Story') is None:
+        fail('%s: WAY_PowerEffect should have Power %d and Story' % (edid, power))
+if 'If power == 1' not in alias_src or 'ElseIf power == 2' not in alias_src or \
+   alias_src.count('Summon(SummonSpider') != 2:
+    fail('WAY_PlayerAlias.UsePower: 1 = two spiders, 2 = one skeleton')
+# Drain Knowledge: Alteration Apprentice, concentration aimed, 5 Magicka manual cost, 2 Health damage
+D = bonuses.DRAIN_KNOWLEDGE
+dk, dfx = by_edid['WAY_SpellDrainKnowledge'], by_edid['WAY_FxDrainKnowledge']
+spit = struct.unpack('<IIIfIIffI', dk.get('SPIT'))
+efit = struct.unpack('<fII', dk.get('EFIT'))
+dd = dfx.get('DATA')
+if (spit[0], spit[1] & 1, spit[4], spit[5]) != (D['cost'], 1, 2, 2) or efit[0] != D['damage']:
+    fail('Drain Knowledge spell: cost %d (manual %d), cast %d, delivery %d, damage %s' % (spit[0], spit[1] & 1, spit[4], spit[5], efit[0]))
+if (struct.unpack_from('<i', dd, 0xC)[0], struct.unpack_from('<I', dd, 0x28)[0], struct.unpack_from('<I', dd, 0x40)[0],
+        struct.unpack_from('<i', dd, 0x44)[0]) != (18, 25, 0, 24) or not struct.unpack_from('<I', dd, 0)[0] & 0x4:
+    fail('Drain Knowledge effect: should damage Health (detrimental value modifier), Alteration, Apprentice')
+if dfx.all('CTDA'):
+    fail('Drain Knowledge effect: no conditions (the living-only rule is for the XP, in the script)')
+pr = props_of(dfx, 'WAY_DrainKnowledgeEffect')
+if not pr or pr.get('Every') != D['every'] or pr.get('XpPercent') != D['xp_pct']:
+    fail('Drain Knowledge: script numbers %r differ from bonuses.DRAIN_KNOWLEDGE' % pr)
+tick = alias_src.split('Function DrainKnowledgeTick')[1].split('EndFunction')[0]
+skills = ''.join(re.findall(r'"([^"]*)"', tick.split('StringUtil')[0])).split(',')
+if len(skills) != 18 or len(set(skills)) != 18:
+    fail('Drain Knowledge: the random skill list should have the 18 skills, has %r' % skills)
+# Talos: 10% per shout (actor action 4), registered on every load
+if script_bonus([], 'divine_talos', 'talos_ghost') != 10:
+    fail('Talos ghost: should be a 10% chance')
+if 'UpdateShoutWatch()' not in alias_src.split('Function Setup()')[1].split('EndFunction')[0] or \
+   'actionType == 4' not in alias_src:
+    fail('Talos ghost: Setup must register for shouts (actor action 4)')
+# summoned actors: our faction (allied to the player), no respawn, WAY_SummonedActor for 30 s, own AI
+fac = by_edid['WAY_SummonFaction']
+if not any(struct.unpack('<IiI', x)[0] == 0xDB1 and struct.unpack('<IiI', x)[2] == 2 for x in fac.all('XNAM')):
+    fail('WAY_SummonFaction is not allied to PlayerFaction')
+for edid, ghost in (('WAY_SummonSpider', False), ('WAY_SummonSkeleton', False), ('WAY_TalosGhost', True)):
+    n = by_edid.get(edid)
+    if not n or n.type != 'NPC_':
+        fail('%s missing' % edid)
+        continue
+    flags, tpl = struct.unpack_from('<I', n.get('ACBS'), 0)[0], struct.unpack_from('<H', n.get('ACBS'), 18)[0]
+    if flags & 0x8 or tpl & (0x4 | 0x10 | 0x20 | 0x200):
+        fail('%s: respawns, or takes factions/AI/packages/script from its template' % edid)
+    if [struct.unpack_from('<I', x)[0] for x in n.all('SNAM')] != [fac.formid]:
+        fail('%s: should be only in WAY_SummonFaction' % edid)
+    pr = props_of(n, 'WAY_SummonedActor')
+    if not pr or pr.get('Lifetime') != bonuses.SUMMON_SECONDS or ('GhostShader' in pr) != ghost:
+        fail('%s: WAY_SummonedActor not set up (%r)' % (edid, pr))
+    for sig in ('PKID', 'DOFT', 'TPLT', 'CNTO', 'CNAM', 'RNAM'):
+        for x in n.all(sig):
+            f = struct.unpack_from('<I', x)[0]
+            if f not in mine and f not in sk_type and sig not in ('TPLT', 'RNAM'):
+                fail('%s: %s points at a missing form %s' % (edid, sig, hex(f)))
+g = by_edid['WAY_TalosGhost']
+if not struct.unpack_from('<I', g.get('ACBS'), 0)[0] & 0x80 or \
+   struct.unpack('<I', g.get('DOFT'))[0] != by_edid['WAY_TalosGhostOutfit'].formid:
+    fail("Talos' ghost: level should follow the player's, in the iron outfit")
+if sorted(sk_type.get(f) for f in struct.unpack('<II', by_edid['WAY_TalosGhostOutfit'].get('INAM'))) != ['ARMO', 'LVLI']:
+    fail("Talos' ghost outfit: should be the iron set (leveled list) + an iron shield")
+alias_props = props_of(by_edid['WAY_CreatorQuest'], 'WAY_PlayerAlias')
+for pn, edid in (('SummonSpider', 'WAY_SummonSpider'), ('SummonSkeleton', 'WAY_SummonSkeleton'),
+                 ('TalosGhost', 'WAY_TalosGhost')):
+    if not alias_props or alias_props.get(pn) != by_edid[edid].formid:
+        fail('WAY_PlayerAlias.%s should be %s' % (pn, edid))
 
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
