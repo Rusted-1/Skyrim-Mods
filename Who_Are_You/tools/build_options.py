@@ -161,16 +161,45 @@ for cid, name, kind, req in [
     group = {'fear': 'Fears', 'injury': 'Injuries', 'loss': 'Losses'}[kind]
     bad.append(opt('bad', cid, name, group=group, requires=req, kind=kind, strip_name=False))
 
-ATTR = txt(TM + '85'); PREJ = txt(TM + '130'); NONE_P = txt(TM + '129')
-def peoples(prefix, desc):
-    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': desc, 'effects': []}
-           for g in ('Humans', 'Elves', 'Beasts')]
+# The diagram's attraction/prejudice boxes are design NOTES (the rule), not player text. Each option
+# gets its own player-facing text built from the rule (decided 2026-12-04):
+#   single race = base numbers, a people group (Humans/Elves/Beasts) = DOUBLED.
+NONE_P = txt(TM + '129')
+PLURAL = {'Nord': 'Nords', 'Imperial': 'Imperials', 'Breton': 'Bretons', 'Redguard': 'Redguards',
+          'Orsimer': 'Orsimer', 'Dunmer': 'Dunmer', 'Bosmer': 'Bosmer', 'Altmer': 'Altmer',
+          'Khajiit': 'Khajiit', 'Argonian': 'Argonians'}
+PEOPLE_GROUPS = {'Humans': ['Nords', 'Imperials', 'Bretons', 'Redguards'],
+                 'Elves': ['Orsimer', 'Dunmer', 'Bosmer', 'Altmer'],
+                 'Beasts': ['Khajiit', 'Argonians']}
+PREJ_BASE = {'damage': 5, 'taken': 2, 'intimidate': 5, 'trade': 5}   # vs a single race
+ATTR_BASE = {'persuade': 10, 'prices': 5}                             # with a single race
+
+def who(name):
+    if name in PEOPLE_GROUPS:
+        m = PEOPLE_GROUPS[name]
+        return '%s (%s and %s)' % (name, ', '.join(m[:-1]), m[-1])
+    return PLURAL[name]
+
+def prej_text(name, k):
+    n = {key: v * k for key, v in PREJ_BASE.items()}
+    return ('You deal %d%% more damage to %s and take %d%% less damage from them, and intimidating them '
+            'is %d%% easier. However, buying, selling and persuasion with them are %d%% harder.'
+            % (n['damage'], who(name), n['taken'], n['intimidate'], n['trade']))
+
+def attr_text(name, k):
+    n = {key: v * k for key, v in ATTR_BASE.items()}
+    return ('Persuading %s is %d%% easier, and you get %d%% better prices when buying and selling with them.'
+            % (who(name), n['persuade'], n['prices']))
+
+def peoples(prefix, text):
+    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': text(g, 2), 'effects': []}
+           for g in PEOPLE_GROUPS]
     out += [{'id': prefix + '_' + r['id'][5:], 'name': r['name'], 'group': 'A single race',
-             'desc': desc, 'effects': []} for r in races]
+             'desc': text(r['name'], 1), 'effects': []} for r in races]
     return out
-attraction = peoples('attr', ATTR)
+attraction = peoples('attr', attr_text)
 prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': []}] \
-    + peoples('prej', PREJ)
+    + peoples('prej', prej_text)
 
 steps = [{'key': 'bloodline', 'title': 'What runs in your blood?', 'list': 'bloodline'}]
 for gen in ('Ancestors', 'Great-grandparents', 'Grandparents', 'Parents'):
