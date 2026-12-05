@@ -80,7 +80,7 @@ Defining moments and their chains are Stage 3/4.
 | Vaermina | Killing a sleeping enemy raises a friendly ghost that fights until destroyed | **L** |
 
 ## Family tree (races)
-Each race's base bonus is **2%** (lowered from 3% for balance, 2026-12-05). **How picks add up is Q1** (still open).
+Each race's base bonus is **2%** (lowered from 3% for balance, 2026-12-05). A race in the tree gives its 2% **once**, plus the generation bonus of **every** pick of that race (Q1 = a).
 
 | Race | How it works | Built as |
 |---|---|---|
@@ -145,7 +145,7 @@ Single race = double the group numbers. Built as **P** perks with "target's race
 ## Decisions (2026-12-05)
 | # | Decision |
 |---|---|
-| 1 | **Still open:** how family-tree picks add up. See the examples below. |
+| 1 | Family tree: **(a)** the race's 2% counts once, plus the generation bonus of every pick of that race (the original idea). |
 | 2 | Water breathing if **either** parent pick is Argonian. |
 | 3 | Fall damage: a **basic script** that reduces fall damage (Winged Twilight). |
 | 4 | Casting speed matters a lot to this mod, so we'll make **our own SKSE plugin** for it. |
@@ -177,8 +177,8 @@ gives **2%** of its bonus (e.g. Nord = frost resistance).
 
 The unique modifiers (Pure Blood +8, Favored +6, …) are on hold, but they would add on top of this.
 
-**(a)** is my suggestion: a mixed family still gets small bonuses from every race, and a pure
-family tops out around 22%.
+**Decided: (a)**, the original idea. A mixed family still gets small bonuses from every race,
+and a pure family tops out at 22%.
 
 **Small text fixes** I'll make in the diagram text when we build: Jyggalag "those those who",
 Street thief "you Find".
