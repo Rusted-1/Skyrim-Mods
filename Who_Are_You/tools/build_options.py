@@ -163,7 +163,7 @@ for cid, name, kind, req in [
 
 # The diagram's attraction/prejudice boxes are design NOTES (the rule), not player text. Each option
 # gets its own player-facing text built from the rule (decided 2026-12-04):
-#   single race = base numbers, a people group (Humans/Elves/Beasts) = DOUBLED.
+#   a people group (Humans/Elves/Beasts) = base numbers, a single race = DOUBLED.
 NONE_P = txt(TM + '129')
 PLURAL = {'Nord': 'Nords', 'Imperial': 'Imperials', 'Breton': 'Bretons', 'Redguard': 'Redguards',
           'Orsimer': 'Orsimer', 'Dunmer': 'Dunmer', 'Bosmer': 'Bosmer', 'Altmer': 'Altmer',
@@ -171,8 +171,8 @@ PLURAL = {'Nord': 'Nords', 'Imperial': 'Imperials', 'Breton': 'Bretons', 'Redgua
 PEOPLE_GROUPS = {'Humans': ['Nords', 'Imperials', 'Bretons', 'Redguards'],
                  'Elves': ['Orsimer', 'Dunmer', 'Bosmer', 'Altmer'],
                  'Beasts': ['Khajiit', 'Argonians']}
-PREJ_BASE = {'damage': 5, 'taken': 2, 'intimidate': 5, 'trade': 5}   # vs a single race
-ATTR_BASE = {'persuade': 10, 'prices': 5}                             # with a single race
+PREJ_BASE = {'damage': 5, 'taken': 2, 'intimidate': 5, 'trade': 5}   # vs a people group
+ATTR_BASE = {'persuade': 10, 'prices': 5}                             # with a people group
 
 def who(name):
     if name in PEOPLE_GROUPS:
@@ -192,10 +192,10 @@ def attr_text(name, k):
             % (who(name), n['persuade'], n['prices']))
 
 def peoples(prefix, text):
-    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': text(g, 2), 'effects': []}
+    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': text(g, 1), 'effects': []}
            for g in PEOPLE_GROUPS]
     out += [{'id': prefix + '_' + r['id'][5:], 'name': r['name'], 'group': 'A single race',
-             'desc': text(r['name'], 1), 'effects': []} for r in races]
+             'desc': text(r['name'], 2), 'effects': []} for r in races]
     return out
 attraction = peoples('attr', attr_text)
 prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': []}] \
