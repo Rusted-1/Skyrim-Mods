@@ -163,6 +163,63 @@ for i, s in enumerate(steps):
             if e['type'] == 'av' and not e.get('label', '').endswith(' '):
                 fail('%s: stat bonus label missing or not collision-proof' % o['id'])
 
+# ---- bonuses (Stage 2): every ability exists in WhoAreYou.esp; family-tree math ---------------
+sys.path.insert(0, os.path.join(ROOT, 'Tools'))
+import struct
+from esp import Plugin
+esp_path = os.path.join(ROOT, 'WhoAreYou.esp')
+spells = {r.formid & 0xFFFFFF: r for r in Plugin(esp_path, types={'SPEL'}).records if r.type == 'SPEL'}
+for name, lst in lists.items():
+    for o in lst:
+        st = o.get('status')
+        if st not in ('all', 'part', 'none', 'nothing'):
+            fail('%s/%s has no valid "status"' % (name, o['id']))
+        spell_effects = [e for e in o['effects'] if e['type'] == 'spell']
+        if (st in ('all', 'part')) != bool(spell_effects):
+            fail('%s/%s status %r does not match its %d abilities' % (name, o['id'], st, len(spell_effects)))
+        for e in spell_effects:
+            plugin, fid = e['form'].split('|')[1:]
+            if plugin != 'WhoAreYou.esp' or int(fid, 16) not in spells:
+                fail('%s/%s ability %s is not in WhoAreYou.esp' % (name, o['id'], e['form']))
+
+def apply_story(choices):
+    """Mirror of ApplyStory for spells: {spell form string: magnitude or None}."""
+    got = {}
+    for i, c in enumerate(choices):
+        o = find(step_list(i), c)
+        for e in (o or {}).get('effects', []):
+            if e['type'] != 'spell' or e['form'] in got:
+                continue
+            if e.get('when') == 'parent' and steps[i].get('gen') != 'parents':
+                continue
+            total = None
+            if e.get('scale') == 'family':
+                total = e['base'] + sum(s.get('gen_bonus', 0) for s, cc in zip(steps, choices) if cc == c)
+            got[e['form']] = total
+    return got
+
+def race_form(rid, extra=0):
+    return [e['form'] for e in find(lists['races'], rid)['effects']][extra]
+
+tree = [i for i, s in enumerate(steps) if s.get('gen')]
+def family(male, female):   # lines listed ancestors -> parents
+    ch = [''] * N
+    for i in tree:
+        line = male if steps[i]['key'].endswith('_m') else female
+        ch[i] = 'race_' + line[['ancestors', 'great_grandparents', 'grandparents', 'parents'].index(steps[i]['gen'])]
+    return ch
+# the spec's example family (Docs/Stage2_Bonus_Spec.md, Q1 option a)
+got = apply_story(family(['nord', 'nord', 'imperial', 'nord'], ['breton'] * 4))
+if got.get(race_form('race_nord')) != 9 or got.get(race_form('race_breton')) != 12:
+    fail('family-tree math: spec example should give Nord 9 / Breton 12, got %r' % got)
+if apply_story(family(['nord'] * 4, ['nord'] * 4)).get(race_form('race_nord')) != 22:
+    fail('family-tree math: an all-Nord tree should give 22')
+wb = race_form('race_argonian', 1)
+if wb in apply_story(family(['argonian', 'argonian', 'argonian', 'nord'], ['nord'] * 4)):
+    fail('water breathing given without an Argonian parent')
+if wb not in apply_story(family(['nord'] * 4, ['nord', 'nord', 'nord', 'argonian'])):
+    fail('water breathing missing with an Argonian parent')
+
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
 rng = random.Random(12345)

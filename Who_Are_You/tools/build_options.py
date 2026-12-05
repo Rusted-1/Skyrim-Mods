@@ -66,15 +66,26 @@ def opt(prefix, cid, name, group='', requires='', kind='', effects=None, strip_n
     if group: o['group'] = group
     if requires: o['requires'] = requires
     if kind: o['kind'] = kind
-    o['effects'] = effects or []
+    o['effects'] = (effects or []) + ABILITY_EFFECTS.get(o['id'], [])
+    o['status'] = bonuses.status(o['id'])
     return o
 
 C = 'oLCUVczdq3yVoXKRW1s0-'
 WAY = 'WhoAreYou.esp'
 
-# ---- Stage 1 test effects (everything else is filled in during Stage 2+) ----
-TEST_NORD_SPELL = {'type': 'spell', 'form': '__formData|%s|0x801' % WAY}
-def av(name, value): return {'type': 'av', 'av': name, 'value': value}
+# ---- bonuses: Tools/bonuses.py says which option gets which ability; formids.json holds their IDs
+sys.path.insert(0, HERE)
+import bonuses, formids
+IDS = formids.load()
+def form(edid): return '__formData|%s|0x%X' % (WAY, formids.get(IDS, edid))
+ABILITY_EFFECTS = {}   # option id -> effects for options.json
+for edid, name, effs, oid, kind in bonuses.all_abilities():
+    e = {'type': 'spell', 'form': form(edid)}
+    if kind == 'race':     # magnitude = base + generation bonus of every pick of this race (set in game)
+        e.update(scale='family', base=bonuses.RACE_BASE, unit=bonuses.RACE_UNIT.get(oid, '%'))
+    elif kind == 'parent': # only when a PARENT pick is this race
+        e['when'] = 'parent'
+    ABILITY_EFFECTS.setdefault(oid, []).append(e)
 
 bloodline = []
 for n, name in [(34, 'Dragon'), (35, 'Frost Dragon'), (36, 'Dragon Priest'), (29, 'Daedroth'), (26, 'Xivilai'),
@@ -84,9 +95,7 @@ for n, name in [(34, 'Dragon'), (35, 'Frost Dragon'), (36, 'Dragon Priest'), (29
     bloodline.append(opt('creature', C + str(n), name, group='A curious creature'))
 for n, name in [(64, 'Akatosh'), (66, 'Arkay'), (65, 'Dibella'), (69, 'Julianos'), (70, 'Kynareth'),
                 (71, 'Mara'), (72, 'Stendarr'), (73, 'Talos'), (74, 'Zenithar')]:
-    eff = {'Kynareth': [{'type': 'spell', 'form': '__formData|%s|0x809' % WAY}],
-           'Arkay': [{'type': 'spell', 'form': '__formData|%s|0x80A' % WAY}]}.get(name, [])
-    bloodline.append(opt('divine', C + str(n), name, group='A pact with a Divine', effects=eff))
+    bloodline.append(opt('divine', C + str(n), name, group='A pact with a Divine'))
 for n, name in [(39, 'Azura'), (40, 'Boethiah'), (41, 'Clavicus Vile'), (42, 'Hermaeus Mora'), (43, 'Hircine'),
                 (44, 'Jyggalag'), (45, 'Malacath'), (46, 'Mehrunes Dagon'), (58, 'Mephala'), (47, 'Meridia'),
                 (48, 'Molag Bal'), (49, 'Namira'), (50, 'Nocturnal'), (51, 'Peryite'), (52, 'Sanguine'),
@@ -96,9 +105,13 @@ for n, name in [(39, 'Azura'), (40, 'Boethiah'), (41, 'Clavicus Vile'), (42, 'He
 races = []
 for n, name in [(83, 'Nord'), (84, 'Imperial'), (85, 'Breton'), (86, 'Redguard'), (90, 'Orsimer'),
                 (88, 'Dunmer'), (89, 'Bosmer'), (87, 'Altmer'), (91, 'Khajiit'), (92, 'Argonian')]:
-    o = opt('race', C + str(n), name, effects=[TEST_NORD_SPELL] if name == 'Nord' else [])
+    o = opt('race', C + str(n), name)
     if name == 'Argonian':
         o['desc'] = body(C + '92', 'Argonians')
+    # The race base was lowered from 3% to 2% (2026-12-05); the diagram boxes still say 3.
+    fixed = re.sub(r'^(\+ ?)?3(?=%| starting)', lambda m: (m.group(1) or '') + '2', o['desc'])
+    assert fixed != o['desc'], 'race text no longer starts with 3: ' + o['desc']
+    o['desc'] = fixed
     races.append(o)
 
 birth = [opt('birth', C + str(n), name, strip_name=False) for n, name in
@@ -193,13 +206,14 @@ def attr_text(name, k):
             % (who(name), n['persuade'], n['prices']))
 
 def peoples(prefix, text):
-    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': text(g, 1), 'effects': []}
+    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': text(g, 1), 'effects': [], 'status': 'none'}
            for g in PEOPLE_GROUPS]
     out += [{'id': prefix + '_' + r['id'][5:], 'name': r['name'], 'group': 'A single race',
-             'desc': text(r['name'], 2), 'effects': []} for r in races]
+             'desc': text(r['name'], 2), 'effects': [], 'status': 'none'} for r in races]
     return out
 attraction = peoples('attr', attr_text)
-prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': []}] \
+prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': [],
+               'status': 'nothing'}] \
     + peoples('prej', prej_text)
 
 # "short" = the step's name in the summary list ("Short: Answer" must fit LIST_MAX characters).
@@ -207,7 +221,8 @@ steps = [{'key': 'bloodline', 'title': 'What runs in your blood?', 'short': 'Blo
 for gen in ('Ancestors', 'Great-grandparents', 'Grandparents', 'Parents'):
     for side, who in (('m', 'male'), ('f', 'female')):
         steps.append({'key': 'tree_%s_%s' % (slug(gen), side), 'title': '%s - the %s line' % (gen, who),
-                      'short': '%s, %s' % (gen, who), 'list': 'races'})
+                      'short': '%s, %s' % (gen, who), 'list': 'races',
+                      'gen': slug(gen), 'gen_bonus': bonuses.GEN_BONUS[slug(gen)]})
 steps += [{'key': 'birth', 'title': 'How were you born?', 'short': 'Born', 'list': 'birth'},
           {'key': 'homeland', 'title': 'Where were you raised?', 'short': 'Raised in', 'list': 'homeland'},
           {'key': 'youth', 'title': 'What did you do when you were young?', 'short': 'Youth', 'list': 'youth'}]
@@ -241,7 +256,7 @@ for lst in data['lists'].values():
         for e in o['effects']:
             if e['type'] == 'av':
                 e['label'] = shown('%+d %s' % (e['value'], e['av']))
-GEN_BONUS = {'ancestors': 1, 'great_grandparents': 2, 'grandparents': 3, 'parents': 4}
+GEN_BONUS = bonuses.GEN_BONUS
 def step_help(s):
     """Player-facing explanation shown when the step's title entry is selected."""
     k = s['key']
@@ -275,6 +290,9 @@ for s in data['steps']:
     s['help'] = tidy(step_help(s))
 
 ids = [o['id'] for l in data['lists'].values() for o in l]
+missing = [k for k in list(bonuses.B) + list(bonuses.RACES) if k not in ids]
+assert not missing, 'bonuses.py names options that do not exist: %s' % missing
+formids.save(IDS)
 dupes = {i for i in ids if ids.count(i) > 1 and not i.startswith(('attr_', 'prej_', 'race_'))}
 assert not dupes, dupes
 for l in data['lists'].values():

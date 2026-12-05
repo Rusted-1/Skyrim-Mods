@@ -100,10 +100,17 @@ Event OnOptionHighlight(int a_option)
 	EndIf
 	If Creator.ChoiceName(i) == ""
 		SetInfoText("Not chosen yet.")
+		return
+	EndIf
+	string status = Creator.ChoiceStatus(i)
+	If status == "nothing"
+		SetInfoText("This choice has no bonuses. Select to read it.")
 	ElseIf !Creator.Confirmed
 		SetInfoText("Select to read what this choice gives. Bonuses apply once you confirm your story.")
-	ElseIf Creator.ChoiceEffectCount(i) > 0
-		SetInfoText("Active: this choice's bonuses are applied. Select to read what it gives.")
+	ElseIf status == "all"
+		SetInfoText("Active: all of this choice's bonuses are applied. Select to read what it gives.")
+	ElseIf status == "part"
+		SetInfoText("Partly active: some bonuses are applied (see Active bonuses), the rest arrive in a later version. Select to read it.")
 	Else
 		SetInfoText("Not active yet: this choice's bonuses arrive in a later version. Select to read what it will give.")
 	EndIf

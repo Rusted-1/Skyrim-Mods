@@ -38,6 +38,12 @@ float[] appliedAVValue
 string[] appliedLabel ; display label for stat bonuses, e.g. "+5 Stamina "
 int appliedCount = 0
 
+; Family-tree abilities whose numbers are set in game (base + generation bonuses). SKSE's
+; SetNthEffectMagnitude lasts only until the game closes, so OnGameLoaded() sets them again.
+Spell[] scaledSpells
+float[] scaledValue
+int scaledCount = 0
+
 ; Menu actions stored per list entry
 int ACT_NONE = -1
 int ACT_RANDOM_STEP = -2
@@ -76,6 +82,47 @@ Function InitArrays()
 	If !entryAction
 		entryAction = new int[128]
 	EndIf
+	If !scaledSpells
+		scaledSpells = new Spell[16]
+		scaledValue = new float[16]
+	EndIf
+EndFunction
+
+; Called by WAY_PlayerAlias on every save load.
+Function OnGameLoaded()
+	InitArrays()
+	If !Confirmed
+		return
+	EndIf
+	int i = 0
+	While i < scaledCount
+		Spell s = scaledSpells[i]
+		If s
+			SetAllMagnitudes(s, scaledValue[i])
+			If PlayerRef.HasSpell(s) ; re-add so the active effect picks up the number
+				PlayerRef.RemoveSpell(s)
+				PlayerRef.AddSpell(s, false)
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+	RefreshSpeed()
+EndFunction
+
+Function SetAllMagnitudes(Spell s, float value)
+	int n = s.GetNumEffects()
+	int k = 0
+	While k < n
+		s.SetNthEffectMagnitude(k, value)
+		k += 1
+	EndWhile
+EndFunction
+
+; Move speed (SpeedMult) changes only show once the game recalculates movement; nudging carry
+; weight forces that.
+Function RefreshSpeed()
+	PlayerRef.ModActorValue("CarryWeight", 0.1)
+	PlayerRef.ModActorValue("CarryWeight", -0.1)
 EndFunction
 
 ; Watches the start of a new game. With the Alternate Perspective patch the pedestal in
@@ -223,6 +270,21 @@ int Function ChoiceEffectCount(int i)
 	return JArray.count(JMap.getObj(JArray.getObj(list, idx), "effects"))
 EndFunction
 
+; How much of the chosen option's design is built (MCM): "all", "part", "none", or "nothing"
+; (a choice with no bonuses by design, e.g. no prejudice).
+string Function ChoiceStatus(int i)
+	int list = StepList(i)
+	int idx = FindOption(list, Choices[i])
+	If idx < 0
+		return "none"
+	EndIf
+	string s = JMap.getStr(JArray.getObj(list, idx), "status")
+	If s == ""
+		return "none"
+	EndIf
+	return s
+EndFunction
+
 ; The bonuses ApplyStory actually gave the character (MCM "Active bonuses").
 int Function AppliedCount()
 	return appliedCount
@@ -232,11 +294,11 @@ string Function AppliedLabel(int i)
 	If i < 0 || i >= appliedCount
 		return ""
 	EndIf
-	If appliedForms[i]
-		return appliedForms[i].GetName()
-	EndIf
 	If appliedLabel[i] != ""
 		return appliedLabel[i]
+	EndIf
+	If appliedForms[i]
+		return appliedForms[i].GetName()
 	EndIf
 	int amount = appliedAVValue[i] as int
 	return amount + " " + appliedAV[i] + " "
@@ -614,27 +676,46 @@ Function ApplyStory()
 			int k = 0
 			int ec = JArray.count(effects)
 			While k < ec
-				ApplyEffect(JArray.getObj(effects, k))
+				ApplyEffect(JArray.getObj(effects, k), i)
 				k += 1
 			EndWhile
 		EndIf
 		i += 1
 	EndWhile
+	RefreshSpeed()
 	Confirmed = true
 	WAY_StoryWritten.SetValue(1)
 	PlayerRef.RemoveItem(WAY_JournalBook, PlayerRef.GetItemCount(WAY_JournalBook), true)
 	Debug.Notification("Your past has been written.")
 EndFunction
 
-Function ApplyEffect(int eff)
+; eff: one entry of an option's "effects"; stepIdx: the step that option was picked in. A race
+; appears in up to 8 family-tree steps, but its ability is added once (the first time) with the
+; total for the whole tree.
+Function ApplyEffect(int eff, int stepIdx)
 	string kind = JMap.getStr(eff, "type")
 	If kind == "spell"
 		Spell s = JMap.getForm(eff, "form") as Spell
 		If !s
 			WarnMissing(eff)
+		ElseIf JMap.getStr(eff, "when") == "parent" && JMap.getStr(GetStep(stepIdx), "gen") != "parents"
+			; e.g. Argonian water breathing: only from a parent pick
 		ElseIf !PlayerRef.HasSpell(s)
-			PlayerRef.AddSpell(s, false)
-			LogForm(s)
+			If JMap.getStr(eff, "scale") == "family"
+				float total = FamilyTotal(Choices[stepIdx], JMap.getInt(eff, "base"))
+				SetAllMagnitudes(s, total)
+				If scaledCount < scaledSpells.Length
+					scaledSpells[scaledCount] = s
+					scaledValue[scaledCount] = total
+					scaledCount += 1
+				EndIf
+				PlayerRef.AddSpell(s, false)
+				LogForm(s)
+				appliedLabel[appliedCount - 1] = s.GetName() + " +" + (total as int) + JMap.getStr(eff, "unit") + " "
+			Else
+				PlayerRef.AddSpell(s, false)
+				LogForm(s)
+			EndIf
 		EndIf
 	ElseIf kind == "perk"
 		Perk p = JMap.getForm(eff, "form") as Perk
@@ -656,6 +737,21 @@ Function ApplyEffect(int eff)
 		EndIf
 	EndIf
 	; other effect types arrive in later stages
+EndFunction
+
+; A race's family-tree total: its base (2) once, plus the generation bonus of every pick of it
+; (ancestors +1, great-grandparents +2, grandparents +3, parents +4). Decision 1, option (a).
+float Function FamilyTotal(string raceId, int base)
+	int total = base
+	int n = StepCount()
+	int i = 0
+	While i < n
+		If Choices[i] == raceId
+			total += JMap.getInt(GetStep(i), "gen_bonus")
+		EndIf
+		i += 1
+	EndWhile
+	return total as float
 EndFunction
 
 Function LogForm(Form f)
@@ -688,6 +784,14 @@ Function ResetStory()
 		i += 1
 	EndWhile
 	appliedCount = 0
+	i = 0
+	While i < scaledCount
+		scaledSpells[i] = None
+		scaledValue[i] = 0.0
+		i += 1
+	EndWhile
+	scaledCount = 0
+	RefreshSpeed()
 	ClearChoices()
 	Confirmed = false
 	WAY_StoryWritten.SetValue(0)

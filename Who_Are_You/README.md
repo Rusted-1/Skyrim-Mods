@@ -23,9 +23,10 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.16 – Stage 1 (the frame) COMPLETE: passed in-game testing and SSEEdit with no errors (2026-12-05).** The creator, the journal, the pedestal, the MCM page
-and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
-pending.
+**Status: 0.2.0 – Stage 2 step 1 (abilities) built; SSEEdit and in-game test pending.** Stage 1 (the frame) passed
+in-game testing and SSEEdit (0.1.16). 0.2.0 gives real abilities for stats, resistances, regeneration, move speed,
+shout cooldown, water breathing and the family-tree math (`docs/patch/v16-stage2-abilities.md`). Perks, scripts,
+casting speed and powers come in the next steps.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate
@@ -61,9 +62,9 @@ it refers to Reborn's low FormIDs (see `docs/patch/v2-reborn-file-version.md`).
 | `WhoAreYou*.esp` | the plugins, **generated** by `tools/build_plugins.py` (no Creation Kit) |
 | `Source/Scripts/WAY_*.psc`, `Scripts/WAY_*.pex` | Papyrus sources and compiled scripts |
 | `SKSE/Plugins/WhoAreYou/options.json` | every step and option, **generated** from the draw.io design by `tools/build_options.py` |
-| `tools/` | the build tools (below) |
+| `tools/` | the build tools (below); `tools/bonuses.py` is the bonus table, `tools/formids.json` the permanent FormIDs |
 | `docs/` | design file, analysis, per-version design notes |
-| `notes/stage1-testing.md` | what to test in game for Stage 1 |
+| `notes/stage1-testing.md`, `notes/stage2-testing.md` | what to test in game for each stage |
 | `FOMOD/Who Are You FOMOD/` | the Vortex installer, unzipped |
 
 ## Install
@@ -122,8 +123,7 @@ change them.
 - 0.1.13 pop-ups passed in game. Kynareth/Arkay test abilities were invisible under Active Effects (vanilla effects flagged Hide in UI); 0.1.14 uses the mod's own visible effects (`docs/patch/v13-visible-effects.md`).
 - Reborn room pedestal: Rusted-1's in-game spot (0.1.10), turned 180° in 0.1.11. The vanilla AP room pedestal is still
   a calculated estimate beside the player spawn.
-- Only three test bonuses are applied: Kynareth +5 stamina, Arkay +5 health, Nord in the family
-  tree adds 3% frost resist. The family-tree formula, chains, Fears and capstones come in later
-  stages (see `docs/patch/v1-design.md`).
+- Stage 2 step 1 (0.2.0): abilities only. Perk, script, casting-speed and power parts of a choice
+  show as "Partly active" / "Not active yet" in the MCM until later steps.
 - If Gate to Sovngarde Edition is used **without** Reborn, the AP patch's copy of the start-room
   cell header would undo Gate to Sovngarde's changes to that header.
