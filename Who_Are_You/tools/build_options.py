@@ -122,7 +122,7 @@ good = [opt('good', cid, name, requires=req, strip_name=False) for cid, name, re
     (P5 + '38', 'A werewolf best friend', ''), (P5 + '46', 'Heart and soul healing', ''),
     (R8 + '2', 'Lost in a Dwemer factory', ''), (P5 + '48', 'Kinship with the dead', ''),
     (P5 + '50', 'The lonely Khajiit ghost', ''), (Y8 + '5', 'Joining the Vigilants', ''),
-    (Y8 + '13', 'Sailing with the East Empire Company', ''), (P5 + '52', 'Arrow through the window', ''),
+    (Y8 + '13', 'East Empire sailor', ''), (P5 + '52', 'Arrow through the window', ''),
     (P5 + '56', 'The freezing Argonian', ''), (IQ + '1', 'Watching the fighters', ''),
     (IQ + '2', 'Struck by lightning', ''), (R8 + '14', 'The ingredient hunter', ''),
     (P5 + '53', 'The shooting star', ''), (P5 + '54', 'Throwing hands', ''),
@@ -139,7 +139,7 @@ good = [opt('good', cid, name, requires=req, strip_name=False) for cid, name, re
     (R8 + '7', 'Mechanical defenders', 'bad_the_dwemer_trap'),
     (Y8 + '7', 'Banisher of daedra', 'good_joining_the_vigilants'),
     (Y8 + '11', 'Feared by the daedra', 'good_banisher_of_daedra'),
-    (Y8 + '15', 'Around the world', 'good_sailing_with_the_east_empire_company')]]
+    (Y8 + '15', 'Around the world', 'good_east_empire_sailor')]]
 
 bad = []
 for cid, name, kind, req in [
@@ -201,29 +201,48 @@ attraction = peoples('attr', attr_text)
 prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': []}] \
     + peoples('prej', prej_text)
 
-steps = [{'key': 'bloodline', 'title': 'What runs in your blood?', 'list': 'bloodline'}]
+# "short" = the step's name in the summary list ("Short: Answer" must fit LIST_MAX characters).
+steps = [{'key': 'bloodline', 'title': 'What runs in your blood?', 'short': 'Blood', 'list': 'bloodline'}]
 for gen in ('Ancestors', 'Great-grandparents', 'Grandparents', 'Parents'):
     for side, who in (('m', 'male'), ('f', 'female')):
         steps.append({'key': 'tree_%s_%s' % (slug(gen), side), 'title': '%s - the %s line' % (gen, who),
-                      'list': 'races'})
-steps += [{'key': 'birth', 'title': 'How were you born?', 'list': 'birth'},
-          {'key': 'homeland', 'title': 'Where were you raised?', 'list': 'homeland'},
-          {'key': 'youth', 'title': 'What did you do when you were young?', 'list': 'youth'}]
+                      'short': '%s, %s' % (gen, who), 'list': 'races'})
+steps += [{'key': 'birth', 'title': 'How were you born?', 'short': 'Born', 'list': 'birth'},
+          {'key': 'homeland', 'title': 'Where were you raised?', 'short': 'Raised in', 'list': 'homeland'},
+          {'key': 'youth', 'title': 'What did you do when you were young?', 'short': 'Youth', 'list': 'youth'}]
 for i, kind in enumerate(('good', 'bad', 'good', 'bad', 'good'), 1):
-    steps.append({'key': 'moment%d' % i, 'title': 'Defining moment %d (%s)' % (i, kind.title()), 'list': kind})
-steps += [{'key': 'attraction', 'title': 'Who are you attracted to?', 'list': 'attraction'},
-          {'key': 'prejudice', 'title': 'Are you prejudiced against anyone?', 'list': 'prejudice'}]
+    steps.append({'key': 'moment%d' % i, 'title': 'Defining moment %d (%s)' % (i, kind.title()),
+                  'short': 'Moment %d' % i, 'list': kind})
+steps += [{'key': 'attraction', 'title': 'Who are you attracted to?', 'short': 'Attracted to', 'list': 'attraction'},
+          {'key': 'prejudice', 'title': 'Are you prejudiced against anyone?', 'short': 'Prejudice', 'list': 'prejudice'}]
 
 data = {'version': 1, 'steps': steps, 'lists': {
     'bloodline': bloodline, 'races': races, 'birth': birth, 'homeland': homeland, 'youth': youth,
     'good': good, 'bad': bad, 'attraction': attraction, 'prejudice': prejudice}}
 
-# Tidy every description and pre-split it into the pop-up's text slots ("chunks").
+def shown(text):
+    """Text the game DISPLAYS gets a trailing space. Papyrus keeps one case-insensitive copy of every
+    string, so a bare word like "Imperial" picks up another mod's "IMPERIAL". "Imperial " (with the
+    space) is a different string that nobody else uses, so it keeps our capitals. The space is
+    invisible. Compare/lookup values (id, name, group) stay as they are."""
+    return text if text.endswith(' ') else text + ' '
+
+# Tidy every description, pre-split it into the pop-up's text slots ("chunks"), and add the
+# collision-proof display strings: "label" (option name), "group_label", and effect "label"s.
 for lst in data['lists'].values():
     for o in lst:
         o['desc'] = tidy(o['desc'])
         o['chunks'] = wrap(o['desc'])
         assert len(o['chunks']) <= CHUNK_SLOTS, '%s: description too long for %d text slots' % (o['id'], CHUNK_SLOTS)
+        o['label'] = shown(o['name'])
+        if o.get('group'):
+            o['group_label'] = shown(o['group'])
+        for e in o['effects']:
+            if e['type'] == 'av':
+                e['label'] = shown('%+d %s' % (e['value'], e['av']))
+for s in data['steps']:
+    s['label'] = shown(s['title'])
+    s['short_label'] = s['short'] + ': '   # "Moment 3: " - the colon+space makes it collision-proof
 
 ids = [o['id'] for l in data['lists'].values() for o in l]
 dupes = {i for i in ids if ids.count(i) > 1 and not i.startswith(('attr_', 'prej_', 'race_'))}

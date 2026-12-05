@@ -133,6 +133,33 @@ for name, lst in lists.items():
 if N + 5 > MAX_ENTRIES:
     fail('summary menu too long')
 
+# ---- display audit: every line a list menu can show (mirrors WAY_Creator) ------------
+# Lists are fixed-width: about 38 characters fit (first in-game test), so keep a margin.
+LIST_MAX = 36
+FIXED_ENTRIES = ['-- Pick one at random', '-- Randomize everything', '-- Go to the summary', '<< Back',
+                 '>> Choose this', '>> Confirm - this is who I am', '-- Start over', '>> Yes', '<< No']
+def check_entry(text, where):
+    if len(text.rstrip()) > LIST_MAX:   # the trailing collision-proof space is invisible
+        fail('%s: list entry longer than %d characters: %r' % (where, LIST_MAX, text))
+
+for t in FIXED_ENTRIES:
+    check_entry(t, 'fixed entry')
+for i, s in enumerate(steps):
+    if not s.get('label', '').endswith(' ') or not s.get('short_label', '').endswith(': '):
+        fail('step %s is missing its collision-proof label/short_label' % s['key'])
+    for o in step_list(i):
+        label = o.get('label', '')
+        if not label.endswith(' ') or label.strip() != o['name']:
+            fail('%s: option label must be the name plus a trailing space' % o['id'])
+        if o.get('group') and not o.get('group_label', '').endswith(' '):
+            fail('%s: group_label missing or not collision-proof' % o['id'])
+        check_entry('* ' + label, 'step %s option' % s['key'])                 # current pick
+        check_entry(o.get('group_label', ''), 'step %s group' % s['key'])
+        check_entry(s.get('short_label', '') + label, 'summary row %s' % s['key'])
+        for e in o['effects']:
+            if e['type'] == 'av' and not e.get('label', '').endswith(' '):
+                fail('%s: stat bonus label missing or not collision-proof' % o['id'])
+
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
 rng = random.Random(12345)

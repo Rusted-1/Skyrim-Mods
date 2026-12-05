@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.1.10 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
+**Status: 0.1.11 – Stage 1 (the frame).** The creator, the journal, the pedestal, the MCM page
 and three test bonuses are built. All the other bonuses arrive in later stages. In-game test
 pending.
 
@@ -115,7 +115,8 @@ change them.
 - MCM: highlight a choice to see if its bonuses are active; select it for the full description; new "Active bonuses" list. Only 3 test bonuses exist in Stage 1 (0.1.9, `docs/patch/v9-mcm-effects.md`).
 - SSEEdit Check for Errors: all three plugins clean (Reborn patch rechecked after the 0.1.1 fix).
 - Not yet run in game: creator flow, pedestal, journal hand-off, MCM, test bonuses.
-- Reborn room pedestal: placed at Austin's in-game spot (0.1.10). The vanilla AP room pedestal is still
+- Second in-game test: option names in capitals, selectable headers/questions, text off screen. Full menu audit + automated display check in 0.1.11 (`docs/patch/v10-menu-audit.md`); recheck pending.
+- Reborn room pedestal: Austin's in-game spot (0.1.10), turned 180° in 0.1.11. The vanilla AP room pedestal is still
   a calculated estimate beside the player spawn.
 - Only three test bonuses are applied: Kynareth +5 stamina, Arkay +5 health, Nord in the family
   tree adds 3% frost resist. The family-tree formula, chains, Fears and capstones come in later

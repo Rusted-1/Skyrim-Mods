@@ -28,8 +28,8 @@ REBORN = 'Alternate Perspective Reborn.esp'
 VANILLA = ['Skyrim.esm', 'Update.esm', 'Dawnguard.esm', 'HearthFires.esm', 'Dragonborn.esm']
 
 # ---- where the pedestal stands (x, y, z) and which way it faces (degrees, 0 = north)
-PEDESTAL_AP = (2290.0, 2330.0, 112.0, 225.0)      # vanilla AP room: beside the player spawn, facing the Messenger
-PEDESTAL_REBORN = (1583.38, 2507.62, -287.18, 141.78)  # Reborn room: chosen in game by Austin (player.getpos / getangle z), 2026-12-04
+PEDESTAL_AP = (2290.0, 2330.0, 112.0, 45.0)       # vanilla AP room: beside the player spawn (turned 180 deg with Reborn's, 2026-12-05)
+PEDESTAL_REBORN = (1583.38, 2507.62, -287.18, 321.78)  # Reborn room: Austin's spot (2026-12-04); turned 180 deg after in-game test (2026-12-05)
 
 # ---- fixed object IDs inside WhoAreYou.esp (top byte = the plugin's own index, added below)
 ID_GLOBAL = 0x800      # WAY_StoryWritten
@@ -40,6 +40,7 @@ ID_PEDESTAL = 0x804    # WAY_PedestalActivator
 ID_MCM = 0x805         # WAY_MCMQuest
 ID_DETAILS_MSG = 0x806 # WAY_DetailsMsg: the option details pop-up (text + "Choose this" / "Back")
 ID_CARRIER = 0x807     # WAY_TextCarrier: hidden item whose renamed copies carry the pop-up's text
+ID_CONFIRM_MSG = 0x808 # WAY_ConfirmMsg: Yes / No pop-up; its question comes from the WAY_Title slot
 ID_PEDESTAL_REF = 0x800  # the placed pedestal inside the AP patch
 
 # Text slots on WAY_CreatorQuest. The pop-up's text is "<Alias=...>" tags; the script renames a
@@ -99,7 +100,7 @@ def main_plugin():
                        ('VTCK', struct.pack('<I', 0)), ('ALED', b'')]
     creator_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('WAY_JournalBook', bid),
                      prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', msgid),
-                     prop_object('WAY_TextCarrier', carid)]
+                     prop_object('WAY_TextCarrier', carid), prop_object('WAY_ConfirmMsg', me | ID_CONFIRM_MSG)]
     creator_props += [prop_object('TextSlot%d' % k, cid, alias=k) for k in range(len(TEXT_ALIASES))]
     creator = record('QUST', cid, [
         ('EDID', zstr('WAY_CreatorQuest')),
@@ -114,6 +115,13 @@ def main_plugin():
         ('EDID', zstr('WAY_DetailsMsg')), ('DESC', zstr(msg_text)), ('INAM', struct.pack('<I', 0)),
         ('QNAM', struct.pack('<I', cid)), ('DNAM', struct.pack('<I', 1)),
         ('ITXT', zstr('Choose this')), ('ITXT', zstr('Back'))])
+
+    # Yes / No pop-up (confirm story, start over). Question comes from the WAY_Title slot.
+    # Button 0 = Yes, 1 = No.
+    confirm = record('MESG', me | ID_CONFIRM_MSG, [
+        ('EDID', zstr('WAY_ConfirmMsg')), ('DESC', zstr('<Alias=WAY_Title>')), ('INAM', struct.pack('<I', 0)),
+        ('QNAM', struct.pack('<I', cid)), ('DNAM', struct.pack('<I', 1)),
+        ('ITXT', zstr('Yes')), ('ITXT', zstr('No'))])
 
     carrier = record('MISC', carid, [
         ('EDID', zstr('WAY_TextCarrier')), ('OBND', bytes(12)), ('FULL', zstr('Who Are You?')),
@@ -130,8 +138,8 @@ def main_plugin():
     # Groups in the engine's standard order: GLOB, SPEL, ACTI, BOOK, MISC, QUST, MESG.
     body = (group('GLOB', 0, glob) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('BOOK', 0, book) + group('MISC', 0, carrier) + group('QUST', 0, creator + mcm) +
-            group('MESG', 0, details))
-    return header(['Skyrim.esm'], 8, 0x808, desc='Who Are You? - build your character\'s history.') + body
+            group('MESG', 0, details + confirm))
+    return header(['Skyrim.esm'], 9, 0x809, desc='Who Are You? - build your character\'s history.') + body
 
 def placed_ref(formid, base, pos):
     x, y, z, facing = pos
