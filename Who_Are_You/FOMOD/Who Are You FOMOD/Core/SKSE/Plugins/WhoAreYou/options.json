@@ -347,12 +347,12 @@
    {
     "id": "creature_dark_seducer_mazken",
     "name": "Dark Seducer (Mazken)",
-    "desc": "Persuasions are 5% easier, you deal 5% more damage to the same sex.",
+    "desc": "Persuasion is 5% easier, you deal 5% more damage to the same sex.",
     "group": "A curious creature",
     "effects": [],
     "status": "none",
     "chunks": [
-     "Persuasions are 5% easier, you deal 5% more damage to the same sex."
+     "Persuasion is 5% easier, you deal 5% more damage to the same sex."
     ],
     "label": "Dark Seducer (Mazken) ",
     "group_label": "A curious creature "
@@ -427,7 +427,7 @@
    {
     "id": "creature_giant",
     "name": "Giant",
-    "desc": "Your heavy attacks deal 5% more damage, You move 5% faster.",
+    "desc": "Your heavy attacks deal 5% more damage, you move 5% faster.",
     "group": "A curious creature",
     "effects": [
      {
@@ -437,7 +437,7 @@
     ],
     "status": "part",
     "chunks": [
-     "Your heavy attacks deal 5% more damage, You move 5% faster."
+     "Your heavy attacks deal 5% more damage, you move 5% faster."
     ],
     "label": "Giant ",
     "group_label": "A curious creature "
@@ -657,12 +657,12 @@
    {
     "id": "daedric_hermaeus_mora",
     "name": "Hermaeus Mora",
-    "desc": "You gain experience 5% faster - Start with the spell Drain Knowledge.",
+    "desc": "You gain experience 5% faster. Start with the spell Drain Knowledge.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You gain experience 5% faster - Start with the spell Drain Knowledge."
+     "You gain experience 5% faster. Start with the spell Drain Knowledge."
     ],
     "label": "Hermaeus Mora ",
     "group_label": "A pact with a Daedric Prince "
@@ -683,12 +683,12 @@
    {
     "id": "daedric_jyggalag",
     "name": "Jyggalag",
-    "desc": "Deal 5% more damage to those those who are not on the side of the law. (Bandits, forsworn, ect.)",
+    "desc": "Deal 5% more damage to those who are not on the side of the law. (bandits, Forsworn, etc.)",
     "group": "A pact with a Daedric Prince",
     "effects": [],
     "status": "none",
     "chunks": [
-     "Deal 5% more damage to those those who are not on the side of the law. (Bandits, forsworn, ect.)"
+     "Deal 5% more damage to those who are not on the side of the law. (bandits, Forsworn, etc.)"
     ],
     "label": "Jyggalag ",
     "group_label": "A pact with a Daedric Prince "
@@ -818,12 +818,12 @@
    {
     "id": "daedric_sheogorath",
     "name": "Sheogorath",
-    "desc": "You are randomly teleported to a random persons house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and yourself for 20 seconds for 5 points of damage per second.",
+    "desc": "You are randomly teleported to a random person's house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and yourself for 20 seconds for 5 points of damage per second.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You are randomly teleported to a random persons house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and",
+     "You are randomly teleported to a random person's house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and",
      "yourself for 20 seconds for 5 points of damage per second."
     ],
     "label": "Sheogorath ",
@@ -1245,11 +1245,11 @@
    {
     "id": "youth_street_thief",
     "name": "Street thief",
-    "desc": "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you Find slightly more gold in all containers.",
+    "desc": "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find slightly more gold in all containers.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you Find slightly more gold in all containers."
+     "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find slightly more gold in all containers."
     ],
     "label": "Street thief "
    },
@@ -1315,24 +1315,24 @@
    {
     "id": "good_the_dragon_dreams",
     "name": "The dragon dreams",
-    "desc": "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against their attacks. You deal 20% more damage to dragons and receive 15% Less damage in return.",
+    "desc": "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against their attacks. You deal 20% more damage to dragons and receive 15% less damage in return.",
     "effects": [],
     "status": "none",
     "chunks": [
      "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against",
-     "their attacks. You deal 20% more damage to dragons and receive 15% Less damage in return."
+     "their attacks. You deal 20% more damage to dragons and receive 15% less damage in return."
     ],
     "label": "The dragon dreams "
    },
    {
     "id": "good_foxy",
     "name": "Foxy",
-    "desc": "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% to aid you in combat.",
+    "desc": "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% chance to aid you in combat.",
     "effects": [],
     "status": "none",
     "chunks": [
      "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got",
-     "a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% to aid you in combat."
+     "a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% chance to aid you in combat."
     ],
     "label": "Foxy "
    },
@@ -1375,12 +1375,12 @@
    {
     "id": "good_lost_in_a_dwemer_factory",
     "name": "Lost in a Dwemer factory",
-    "desc": "You got lost in a dwemer factory when you but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer constructs are friendly towards you and will aid you in combat.",
+    "desc": "You got lost in a dwemer factory when you were but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer constructs are friendly towards you and will aid you in combat.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You got lost in a dwemer factory when you but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer",
-     "constructs are friendly towards you and will aid you in combat."
+     "You got lost in a dwemer factory when you were but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them.",
+     "Dwemer constructs are friendly towards you and will aid you in combat."
     ],
     "label": "Lost in a Dwemer factory "
    },
@@ -1399,12 +1399,12 @@
    {
     "id": "good_the_lonely_khajiit_ghost",
     "name": "The lonely Khajiit ghost",
-    "desc": "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night sleep. They would wail about never having children or getting married, how they was always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal 10% less damage to you.",
+    "desc": "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night's sleep. They would wail about never having children or getting married, how they were always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal 10% less damage to you.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night sleep. They would wail about never having children or getting married,",
-     "how they was always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal",
+     "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night's sleep. They would wail about never having children or getting married,",
+     "how they were always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal",
      "10% less damage to you."
     ],
     "label": "The lonely Khajiit ghost "
@@ -1412,36 +1412,36 @@
    {
     "id": "good_joining_the_vigilants",
     "name": "Joining the Vigilants",
-    "desc": "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do something about it. You joined up with the Vigilant of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain \"Banish daedra spell\"",
+    "desc": "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do something about it. You joined up with the Vigilants of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain the \"Banish Daedra\" spell.",
     "effects": [],
     "status": "none",
     "chunks": [
      "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do",
-     "something about it. You joined up with the Vigilant of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain \"Banish daedra spell\""
+     "something about it. You joined up with the Vigilants of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain the \"Banish Daedra\" spell."
     ],
     "label": "Joining the Vigilants "
    },
    {
     "id": "good_east_empire_sailor",
     "name": "East Empire sailor",
-    "desc": "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath for 5% more.",
+    "desc": "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath 5% longer.",
     "effects": [],
     "status": "none",
     "chunks": [
      "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath",
-     "for 5% more."
+     "5% longer."
     ],
     "label": "East Empire sailor "
    },
    {
     "id": "good_arrow_through_the_window",
     "name": "Arrow through the window",
-    "desc": "You saw a thief trying to rob a family friends house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage and your arrows have a 8% chance to ragdoll any enemy for 4 seconds.",
+    "desc": "You saw a thief trying to rob a family friend's house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage and your arrows have an 8% chance to ragdoll any enemy for 4 seconds.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You saw a thief trying to rob a family friends house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage",
-     "and your arrows have a 8% chance to ragdoll any enemy for 4 seconds."
+     "You saw a thief trying to rob a family friend's house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage",
+     "and your arrows have an 8% chance to ragdoll any enemy for 4 seconds."
     ],
     "label": "Arrow through the window "
    },
@@ -1460,11 +1460,11 @@
    {
     "id": "good_watching_the_fighters",
     "name": "Watching the fighters",
-    "desc": "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. weapons are drawn 15% faster and melee weapons swing 10% faster. You also move 5% faster in combat.",
+    "desc": "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. Weapons are drawn 15% faster and melee weapons swing 10% faster. You also move 5% faster in combat.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. weapons are drawn 15% faster and melee weapons swing 10% faster. You",
+     "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. Weapons are drawn 15% faster and melee weapons swing 10% faster. You",
      "also move 5% faster in combat."
     ],
     "label": "Watching the fighters "
@@ -1472,14 +1472,14 @@
    {
     "id": "good_struck_by_lightning",
     "name": "Struck by lightning",
-    "desc": "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called. \"Shocking Comeback\"",
+    "desc": "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called \"Shocking Comeback\".",
     "effects": [],
     "status": "none",
     "chunks": [
      "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some",
      "experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also",
-     "drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called. \"Shocking",
-     "Comeback\""
+     "drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called \"Shocking",
+     "Comeback\"."
     ],
     "label": "Struck by lightning "
    },
@@ -1498,25 +1498,25 @@
    {
     "id": "good_the_shooting_star",
     "name": "The shooting star",
-    "desc": "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15 % less magic.",
+    "desc": "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15% less magic.",
     "effects": [],
     "status": "none",
     "chunks": [
      "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror",
      "the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round",
-     "hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15 % less magic."
+     "hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15% less magic."
     ],
     "label": "The shooting star "
    },
    {
     "id": "good_throwing_hands",
     "name": "Throwing hands",
-    "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive. \"Down you go.\"",
+    "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\"",
     "effects": [],
     "status": "none",
     "chunks": [
      "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for",
-     "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive. \"Down you go.\""
+     "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\""
     ],
     "label": "Throwing hands "
    },
@@ -1536,11 +1536,11 @@
    {
     "id": "good_one_with_the_snow",
     "name": "One with the snow",
-    "desc": "You have always been one with the snow and Ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage.",
+    "desc": "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You have always been one with the snow and Ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also",
+     "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also",
      "15% more powerful and take 10% less damage."
     ],
     "label": "One with the snow "
@@ -1572,11 +1572,11 @@
    {
     "id": "good_a_vampire_friend",
     "name": "A vampire friend",
-    "desc": "On a dark and stormy night, you wandered into a old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire dust when slain by your hand.",
+    "desc": "On a dark and stormy night, you wandered into an old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire dust when slain by your hand.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "On a dark and stormy night, you wandered into a old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first",
+     "On a dark and stormy night, you wandered into an old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first",
      "encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire",
      "dust when slain by your hand."
     ],
@@ -1693,13 +1693,13 @@
    {
     "id": "good_mechanical_defenders",
     "name": "Mechanical defenders",
-    "desc": "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of what makes them work. You gain the power. \"Mechanical defenders\", a 5% bonus to smithing , heavy armor, and when wearing full dwemer armor gain +15 armor.",
+    "desc": "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full dwemer armor gain +15 armor.",
     "requires": "bad_the_dwemer_trap",
     "effects": [],
     "status": "none",
     "chunks": [
      "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of",
-     "what makes them work. You gain the power. \"Mechanical defenders\", a 5% bonus to smithing , heavy armor, and when wearing full dwemer armor gain +15 armor."
+     "what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full dwemer armor gain +15 armor."
     ],
     "label": "Mechanical defenders "
    },
@@ -1866,13 +1866,13 @@
    {
     "id": "bad_the_werewolf_rampage",
     "name": "The werewolf rampage",
-    "desc": "You were in the market one day when a werewolf broke out of the prison and went the a rampage in the city. It took the guards hours to Finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more.",
+    "desc": "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more.",
     "group": "Fears",
     "kind": "fear",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You were in the market one day when a werewolf broke out of the prison and went the a rampage in the city. It took the guards hours to Finally kill it. Leaving you terrified of",
+     "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of",
      "them. When fighting a werewolf you deal 10% less damage and take 15% more."
     ],
     "label": "The werewolf rampage ",
@@ -1881,13 +1881,13 @@
    {
     "id": "bad_the_melted_magician",
     "name": "The melted magician",
-    "desc": "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said thats not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast.",
+    "desc": "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast.",
     "group": "Fears",
     "kind": "fear",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said thats not real magic. Then",
+     "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then",
      "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast."
     ],
     "label": "The melted magician ",
@@ -1911,14 +1911,14 @@
    {
     "id": "bad_the_forsworn_ambush",
     "name": "The Forsworn ambush",
-    "desc": "Your caravan was attacked by the forsworn, they took great pleasure in killing the young Nord young ones, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less.",
+    "desc": "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less.",
     "group": "Fears",
     "kind": "fear",
     "effects": [],
     "status": "none",
     "chunks": [
-     "Your caravan was attacked by the forsworn, they took great pleasure in killing the young Nord young ones, many of whom were your friends. You now fear them. Take 15% more damage",
-     "from the forsworn and deal 5% less."
+     "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the",
+     "forsworn and deal 5% less."
     ],
     "label": "The Forsworn ambush ",
     "group_label": "Fears "
@@ -1970,14 +1970,14 @@
    {
     "id": "bad_melted_the_forge",
     "name": "Melted the forge",
-    "desc": "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become a iron dagger. 10% when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds.",
+    "desc": "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become an iron dagger. 10% chance when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
     "status": "none",
     "chunks": [
-     "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become a iron dagger.",
-     "10% when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds."
+     "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become an iron",
+     "dagger. 10% chance when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds."
     ],
     "label": "Melted the forge ",
     "group_label": "Injuries "

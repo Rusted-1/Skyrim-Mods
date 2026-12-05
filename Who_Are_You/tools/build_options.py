@@ -236,6 +236,54 @@ data = {'version': 1, 'steps': steps, 'lists': {
     'bloodline': bloodline, 'races': races, 'birth': birth, 'homeland': homeland, 'youth': youth,
     'good': good, 'bad': bad, 'attraction': attraction, 'prejudice': prejudice}}
 
+# ---- text fixes on top of the diagram's wording (the diagram stays as Rusted-1 wrote it) ----------
+# option id -> new full text, or [(exact old piece, new piece), ...]. Each old piece MUST still be in
+# the diagram text: if the box was edited, the build stops so the fix can be checked again.
+TEXT_FIXES = {
+    # Rusted-1's rewrite (2026-12-05)
+    'bad_the_forsworn_ambush': "Your caravan was attacked by the forsworn, they took great pleasure in killing the "
+                               "Nord's young, many of whom were your friends. You now fear them. Take 15% more damage "
+                               "from the forsworn and deal 5% less.",
+    # typos and grammar only - the meaning is unchanged
+    'daedric_jyggalag': [('those those who', 'those who'), ('(Bandits, forsworn, ect.)', '(bandits, Forsworn, etc.)')],
+    'daedric_hermaeus_mora': [('5% faster - Start', '5% faster. Start')],
+    'daedric_sheogorath': [('a random persons house', "a random person's house")],
+    'creature_giant': [(', You move', ', you move')],
+    'creature_dark_seducer_mazken': [('Persuasions are 5% easier', 'Persuasion is 5% easier')],
+    'youth_street_thief': [('you Find', 'you find')],
+    'good_the_dragon_dreams': [('15% Less', '15% less')],
+    'good_foxy': [('have a 10% to aid', 'have a 10% chance to aid')],
+    'good_lost_in_a_dwemer_factory': [('when you but a child', 'when you were but a child')],
+    'good_the_lonely_khajiit_ghost': [('a good night sleep', "a good night's sleep"),
+                                      ('how they was always', 'how they were always')],
+    'good_joining_the_vigilants': [('the Vigilant of Stendarr', 'the Vigilants of Stendarr'),
+                                   ('Gain "Banish daedra spell"', 'Gain the "Banish Daedra" spell.')],
+    'good_east_empire_sailor': [('hold your breath for 5% more', 'hold your breath 5% longer')],
+    'good_arrow_through_the_window': [('a family friends house', "a family friend's house"),
+                                      ('a 8% chance', 'an 8% chance')],
+    'good_watching_the_fighters': [('often won. weapons', 'often won. Weapons')],
+    'good_struck_by_lightning': [('a blast called. "Shocking Comeback"', 'a blast called "Shocking Comeback".')],
+    'good_the_shooting_star': [('15 % less', '15% less')],
+    'good_throwing_hands': [('the passive. "Down you go."', 'the passive "Down you go."')],
+    'good_one_with_the_snow': [('snow and Ice', 'snow and ice')],
+    'good_a_vampire_friend': [('a old mansion', 'an old mansion')],
+    'good_mechanical_defenders': [('the power. "Mechanical defenders",', 'the power "Mechanical defenders",'),
+                                  ('smithing , heavy', 'smithing, heavy')],
+    'bad_the_werewolf_rampage': [('went the a rampage', 'went on a rampage'), ('to Finally kill', 'to finally kill')],
+    'bad_the_melted_magician': [('said thats not', "said that's not")],
+    'bad_melted_the_forge': [('a iron dagger', 'an iron dagger'), ('10% when smithing', '10% chance when smithing')],
+}
+
+def fix_text(o):
+    f = TEXT_FIXES.get(o['id'])
+    if isinstance(f, str):
+        return f
+    d = o['desc']
+    for old, new in f or []:
+        assert old in d, '%s: text fix no longer matches the diagram (%r) - check build_options.TEXT_FIXES' % (o['id'], old)
+        d = d.replace(old, new)
+    return d
+
 def shown(text):
     """Text the game DISPLAYS gets a trailing space. Papyrus keeps one case-insensitive copy of every
     string, so a bare word like "Imperial" picks up another mod's "IMPERIAL". "Imperial " (with the
@@ -247,7 +295,7 @@ def shown(text):
 # collision-proof display strings: "label" (option name), "group_label", and effect "label"s.
 for lst in data['lists'].values():
     for o in lst:
-        o['desc'] = tidy(o['desc'])
+        o['desc'] = tidy(fix_text(o))
         o['chunks'] = wrap(o['desc'])
         assert len(o['chunks']) <= CHUNK_SLOTS, '%s: description too long for %d text slots' % (o['id'], CHUNK_SLOTS)
         o['label'] = shown(o['name'])
@@ -290,7 +338,7 @@ for s in data['steps']:
     s['help'] = tidy(step_help(s))
 
 ids = [o['id'] for l in data['lists'].values() for o in l]
-missing = [k for k in list(bonuses.B) + list(bonuses.RACES) if k not in ids]
+missing = [k for k in list(bonuses.B) + list(bonuses.RACES) + list(TEXT_FIXES) if k not in ids]
 assert not missing, 'bonuses.py names options that do not exist: %s' % missing
 formids.save(IDS)
 dupes = {i for i in ids if ids.count(i) > 1 and not i.startswith(('attr_', 'prej_', 'race_'))}
