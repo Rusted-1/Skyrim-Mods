@@ -38,17 +38,15 @@ ID_JOURNAL = 0x802     # WAY_JournalBook
 ID_CREATOR = 0x803     # WAY_CreatorQuest
 ID_PEDESTAL = 0x804    # WAY_PedestalActivator
 ID_MCM = 0x805         # WAY_MCMQuest
-ID_DETAILS_MSG = 0x806 # WAY_DetailsMsg: the option details pop-up (text + "Choose this" / "Back")
-ID_CARRIER = 0x807     # WAY_TextCarrier: hidden item whose renamed copies carry the pop-up's text
-ID_CONFIRM_MSG = 0x808 # WAY_ConfirmMsg: Yes / No pop-up; its question comes from the WAY_Title slot
+# Pop-ups have FIXED text: alias text replacement (<Alias=...> + renamed references) showed only
+# "[...]" in game (0.1.12), so dynamic text goes in Debug.MessageBox and these just ask.
+ID_DETAILS_MSG = 0x806 # WAY_DetailsMsg: "Take this into your past?"  Choose this (0) / Back (1)
+# 0x807 was WAY_TextCarrier (removed in 0.1.13) - don't reuse
+ID_CONFIRM_MSG = 0x808 # WAY_ConfirmMsg: "Write your past? ..."  Yes (0) / No (1)
 ID_TEST_KYNARETH = 0x809  # WAY_TestKynareth: "Kynareth's Gift (test)" +5 stamina ability
 ID_TEST_ARKAY = 0x80A     # WAY_TestArkay: "Arkay's Gift (test)" +5 health ability
+ID_START_OVER_MSG = 0x80B # WAY_StartOverMsg: "Clear every choice and start over?"  Yes (0) / No (1)
 ID_PEDESTAL_REF = 0x800  # the placed pedestal inside the AP patch
-
-# Text slots on WAY_CreatorQuest. The pop-up's text is "<Alias=...>" tags; the script renames a
-# hidden carrier reference in each alias (SetDisplayName) to the option's title / text pieces.
-TEXT_ALIASES = ['WAY_Title', 'WAY_Text1', 'WAY_Text2', 'WAY_Text3', 'WAY_Text4']
-ALIAS_FLAGS = 0x2 | 0x80   # Optional + Allow Disabled (the carriers are placed disabled, never seen)
 
 # ---- vanilla forms (Skyrim.esm, index 0)
 PLAYER_REF = 0x00000014
@@ -102,39 +100,25 @@ def main_plugin():
         ('DATA', struct.pack('<BBHIIf', 0, 0, 0, 0xFFFFFFFF, 0, 0.0)),
         ('INAM', struct.pack('<I', BOOK_INV_ART))])
 
-    msgid, carid = me | ID_DETAILS_MSG, me | ID_CARRIER
-    alias_subs = []
-    for k, name in enumerate(TEXT_ALIASES):
-        alias_subs += [('ALST', struct.pack('<I', k)), ('ALID', zstr(name)), ('FNAM', struct.pack('<I', ALIAS_FLAGS)),
-                       ('VTCK', struct.pack('<I', 0)), ('ALED', b'')]
+    def popup(formid, edid, text, buttons):
+        # A standard Skyrim message box with FIXED text and real buttons (button 0, 1, ...).
+        return record('MESG', formid, [
+            ('EDID', zstr(edid)), ('DESC', zstr(text)), ('INAM', struct.pack('<I', 0)),
+            ('QNAM', struct.pack('<I', cid)), ('DNAM', struct.pack('<I', 1))] +
+            [('ITXT', zstr(b)) for b in buttons])
+    messages = (popup(me | ID_DETAILS_MSG, 'WAY_DetailsMsg', 'Take this into your past?', ['Choose this', 'Back']) +
+                popup(me | ID_CONFIRM_MSG, 'WAY_ConfirmMsg', "Write your past? It can't be changed afterwards.",
+                      ['Yes', 'No']) +
+                popup(me | ID_START_OVER_MSG, 'WAY_StartOverMsg', 'Clear every choice and start over?', ['Yes', 'No']))
+
     creator_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('WAY_JournalBook', bid),
-                     prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', msgid),
-                     prop_object('WAY_TextCarrier', carid), prop_object('WAY_ConfirmMsg', me | ID_CONFIRM_MSG)]
-    creator_props += [prop_object('TextSlot%d' % k, cid, alias=k) for k in range(len(TEXT_ALIASES))]
+                     prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', me | ID_DETAILS_MSG),
+                     prop_object('WAY_ConfirmMsg', me | ID_CONFIRM_MSG),
+                     prop_object('WAY_StartOverMsg', me | ID_START_OVER_MSG)]
     creator = record('QUST', cid, [
         ('EDID', zstr('WAY_CreatorQuest')),
         ('VMAD', vmad([script('WAY_Creator', creator_props)], quest_aliases=[])),
-        ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''),
-        ('ANAM', struct.pack('<I', len(TEXT_ALIASES)))] + alias_subs)
-
-    # The option details pop-up: a standard message box, owned by the creator quest so its
-    # <Alias=...> tags resolve. Button 0 = Choose this, 1 = Back.
-    msg_text = '<Alias=WAY_Title>\n\n' + ' '.join('<Alias=%s>' % a for a in TEXT_ALIASES[1:])
-    details = record('MESG', msgid, [
-        ('EDID', zstr('WAY_DetailsMsg')), ('DESC', zstr(msg_text)), ('INAM', struct.pack('<I', 0)),
-        ('QNAM', struct.pack('<I', cid)), ('DNAM', struct.pack('<I', 1)),
-        ('ITXT', zstr('Choose this')), ('ITXT', zstr('Back'))])
-
-    # Yes / No pop-up (confirm story, start over). Question comes from the WAY_Title slot.
-    # Button 0 = Yes, 1 = No.
-    confirm = record('MESG', me | ID_CONFIRM_MSG, [
-        ('EDID', zstr('WAY_ConfirmMsg')), ('DESC', zstr('<Alias=WAY_Title>')), ('INAM', struct.pack('<I', 0)),
-        ('QNAM', struct.pack('<I', cid)), ('DNAM', struct.pack('<I', 1)),
-        ('ITXT', zstr('Yes')), ('ITXT', zstr('No'))])
-
-    carrier = record('MISC', carid, [
-        ('EDID', zstr('WAY_TextCarrier')), ('OBND', bytes(12)), ('FULL', zstr('Who Are You?')),
-        ('MODL', zstr('Clutter\\Books\\JournalLowPoly01.nif')), ('DATA', struct.pack('<If', 0, 0.0))])
+        ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''), ('ANAM', struct.pack('<I', 0))])
 
     mcm = record('QUST', mid, [
         ('EDID', zstr('WAY_MCMQuest')),
@@ -144,11 +128,10 @@ def main_plugin():
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('PlayerAlias')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
-    # Groups in the engine's standard order: GLOB, SPEL, ACTI, BOOK, MISC, QUST, MESG.
+    # Groups in the engine's standard order: GLOB, SPEL, ACTI, BOOK, QUST, MESG.
     body = (group('GLOB', 0, glob) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
-            group('BOOK', 0, book) + group('MISC', 0, carrier) + group('QUST', 0, creator + mcm) +
-            group('MESG', 0, details + confirm))
-    return header(['Skyrim.esm'], 11, 0x80B, desc='Who Are You? - build your character\'s history.') + body
+            group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('MESG', 0, messages))
+    return header(['Skyrim.esm'], 11, 0x80C, desc='Who Are You? - build your character\'s history.') + body
 
 def placed_ref(formid, base, pos):
     x, y, z, facing = pos
