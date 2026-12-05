@@ -333,6 +333,31 @@ string Function ChoiceStatus(int i)
 	return s
 EndFunction
 
+; Does the chosen option for step i have a script bonus of this kind (e.g. "cast_speed")? (MCM)
+bool Function ChoiceHasScript(int i, string what)
+	int list = StepList(i)
+	int idx = FindOption(list, Choices[i])
+	If idx < 0
+		return false
+	EndIf
+	int effs = JMap.getObj(JArray.getObj(list, idx), "effects")
+	int n = JArray.count(effs)
+	int k = 0
+	While k < n
+		int eff = JArray.getObj(effs, k)
+		If JMap.getStr(eff, "type") == "script" && JMap.getStr(eff, "what") == what
+			return true
+		EndIf
+		k += 1
+	EndWhile
+	return false
+EndFunction
+
+; The casting-speed bonus is in the story, but WhoAreYou.dll isn't loaded (MCM).
+bool Function CastSpeedMissing()
+	return Story().CastSpeedMissing()
+EndFunction
+
 ; The bonuses ApplyStory actually gave the character (MCM "Active bonuses").
 int Function AppliedCount()
 	return appliedCount

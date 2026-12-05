@@ -1,0 +1,5 @@
+WhoAreYou.dll is the SKSE plugin of Who Are You? (faster spellcasting for Hagraven and Inspired by a Wizard).
+It is free software under the GNU General Public License v3 or later (see the LICENSE file next to this one),
+because it is built with CommonLibSSE-NG. Its source code is in the Plugin folder of
+https://github.com/Rusted-1/Skyrim-Mods/tree/main/Who_Are_You/Plugin
+The rest of Who Are You? (plugins, scripts, data) is not covered by this license.

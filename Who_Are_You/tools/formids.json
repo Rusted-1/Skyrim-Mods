@@ -1,5 +1,5 @@
 {
- "next": "0x921",
+ "next": "0x922",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -276,7 +276,8 @@
   "WAY_Ab_daedric_sanguine": "0x91D",
   "WAY_Ab_youth_minor_clerk": "0x91E",
   "WAY_Ab_prej_none": "0x91F",
-  "WAY_Ab_race_imperial": "0x920"
+  "WAY_Ab_race_imperial": "0x920",
+  "WAY_FxPerk_creature_hagraven": "0x921"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.4.1 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05.** Next: the casting-speed SKSE plugin, then summons and powers.
+**Status: 0.5.0 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05. 0.5.0 adds the mod's own SKSE plugin for faster spellcasting (Hagraven, Inspired by a wizard); in-game test pending.** Next: summons and powers.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate
@@ -36,7 +36,8 @@ Open it with draw.io / diagrams.net.
 ## Mods it needs
 | Mod | Why |
 |---|---|
-| SKSE64 | scripts |
+| SKSE64 | scripts, and the mod's own SKSE plugin |
+| Address Library for SKSE Plugins | the SKSE plugin (`WhoAreYou.dll`) finds Skyrim's code with it |
 | SkyUI | MCM page |
 | UIExtensions | the creator's list menus |
 | JContainers SE | reads `options.json` |
@@ -59,6 +60,7 @@ it refers to Reborn's low FormIDs (see `docs/patch/v2-reborn-file-version.md`).
 | `WhoAreYou*.esp` | the plugins, **generated** by `tools/build_plugins.py` (no Creation Kit) |
 | `Source/Scripts/WAY_*.psc`, `Scripts/WAY_*.pex` | Papyrus sources and compiled scripts |
 | `SKSE/Plugins/WhoAreYou/options.json` | every step and option, **generated** from the draw.io design by `tools/build_options.py` |
+| `Plugin/` | the SKSE plugin `WhoAreYou.dll` (C++, faster spellcasting). **GPL-3.0-or-later** (`Plugin/LICENSE.txt`), because it's built with CommonLibSSE-NG; the license covers only this folder |
 | `tools/` | the build tools (below); `tools/bonuses.py` is the bonus table, `tools/formids.json` the permanent FormIDs |
 | `docs/` | design file, analysis, per-version design notes |
 | `notes/stage1-testing.md`, `notes/stage2-testing.md` | what to test in game for each stage |
@@ -104,7 +106,11 @@ change them.
    (signatures only, never shipped).
    Before packaging, run `py -I tools/simulate_creator.py`, an offline test of the creator's
    logic against `options.json`.
-4. **Testing:** build the FOMOD zip and install it through Vortex. `tools\Deploy-ToGame.ps1`
+4. **SKSE plugin:** `powershell -ExecutionPolicy Bypass -File Plugin\Build-Plugin.ps1`. Needs Visual
+   Studio 2026 with C++ and vcpkg in `..\..\Tools\vcpkg` (relative to `Plugin\`). The first run
+   clones CommonLibSSE-NG (alandtse/CommonLibVR, branch `ng`, pinned commit) into `Plugin\extern\`.
+   Output: `Plugin\build\Release\WhoAreYou.dll`. How it works: `docs/design/casting-speed-plugin.md`.
+5. **Testing:** build the FOMOD zip (`tools/package.py <version>` in my project layout) and install it through Vortex. `tools\Deploy-ToGame.ps1`
    (copying straight into Data) is retired: don't write into the game folder.
 
 ## Untested / known gaps
