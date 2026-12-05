@@ -147,6 +147,9 @@ for t in FIXED_ENTRIES:
 for i, s in enumerate(steps):
     if not s.get('label', '').endswith(' ') or not s.get('short_label', '').endswith(': '):
         fail('step %s is missing its collision-proof label/short_label' % s['key'])
+    check_entry(s.get('head_label', ''), 'step %s title entry' % s['key'])
+    if not s.get('head_label', '').endswith(' ') or not s.get('help'):
+        fail('step %s is missing its title entry or help text' % s['key'])
     for o in step_list(i):
         label = o.get('label', '')
         if not label.endswith(' ') or label.strip() != o['name']:

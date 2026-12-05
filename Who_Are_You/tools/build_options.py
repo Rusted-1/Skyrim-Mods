@@ -84,7 +84,8 @@ for n, name in [(34, 'Dragon'), (35, 'Frost Dragon'), (36, 'Dragon Priest'), (29
     bloodline.append(opt('creature', C + str(n), name, group='A curious creature'))
 for n, name in [(64, 'Akatosh'), (66, 'Arkay'), (65, 'Dibella'), (69, 'Julianos'), (70, 'Kynareth'),
                 (71, 'Mara'), (72, 'Stendarr'), (73, 'Talos'), (74, 'Zenithar')]:
-    eff = {'Kynareth': [av('Stamina', 5)], 'Arkay': [av('Health', 5)]}.get(name, [])
+    eff = {'Kynareth': [{'type': 'spell', 'form': '__formData|%s|0x809' % WAY}],
+           'Arkay': [{'type': 'spell', 'form': '__formData|%s|0x80A' % WAY}]}.get(name, [])
     bloodline.append(opt('divine', C + str(n), name, group='A pact with a Divine', effects=eff))
 for n, name in [(39, 'Azura'), (40, 'Boethiah'), (41, 'Clavicus Vile'), (42, 'Hermaeus Mora'), (43, 'Hircine'),
                 (44, 'Jyggalag'), (45, 'Malacath'), (46, 'Mehrunes Dagon'), (58, 'Mephala'), (47, 'Meridia'),
@@ -240,9 +241,38 @@ for lst in data['lists'].values():
         for e in o['effects']:
             if e['type'] == 'av':
                 e['label'] = shown('%+d %s' % (e['value'], e['av']))
+GEN_BONUS = {'ancestors': 1, 'great_grandparents': 2, 'grandparents': 3, 'parents': 4}
+def step_help(s):
+    """Player-facing explanation shown when the step's title entry is selected."""
+    k = s['key']
+    if k == 'bloodline':
+        return ('Something unusual runs in your family. Long ago an ancestor bred with a curious creature, '
+                'or made a pact with one of the Nine Divines or a Daedric Prince. Pick which.')
+    if k.startswith('tree_'):
+        gen = k[5:-2]
+        line = 'male' if k.endswith('_m') else 'female'
+        return ('Pick the race of the %s line of your %s. Every race in your family tree adds its bonus, '
+                'and closer generations count for more: this generation adds +%d to its race\'s bonus.'
+                % (line, gen.replace('_', '-'), GEN_BONUS[gen]))
+    return {'birth': 'How you came into the world.',
+            'homeland': 'The land you grew up in.',
+            'youth': 'What you spent your childhood doing.',
+            'attraction': ('Who you are drawn to. A whole people (Humans, Elves or Beasts) gives a small bonus '
+                           'with all of them; a single race gives double the bonus with just that race.'),
+            'prejudice': ('Who you hold a grudge against. A whole people gives a small bonus and drawback '
+                          'with all of them; a single race doubles both with just that race.')
+            }.get(k) or ('A good moment from your past. It gives a starting bonus and begins a chain you can '
+                         'build on as you play.' if s['list'] == 'good' else
+                         'A hard moment from your past: a fear you can overcome later, an injury, or a loss.')
+
 for s in data['steps']:
     s['label'] = shown(s['title'])
     s['short_label'] = s['short'] + ': '   # "Moment 3: " - the colon+space makes it collision-proof
+    # Title entry at the top of the step list (selecting it shows "help"). Must fit the list width.
+    head = ({'youth': 'When you were young', 'prejudice': 'Who do you resent?'}.get(s['key'])
+            or (s['title'] if len(s['title']) + 6 <= 36 else s['short']))
+    s['head_label'] = '== %s == ' % head
+    s['help'] = tidy(step_help(s))
 
 ids = [o['id'] for l in data['lists'].values() for o in l]
 dupes = {i for i in ids if ids.count(i) > 1 and not i.startswith(('attr_', 'prej_', 'race_'))}

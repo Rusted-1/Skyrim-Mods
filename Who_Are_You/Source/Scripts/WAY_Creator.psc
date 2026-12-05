@@ -52,6 +52,7 @@ int ACT_BACK = -4
 int ACT_SUMMARY = -5
 int ACT_CONFIRM = -6
 int ACT_START_OVER = -7
+int ACT_STEP_INFO = -8 ; the step's title entry: shows what the step is about
 int[] entryAction
 
 ; Wizard results
@@ -159,6 +160,15 @@ EndFunction
 
 string Function StepTitle(int i)
 	return Shown(GetStep(i), "label", "title")
+EndFunction
+
+; Title entry at the top of a step's list, e.g. "== Parents - the female line == ".
+string Function StepHead(int i)
+	string s = JMap.getStr(GetStep(i), "head_label")
+	If s == ""
+		s = "== " + JMap.getStr(GetStep(i), "title") + " == "
+	EndIf
+	return s
 EndFunction
 
 ; Short step name with its colon for the summary list, e.g. "Moment 3: " (keeps rows on one line).
@@ -340,7 +350,7 @@ Function OpenCreator()
 		return
 	EndIf
 	If Confirmed
-		Debug.MessageBox("Your story has already been written.")
+		Debug.MessageBox("Your past has already been written.")
 		return
 	EndIf
 	InitArrays()
@@ -382,7 +392,7 @@ Function OpenCreator()
 	EndWhile
 	busy = false
 	If !Confirmed
-		Debug.Notification("Your story is saved. Open the journal again to continue.")
+		Debug.Notification("Your past is saved. Open the journal again to continue.")
 	EndIf
 EndFunction
 
@@ -438,8 +448,11 @@ int Function ShowStep(int stepIdx)
 	While true
 		; The list menu can't show plain (non-selectable) text, so every entry is something to act
 		; on. The step's title goes in a notification; the current pick is marked on its own entry.
-		Debug.Notification((stepIdx + 1) + "/" + n + ": " + StepTitle(stepIdx) + "(* = current pick)")
+		Debug.Notification((stepIdx + 1) + "/" + n + " - * marks your current pick")
 		UIListMenu menu = NewMenu()
+		; Title entry: says which step this is (e.g. which part of the family line); selecting it
+		; explains the step.
+		AddEntry(menu, StepHead(stepIdx), ACT_STEP_INFO)
 		string currentId = Choices[stepIdx]
 		; options, grouped when they carry a "group"
 		string[] groupNames = Utility.CreateStringArray(16, "")
@@ -496,6 +509,9 @@ int Function ShowStep(int stepIdx)
 			return GO_SUMMARY
 		ElseIf act == ACT_BACK
 			return GO_BACK
+		ElseIf act == ACT_STEP_INFO
+			Debug.MessageBox(StepTitle(stepIdx) + "\n\n" + JMap.getStr(GetStep(stepIdx), "help"))
+			WaitForMessageBox()
 		ElseIf act == ACT_NONE && menu.GetResultInt() < 0
 			return GO_CLOSE ; Esc / Tab closes the creator; choices so far are kept
 		EndIf
@@ -596,7 +612,7 @@ int Function ShowSummary()
 	int n = StepCount()
 	While true
 		; Every entry is something to act on (select a line to change that step).
-		Debug.Notification("Your story: select a line to change it.")
+		Debug.Notification("Your past: select a line to change it.")
 		UIListMenu menu = NewMenu()
 		int i = 0
 		While i < n
@@ -611,7 +627,7 @@ int Function ShowSummary()
 		If act >= 100
 			return act
 		ElseIf act == ACT_CONFIRM
-			If AskYesNo("Write this story? It can't be changed afterwards.")
+			If AskYesNo("Write your past? It can't be changed afterwards.")
 				ApplyStory()
 				return GO_NEXT
 			EndIf
@@ -673,7 +689,7 @@ Function ApplyStory()
 	Confirmed = true
 	WAY_StoryWritten.SetValue(1)
 	PlayerRef.RemoveItem(WAY_JournalBook, PlayerRef.GetItemCount(WAY_JournalBook), true)
-	Debug.Notification("Your story is written.")
+	Debug.Notification("Your past has been written.")
 EndFunction
 
 Function ApplyEffect(int eff)

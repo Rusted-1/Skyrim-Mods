@@ -41,6 +41,8 @@ ID_MCM = 0x805         # WAY_MCMQuest
 ID_DETAILS_MSG = 0x806 # WAY_DetailsMsg: the option details pop-up (text + "Choose this" / "Back")
 ID_CARRIER = 0x807     # WAY_TextCarrier: hidden item whose renamed copies carry the pop-up's text
 ID_CONFIRM_MSG = 0x808 # WAY_ConfirmMsg: Yes / No pop-up; its question comes from the WAY_Title slot
+ID_TEST_KYNARETH = 0x809  # WAY_TestKynareth: "Kynareth's Gift (test)" +5 stamina ability
+ID_TEST_ARKAY = 0x80A     # WAY_TestArkay: "Arkay's Gift (test)" +5 health ability
 ID_PEDESTAL_REF = 0x800  # the placed pedestal inside the AP patch
 
 # Text slots on WAY_CreatorQuest. The pop-up's text is "<Alias=...>" tags; the script renames a
@@ -51,6 +53,8 @@ ALIAS_FLAGS = 0x2 | 0x80   # Optional + Allow Disabled (the carriers are placed 
 # ---- vanilla forms (Skyrim.esm, index 0)
 PLAYER_REF = 0x00000014
 AB_RESIST_FROST = 0x00024315
+AB_FORTIFY_STAMINA = 0x00091F77   # Peak Value Modifier (Stamina), as vanilla abilities use
+AB_FORTIFY_HEALTH = 0x000A1A3F    # Peak Value Modifier (Health)
 VENDOR_ITEM_BOOK = 0x000937A2
 BOOK_INV_ART = 0x000B7E3D       # journal inventory art used by vanilla journals
 SPELL_MENU_OBJ = 0x000435A5     # MDOB used by vanilla abilities
@@ -68,11 +72,16 @@ def main_plugin():
     glob = record('GLOB', gid, [('EDID', zstr('WAY_StoryWritten')), ('FNAM', b's'), ('FLTV', struct.pack('<f', 0.0))])
 
     spit = struct.pack('<IIIfIIffI', 0, 0, 4, 0.0, 0, 0, 0.0, 0.0, 0)  # cost, flags, type=Ability, charge, ConstantEffect, Self
-    spel = record('SPEL', sid, [
-        ('EDID', zstr('WAY_TestNordFrost')), ('OBND', bytes(12)), ('FULL', zstr('Nord Blood (test)')),
-        ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)),
-        ('DESC', zstr('')), ('SPIT', spit),
-        ('EFID', struct.pack('<I', AB_RESIST_FROST)), ('EFIT', struct.pack('<fII', 3.0, 0, 0))])
+    def ability(formid, edid, name, effect, magnitude):
+        # Every bonus is an ability so it shows under Magic > Active Effects.
+        return record('SPEL', formid, [
+            ('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)),
+            ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)),
+            ('DESC', zstr('')), ('SPIT', spit),
+            ('EFID', struct.pack('<I', effect)), ('EFIT', struct.pack('<fII', magnitude, 0, 0))])
+    spel = (ability(sid, 'WAY_TestNordFrost', 'Nord Blood (test)', AB_RESIST_FROST, 3.0) +
+            ability(me | ID_TEST_KYNARETH, 'WAY_TestKynareth', "Kynareth's Gift (test)", AB_FORTIFY_STAMINA, 5.0) +
+            ability(me | ID_TEST_ARKAY, 'WAY_TestArkay', "Arkay's Gift (test)", AB_FORTIFY_HEALTH, 5.0))
 
     acti = record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
@@ -139,7 +148,7 @@ def main_plugin():
     body = (group('GLOB', 0, glob) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('BOOK', 0, book) + group('MISC', 0, carrier) + group('QUST', 0, creator + mcm) +
             group('MESG', 0, details + confirm))
-    return header(['Skyrim.esm'], 9, 0x809, desc='Who Are You? - build your character\'s history.') + body
+    return header(['Skyrim.esm'], 11, 0x80B, desc='Who Are You? - build your character\'s history.') + body
 
 def placed_ref(formid, base, pos):
     x, y, z, facing = pos
