@@ -28,7 +28,8 @@ def body(cid, name):
         t = t[len(name):].lstrip(' -:')
     return t[:1].upper() + t[1:]
 
-WRAP_WIDTH = 36  # characters per line on the creator's details screen (52 ran off the edge in game)
+CHUNK_CHARS = 180  # max characters per text slot in the details pop-up (renamed carrier reference)
+CHUNK_SLOTS = 4    # text slots WAY_Text1..4 in WhoAreYou.esp (see build_plugins.TEXT_ALIASES)
 
 def tidy(t):
     """Start with a capital letter and end with punctuation."""
@@ -39,10 +40,11 @@ def tidy(t):
             t += '.'
     return t
 
-def wrap(text, width=WRAP_WIDTH):
-    """Pre-wrap here, NOT in Papyrus: Papyrus keeps one shared, case-insensitive copy of every
-    string, so splitting text into single words in-game picks up other scripts' capitals
-    ("body" -> "BODY", "a" -> "A"). Whole lines are safe."""
+def wrap(text, width=CHUNK_CHARS):
+    """Split at word boundaries into pieces of at most `width` characters.
+    Done here, NOT in Papyrus: Papyrus keeps one shared, case-insensitive copy of every string, so
+    splitting text into single words in-game picks up other scripts' capitals ("body" -> "BODY").
+    Whole pieces are safe."""
     lines, cur = [], ''
     for w in text.split(' '):
         if not cur:
@@ -187,11 +189,12 @@ data = {'version': 1, 'steps': steps, 'lists': {
     'bloodline': bloodline, 'races': races, 'birth': birth, 'homeland': homeland, 'youth': youth,
     'good': good, 'bad': bad, 'attraction': attraction, 'prejudice': prejudice}}
 
-# Tidy every description and store it pre-wrapped; the creator shows "lines" as-is.
+# Tidy every description and pre-split it into the pop-up's text slots ("chunks").
 for lst in data['lists'].values():
     for o in lst:
         o['desc'] = tidy(o['desc'])
-        o['lines'] = wrap(o['desc'])
+        o['chunks'] = wrap(o['desc'])
+        assert len(o['chunks']) <= CHUNK_SLOTS, '%s: description too long for %d text slots' % (o['id'], CHUNK_SLOTS)
 
 ids = [o['id'] for l in data['lists'].values() for o in l]
 dupes = {i for i in ids if ids.count(i) > 1 and not i.startswith(('attr_', 'prej_', 'race_'))}

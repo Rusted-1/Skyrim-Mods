@@ -105,9 +105,8 @@
     "desc": "Deal 5% more fire damage from all sources, resist 5% more fire damage.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Deal 5% more fire damage from all",
-     "sources, resist 5% more fire damage."
+    "chunks": [
+     "Deal 5% more fire damage from all sources, resist 5% more fire damage."
     ]
    },
    {
@@ -116,10 +115,8 @@
     "desc": "Deal 5% more frost damage from all sources, resist 5% more frost damage.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Deal 5% more frost damage from all",
-     "sources, resist 5% more frost",
-     "damage."
+    "chunks": [
+     "Deal 5% more frost damage from all sources, resist 5% more frost damage."
     ]
    },
    {
@@ -128,9 +125,8 @@
     "desc": "Thu'ums do 5% more damage and recover 5% faster.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Thu'ums do 5% more damage and",
-     "recover 5% faster."
+    "chunks": [
+     "Thu'ums do 5% more damage and recover 5% faster."
     ]
    },
    {
@@ -139,9 +135,8 @@
     "desc": "You resist 5% of all fire damage, deal 5% more unarmed damage.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "You resist 5% of all fire damage,",
-     "deal 5% more unarmed damage."
+    "chunks": [
+     "You resist 5% of all fire damage, deal 5% more unarmed damage."
     ]
    },
    {
@@ -150,10 +145,8 @@
     "desc": "You resist 5% of all fire damage, you deal 5% more damage with melee weapons.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "You resist 5% of all fire damage,",
-     "you deal 5% more damage with melee",
-     "weapons."
+    "chunks": [
+     "You resist 5% of all fire damage, you deal 5% more damage with melee weapons."
     ]
    },
    {
@@ -162,10 +155,8 @@
     "desc": "Move 5% faster, summon two weak frostbite spiders as a power for 30 seconds.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Move 5% faster, summon two weak",
-     "frostbite spiders as a power for 30",
-     "seconds."
+    "chunks": [
+     "Move 5% faster, summon two weak frostbite spiders as a power for 30 seconds."
     ]
    },
    {
@@ -174,9 +165,8 @@
     "desc": "Resist 5% of all fall damage, bows do 5% more damage.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Resist 5% of all fall damage, bows",
-     "do 5% more damage."
+    "chunks": [
+     "Resist 5% of all fall damage, bows do 5% more damage."
     ]
    },
    {
@@ -185,9 +175,8 @@
     "desc": "Intimidation is 5% easier, you deal 5% more damage to the opposite sex.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Intimidation is 5% easier, you deal",
-     "5% more damage to the opposite sex."
+    "chunks": [
+     "Intimidation is 5% easier, you deal 5% more damage to the opposite sex."
     ]
    },
    {
@@ -196,9 +185,8 @@
     "desc": "Persuasions are 5% easier, you deal 5% more damage to the same sex.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Persuasions are 5% easier, you deal",
-     "5% more damage to the same sex."
+    "chunks": [
+     "Persuasions are 5% easier, you deal 5% more damage to the same sex."
     ]
    },
    {
@@ -207,9 +195,8 @@
     "desc": "You deal 5% more unarmed damage, start with 5 more stamina.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "You deal 5% more unarmed damage,",
-     "start with 5 more stamina."
+    "chunks": [
+     "You deal 5% more unarmed damage, start with 5 more stamina."
     ]
    },
    {
@@ -218,10 +205,8 @@
     "desc": "You steal 2 points of health, stamina, and magic when you hit an enemy with a melee attack.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "You steal 2 points of health,",
-     "stamina, and magic when you hit an",
-     "enemy with a melee attack."
+    "chunks": [
+     "You steal 2 points of health, stamina, and magic when you hit an enemy with a melee attack."
     ]
    },
    {
@@ -230,9 +215,8 @@
     "desc": "You resist 5% of all damage and can move 5% faster.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "You resist 5% of all damage and can",
-     "move 5% faster."
+    "chunks": [
+     "You resist 5% of all damage and can move 5% faster."
     ]
    },
    {
@@ -241,12 +225,8 @@
     "desc": "You are able to summon a weak skeleton to fight for you for 30 seconds, does not count towards max summons, you regenerate magic 5% faster.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "You are able to summon a weak",
-     "skeleton to fight for you for 30",
-     "seconds, does not count towards max",
-     "summons, you regenerate magic 5%",
-     "faster."
+    "chunks": [
+     "You are able to summon a weak skeleton to fight for you for 30 seconds, does not count towards max summons, you regenerate magic 5% faster."
     ]
    },
    {
@@ -255,9 +235,8 @@
     "desc": "Your heavy attacks deal 5% more damage, You move 5% faster.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Your heavy attacks deal 5% more",
-     "damage, You move 5% faster."
+    "chunks": [
+     "Your heavy attacks deal 5% more damage, You move 5% faster."
     ]
    },
    {
@@ -266,9 +245,8 @@
     "desc": "Your spells cast 5% faster, start with +5 more magic.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "Your spells cast 5% faster, start",
-     "with +5 more magic."
+    "chunks": [
+     "Your spells cast 5% faster, start with +5 more magic."
     ]
    },
    {
@@ -277,9 +255,8 @@
     "desc": "You regenerate health 5% faster, your melee attacks are 5% stronger.",
     "group": "A curious creature",
     "effects": [],
-    "lines": [
-     "You regenerate health 5% faster,",
-     "your melee attacks are 5% stronger."
+    "chunks": [
+     "You regenerate health 5% faster, your melee attacks are 5% stronger."
     ]
    },
    {
@@ -288,9 +265,8 @@
     "desc": "Take 5% less damage from dragons, magic regens 5% faster.",
     "group": "A pact with a Divine",
     "effects": [],
-    "lines": [
-     "Take 5% less damage from dragons,",
-     "magic regens 5% faster."
+    "chunks": [
+     "Take 5% less damage from dragons, magic regens 5% faster."
     ]
    },
    {
@@ -305,9 +281,8 @@
       "value": 5
      }
     ],
-    "lines": [
-     "You start with +5 health and heal 5%",
-     "faster."
+    "chunks": [
+     "You start with +5 health and heal 5% faster."
     ]
    },
    {
@@ -316,9 +291,8 @@
     "desc": "Speech levels 5% faster and it is 5% easier to persuade someone.",
     "group": "A pact with a Divine",
     "effects": [],
-    "lines": [
-     "Speech levels 5% faster and it is 5%",
-     "easier to persuade someone."
+    "chunks": [
+     "Speech levels 5% faster and it is 5% easier to persuade someone."
     ]
    },
    {
@@ -327,9 +301,8 @@
     "desc": "You take 5% less magic, regenerate magic 5% faster.",
     "group": "A pact with a Divine",
     "effects": [],
-    "lines": [
-     "You take 5% less magic, regenerate",
-     "magic 5% faster."
+    "chunks": [
+     "You take 5% less magic, regenerate magic 5% faster."
     ]
    },
    {
@@ -344,9 +317,8 @@
       "value": 5
      }
     ],
-    "lines": [
-     "Animals no longer attack you, start",
-     "with +5 stamina."
+    "chunks": [
+     "Animals no longer attack you, start with +5 stamina."
     ]
    },
    {
@@ -355,11 +327,8 @@
     "desc": "Restoration spells are 5% more powerful and cost 5% less to cast, it is 5% easier to persuade the opposite sex.",
     "group": "A pact with a Divine",
     "effects": [],
-    "lines": [
-     "Restoration spells are 5% more",
-     "powerful and cost 5% less to cast,",
-     "it is 5% easier to persuade the",
-     "opposite sex."
+    "chunks": [
+     "Restoration spells are 5% more powerful and cost 5% less to cast, it is 5% easier to persuade the opposite sex."
     ]
    },
    {
@@ -368,9 +337,8 @@
     "desc": "Block 5% more with your shield, deal 5% more damage to daedra.",
     "group": "A pact with a Divine",
     "effects": [],
-    "lines": [
-     "Block 5% more with your shield, deal",
-     "5% more damage to daedra."
+    "chunks": [
+     "Block 5% more with your shield, deal 5% more damage to daedra."
     ]
    },
    {
@@ -379,11 +347,8 @@
     "desc": "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds.",
     "group": "A pact with a Divine",
     "effects": [],
-    "lines": [
-     "Shouts deal 5% more damage and have",
-     "a chance to spawn a friendly Nord",
-     "ghost warrior wearing full iron to",
-     "fight for you for 30 seconds."
+    "chunks": [
+     "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds."
     ]
    },
    {
@@ -392,9 +357,8 @@
     "desc": "All prices are 5% cheaper and you can sell for 5% more.",
     "group": "A pact with a Divine",
     "effects": [],
-    "lines": [
-     "All prices are 5% cheaper and you",
-     "can sell for 5% more."
+    "chunks": [
+     "All prices are 5% cheaper and you can sell for 5% more."
     ]
    },
    {
@@ -403,11 +367,8 @@
     "desc": "When you kill an animal, and not a person, refills the enchanted weapon by 5%, you deal 10% more damage during twilight.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "When you kill an animal, and not a",
-     "person, refills the enchanted weapon",
-     "by 5%, you deal 10% more damage",
-     "during twilight."
+    "chunks": [
+     "When you kill an animal, and not a person, refills the enchanted weapon by 5%, you deal 10% more damage during twilight."
     ]
    },
    {
@@ -416,11 +377,8 @@
     "desc": "You are able to persuade and intimidate all people 5% more easily, gain 2% more experience when you kill an NPC.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "You are able to persuade and",
-     "intimidate all people 5% more",
-     "easily, gain 2% more experience when",
-     "you kill an NPC."
+    "chunks": [
+     "You are able to persuade and intimidate all people 5% more easily, gain 2% more experience when you kill an NPC."
     ]
    },
    {
@@ -429,9 +387,8 @@
     "desc": "Speech levels 5% faster and you buy for 5% less.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Speech levels 5% faster and you buy",
-     "for 5% less."
+    "chunks": [
+     "Speech levels 5% faster and you buy for 5% less."
     ]
    },
    {
@@ -440,10 +397,8 @@
     "desc": "You gain experience 5% faster - Start with the spell Drain Knowledge.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "You gain experience 5% faster -",
-     "Start with the spell Drain",
-     "Knowledge."
+    "chunks": [
+     "You gain experience 5% faster - Start with the spell Drain Knowledge."
     ]
    },
    {
@@ -452,10 +407,8 @@
     "desc": "You deal 5% more damage to animals and resist 5% more damage from animals.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "You deal 5% more damage to animals",
-     "and resist 5% more damage from",
-     "animals."
+    "chunks": [
+     "You deal 5% more damage to animals and resist 5% more damage from animals."
     ]
    },
    {
@@ -464,10 +417,8 @@
     "desc": "Deal 5% more damage to those those who are not on the side of the law. (Bandits, forsworn, ect.)",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Deal 5% more damage to those those",
-     "who are not on the side of the law.",
-     "(Bandits, forsworn, ect.)"
+    "chunks": [
+     "Deal 5% more damage to those those who are not on the side of the law. (Bandits, forsworn, ect.)"
     ]
    },
    {
@@ -476,9 +427,8 @@
     "desc": "Power attacks deal 5% more damage and cost 5% less to swing.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Power attacks deal 5% more damage",
-     "and cost 5% less to swing."
+    "chunks": [
+     "Power attacks deal 5% more damage and cost 5% less to swing."
     ]
    },
    {
@@ -487,10 +437,8 @@
     "desc": "Destruction magic is 5% more powerful, two handed power attacks deal 5% more damage.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Destruction magic is 5% more",
-     "powerful, two handed power attacks",
-     "deal 5% more damage."
+    "chunks": [
+     "Destruction magic is 5% more powerful, two handed power attacks deal 5% more damage."
     ]
    },
    {
@@ -499,9 +447,8 @@
     "desc": "Poisons last 5% longer, they deal 5% more damage.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Poisons last 5% longer, they deal 5%",
-     "more damage."
+    "chunks": [
+     "Poisons last 5% longer, they deal 5% more damage."
     ]
    },
    {
@@ -510,9 +457,8 @@
     "desc": "Deal 5% more damage to the undead, take 5% less damage from them.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Deal 5% more damage to the undead,",
-     "take 5% less damage from them."
+    "chunks": [
+     "Deal 5% more damage to the undead, take 5% less damage from them."
     ]
    },
    {
@@ -521,10 +467,8 @@
     "desc": "Soul trap any enemy if you have a soul gem. Intimidation checks are 5% easier.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Soul trap any enemy if you have a",
-     "soul gem. Intimidation checks are 5%",
-     "easier."
+    "chunks": [
+     "Soul trap any enemy if you have a soul gem. Intimidation checks are 5% easier."
     ]
    },
    {
@@ -533,10 +477,8 @@
     "desc": "Feed on corpses to gain +10 to health, stamina, and magic, for 30 seconds.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Feed on corpses to gain +10 to",
-     "health, stamina, and magic, for 30",
-     "seconds."
+    "chunks": [
+     "Feed on corpses to gain +10 to health, stamina, and magic, for 30 seconds."
     ]
    },
    {
@@ -545,10 +487,8 @@
     "desc": "You move 5% faster when crouching, pickpocketing and lock picking are 5% easier.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "You move 5% faster when crouching,",
-     "pickpocketing and lock picking are",
-     "5% easier."
+    "chunks": [
+     "You move 5% faster when crouching, pickpocketing and lock picking are 5% easier."
     ]
    },
    {
@@ -557,7 +497,7 @@
     "desc": "Resist 5% of poisons and plagues.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
+    "chunks": [
      "Resist 5% of poisons and plagues."
     ]
    },
@@ -567,10 +507,8 @@
     "desc": "5% easier to persuade the opposite sex, effects from drinks are doubled.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "5% easier to persuade the opposite",
-     "sex, effects from drinks are",
-     "doubled."
+    "chunks": [
+     "5% easier to persuade the opposite sex, effects from drinks are doubled."
     ]
    },
    {
@@ -579,14 +517,9 @@
     "desc": "You are randomly teleported to a random persons house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and yourself for 20 seconds for 5 points of damage per second.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "You are randomly teleported to a",
-     "random persons house for 5 seconds,",
-     "then teleported back. Random chance",
-     "for you to burst into flames or",
-     "frost, damaging everyone around you",
-     "and yourself for 20 seconds for 5",
-     "points of damage per second."
+    "chunks": [
+     "You are randomly teleported to a random persons house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and",
+     "yourself for 20 seconds for 5 points of damage per second."
     ]
    },
    {
@@ -595,11 +528,8 @@
     "desc": "Killing a sleeping enemy causes them to spawn a friendly ghost that will attack other enemies until it is dead.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
-    "lines": [
-     "Killing a sleeping enemy causes them",
-     "to spawn a friendly ghost that will",
-     "attack other enemies until it is",
-     "dead."
+    "chunks": [
+     "Killing a sleeping enemy causes them to spawn a friendly ghost that will attack other enemies until it is dead."
     ]
    }
   ],
@@ -614,7 +544,7 @@
       "form": "__formData|WhoAreYou.esp|0x801"
      }
     ],
-    "lines": [
+    "chunks": [
      "+3% frost resist."
     ]
    },
@@ -623,7 +553,7 @@
     "name": "Imperial",
     "desc": "+3% gold finding.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "+3% gold finding."
     ]
    },
@@ -632,7 +562,7 @@
     "name": "Breton",
     "desc": "+3% magic resist.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "+3% magic resist."
     ]
    },
@@ -641,7 +571,7 @@
     "name": "Redguard",
     "desc": "+3% poison resistance.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "+3% poison resistance."
     ]
    },
@@ -650,9 +580,8 @@
     "name": "Orsimer",
     "desc": "3% better at heavy armor and smithing.",
     "effects": [],
-    "lines": [
-     "3% better at heavy armor and",
-     "smithing."
+    "chunks": [
+     "3% better at heavy armor and smithing."
     ]
    },
    {
@@ -660,7 +589,7 @@
     "name": "Dunmer",
     "desc": "+3% fire resist.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "+3% fire resist."
     ]
    },
@@ -669,7 +598,7 @@
     "name": "Bosmer",
     "desc": "+3% poison and plague resistance.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "+3% poison and plague resistance."
     ]
    },
@@ -678,7 +607,7 @@
     "name": "Altmer",
     "desc": "+3 starting magic.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "+3 starting magic."
     ]
    },
@@ -687,7 +616,7 @@
     "name": "Khajiit",
     "desc": "3% increase to unarmed damage.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "3% increase to unarmed damage."
     ]
    },
@@ -696,9 +625,8 @@
     "name": "Argonian",
     "desc": "3% plague resistance (if a parent: gain water breathing)",
     "effects": [],
-    "lines": [
-     "3% plague resistance (if a parent:",
-     "gain water breathing)"
+    "chunks": [
+     "3% plague resistance (if a parent: gain water breathing)"
     ]
    }
   ],
@@ -708,9 +636,8 @@
     "name": "A loving home",
     "desc": "In a loving and healthy home. Gain +5 to stamina, magic, and health.",
     "effects": [],
-    "lines": [
-     "In a loving and healthy home. Gain",
-     "+5 to stamina, magic, and health."
+    "chunks": [
+     "In a loving and healthy home. Gain +5 to stamina, magic, and health."
     ]
    },
    {
@@ -718,9 +645,8 @@
     "name": "A bad home",
     "desc": "In a bad home. Gain +2% to sneak, light armor, and blocking.",
     "effects": [],
-    "lines": [
-     "In a bad home. Gain +2% to sneak,",
-     "light armor, and blocking."
+    "chunks": [
+     "In a bad home. Gain +2% to sneak, light armor, and blocking."
     ]
    },
    {
@@ -728,10 +654,8 @@
     "name": "Born mid-battle",
     "desc": "When your parents were fighting something: Gain +2 to health, heavy armor, and melee weapon damage.",
     "effects": [],
-    "lines": [
-     "When your parents were fighting",
-     "something: Gain +2 to health, heavy",
-     "armor, and melee weapon damage."
+    "chunks": [
+     "When your parents were fighting something: Gain +2 to health, heavy armor, and melee weapon damage."
     ]
    },
    {
@@ -739,11 +663,8 @@
     "name": "You fell right out",
     "desc": "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Gain +2% movement speed and stamina.",
     "effects": [],
-    "lines": [
-     "Unexpectedly, your mother's water",
-     "randomly broke and you literally",
-     "fell out in a second: Gain +2%",
-     "movement speed and stamina."
+    "chunks": [
+     "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Gain +2% movement speed and stamina."
     ]
    },
    {
@@ -751,9 +672,8 @@
     "name": "Born in a library",
     "desc": "In a library: Gain +2 to magic, magic regen, and speech.",
     "effects": [],
-    "lines": [
-     "In a library: Gain +2 to magic,",
-     "magic regen, and speech."
+    "chunks": [
+     "In a library: Gain +2 to magic, magic regen, and speech."
     ]
    }
   ],
@@ -763,7 +683,7 @@
     "name": "Skyrim",
     "desc": "3% more resistant to the cold.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "3% more resistant to the cold."
     ]
    },
@@ -772,9 +692,8 @@
     "name": "Cyrodiil",
     "desc": "Buy for 2% less and sell for 2% more.",
     "effects": [],
-    "lines": [
-     "Buy for 2% less and sell for 2%",
-     "more."
+    "chunks": [
+     "Buy for 2% less and sell for 2% more."
     ]
    },
    {
@@ -782,7 +701,7 @@
     "name": "High Rock",
     "desc": "+3% better at light armor.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "+3% better at light armor."
     ]
    },
@@ -791,9 +710,8 @@
     "name": "Hammerfell",
     "desc": "Deal 3% more damage with two handed weapons.",
     "effects": [],
-    "lines": [
-     "Deal 3% more damage with two handed",
-     "weapons."
+    "chunks": [
+     "Deal 3% more damage with two handed weapons."
     ]
    },
    {
@@ -801,7 +719,7 @@
     "name": "Morrowind",
     "desc": "3% more resistant to fire.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "3% more resistant to fire."
     ]
    },
@@ -810,7 +728,7 @@
     "name": "Summerset Isle",
     "desc": "Recover magic 3% faster.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "Recover magic 3% faster."
     ]
    },
@@ -819,7 +737,7 @@
     "name": "Valenwood",
     "desc": "Deal 3% more damage to animals.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "Deal 3% more damage to animals."
     ]
    },
@@ -828,7 +746,7 @@
     "name": "Elsweyr",
     "desc": "Sneak 3% faster.",
     "effects": [],
-    "lines": [
+    "chunks": [
      "Sneak 3% faster."
     ]
    },
@@ -837,9 +755,8 @@
     "name": "Black Marsh",
     "desc": "+3% more resistant to plagues and poisons.",
     "effects": [],
-    "lines": [
-     "+3% more resistant to plagues and",
-     "poisons."
+    "chunks": [
+     "+3% more resistant to plagues and poisons."
     ]
    }
   ],
@@ -849,11 +766,8 @@
     "name": "Market guard in training",
     "desc": "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +5% movement speed, armor slows you down 8% less.",
     "effects": [],
-    "lines": [
-     "You were a market guard in training",
-     "that had to chase down a petty thief",
-     "or stop a brawl or two. +5% movement",
-     "speed, armor slows you down 8% less."
+    "chunks": [
+     "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +5% movement speed, armor slows you down 8% less."
     ]
    },
    {
@@ -861,12 +775,8 @@
     "name": "Minor clerk",
     "desc": "As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests.",
     "effects": [],
-    "lines": [
-     "As a minor clerk, you found some",
-     "rather interesting things in books.",
-     "Gain more experience from reading",
-     "skill books and find more scrolls in",
-     "chests."
+    "chunks": [
+     "As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests."
     ]
    },
    {
@@ -874,12 +784,8 @@
     "name": "Street thief",
     "desc": "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you Find slightly more gold in all containers.",
     "effects": [],
-    "lines": [
-     "You stole to survive, and learned",
-     "how to survive in the cities.",
-     "Pickpocketing is 10% easier and you",
-     "Find slightly more gold in all",
-     "containers."
+    "chunks": [
+     "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you Find slightly more gold in all containers."
     ]
    },
    {
@@ -887,12 +793,8 @@
     "name": "Budding alchemist",
     "desc": "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers.",
     "effects": [],
-    "lines": [
-     "As a budding alchemist, you learned",
-     "how to make some interesting",
-     "potions. All potions are 10%",
-     "stronger and you are able to find",
-     "more ingredients in containers."
+    "chunks": [
+     "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers."
     ]
    },
    {
@@ -900,12 +802,8 @@
     "name": "Inspired by a wizard",
     "desc": "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster.",
     "effects": [],
-    "lines": [
-     "You saw a wizard perform some",
-     "impressive spells when defending",
-     "himself from some rats, this greatly",
-     "inspired you. All spells cost 3%",
-     "less to cast and are cast 2% faster."
+    "chunks": [
+     "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster."
     ]
    },
    {
@@ -913,13 +811,8 @@
     "name": "A lord's helper",
     "desc": "You were a minor helper to a un-noteworthy lord. However you picked up a few things when they would talk with the other nobles. 5% easier to persuade and intimidate someone.",
     "effects": [],
-    "lines": [
-     "You were a minor helper to a",
-     "un-noteworthy lord. However you",
-     "picked up a few things when they",
-     "would talk with the other nobles. 5%",
-     "easier to persuade and intimidate",
-     "someone."
+    "chunks": [
+     "You were a minor helper to a un-noteworthy lord. However you picked up a few things when they would talk with the other nobles. 5% easier to persuade and intimidate someone."
     ]
    },
    {
@@ -927,13 +820,9 @@
     "name": "Saved by a healer",
     "desc": "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12% more and cost 6% less to cast.",
     "effects": [],
-    "lines": [
-     "You were saved by a healer when your",
-     "best friend accidentally nearly cut",
-     "your chest open with a blade. You",
-     "have been fascinated with helping",
-     "others since. Healing spells heal",
-     "12% more and cost 6% less to cast."
+    "chunks": [
+     "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12%",
+     "more and cost 6% less to cast."
     ]
    },
    {
@@ -941,14 +830,9 @@
     "name": "Student of the Dwemer",
     "desc": "The dwemer were always so fascinating to you and you learned a lot by studying their most basic books and automatons. You can improve weapons and armor 7% more and your soul gems charge 3% more of all enchanted weapons.",
     "effects": [],
-    "lines": [
-     "The dwemer were always so",
-     "fascinating to you and you learned a",
-     "lot by studying their most basic",
-     "books and automatons. You can",
-     "improve weapons and armor 7% more",
-     "and your soul gems charge 3% more of",
-     "all enchanted weapons."
+    "chunks": [
+     "The dwemer were always so fascinating to you and you learned a lot by studying their most basic books and automatons. You can improve weapons and armor 7% more and your soul gems",
+     "charge 3% more of all enchanted weapons."
     ]
    }
   ],
@@ -958,15 +842,9 @@
     "name": "The dragon dreams",
     "desc": "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against their attacks. You deal 20% more damage to dragons and receive 15% Less damage in return.",
     "effects": [],
-    "lines": [
-     "You were asleep in bed when you had",
-     "the oddest dream. You were trained",
-     "by an odd figure in old armor on how",
-     "to fight dragons and their weak",
-     "points. Also on how to defend",
-     "against their attacks. You deal 20%",
-     "more damage to dragons and receive",
-     "15% Less damage in return."
+    "chunks": [
+     "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against",
+     "their attacks. You deal 20% more damage to dragons and receive 15% Less damage in return."
     ]
    },
    {
@@ -974,16 +852,9 @@
     "name": "Foxy",
     "desc": "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% to aid you in combat.",
     "effects": [],
-    "lines": [
-     "When you were younger you found a",
-     "fox and wondered if you could just,",
-     "pick it up. So you wandered over and",
-     "just did that, and it let you. You",
-     "were rather proud of yourself and",
-     "got a nice loyal pet, your parents",
-     "were surprised. Small animals no",
-     "longer flee from you and have a 10%",
-     "to aid you in combat."
+    "chunks": [
+     "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got",
+     "a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% to aid you in combat."
     ]
    },
    {
@@ -991,11 +862,8 @@
     "name": "The runaway atronach",
     "desc": "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist.",
     "effects": [],
-    "lines": [
-     "You figured out how to summon a",
-     "flame atronach, got a potion of fire",
-     "resist and found out. Gain 5% fire",
-     "resist."
+    "chunks": [
+     "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist."
     ]
    },
    {
@@ -1003,18 +871,10 @@
     "name": "A werewolf best friend",
     "desc": "Your best friend became a werewolf after they got bit, yet they have found out that they are rather good at controlling their new powers. With this information in mind you decided to take them for a \"ride\". Although you yourself may not have become a werewolf from this encounter you learned a lot from it. Melee attacks swing 10% faster and your stamina increases by 20 points.",
     "effects": [],
-    "lines": [
-     "Your best friend became a werewolf",
-     "after they got bit, yet they have",
-     "found out that they are rather good",
-     "at controlling their new powers.",
-     "With this information in mind you",
-     "decided to take them for a \"ride\".",
-     "Although you yourself may not have",
-     "become a werewolf from this",
-     "encounter you learned a lot from it.",
-     "Melee attacks swing 10% faster and",
-     "your stamina increases by 20 points."
+    "chunks": [
+     "Your best friend became a werewolf after they got bit, yet they have found out that they are rather good at controlling their new powers. With this information in mind you decided",
+     "to take them for a \"ride\". Although you yourself may not have become a werewolf from this encounter you learned a lot from it. Melee attacks swing 10% faster and your stamina",
+     "increases by 20 points."
     ]
    },
    {
@@ -1022,16 +882,9 @@
     "name": "Heart and soul healing",
     "desc": "You helped save a man's life with restoration magic, putting your heart and soul into it. Something else beyond you noticed. Healing spells cost 5% less to cast and whenever you use one you send out a blast of healing every 5 seconds in a 15m radius that heals all allies for 5 hit points.",
     "effects": [],
-    "lines": [
-     "You helped save a man's life with",
-     "restoration magic, putting your",
-     "heart and soul into it. Something",
-     "else beyond you noticed. Healing",
-     "spells cost 5% less to cast and",
-     "whenever you use one you send out a",
-     "blast of healing every 5 seconds in",
-     "a 15m radius that heals all allies",
-     "for 5 hit points."
+    "chunks": [
+     "You helped save a man's life with restoration magic, putting your heart and soul into it. Something else beyond you noticed. Healing spells cost 5% less to cast and whenever you",
+     "use one you send out a blast of healing every 5 seconds in a 15m radius that heals all allies for 5 hit points."
     ]
    },
    {
@@ -1039,15 +892,9 @@
     "name": "Lost in a Dwemer factory",
     "desc": "You got lost in a dwemer factory when you but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer constructs are friendly towards you and will aid you in combat.",
     "effects": [],
-    "lines": [
-     "You got lost in a dwemer factory",
-     "when you but a child. However for",
-     "some reason you felt right at home.",
-     "The automatons did not attack you",
-     "and you felt no fear towards them.",
-     "Dwemer constructs are friendly",
-     "towards you and will aid you in",
-     "combat."
+    "chunks": [
+     "You got lost in a dwemer factory when you but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer",
+     "constructs are friendly towards you and will aid you in combat."
     ]
    },
    {
@@ -1055,15 +902,9 @@
     "name": "Kinship with the dead",
     "desc": "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell.",
     "effects": [],
-    "lines": [
-     "A group of skeletons rose from the",
-     "grave one stormy night, your family",
-     "and friends were terrified, yet you,",
-     "you felt kinship somehow. Your",
-     "undead summons and reanimated bodies",
-     "have an additional 10 hit points and",
-     "deal an additional 10 damage, you",
-     "also gain the Bone-ship spell."
+    "chunks": [
+     "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have",
+     "an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell."
     ]
    },
    {
@@ -1071,18 +912,10 @@
     "name": "The lonely Khajiit ghost",
     "desc": "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night sleep. They would wail about never having children or getting married, how they was always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal 10% less damage to you.",
     "effects": [],
-    "lines": [
-     "The ghost of a Khajiit haunted an",
-     "old manor for years, making it",
-     "impossible to sell, or to get a good",
-     "night sleep. They would wail about",
-     "never having children or getting",
-     "married, how they was always lonely.",
-     "Sick of not being able to sleep you",
-     "took a potion of frost resistance",
-     "and showed them love. You gain an",
-     "additional 10% frost resistance and",
-     "undead deal 10% less damage to you."
+    "chunks": [
+     "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night sleep. They would wail about never having children or getting married,",
+     "how they was always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal",
+     "10% less damage to you."
     ]
    },
    {
@@ -1090,17 +923,9 @@
     "name": "Joining the Vigilants",
     "desc": "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do something about it. You joined up with the Vigilant of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain \"Banish daedra spell\"",
     "effects": [],
-    "lines": [
-     "From a young age the daedra have",
-     "terrified you, your parents would",
-     "tell old family stories of the",
-     "Oblivion Crisis. You would go to bed",
-     "fearing the daedra. So you decided",
-     "to do something about it. You joined",
-     "up with the Vigilant of Stendarr.",
-     "Deal 10% more damage to daedra, take",
-     "5% less damage. Gain \"Banish daedra",
-     "spell\""
+    "chunks": [
+     "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do",
+     "something about it. You joined up with the Vigilant of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain \"Banish daedra spell\""
     ]
    },
    {
@@ -1108,13 +933,9 @@
     "name": "Sailing with the East Empire Company",
     "desc": "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath for 5% more.",
     "effects": [],
-    "lines": [
-     "You grew up on ships and love to",
-     "sail, so it was obvious for you to",
-     "join up with the EEC. You buy for",
-     "10% less and sell for 5% more. You",
-     "also swim 10% faster and hold your",
-     "breath for 5% more."
+    "chunks": [
+     "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath",
+     "for 5% more."
     ]
    },
    {
@@ -1122,15 +943,9 @@
     "name": "Arrow through the window",
     "desc": "You saw a thief trying to rob a family friends house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage and your arrows have a 8% chance to ragdoll any enemy for 4 seconds.",
     "effects": [],
-    "lines": [
-     "You saw a thief trying to rob a",
-     "family friends house, without",
-     "thinking you shot them through a",
-     "window with an arrow, stopping them",
-     "in their tracks. Your bows deal 10%",
-     "more damage and your arrows have a",
-     "8% chance to ragdoll any enemy for 4",
-     "seconds."
+    "chunks": [
+     "You saw a thief trying to rob a family friends house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage",
+     "and your arrows have a 8% chance to ragdoll any enemy for 4 seconds."
     ]
    },
    {
@@ -1138,14 +953,9 @@
     "name": "The freezing Argonian",
     "desc": "When traveling in the snow, you came across a freezing Argonian, you helped them get somewhere warm and they taught you many things about potions to reward you. Poisons and potions are 15% stronger and last for 10% longer.",
     "effects": [],
-    "lines": [
-     "When traveling in the snow, you came",
-     "across a freezing Argonian, you",
-     "helped them get somewhere warm and",
-     "they taught you many things about",
-     "potions to reward you. Poisons and",
-     "potions are 15% stronger and last",
-     "for 10% longer."
+    "chunks": [
+     "When traveling in the snow, you came across a freezing Argonian, you helped them get somewhere warm and they taught you many things about potions to reward you. Poisons and potions",
+     "are 15% stronger and last for 10% longer."
     ]
    },
    {
@@ -1153,13 +963,9 @@
     "name": "Watching the fighters",
     "desc": "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. weapons are drawn 15% faster and melee weapons swing 10% faster. You also move 5% faster in combat.",
     "effects": [],
-    "lines": [
-     "You watched a lot of fights when you",
-     "were young and saw that those who",
-     "drew and fought the fastest often",
-     "won. weapons are drawn 15% faster",
-     "and melee weapons swing 10% faster.",
-     "You also move 5% faster in combat."
+    "chunks": [
+     "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. weapons are drawn 15% faster and melee weapons swing 10% faster. You",
+     "also move 5% faster in combat."
     ]
    },
    {
@@ -1167,23 +973,11 @@
     "name": "Struck by lightning",
     "desc": "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called. \"Shocking Comeback\"",
     "effects": [],
-    "lines": [
-     "When traveling through a",
-     "thunderstorm you were struck by",
-     "lightning. Rather than killing or",
-     "harming you, it fixed the bad elbow",
-     "you had had for a few weeks. After",
-     "some experimentation you found out",
-     "that you were rather good at Shock",
-     "spells. Shock spells deal 20% more",
-     "damage and have a small chance to",
-     "paralyze the target for 5 seconds,",
-     "they also drain the magic of the",
-     "target, giving it to you. When",
-     "struck by a shock spell you take 25%",
-     "less shock damage. When below 25%",
-     "health you will expel a blast",
-     "called. \"Shocking Comeback\""
+    "chunks": [
+     "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some",
+     "experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also",
+     "drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called. \"Shocking",
+     "Comeback\""
     ]
    },
    {
@@ -1191,17 +985,9 @@
     "name": "The ingredient hunter",
     "desc": "Potions, they always need ingredients, and they can be oh so annoying to find, you however managed to master finding them. Whenever you harvest or collect ingredients for potions there is a 50% chance to collect double, and there is a 50% chance to not use an ingredient when making potions, potions are 25% stronger.",
     "effects": [],
-    "lines": [
-     "Potions, they always need",
-     "ingredients, and they can be oh so",
-     "annoying to find, you however",
-     "managed to master finding them.",
-     "Whenever you harvest or collect",
-     "ingredients for potions there is a",
-     "50% chance to collect double, and",
-     "there is a 50% chance to not use an",
-     "ingredient when making potions,",
-     "potions are 25% stronger."
+    "chunks": [
+     "Potions, they always need ingredients, and they can be oh so annoying to find, you however managed to master finding them. Whenever you harvest or collect ingredients for potions",
+     "there is a 50% chance to collect double, and there is a 50% chance to not use an ingredient when making potions, potions are 25% stronger."
     ]
    },
    {
@@ -1209,22 +995,10 @@
     "name": "The shooting star",
     "desc": "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15 % less magic.",
     "effects": [],
-    "lines": [
-     "When looking out the window of your",
-     "home, you saw a shooting star and",
-     "marveled at it. Then you made a wish",
-     "that you were as good at magic as",
-     "your wizard friend, then to your",
-     "horror the shooting star suddenly",
-     "pointed itself at you and shot",
-     "directly at you. You don't remember",
-     "much after that, just that your",
-     "window was shattered and your shirt",
-     "had a large round hole in it and",
-     "that your chest was completely fine.",
-     "You were far better at magic after",
-     "that. Spells cast 10% faster, and",
-     "cost 15 % less magic."
+    "chunks": [
+     "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror",
+     "the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round",
+     "hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15 % less magic."
     ]
    },
    {
@@ -1232,18 +1006,9 @@
     "name": "Throwing hands",
     "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive. \"Down you go.\"",
     "effects": [],
-    "lines": [
-     "When traveling with a friend of",
-     "yours someone tried to rob the both",
-     "of you. You said \"No\" and they",
-     "attacked you. Everyone found out",
-     "that day you could throw hands oddly",
-     "well for someone with no training",
-     "and put a person twice your size in",
-     "the ground with minimal effort. Gain",
-     "15% more damage to unarmed attacks",
-     "and gain access to the passive.",
-     "\"Down you go.\""
+    "chunks": [
+     "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for",
+     "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive. \"Down you go.\""
     ]
    },
    {
@@ -1251,19 +1016,10 @@
     "name": "Rage against the dead",
     "desc": "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5 fire damage per second for 10 seconds.",
     "effects": [],
-    "lines": [
-     "You and some family members came",
-     "across a group of zombies that had",
-     "been wandering the countryside,",
-     "although everyone felt terror, you",
-     "felt rage. A deep burning rage that",
-     "the dead dare to walk again. So you",
-     "put them back in the dirt. You deal",
-     "15% more damage to the undead and",
-     "have a random chance to cause them",
-     "to burst into a cleansing light that",
-     "deals 5 fire damage per second for",
-     "10 seconds."
+    "chunks": [
+     "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead",
+     "dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5",
+     "fire damage per second for 10 seconds."
     ]
    },
    {
@@ -1271,14 +1027,9 @@
     "name": "One with the snow",
     "desc": "You have always been one with the snow and Ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage.",
     "effects": [],
-    "lines": [
-     "You have always been one with the",
-     "snow and Ice, your frost spells deal",
-     "20% more damage and drain 10% more",
-     "stamina, you also take 25% less",
-     "frost damage. Your frost summons are",
-     "also 15% more powerful and take 10%",
-     "less damage."
+    "chunks": [
+     "You have always been one with the snow and Ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also",
+     "15% more powerful and take 10% less damage."
     ]
    },
    {
@@ -1286,16 +1037,9 @@
     "name": "Born to smith",
     "desc": "When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the material. Smith items and improving them only costs half the normal amount, 25% chance to refund the item when improving gear.",
     "effects": [],
-    "lines": [
-     "When you were trained by your dad to",
-     "smith, you found out that you were",
-     "oddly good at it. Very good, you",
-     "were able to make the best armor and",
-     "weapons while using only half the",
-     "material. Smith items and improving",
-     "them only costs half the normal",
-     "amount, 25% chance to refund the",
-     "item when improving gear."
+    "chunks": [
+     "When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the",
+     "material. Smith items and improving them only costs half the normal amount, 25% chance to refund the item when improving gear."
     ]
    },
    {
@@ -1303,14 +1047,9 @@
     "name": "Reading the dragon tongue",
     "desc": "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more damage. You also gain speech exp from absorbing word walls.",
     "effects": [],
-    "lines": [
-     "You've always been able to read the",
-     "weird writings in the old Nordic",
-     "ruins around Skyrim, you were never",
-     "taught, you just could. Thu'ums",
-     "recharge 25% faster and deal 15%",
-     "more damage. You also gain speech",
-     "exp from absorbing word walls."
+    "chunks": [
+     "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more",
+     "damage. You also gain speech exp from absorbing word walls."
     ]
    },
    {
@@ -1318,19 +1057,10 @@
     "name": "A vampire friend",
     "desc": "On a dark and stormy night, you wandered into a old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire dust when slain by your hand.",
     "effects": [],
-    "lines": [
-     "On a dark and stormy night, you",
-     "wandered into a old mansion. A",
-     "vampire lived here unbeknownst to",
-     "you, you and them became rather good",
-     "friends and hung out often after",
-     "that first encounter and they taught",
-     "you much about vampires and how they",
-     "work. Take 10% less damage from",
-     "Vampire faction members and deal 15%",
-     "more damage to them, they also drop",
-     "more vampire dust when slain by your",
-     "hand."
+    "chunks": [
+     "On a dark and stormy night, you wandered into a old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first",
+     "encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire",
+     "dust when slain by your hand."
     ]
    },
    {
@@ -1338,19 +1068,10 @@
     "name": "Pockets and pouches",
     "desc": "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still cannot run or use fast travel.",
     "effects": [],
-    "lines": [
-     "Pockets, pouches, bags, and anything",
-     "that can hold things you love. They",
-     "have also taught you how to safely",
-     "and expertly store many shiny",
-     "things, even how to make others feel",
-     "as light as air. Increases your",
-     "carry capacity by 50 points, Items",
-     "10 pounds or less weigh half as",
-     "much, you also do not suffer a",
-     "movement penalty while over",
-     "encumbered, but still cannot run or",
-     "use fast travel."
+    "chunks": [
+     "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as",
+     "light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still",
+     "cannot run or use fast travel."
     ]
    },
    {
@@ -1358,14 +1079,9 @@
     "name": "Fire and flame",
     "desc": "Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire heal you for 1 hit point per second.",
     "effects": [],
-    "lines": [
-     "Fire and flame. When things burn,",
-     "you get happy. Flame spells deal 50%",
-     "more damage and set enemies on fire",
-     "for 15 seconds. You also take 20%",
-     "less damage from fire. Enemies on",
-     "fire heal you for 1 hit point per",
-     "second."
+    "chunks": [
+     "Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire",
+     "heal you for 1 hit point per second."
     ]
    },
    {
@@ -1373,11 +1089,8 @@
     "name": "Born to sneak",
     "desc": "Sneaking has always been easy and natural to you. You are 15% harder to detect and move 10% faster when sneaking.",
     "effects": [],
-    "lines": [
-     "Sneaking has always been easy and",
-     "natural to you. You are 15% harder",
-     "to detect and move 10% faster when",
-     "sneaking."
+    "chunks": [
+     "Sneaking has always been easy and natural to you. You are 15% harder to detect and move 10% faster when sneaking."
     ]
    },
    {
@@ -1385,11 +1098,8 @@
     "name": "The useful lockpick",
     "desc": "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks.",
     "effects": [],
-    "lines": [
-     "Lock picking is something that",
-     "you've always found useful. Locks",
-     "are 10% easier to pick and you",
-     "naturally find more lock picks."
+    "chunks": [
+     "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks."
     ]
    },
    {
@@ -1397,13 +1107,9 @@
     "name": "The ice cream prank",
     "desc": "The second you found out you could make fake ice cream to prank your younger sister you learned everything you could about Illusion magic as a kid. Your Illusion spells cost 10% less and cast 5% faster.",
     "effects": [],
-    "lines": [
-     "The second you found out you could",
-     "make fake ice cream to prank your",
-     "younger sister you learned",
-     "everything you could about Illusion",
-     "magic as a kid. Your Illusion spells",
-     "cost 10% less and cast 5% faster."
+    "chunks": [
+     "The second you found out you could make fake ice cream to prank your younger sister you learned everything you could about Illusion magic as a kid. Your Illusion spells cost 10%",
+     "less and cast 5% faster."
     ]
    },
    {
@@ -1411,13 +1117,9 @@
     "name": "Bending the world",
     "desc": "Changing the world around you to benefit yourself has always come very natural to you. Alteration spells are 15% more powerful and cost 5% less. You also start with the spell mage light.",
     "effects": [],
-    "lines": [
-     "Changing the world around you to",
-     "benefit yourself has always come",
-     "very natural to you. Alteration",
-     "spells are 15% more powerful and",
-     "cost 5% less. You also start with",
-     "the spell mage light."
+    "chunks": [
+     "Changing the world around you to benefit yourself has always come very natural to you. Alteration spells are 15% more powerful and cost 5% less. You also start with the spell mage",
+     "light."
     ]
    },
    {
@@ -1425,20 +1127,10 @@
     "name": "Scamps for chores",
     "desc": "The daedra have always interested you. When you were younger, you dabbled in conjuration magic and were able to summon and control the lesser daedra. Much to the terror of your parents when they came home to see you having a bunch of scamps help you clean and fix the house. Summoning daedra costs 15% less, you also summon one extra daedra onto the field that is Apprentice level or lower. They also last for 5% longer.",
     "effects": [],
-    "lines": [
-     "The daedra have always interested",
-     "you. When you were younger, you",
-     "dabbled in conjuration magic and",
-     "were able to summon and control the",
-     "lesser daedra. Much to the terror of",
-     "your parents when they came home to",
-     "see you having a bunch of scamps",
-     "help you clean and fix the house.",
-     "Summoning daedra costs 15% less, you",
-     "also summon one extra daedra onto",
-     "the field that is Apprentice level",
-     "or lower. They also last for 5%",
-     "longer."
+    "chunks": [
+     "The daedra have always interested you. When you were younger, you dabbled in conjuration magic and were able to summon and control the lesser daedra. Much to the terror of your",
+     "parents when they came home to see you having a bunch of scamps help you clean and fix the house. Summoning daedra costs 15% less, you also summon one extra daedra onto the field",
+     "that is Apprentice level or lower. They also last for 5% longer."
     ]
    },
    {
@@ -1447,11 +1139,8 @@
     "desc": "The atronach came back willingly. You gain an additional 5% fire resist and unlock the Friend-onach spell.",
     "requires": "good_the_runaway_atronach",
     "effects": [],
-    "lines": [
-     "The atronach came back willingly.",
-     "You gain an additional 5% fire",
-     "resist and unlock the Friend-onach",
-     "spell."
+    "chunks": [
+     "The atronach came back willingly. You gain an additional 5% fire resist and unlock the Friend-onach spell."
     ]
    },
    {
@@ -1460,11 +1149,8 @@
     "desc": "By some divine intervention foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon.",
     "requires": "bad_foxy_passes_away",
     "effects": [],
-    "lines": [
-     "By some divine intervention foxy has",
-     "come back as a spirit to help you!",
-     "You gain +5 to magic and unlock the",
-     "\"Summon Foxy\" summon."
+    "chunks": [
+     "By some divine intervention foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon."
     ]
    },
    {
@@ -1473,17 +1159,9 @@
     "desc": "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of what makes them work. You gain the power. \"Mechanical defenders\", a 5% bonus to smithing , heavy armor, and when wearing full dwemer armor gain +15 armor.",
     "requires": "bad_the_dwemer_trap",
     "effects": [],
-    "lines": [
-     "To prevent what happened to your",
-     "friend happening to anyone else, you",
-     "pored over what makes those places",
-     "tick. After a few years of study you",
-     "figure out some of the key aspects",
-     "of what makes them work. You gain",
-     "the power. \"Mechanical defenders\", a",
-     "5% bonus to smithing , heavy armor,",
-     "and when wearing full dwemer armor",
-     "gain +15 armor."
+    "chunks": [
+     "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of",
+     "what makes them work. You gain the power. \"Mechanical defenders\", a 5% bonus to smithing , heavy armor, and when wearing full dwemer armor gain +15 armor."
     ]
    },
    {
@@ -1492,20 +1170,10 @@
     "desc": "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all effected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or less health. This fireball can happen every 60 seconds.",
     "requires": "good_joining_the_vigilants",
     "effects": [],
-    "lines": [
-     "Your prowess for banishing daedra is",
-     "unmatched, you gain a 5% damage",
-     "reduction from daedra and when you",
-     "banish/kill a daedra, they explode",
-     "into a fireball dealing 150 fire",
-     "damage to all enemies in a 7 meter",
-     "radius, deals 15 fire damage for 10",
-     "seconds to all effected enemies.",
-     "Deals X2 damage to daedra and",
-     "automatically banishes/kills them if",
-     "they have 25% or less health. This",
-     "fireball can happen every 60",
-     "seconds."
+    "chunks": [
+     "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage",
+     "to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all effected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or",
+     "less health. This fireball can happen every 60 seconds."
     ]
    },
    {
@@ -1514,15 +1182,9 @@
     "desc": "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two vigilant of Stendarr to help you that are at your level. This is a power that can be used once a day.",
     "requires": "good_banisher_of_daedra",
     "effects": [],
-    "lines": [
-     "The daedra have learned how to fear",
-     "you, and you now know how to kill",
-     "them. You now deal an additional 25%",
-     "more damage, take 10% less damage",
-     "from daedra, and can summon two",
-     "vigilant of Stendarr to help you",
-     "that are at your level. This is a",
-     "power that can be used once a day."
+    "chunks": [
+     "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two",
+     "vigilant of Stendarr to help you that are at your level. This is a power that can be used once a day."
     ]
    },
    {
@@ -1531,12 +1193,8 @@
     "desc": "You have sailed all around the world and have learned all about the cultures of the world. Persuasion is 8% easier and intimidation is 5% easier.",
     "requires": "good_sailing_with_the_east_empire_company",
     "effects": [],
-    "lines": [
-     "You have sailed all around the world",
-     "and have learned all about the",
-     "cultures of the world. Persuasion is",
-     "8% easier and intimidation is 5%",
-     "easier."
+    "chunks": [
+     "You have sailed all around the world and have learned all about the cultures of the world. Persuasion is 8% easier and intimidation is 5% easier."
     ]
    }
   ],
@@ -1548,15 +1206,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "A group of bandits strolled into",
-     "your town and killed everyone except",
-     "you and your family. The bandits'",
-     "laughter as they dragged away their",
-     "captives and loot still echoes in",
-     "your head. You take 10% more damage",
-     "from bandits and find 50% less loot",
-     "in their chests and dungeons."
+    "chunks": [
+     "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your",
+     "head. You take 10% more damage from bandits and find 50% less loot in their chests and dungeons."
     ]
    },
    {
@@ -1566,15 +1218,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "When adventuring in Skyrim you and",
-     "your party were kidnapped by the",
-     "Falmer. Only you survived, the",
-     "things they did to you, and they",
-     "made you do to your party... Take",
-     "10% more damage from their poisons",
-     "and have -20 stamina and magic when",
-     "fighting them."
+    "chunks": [
+     "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more",
+     "damage from their poisons and have -20 stamina and magic when fighting them."
     ]
    },
    {
@@ -1584,15 +1230,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "When you were little you were",
-     "trapped in a cave for a week when it",
-     "collapsed on you. You barely",
-     "survived and have been mentally",
-     "scarred by that experience. When in",
-     "caves or underground, you move 5%",
-     "slower and have -20 stamina, and -10",
-     "magic."
+    "chunks": [
+     "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or",
+     "underground, you move 5% slower and have -20 stamina, and -10 magic."
     ]
    },
    {
@@ -1602,14 +1242,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "Spiders, you hate spiders. One",
-     "crawled into your mouth and survived",
-     "in your stomach for three days, you",
-     "could feel it desperately trying to",
-     "get out the entire time. You take",
-     "10% more damage from them and their",
-     "venom deals 15% more damage to you."
+    "chunks": [
+     "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10%",
+     "more damage from them and their venom deals 15% more damage to you."
     ]
    },
    {
@@ -1619,12 +1254,8 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "Wolves. The terrors of the wilds you",
-     "always called them. They tore apart",
-     "your sister as you could only look.",
-     "When fighting wolves you deal 10%",
-     "less damage and have -15 stamina."
+    "chunks": [
+     "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina."
     ]
    },
    {
@@ -1634,15 +1265,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "When you were a young kid, two bears",
-     "came into your small village and ate",
-     "three people. They screamed for",
-     "help, no one came. You can still",
-     "hear them screaming if you focus",
-     "hard enough. You take 15% more",
-     "damage from them and are unable to",
-     "harvest their furs or claws."
+    "chunks": [
+     "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard",
+     "enough. You take 15% more damage from them and are unable to harvest their furs or claws."
     ]
    },
    {
@@ -1652,17 +1277,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "You were helping a friend move some",
-     "boxes into an old house that was",
-     "believed to be haunted. They wanted",
-     "to prove everyone wrong, you both",
-     "found out he was wrong when a",
-     "daedric blade bisected him from head",
-     "to toes. You were next if the local",
-     "wizard didn't banish him. You deal",
-     "10% less damage to them and are",
-     "unable to summon daedra."
+    "chunks": [
+     "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric",
+     "blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra."
     ]
    },
    {
@@ -1672,15 +1289,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "When you were young a vampire broke",
-     "into your home and drank your baby",
-     "brother dry, leaving his little body",
-     "a dried shriveled husk, leaving you",
-     "terrified of vampires. When fighting",
-     "vampires deal 10% less damage to",
-     "them and take 5% more damage as",
-     "well."
+    "chunks": [
+     "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting",
+     "vampires deal 10% less damage to them and take 5% more damage as well."
     ]
    },
    {
@@ -1690,15 +1301,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "You were in the market one day when",
-     "a werewolf broke out of the prison",
-     "and went the a rampage in the city.",
-     "It took the guards hours to Finally",
-     "kill it. Leaving you terrified of",
-     "them. When fighting a werewolf you",
-     "deal 10% less damage and take 15%",
-     "more."
+    "chunks": [
+     "You were in the market one day when a werewolf broke out of the prison and went the a rampage in the city. It took the guards hours to Finally kill it. Leaving you terrified of",
+     "them. When fighting a werewolf you deal 10% less damage and take 15% more."
     ]
    },
    {
@@ -1708,17 +1313,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "You were watching the local magician",
-     "with your friends as he made fun",
-     "tricks with his abilities for the",
-     "kids. When a man in all black",
-     "laughed and said thats not real",
-     "magic. Then pointed his finger at",
-     "the magician and melted him into a",
-     "screaming pile of flesh. This",
-     "traumatized you. -10 to magic and",
-     "spells cost 15% more to cast."
+    "chunks": [
+     "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said thats not real magic. Then",
+     "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast."
     ]
    },
    {
@@ -1728,17 +1325,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "Your class was kidnapped by",
-     "necromancers when on a school trip.",
-     "You watched them steal the soul of",
-     "the Dunmer kid next to you and",
-     "reanimate his corpse to use as a",
-     "living bomb. You survived only when",
-     "a bunch of Meridia cultists killed",
-     "the entire group. You deal 10% less",
-     "damage to undead and cannot fill",
-     "soul gems."
+    "chunks": [
+     "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You",
+     "survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems."
     ]
    },
    {
@@ -1748,14 +1337,9 @@
     "group": "Fears",
     "kind": "fear",
     "effects": [],
-    "lines": [
-     "Your caravan was attacked by the",
-     "forsworn, they took great pleasure",
-     "in killing the young Nord young",
-     "ones, many of whom were your",
-     "friends. You now fear them. Take 15%",
-     "more damage from the forsworn and",
-     "deal 5% less."
+    "chunks": [
+     "Your caravan was attacked by the forsworn, they took great pleasure in killing the young Nord young ones, many of whom were your friends. You now fear them. Take 15% more damage",
+     "from the forsworn and deal 5% less."
     ]
    },
    {
@@ -1765,15 +1349,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "The fish in the water made you",
-     "jealous that they could breathe",
-     "underwater and you could not so you",
-     "gave it a shot. You woke up in the",
-     "healer's cabin and had permanently",
-     "damaged your lungs. Start with -25",
-     "stamina, regain stamina 20% slower,",
-     "run 10% slower."
+    "chunks": [
+     "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged",
+     "your lungs. Start with -25 stamina, regain stamina 20% slower, run 10% slower."
     ]
    },
    {
@@ -1783,14 +1361,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "You thought it would be a fun idea",
-     "to eat all the ingredients in the",
-     "alchemists shop. All. Of. Them. You",
-     "were deemed a case study after that.",
-     "Randomly gain any effect that is",
-     "normally granted by any ingredient",
-     "every 1 minute for 5 seconds."
+    "chunks": [
+     "You thought it would be a fun idea to eat all the ingredients in the alchemists shop. All. Of. Them. You were deemed a case study after that. Randomly gain any effect that is",
+     "normally granted by any ingredient every 1 minute for 5 seconds."
     ]
    },
    {
@@ -1800,12 +1373,8 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "You wanted to see how high it would",
-     "be to do a belly-flop. You don't",
-     "remember as you broke all of your",
-     "ribs. You lose 20 carry weight and",
-     "stamina regenerates 15% slower."
+    "chunks": [
+     "You wanted to see how high it would be to do a belly-flop. You don't remember as you broke all of your ribs. You lose 20 carry weight and stamina regenerates 15% slower."
     ]
    },
    {
@@ -1815,15 +1384,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "Your mother tried to show you how to",
-     "smith some basic tools. You melted",
-     "the forge. Smithing increases 25%",
-     "slower. 25% chance when you make",
-     "something for it to become a iron",
-     "dagger. 10% when smithing something",
-     "for you to burst into flames. Take 1",
-     "fire damage for 10 seconds."
+    "chunks": [
+     "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become a iron dagger.",
+     "10% when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds."
     ]
    },
    {
@@ -1833,14 +1396,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "When traveling in the sun you found",
-     "out that one day you had become",
-     "allergic to it. Even though you are",
-     "not a vampire. When in direct",
-     "sunlight take 1 fire damage every",
-     "second, move 15% slower, and you",
-     "regenerate stamina 20% slower."
+    "chunks": [
+     "When traveling in the sun you found out that one day you had become allergic to it. Even though you are not a vampire. When in direct sunlight take 1 fire damage every second, move",
+     "15% slower, and you regenerate stamina 20% slower."
     ]
    },
    {
@@ -1850,12 +1408,8 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "Water, you hate water. You don't",
-     "know why but you simply cannot swim.",
-     "When in water or raining, move 15%",
-     "slower, sink if you are not actively",
-     "moving around in water."
+    "chunks": [
+     "Water, you hate water. You don't know why but you simply cannot swim. When in water or raining, move 15% slower, sink if you are not actively moving around in water."
     ]
    },
    {
@@ -1865,15 +1419,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "When you were younger you tried to",
-     "eat raw food like the Argonian kids.",
-     "You all found out that you had a",
-     "rather weak stomach. When you eat",
-     "raw meat, you take 3 poison damage",
-     "per second for 8 seconds, move 5%",
-     "slower, and are unable to regenerate",
-     "stamina in that time."
+    "chunks": [
+     "When you were younger you tried to eat raw food like the Argonian kids. You all found out that you had a rather weak stomach. When you eat raw meat, you take 3 poison damage per",
+     "second for 8 seconds, move 5% slower, and are unable to regenerate stamina in that time."
     ]
    },
    {
@@ -1883,14 +1431,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "When at a young age you randomly",
-     "said the word Fus, instead of",
-     "something good happening. Mudcrabs",
-     "and spiders came out of your mouth.",
-     "When using Thu'ums, random chance to",
-     "spawn 5 mudcrabs and/or spiders that",
-     "will be hostile to you."
+    "chunks": [
+     "When at a young age you randomly said the word Fus, instead of something good happening. Mudcrabs and spiders came out of your mouth. When using Thu'ums, random chance to spawn 5",
+     "mudcrabs and/or spiders that will be hostile to you."
     ]
    },
    {
@@ -1900,12 +1443,8 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "You fell down a flight of stairs,",
-     "breaking your legs, they were fixed",
-     "but they never quite worked the",
-     "same. You move 15% slower and",
-     "jumping costs 10 more stamina."
+    "chunks": [
+     "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 more stamina."
     ]
    },
    {
@@ -1915,14 +1454,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "When your mother was showing you how",
-     "to make a bow the string snapped and",
-     "sliced your hand and fingers. They",
-     "never worked quite as well after",
-     "that. Bows and melee weapons",
-     "swing/draw 15% slower and deal 5%",
-     "less damage."
+    "chunks": [
+     "When your mother was showing you how to make a bow the string snapped and sliced your hand and fingers. They never worked quite as well after that. Bows and melee weapons",
+     "swing/draw 15% slower and deal 5% less damage."
     ]
    },
    {
@@ -1932,18 +1466,10 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "The school you were sent to had a",
-     "week where you learned how to",
-     "practice magic, it turns out you",
-     "can't use magic, really at all. You",
-     "nearly vomit whenever you try. You",
-     "start with -50 magic, spells cost",
-     "50% more to use, and take twice as",
-     "long to charge up/fire. You also",
-     "have a 10% chance to burst into",
-     "flames when using magic that deals 3",
-     "damage per second for 5 seconds."
+    "chunks": [
+     "The school you were sent to had a week where you learned how to practice magic, it turns out you can't use magic, really at all. You nearly vomit whenever you try. You start with",
+     "-50 magic, spells cost 50% more to use, and take twice as long to charge up/fire. You also have a 10% chance to burst into flames when using magic that deals 3 damage per second",
+     "for 5 seconds."
     ]
    },
    {
@@ -1953,17 +1479,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "A family friend tried to introduce",
-     "you to alchemy, you turned the floor",
-     "to poison, made the walls invisible,",
-     "and made them grow a third eye. You",
-     "are very bad at alchemy. Potions are",
-     "25% weaker, you may not get any",
-     "ingredients when harvesting, and may",
-     "randomly be paralyzed when making a",
-     "potion while taking 2 points of",
-     "shock damage for 5 seconds."
+    "chunks": [
+     "A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions",
+     "are 25% weaker, you may not get any ingredients when harvesting, and may randomly be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds."
     ]
    },
    {
@@ -1973,14 +1491,9 @@
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
-    "lines": [
-     "While trying to impress a friend by",
-     "headbutting rocks, you broke your",
-     "skull and suffered brain damage.",
-     "Your skills level up 1.5 times as",
-     "slow and your speech is always",
-     "reduced by 25%. Take 5% more damage",
-     "to the head."
+    "chunks": [
+     "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slow and your speech is always reduced by",
+     "25%. Take 5% more damage to the head."
     ]
    },
    {
@@ -1991,11 +1504,8 @@
     "requires": "good_foxy",
     "kind": "loss",
     "effects": [],
-    "lines": [
-     "The fox you loved so dearly passed",
-     "away, leaving you devastated. You",
-     "deal 5% less damage to small",
-     "animals."
+    "chunks": [
+     "The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals."
     ]
    },
    {
@@ -2006,17 +1516,9 @@
     "requires": "good_lost_in_a_dwemer_factory",
     "kind": "loss",
     "effects": [],
-    "lines": [
-     "Finding such a cool dwemer place you",
-     "had to bring your friend. However",
-     "the automatons only respected you,",
-     "not anyone else. A trap killed them",
-     "before you could do anything. This",
-     "event traumatized you greatly. When",
-     "traveling with a companion in a",
-     "dwemer ruin, you become stressed,",
-     "losing 10 stamina, stamina regen is",
-     "reduced by 12%."
+    "chunks": [
+     "Finding such a cool dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This",
+     "event traumatized you greatly. When traveling with a companion in a dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12%."
     ]
    }
   ],
@@ -2027,12 +1529,8 @@
     "group": "A people",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2041,12 +1539,8 @@
     "group": "A people",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2055,12 +1549,8 @@
     "group": "A people",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2069,12 +1559,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2083,12 +1569,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2097,12 +1579,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2111,12 +1589,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2125,12 +1599,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2139,12 +1609,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2153,12 +1619,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2167,12 +1629,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2181,12 +1639,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    },
    {
@@ -2195,12 +1649,8 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" gain 10% persuasion chance",
-     "and 5% buying and selling price. If",
-     "it is to a single species such as",
-     "Nord. The effects are doubled."
+    "chunks": [
+     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
     ]
    }
   ],
@@ -2210,11 +1660,8 @@
     "name": "No one",
     "desc": "Gain 5% persuasion, shields block 5% more, 5% more armor rating, and healing spells cost 5% less for being a good person.",
     "effects": [],
-    "lines": [
-     "Gain 5% persuasion, shields block 5%",
-     "more, 5% more armor rating, and",
-     "healing spells cost 5% less for",
-     "being a good person."
+    "chunks": [
+     "Gain 5% persuasion, shields block 5% more, 5% more armor rating, and healing spells cost 5% less for being a good person."
     ]
    },
    {
@@ -2223,14 +1670,9 @@
     "group": "A people",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2239,14 +1681,9 @@
     "group": "A people",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2255,14 +1692,9 @@
     "group": "A people",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2271,14 +1703,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2287,14 +1714,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2303,14 +1725,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2319,14 +1736,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2335,14 +1747,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2351,14 +1758,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2367,14 +1769,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2383,14 +1780,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2399,14 +1791,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    },
    {
@@ -2415,14 +1802,9 @@
     "group": "A single race",
     "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
     "effects": [],
-    "lines": [
-     "If a group of species, such as",
-     "\"Humans\" deal 5% more damage to them",
-     "and take 2% less. If a single",
-     "species this effect is doubled.",
-     "Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5%",
-     "harder."
+    "chunks": [
+     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
+     "Buying/Selling/persuasion is 5% harder."
     ]
    }
   ]

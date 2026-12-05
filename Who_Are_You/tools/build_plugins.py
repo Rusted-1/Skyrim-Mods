@@ -38,7 +38,14 @@ ID_JOURNAL = 0x802     # WAY_JournalBook
 ID_CREATOR = 0x803     # WAY_CreatorQuest
 ID_PEDESTAL = 0x804    # WAY_PedestalActivator
 ID_MCM = 0x805         # WAY_MCMQuest
+ID_DETAILS_MSG = 0x806 # WAY_DetailsMsg: the option details pop-up (text + "Choose this" / "Back")
+ID_CARRIER = 0x807     # WAY_TextCarrier: hidden item whose renamed copies carry the pop-up's text
 ID_PEDESTAL_REF = 0x800  # the placed pedestal inside the AP patch
+
+# Text slots on WAY_CreatorQuest. The pop-up's text is "<Alias=...>" tags; the script renames a
+# hidden carrier reference in each alias (SetDisplayName) to the option's title / text pieces.
+TEXT_ALIASES = ['WAY_Title', 'WAY_Text1', 'WAY_Text2', 'WAY_Text3', 'WAY_Text4']
+ALIAS_FLAGS = 0x2 | 0x80   # Optional + Allow Disabled (the carriers are placed disabled, never seen)
 
 # ---- vanilla forms (Skyrim.esm, index 0)
 PLAYER_REF = 0x00000014
@@ -85,12 +92,32 @@ def main_plugin():
         ('DATA', struct.pack('<BBHIIf', 0, 0, 0, 0xFFFFFFFF, 0, 0.0)),
         ('INAM', struct.pack('<I', BOOK_INV_ART))])
 
+    msgid, carid = me | ID_DETAILS_MSG, me | ID_CARRIER
+    alias_subs = []
+    for k, name in enumerate(TEXT_ALIASES):
+        alias_subs += [('ALST', struct.pack('<I', k)), ('ALID', zstr(name)), ('FNAM', struct.pack('<I', ALIAS_FLAGS)),
+                       ('VTCK', struct.pack('<I', 0)), ('ALED', b'')]
+    creator_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('WAY_JournalBook', bid),
+                     prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', msgid),
+                     prop_object('WAY_TextCarrier', carid)]
+    creator_props += [prop_object('TextSlot%d' % k, cid, alias=k) for k in range(len(TEXT_ALIASES))]
     creator = record('QUST', cid, [
         ('EDID', zstr('WAY_CreatorQuest')),
-        ('VMAD', vmad([script('WAY_Creator', [prop_object('PlayerRef', PLAYER_REF),
-                                              prop_object('WAY_JournalBook', bid),
-                                              prop_object('WAY_StoryWritten', gid)])], quest_aliases=[])),
-        ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''), ('ANAM', struct.pack('<I', 0))])
+        ('VMAD', vmad([script('WAY_Creator', creator_props)], quest_aliases=[])),
+        ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''),
+        ('ANAM', struct.pack('<I', len(TEXT_ALIASES)))] + alias_subs)
+
+    # The option details pop-up: a standard message box, owned by the creator quest so its
+    # <Alias=...> tags resolve. Button 0 = Choose this, 1 = Back.
+    msg_text = '<Alias=WAY_Title>\n\n' + ' '.join('<Alias=%s>' % a for a in TEXT_ALIASES[1:])
+    details = record('MESG', msgid, [
+        ('EDID', zstr('WAY_DetailsMsg')), ('DESC', zstr(msg_text)), ('INAM', struct.pack('<I', 0)),
+        ('QNAM', struct.pack('<I', cid)), ('DNAM', struct.pack('<I', 1)),
+        ('ITXT', zstr('Choose this')), ('ITXT', zstr('Back'))])
+
+    carrier = record('MISC', carid, [
+        ('EDID', zstr('WAY_TextCarrier')), ('OBND', bytes(12)), ('FULL', zstr('Who Are You?')),
+        ('MODL', zstr('Clutter\\Books\\JournalLowPoly01.nif')), ('DATA', struct.pack('<If', 0, 0.0))])
 
     mcm = record('QUST', mid, [
         ('EDID', zstr('WAY_MCMQuest')),
@@ -100,9 +127,11 @@ def main_plugin():
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('PlayerAlias')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
+    # Groups in the engine's standard order: GLOB, SPEL, ACTI, BOOK, MISC, QUST, MESG.
     body = (group('GLOB', 0, glob) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
-            group('BOOK', 0, book) + group('QUST', 0, creator + mcm))
-    return header(['Skyrim.esm'], 6, 0x806, desc='Who Are You? - build your character\'s history.') + body
+            group('BOOK', 0, book) + group('MISC', 0, carrier) + group('QUST', 0, creator + mcm) +
+            group('MESG', 0, details))
+    return header(['Skyrim.esm'], 8, 0x808, desc='Who Are You? - build your character\'s history.') + body
 
 def placed_ref(formid, base, pos):
     x, y, z, facing = pos
