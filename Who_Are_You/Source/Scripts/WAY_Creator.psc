@@ -24,6 +24,7 @@ string Property OPTIONS_PATH = "Data/SKSE/Plugins/WhoAreYou/options.json" AutoRe
 string Property AP_PLUGIN = "AlternatePerspective.esp" AutoReadOnly
 string Property AP_PATCH = "WhoAreYou - Alternate Perspective.esp" AutoReadOnly
 int Property AP_START_CELL = 0x2C1D00 AutoReadOnly
+string Property HIDDEN_LABEL = "#hidden" AutoReadOnly
 
 ; ============================================================ saved state
 string[] Property Choices Auto Hidden ; one option id per step, "" = not chosen yet
@@ -341,7 +342,9 @@ string Function AppliedLabel(int i)
 	If i < 0 || i >= appliedCount
 		return ""
 	EndIf
-	If appliedLabel[i] != ""
+	If appliedLabel[i] == HIDDEN_LABEL
+		return ""
+	ElseIf appliedLabel[i] != ""
 		return appliedLabel[i]
 	EndIf
 	If appliedForms[i]
@@ -763,6 +766,9 @@ Function ApplyEffect(int eff, int stepIdx)
 			Else
 				PlayerRef.AddSpell(s, false)
 				LogForm(s)
+				If JMap.getInt(eff, "hidden") == 1 ; a helper (e.g. the kill watcher): not listed in the MCM
+					appliedLabel[appliedCount - 1] = HIDDEN_LABEL
+				EndIf
 			EndIf
 		EndIf
 	ElseIf kind == "perk"
@@ -783,8 +789,22 @@ Function ApplyEffect(int eff, int stepIdx)
 			appliedLabel[appliedCount] = JMap.getStr(eff, "label")
 			appliedCount += 1
 		EndIf
+	ElseIf kind == "script"
+		; step 3: run by WAY_PlayerAlias (persuasion, container finds, kills, drinks, books)
+		float amount = JMap.getFlt(eff, "value")
+		If JMap.getStr(eff, "scale") == "family"
+			If ChosenBefore(Choices[stepIdx], stepIdx)
+				return ; a race counts once, with the whole tree's total
+			EndIf
+			amount = FamilyTotal(Choices[stepIdx], JMap.getInt(eff, "base"))
+		EndIf
+		Story().AddBonus(JMap.getStr(eff, "what"), amount, JMap.getStr(eff, "who"), JMap.getObj(eff, "races"))
 	EndIf
 	; other effect types arrive in later stages
+EndFunction
+
+WAY_PlayerAlias Function Story()
+	return GetAlias(0) as WAY_PlayerAlias
 EndFunction
 
 ; A race's family-tree total: its base (2) once, plus the generation bonus of every pick of it
@@ -839,6 +859,7 @@ Function ResetStory()
 		i += 1
 	EndWhile
 	scaledCount = 0
+	Story().ClearBonuses()
 	RefreshSpeed()
 	ClearChoices()
 	Confirmed = false

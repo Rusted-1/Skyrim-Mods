@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.3.1 – Stage 2 steps 1 (abilities) and 2 (perks) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05.** Next: step 3 (scripts), then the casting-speed SKSE plugin and powers.
+**Status: 0.4.0 – Stage 2 steps 1 (abilities) and 2 (perks) COMPLETE (passed in game and SSEEdit, 2026-12-05); step 3 (scripts) built, waiting for its in-game test** ([`notes/stage2-testing.md`](notes/stage2-testing.md)). Next: the casting-speed SKSE plugin and powers.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate

@@ -70,7 +70,25 @@ for oid, (name, desc, entries) in bonuses.PERKS.items():
     OWN_EFFECTS.append((formids.get(IDS, edid), edid, 'NN01PerkEffect', None, name, desc, oid))
     EFFECT_ID[bonuses.perk_key(oid)] = formids.get(IDS, edid)
     PERK_ID[oid] = formids.get(IDS, 'WAY_Perk_' + oid)
+# Choices whose bonuses are all scripts get the same kind of carrier, without a perk (step 3).
+for oid, (name, desc) in bonuses.SCRIPT_CARRIERS.items():
+    edid = 'WAY_FxPerk_' + oid
+    OWN_EFFECTS.append((formids.get(IDS, edid), edid, 'NN01PerkEffect', None, name, desc, oid))
+    EFFECT_ID[bonuses.perk_key(oid)] = formids.get(IDS, edid)
 HIT_SPELL_ID = {edid: formids.get(IDS, edid) for edid in bonuses.HIT_SPELLS}
+# Step 3 helpers (never shown): the watcher cloak puts WAY_FxWatch (script WAY_WatchEffect) on
+# everyone near the player, so kills and hits by the player can be seen; Kynareth's cloak calms
+# wild animals with Kyne's Peace's calm effect. Cloaks work like vanilla Flame Cloak: a Cloak
+# effect on the player applies a concentration spell to everyone within <magnitude> feet.
+HELPER_EDIDS = ['WAY_ProvokedFaction', 'WAY_FxWatch', 'WAY_SpWatch', 'WAY_FxWatchCloak', 'WAY_AbWatcher',
+                'WAY_FxKyneCalm', 'WAY_SpKyneCalm', 'WAY_FxKyneCloak', 'WAY_AbKyneCalm']
+HELPER_ID = {edid: formids.get(IDS, edid) for edid in HELPER_EDIDS}
+WATCH_RADIUS = 200      # feet: far enough for bow and spell kills
+KYNE_RADIUS = 100       # feet: Kyne's Peace (vanilla shout) reaches 75
+KYNE_MAX_LEVEL = 1000   # calm works on animals up to this level, i.e. all of them
+ARCHETYPE_CALM, ARCHETYPE_CLOAK = 6, 35
+CAST_CONSTANT, CAST_CONCENTRATION = 0, 2
+DELIVERY_SELF, DELIVERY_AIMED = 0, 2
 ABILITIES = [(formids.get(IDS, edid), edid, name, effs, oid, kind)
              for edid, name, effs, oid, kind in bonuses.all_abilities()]
 MGEF_NO_MAGNITUDE = 0x400
@@ -116,8 +134,9 @@ def own_effects(me, hidden):
                 if av_override is not None:  # e.g. Fortify Health copied as a SpeedMult effect
                     d = d[:0x44] + struct.pack('<i', av_override) + d[0x48:]
                 if perk_oid:                 # carrier: Script archetype, no actor value, applies our perk
+                    perk = me | PERK_ID[perk_oid] if perk_oid in PERK_ID else 0   # script carriers: no perk
                     d = (d[:0x40] + struct.pack('<Ii', ARCHETYPE_SCRIPT, -1) + d[0x48:MGEF_PERK_OFFSET] +
-                         struct.pack('<I', me | PERK_ID[perk_oid]) + d[MGEF_PERK_OFFSET + 4:])
+                         struct.pack('<I', perk) + d[MGEF_PERK_OFFSET + 4:])
             subs.append((sig, d))
         for sig, d in subs:             # every FormID in the copy must point at Skyrim.esm (index 0)
             if sig in ('MDOB', 'ETYP', 'SNDD') and len(d) >= 4:
@@ -130,7 +149,8 @@ def skyrim_id(edid):
     """FormID of a Skyrim.esm record by editor id (index 0, so usable as-is in our plugins)."""
     global _SK
     if _SK is None:
-        sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK'})
+        sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB',
+                                                             'SPEL', 'MISC', 'SOUN', 'SNDR'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -146,6 +166,34 @@ def ctda(cond):
         # our own records (WAY_...) live in WhoAreYou.esp, index 1 in the main plugin
         p1 = (1 << 24 | formids.get(IDS, p1)) if p1.startswith('WAY_') else skyrim_id(p1)
     return struct.pack('<B3xfHHIIIIi', (CTDA_OPS.index(op) << 5) | (1 if OR else 0), value, func, 0, p1, 0, 0, 0, -1)
+
+MGEF_FLAG = {'recover': 0x2, 'no_duration': 0x200, 'no_magnitude': 0x400, 'no_area': 0x800,
+             'hide': MGEF_HIDE_IN_UI, 'no_death_dispel': 0x10000000}
+def helper_effect(formid, edid, archetype, av, cast, delivery, flags, assoc=0, conds=(), script_blob=None):
+    """A hidden magic effect built on vanilla NN01PerkEffect (an effect without art, light or sound);
+    only flags, associated item, archetype, actor value, casting type and delivery are changed.
+    DATA offsets as checked in vanilla: flags 0x0, assoc 0x8, archetype 0x40, AV 0x44, cast 0x50,
+    delivery 0x54, perk 0x88."""
+    t = _sk_record('NN01PerkEffect', 'MGEF')
+    d = bytearray(t.get('DATA'))
+    struct.pack_into('<I', d, 0, sum(MGEF_FLAG[f] for f in flags))
+    struct.pack_into('<I', d, 0x8, assoc)
+    struct.pack_into('<Ii', d, 0x40, archetype, av)
+    struct.pack_into('<II', d, 0x50, cast, delivery)
+    struct.pack_into('<I', d, MGEF_PERK_OFFSET, 0)
+    subs = [('EDID', zstr(edid))]
+    if script_blob:
+        subs.append(('VMAD', vmad([script_blob])))
+    subs += [('FULL', zstr(edid)), ('DATA', bytes(d)), ('DNAM', zstr(''))]
+    subs += [('CTDA', c) for c in conds]
+    return record('MGEF', formid, subs)
+
+_SKR = {}
+def _sk_record(edid, type_):
+    if (edid, type_) not in _SKR:
+        sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={type_})
+        _SKR[(edid, type_)] = sk.by_edid(edid, type_)
+    return _SKR[(edid, type_)]
 
 def perk_record(formid, edid, name, entries, me):
     """A hidden, non-playable perk with entry points (layout checked against vanilla perks)."""
@@ -186,6 +234,11 @@ def main_plugin():
     fact_id = me | formids.get(IDS, 'WAY_BountyTargetFaction')
     fact = record('FACT', fact_id, [('EDID', zstr('WAY_BountyTargetFaction')), ('DATA', struct.pack('<I', 1)),
                                     ('CRVA', bytes.fromhex('01010000000000000000000000000000'))])
+    # Same kind of marker: animals Kynareth's calm leaves alone - ones the player attacked, and the
+    # player's own companions (WAY_WatchEffect puts them in).
+    H = {k: me | v for k, v in HELPER_ID.items()}
+    fact += record('FACT', H['WAY_ProvokedFaction'], [('EDID', zstr('WAY_ProvokedFaction')),
+                   ('DATA', struct.pack('<I', 1)), ('CRVA', bytes.fromhex('01010000000000000000000000000000'))])
 
     spit = struct.pack('<IIIfIIffI', 0, 0, 4, 0.0, 0, 0, 0.0, 0.0, 0)  # cost, flags, type=Ability, charge, ConstantEffect, Self
     def ability(formid, edid, name, effects):
@@ -213,8 +266,41 @@ def main_plugin():
             subs += [('EFID', struct.pack('<I', skyrim_id(mgef_edid))), ('EFIT', struct.pack('<fII', magnitude, 0, 0))]
         return record('SPEL', formid, subs)
     mgef = own_effects(me, hidden=False)
+    # ---- step 3 helpers (see HELPER_EDIDS)
+    watch_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('Story', cid, alias=0),
+                   prop_object('WAY_ProvokedFaction', H['WAY_ProvokedFaction']),
+                   prop_object('ActorTypeAnimal', skyrim_id('ActorTypeAnimal'))]
+    not_dead = ctda((46, 0, '==', 0.0, False))                                   # GetDead == 0
+    kyne = _sk_record('VoiceKynesPeaceEffect1', 'MGEF')
+    calm_conds = kyne.all('CTDA') + [ctda(bonuses.c('GetInFaction', 'WAY_ProvokedFaction', value=0))]
+    mgef += helper_effect(H['WAY_FxWatch'], 'WAY_FxWatch', ARCHETYPE_SCRIPT, -1, CAST_CONCENTRATION, DELIVERY_AIMED,
+                          ['hide', 'no_magnitude', 'no_area', 'no_death_dispel'], conds=[not_dead],
+                          script_blob=script('WAY_WatchEffect', watch_props))
+    mgef += helper_effect(H['WAY_FxWatchCloak'], 'WAY_FxWatchCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
+                          ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=H['WAY_SpWatch'])
+    # Kyne's Peace's calm (archetype Calm, actor value 0 = Aggression, its flags and conditions) + "not provoked"
+    mgef += helper_effect(H['WAY_FxKyneCalm'], 'WAY_FxKyneCalm', ARCHETYPE_CALM, 0, CAST_CONCENTRATION, DELIVERY_AIMED,
+                          ['hide', 'recover'], conds=calm_conds)
+    mgef += helper_effect(H['WAY_FxKyneCloak'], 'WAY_FxKyneCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
+                          ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=H['WAY_SpKyneCalm'])
     spel = b''.join(ability(me | fid, edid, name, effs) for fid, edid, name, effs, _, _ in ABILITIES)
     spel += b''.join(hit_spell(me | HIT_SPELL_ID[edid], edid, name, effs) for edid, (name, effs) in bonuses.HIT_SPELLS.items())
+    def cloak_spell(formid, edid, effect, magnitude):
+        # What a cloak applies, like vanilla FlameCloakDmg: a concentration spell aimed at the target.
+        sp = struct.pack('<IIIfIIffI', 0, 1, 0, 0.0, CAST_CONCENTRATION, DELIVERY_AIMED, 0.0, 0.0, 0)
+        return record('SPEL', formid, [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(edid)), ('SPIT', sp),
+                                       ('EFID', struct.pack('<I', effect)),
+                                       ('EFIT', struct.pack('<fII', magnitude, 0, 1))])
+    def helper_ability(formid, edid, name, effect, radius):
+        return record('SPEL', formid, [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)),
+                                       ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)),
+                                       ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)), ('DESC', zstr('')), ('SPIT', spit),
+                                       ('EFID', struct.pack('<I', effect)),
+                                       ('EFIT', struct.pack('<fII', float(radius), 0, 0))])
+    spel += cloak_spell(H['WAY_SpWatch'], 'WAY_SpWatch', H['WAY_FxWatch'], 0.0)
+    spel += helper_ability(H['WAY_AbWatcher'], 'WAY_AbWatcher', 'Who Are You? watcher', H['WAY_FxWatchCloak'], WATCH_RADIUS)
+    spel += cloak_spell(H['WAY_SpKyneCalm'], 'WAY_SpKyneCalm', H['WAY_FxKyneCalm'], float(KYNE_MAX_LEVEL))
+    spel += helper_ability(H['WAY_AbKyneCalm'], 'WAY_AbKyneCalm', "Kynareth's Calm", H['WAY_FxKyneCloak'], KYNE_RADIUS)
     perks = b''.join(perk_record(me | PERK_ID[oid], 'WAY_Perk_' + oid, name, entries, me)
                      for oid, (name, desc, entries) in bonuses.PERKS.items())
 
@@ -253,12 +339,23 @@ def main_plugin():
                      prop_object('WAY_ConfirmMsg', me | ID_CONFIRM_MSG),
                      prop_object('WAY_StartOverMsg', me | ID_START_OVER_MSG),
                      prop_object('WAY_BountyTargetFaction', fact_id)]
+    # WAY_PlayerAlias runs the script bonuses (step 3) and needs these vanilla forms.
+    alias_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('Gold001', skyrim_id('Gold001')),
+                   prop_object('SpeechEasy', skyrim_id('SpeechEasy')),
+                   prop_object('SpeechAverage', skyrim_id('SpeechAverage')),
+                   prop_object('SpeechHard', skyrim_id('SpeechHard')),
+                   prop_object('SpeechVeryHard', skyrim_id('SpeechVeryHard')),
+                   prop_object('ITMPotionUse', skyrim_id('ITMPotionUse')),
+                   prop_object('SoulTrap', skyrim_id('SoulTrap')),
+                   prop_object('SoulCaptureSound', skyrim_id('MAGMysticismSoulTrapCapture')),
+                   prop_object('ActorTypeAnimal', skyrim_id('ActorTypeAnimal')),
+                   prop_object('ActorTypeNPC', skyrim_id('ActorTypeNPC'))]
     # Alias 0 = the player, running WAY_PlayerAlias: on every save load it re-applies the family-tree
     # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
     creator = record('QUST', cid, [
         ('EDID', zstr('WAY_CreatorQuest')),
         ('VMAD', vmad([script('WAY_Creator', creator_props)],
-                      quest_aliases=[(cid, 0, [script('WAY_PlayerAlias')])])),
+                      quest_aliases=[(cid, 0, [script('WAY_PlayerAlias', alias_props)])])),
         ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''), ('ANAM', struct.pack('<I', 1)),
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('Player')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
@@ -275,8 +372,8 @@ def main_plugin():
     body = (group('GLOB', 0, glob) + group('FACT', 0, fact) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('PERK', 0, perks) +
             group('MESG', 0, messages))
-    count = (1 + 1 + len(OWN_EFFECTS) + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 1 + 1 + 2 + len(bonuses.PERKS)
-             + 3)  # GLOB MGEF SPEL ACTI BOOK QUST PERK MESG
+    count = (1 + 2 + len(OWN_EFFECTS) + 4 + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 4 + 1 + 1 + 2
+             + len(bonuses.PERKS) + 3)  # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

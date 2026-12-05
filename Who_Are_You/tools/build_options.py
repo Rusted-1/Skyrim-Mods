@@ -87,6 +87,33 @@ for edid, name, effs, oid, kind in bonuses.all_abilities():
         e['when'] = 'parent'
     ABILITY_EFFECTS.setdefault(oid, []).append(e)
 
+# Step 3: script bonuses (bonuses.SCRIPTS) -> "type": "script" entries the creator hands to
+# WAY_PlayerAlias, plus the hidden helper abilities some of them need ("hidden": not listed in the MCM).
+DATA = r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data'
+_RACE_IDS = None
+def skyrim_race(edid):
+    global _RACE_IDS
+    if _RACE_IDS is None:
+        from esp import Plugin
+        _RACE_IDS = {r.edid: r.formid for r in Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'RACE'}).records}
+    return '__formData|Skyrim.esm|0x%X' % _RACE_IDS[edid]
+for oid, items in bonuses.SCRIPTS.items():
+    effs = ABILITY_EFFECTS.setdefault(oid, [])
+    for what, value, who in items:
+        e = {'type': 'script', 'what': what, 'value': float(value)}
+        if who == 'family':        # like the race abilities: base + generation bonus of every pick
+            e.update(scale='family', base=value)
+        elif who == 'opposite_sex':
+            e['who'] = who
+        elif who:
+            e['races'] = [skyrim_race(r) for r in who]
+        effs.append(e)
+    whats = {w for w, _, _ in items}
+    if whats & bonuses.WATCHER_NEEDED:
+        effs.append({'type': 'spell', 'form': form('WAY_AbWatcher'), 'hidden': 1})
+    if 'animals_ignore' in whats:
+        effs.append({'type': 'spell', 'form': form('WAY_AbKyneCalm'), 'hidden': 1})
+
 bloodline = []
 for n, name in [(34, 'Dragon'), (35, 'Frost Dragon'), (36, 'Dragon Priest'), (29, 'Daedroth'), (26, 'Xivilai'),
                 (30, 'Spider Daedra'), (31, 'Winged Twilight'), (32, 'Golden Saint (Aureal)'),
@@ -215,8 +242,8 @@ def peoples(prefix, text):
         o['status'] = bonuses.status(o['id'])
     return out
 attraction = peoples('attr', attr_text)
-prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': [],
-               'status': 'nothing'}] \
+prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(),
+               'effects': ABILITY_EFFECTS['prej_none'], 'status': bonuses.status('prej_none')}] \
     + peoples('prej', prej_text)
 
 # "short" = the step's name in the summary list ("Short: Answer" must fit LIST_MAX characters).

@@ -208,3 +208,31 @@ Where Skyrim can't do exactly what the text says:
 9. Werebear: 5% less weapon damage and 5% less from damaging (fire/frost/shock) spells. Fall
    damage isn't included.
 
+
+## Step 3 (scripts, 0.4.0): how the design maps to Skyrim
+The bonuses a perk can't do run in `WAY_PlayerAlias` (numbers in `Tools/bonuses.py`, `SCRIPTS`).
+Choices whose bonuses are all scripts (Kynareth's calm, Sanguine, Minor clerk, Imperial) also get an
+Active Effects line, like the perk ones.
+
+| Bonus | How it works |
+|---|---|
+| Persuasion (Dark Seducer, Dibella, Mara, Boethiah, Sanguine, A lord's helper, "No one", attraction, prejudice) | While you talk to someone, the four speech-check difficulties (the globals vanilla's Persuasion perk lowers by 30%) are lowered by the total % that applies to that person, and put back when the conversation ends. The %s add up; prejudice counts as negative. |
+| Gold, ingredients, scrolls (Imperial, Street thief, Budding alchemist, Minor clerk) | Taking them from a container or a dead body gives that % more (a fraction becomes a chance). Not while trading, not from living people, and not from a container you put that kind of item into yourself (no put-back-and-take-again). |
+| Skill books (Minor clerk) | Reading a skill book for the first time also gives 25% of a level in its skill. |
+| Kills (Azura, Boethiah, Molag Bal) | A hidden "watcher" cloak on you puts a small effect on everyone within 200 feet, which sees what you hit them with and when you kill them. Boethiah: each person killed gives 3% of a level to the skill you used. Azura: each animal killed recharges your equipped enchanted weapons by 5% of a full charge. Molag Bal: the dead are soul trapped (vanilla's own TrapSoul) if you carry a fitting empty gem, plus Conjuration XP like casting Soul Trap. |
+| Kynareth | A hidden cloak (100 feet) calms wild animals with Kyne's Peace's calm effect. An animal you hit is marked and fights normally from then on; your own animal companions are never calmed. |
+| Sanguine | Every drink (a food that uses the drinking sound: ale, mead, wine...) is drunk twice: the mod adds and drinks one more copy. |
+| Winged Twilight | 5% less fall damage is a **perk** after all (vanilla's Cushioned works the same way), not a script. |
+| Imperial | Vanilla's own Imperial Luck is a leveled list of 2-10 extra gold on some bodies, which can't scale with the family tree, so ours is the container script: 2% + generation bonuses. |
+
+Numbers the design didn't give (Rusted-1 to confirm): Street thief **5%** gold, Budding alchemist
+**10%** ingredients, Minor clerk **25%** scrolls and **25% of a level** per book, Boethiah **3% of a
+level** per kill.
+
+Limits:
+1. Persuasion uses the person you're talking to when the conversation opens.
+2. Drinks with lasting effects (some mods' drinks) can't stack in Skyrim, so drinking twice
+   only helps their instant part (vanilla drinks are all instant).
+3. Kills only count while the target is in watcher range (200 feet), which covers bows and spells.
+4. "No one" (prejudice) now has its bonuses: persuasion 5% (script), block 5%, armor 5% and healing
+   spells 5% cheaper (perks). Until 0.4.0 it was wrongly treated as a choice with no bonuses.
