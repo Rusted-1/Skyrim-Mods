@@ -221,7 +221,7 @@
       "form": "__formData|WhoAreYou.esp|0x810"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Deal 5% more fire damage from all sources, resist 5% more fire damage."
     ],
@@ -239,7 +239,7 @@
       "form": "__formData|WhoAreYou.esp|0x811"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Deal 5% more frost damage from all sources, resist 5% more frost damage."
     ],
@@ -257,7 +257,7 @@
       "form": "__formData|WhoAreYou.esp|0x812"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Thu'ums do 5% more damage and recover 5% faster."
     ],
@@ -275,7 +275,7 @@
       "form": "__formData|WhoAreYou.esp|0x813"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You resist 5% of all fire damage, deal 5% more unarmed damage."
     ],
@@ -293,7 +293,7 @@
       "form": "__formData|WhoAreYou.esp|0x814"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You resist 5% of all fire damage, you deal 5% more damage with melee weapons."
     ],
@@ -323,8 +323,13 @@
     "name": "Winged Twilight",
     "desc": "Resist 5% of all fall damage, bows do 5% more damage.",
     "group": "A curious creature",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D0"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Resist 5% of all fall damage, bows do 5% more damage."
     ],
@@ -336,8 +341,13 @@
     "name": "Golden Saint (Aureal)",
     "desc": "Intimidation is 5% easier, you deal 5% more damage to the opposite sex.",
     "group": "A curious creature",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D1"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Intimidation is 5% easier, you deal 5% more damage to the opposite sex."
     ],
@@ -349,8 +359,13 @@
     "name": "Dark Seducer (Mazken)",
     "desc": "Persuasion is 5% easier, you deal 5% more damage to the same sex.",
     "group": "A curious creature",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D2"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuasion is 5% easier, you deal 5% more damage to the same sex."
     ],
@@ -368,7 +383,7 @@
       "form": "__formData|WhoAreYou.esp|0x816"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You deal 5% more unarmed damage, start with 5 more stamina."
     ],
@@ -380,8 +395,13 @@
     "name": "Vampire Lord",
     "desc": "You steal 2 points of health, stamina, and magic when you hit an enemy with a melee attack.",
     "group": "A curious creature",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D3"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You steal 2 points of health, stamina, and magic when you hit an enemy with a melee attack."
     ],
@@ -399,7 +419,7 @@
       "form": "__formData|WhoAreYou.esp|0x817"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You resist 5% of all damage and can move 5% faster."
     ],
@@ -435,7 +455,7 @@
       "form": "__formData|WhoAreYou.esp|0x819"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Your heavy attacks deal 5% more damage, you move 5% faster."
     ],
@@ -471,7 +491,7 @@
       "form": "__formData|WhoAreYou.esp|0x81B"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You regenerate health 5% faster, your melee attacks are 5% stronger."
     ],
@@ -489,7 +509,7 @@
       "form": "__formData|WhoAreYou.esp|0x81C"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Take 5% less damage from dragons, magic regens 5% faster."
     ],
@@ -519,8 +539,13 @@
     "name": "Dibella",
     "desc": "Speech levels 5% faster and it is 5% easier to persuade someone.",
     "group": "A pact with a Divine",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D4"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Speech levels 5% faster and it is 5% easier to persuade someone."
     ],
@@ -568,8 +593,13 @@
     "name": "Mara",
     "desc": "Restoration spells are 5% more powerful and cost 5% less to cast, it is 5% easier to persuade the opposite sex.",
     "group": "A pact with a Divine",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D5"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Restoration spells are 5% more powerful and cost 5% less to cast, it is 5% easier to persuade the opposite sex."
     ],
@@ -581,8 +611,13 @@
     "name": "Stendarr",
     "desc": "Block 5% more with your shield, deal 5% more damage to daedra.",
     "group": "A pact with a Divine",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D6"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Block 5% more with your shield, deal 5% more damage to daedra."
     ],
@@ -594,8 +629,13 @@
     "name": "Talos",
     "desc": "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds.",
     "group": "A pact with a Divine",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D7"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds."
     ],
@@ -607,8 +647,13 @@
     "name": "Zenithar",
     "desc": "All prices are 5% cheaper and you can sell for 5% more.",
     "group": "A pact with a Divine",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D8"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "All prices are 5% cheaper and you can sell for 5% more."
     ],
@@ -620,8 +665,13 @@
     "name": "Azura",
     "desc": "When you kill an animal, and not a person, your equipped enchanted weapon is recharged by 5%. You deal 10% more damage during twilight (5 to 7 am and 6 to 8 pm).",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8D9"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When you kill an animal, and not a person, your equipped enchanted weapon is recharged by 5%. You deal 10% more damage during twilight (5 to 7 am and 6 to 8 pm)."
     ],
@@ -633,8 +683,13 @@
     "name": "Boethiah",
     "desc": "You are able to persuade and intimidate all people 5% more easily, and every NPC you kill gives a little experience to the weapon or magic skill you killed them with.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8DA"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You are able to persuade and intimidate all people 5% more easily, and every NPC you kill gives a little experience to the weapon or magic skill you killed them with."
     ],
@@ -646,8 +701,13 @@
     "name": "Clavicus Vile",
     "desc": "Speech levels 5% faster and you buy for 5% less.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8DB"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Speech levels 5% faster and you buy for 5% less."
     ],
@@ -659,8 +719,13 @@
     "name": "Hermaeus Mora",
     "desc": "You gain experience 5% faster. Start with the spell Drain Knowledge.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8DC"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You gain experience 5% faster. Start with the spell Drain Knowledge."
     ],
@@ -672,8 +737,13 @@
     "name": "Hircine",
     "desc": "You deal 5% more damage to animals and resist 5% more damage from animals.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8DD"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You deal 5% more damage to animals and resist 5% more damage from animals."
     ],
@@ -685,8 +755,13 @@
     "name": "Jyggalag",
     "desc": "Deal 5% more damage to those who are not on the side of the law: bandits, the Forsworn, and anyone with a bounty.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8DE"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Deal 5% more damage to those who are not on the side of the law: bandits, the Forsworn, and anyone with a bounty."
     ],
@@ -698,8 +773,13 @@
     "name": "Malacath",
     "desc": "Power attacks deal 5% more damage and cost 5% less to swing.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8DF"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Power attacks deal 5% more damage and cost 5% less to swing."
     ],
@@ -711,8 +791,13 @@
     "name": "Mehrunes Dagon",
     "desc": "Destruction magic is 5% more powerful, two handed power attacks deal 5% more damage.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E0"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Destruction magic is 5% more powerful, two handed power attacks deal 5% more damage."
     ],
@@ -724,8 +809,13 @@
     "name": "Mephala",
     "desc": "Poisons last 5% longer, they deal 5% more damage.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E1"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Poisons last 5% longer, they deal 5% more damage."
     ],
@@ -737,8 +827,13 @@
     "name": "Meridia",
     "desc": "Deal 5% more damage to the undead, take 5% less damage from them.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E2"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Deal 5% more damage to the undead, take 5% less damage from them."
     ],
@@ -750,8 +845,13 @@
     "name": "Molag Bal",
     "desc": "Enemies you kill are soul trapped if you carry an empty soul gem big enough for them, which also trains Conjuration like casting Soul Trap. Intimidation checks are 5% easier.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E3"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Enemies you kill are soul trapped if you carry an empty soul gem big enough for them, which also trains Conjuration like casting Soul Trap. Intimidation checks are 5% easier."
     ],
@@ -776,8 +876,13 @@
     "name": "Nocturnal",
     "desc": "You move 5% faster when crouching, pickpocketing and lock picking are 5% easier.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E4"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You move 5% faster when crouching, pickpocketing and lock picking are 5% easier."
     ],
@@ -916,8 +1021,16 @@
     "id": "race_orsimer",
     "name": "Orsimer",
     "desc": "2% better at heavy armor and smithing.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x90B",
+      "scale": "family",
+      "base": 2,
+      "unit": "%"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "2% better at heavy armor and smithing."
     ],
@@ -984,8 +1097,16 @@
     "id": "race_khajiit",
     "name": "Khajiit",
     "desc": "2% increase to unarmed damage.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x90C",
+      "scale": "family",
+      "base": 2,
+      "unit": "%"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "2% increase to unarmed damage."
     ],
@@ -1037,8 +1158,13 @@
     "id": "birth_a_bad_home",
     "name": "A bad home",
     "desc": "In a bad home. Gain +2% to sneak, light armor, and blocking.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E5"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "In a bad home. Gain +2% to sneak, light armor, and blocking."
     ],
@@ -1054,7 +1180,7 @@
       "form": "__formData|WhoAreYou.esp|0x822"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When your parents were fighting something: Gain +2 health, and your heavy armor and melee weapon damage are 2% better."
     ],
@@ -1086,7 +1212,7 @@
       "form": "__formData|WhoAreYou.esp|0x824"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "In a library: Gain +2 magic, your magic regenerates 2% faster, and your speech is 2% better."
     ],
@@ -1114,8 +1240,13 @@
     "id": "home_cyrodiil",
     "name": "Cyrodiil",
     "desc": "Buy for 2% less and sell for 2% more.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E6"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Buy for 2% less and sell for 2% more."
     ],
@@ -1125,8 +1256,13 @@
     "id": "home_high_rock",
     "name": "High Rock",
     "desc": "+3% better at light armor.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E7"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "+3% better at light armor."
     ],
@@ -1136,8 +1272,13 @@
     "id": "home_hammerfell",
     "name": "Hammerfell",
     "desc": "Deal 3% more damage with two handed weapons.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E8"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Deal 3% more damage with two handed weapons."
     ],
@@ -1179,8 +1320,13 @@
     "id": "home_valenwood",
     "name": "Valenwood",
     "desc": "Deal 3% more damage to animals.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8E9"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Deal 3% more damage to animals."
     ],
@@ -1190,8 +1336,13 @@
     "id": "home_elsweyr",
     "name": "Elsweyr",
     "desc": "You move 3% faster while sneaking.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8EA"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You move 3% faster while sneaking."
     ],
@@ -1225,7 +1376,7 @@
       "form": "__formData|WhoAreYou.esp|0x829"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +5% movement speed, armor slows you down 8% less."
     ],
@@ -1246,8 +1397,13 @@
     "id": "youth_street_thief",
     "name": "Street thief",
     "desc": "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find slightly more gold in all containers.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8EB"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find slightly more gold in all containers."
     ],
@@ -1257,8 +1413,13 @@
     "id": "youth_budding_alchemist",
     "name": "Budding alchemist",
     "desc": "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8EC"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers."
     ],
@@ -1268,8 +1429,13 @@
     "id": "youth_inspired_by_a_wizard",
     "name": "Inspired by a wizard",
     "desc": "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8ED"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster."
     ],
@@ -1279,8 +1445,13 @@
     "id": "youth_a_lord_s_helper",
     "name": "A lord's helper",
     "desc": "You were a minor helper to a un-noteworthy lord. However you picked up a few things when they would talk with the other nobles. 5% easier to persuade and intimidate someone.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8EE"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You were a minor helper to a un-noteworthy lord. However you picked up a few things when they would talk with the other nobles. 5% easier to persuade and intimidate someone."
     ],
@@ -1290,8 +1461,13 @@
     "id": "youth_saved_by_a_healer",
     "name": "Saved by a healer",
     "desc": "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12% more and cost 6% less to cast.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8EF"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12%",
      "more and cost 6% less to cast."
@@ -1302,8 +1478,13 @@
     "id": "youth_student_of_the_dwemer",
     "name": "Student of the Dwemer",
     "desc": "The dwemer were always so fascinating to you and you learned a lot by studying their most basic books and automatons. You can improve weapons and armor 7% more and your soul gems charge 3% more of all enchanted weapons.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F0"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "The dwemer were always so fascinating to you and you learned a lot by studying their most basic books and automatons. You can improve weapons and armor 7% more and your soul gems",
      "charge 3% more of all enchanted weapons."
@@ -2154,8 +2335,13 @@
     "name": "Humans",
     "group": "A people",
     "desc": "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 10% easier, and you get 5% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F1"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 10% easier, and you get 5% better prices when buying and selling with them."
     ],
@@ -2167,8 +2353,13 @@
     "name": "Elves",
     "group": "A people",
     "desc": "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 10% easier, and you get 5% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F3"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 10% easier, and you get 5% better prices when buying and selling with them."
     ],
@@ -2180,8 +2371,13 @@
     "name": "Beasts",
     "group": "A people",
     "desc": "Persuading Beasts (Khajiit and Argonians) is 10% easier, and you get 5% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F5"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Beasts (Khajiit and Argonians) is 10% easier, and you get 5% better prices when buying and selling with them."
     ],
@@ -2193,8 +2389,13 @@
     "name": "Nord",
     "group": "A single race",
     "desc": "Persuading Nords is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F7"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Nords is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2206,8 +2407,13 @@
     "name": "Imperial",
     "group": "A single race",
     "desc": "Persuading Imperials is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F9"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Imperials is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2219,8 +2425,13 @@
     "name": "Breton",
     "group": "A single race",
     "desc": "Persuading Bretons is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8FB"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Bretons is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2232,8 +2443,13 @@
     "name": "Redguard",
     "group": "A single race",
     "desc": "Persuading Redguards is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8FD"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Redguards is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2245,8 +2461,13 @@
     "name": "Orsimer",
     "group": "A single race",
     "desc": "Persuading Orsimer is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8FF"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Orsimer is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2258,8 +2479,13 @@
     "name": "Dunmer",
     "group": "A single race",
     "desc": "Persuading Dunmer is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x901"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Dunmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2271,8 +2497,13 @@
     "name": "Bosmer",
     "group": "A single race",
     "desc": "Persuading Bosmer is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x903"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Bosmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2284,8 +2515,13 @@
     "name": "Altmer",
     "group": "A single race",
     "desc": "Persuading Altmer is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x905"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Altmer is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2297,8 +2533,13 @@
     "name": "Khajiit",
     "group": "A single race",
     "desc": "Persuading Khajiit is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x907"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Khajiit is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2310,8 +2551,13 @@
     "name": "Argonian",
     "group": "A single race",
     "desc": "Persuading Argonians is 20% easier, and you get 10% better prices when buying and selling with them.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x909"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Persuading Argonians is 20% easier, and you get 10% better prices when buying and selling with them."
     ],
@@ -2336,8 +2582,13 @@
     "name": "Humans",
     "group": "A people",
     "desc": "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F2"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and",
      "persuasion with them are 5% harder."
@@ -2350,8 +2601,13 @@
     "name": "Elves",
     "group": "A people",
     "desc": "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F4"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion",
      "with them are 5% harder."
@@ -2364,8 +2620,13 @@
     "name": "Beasts",
     "group": "A people",
     "desc": "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F6"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them",
      "are 5% harder."
@@ -2378,8 +2639,13 @@
     "name": "Nord",
     "group": "A single race",
     "desc": "You deal 10% more damage to Nords and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8F8"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Nords and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2391,8 +2657,13 @@
     "name": "Imperial",
     "group": "A single race",
     "desc": "You deal 10% more damage to Imperials and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8FA"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Imperials and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2404,8 +2675,13 @@
     "name": "Breton",
     "group": "A single race",
     "desc": "You deal 10% more damage to Bretons and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8FC"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Bretons and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2417,8 +2693,13 @@
     "name": "Redguard",
     "group": "A single race",
     "desc": "You deal 10% more damage to Redguards and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x8FE"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Redguards and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2430,8 +2711,13 @@
     "name": "Orsimer",
     "group": "A single race",
     "desc": "You deal 10% more damage to Orsimer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x900"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Orsimer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2443,8 +2729,13 @@
     "name": "Dunmer",
     "group": "A single race",
     "desc": "You deal 10% more damage to Dunmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x902"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Dunmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2456,8 +2747,13 @@
     "name": "Bosmer",
     "group": "A single race",
     "desc": "You deal 10% more damage to Bosmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x904"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Bosmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2469,8 +2765,13 @@
     "name": "Altmer",
     "group": "A single race",
     "desc": "You deal 10% more damage to Altmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x906"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Altmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2482,8 +2783,13 @@
     "name": "Khajiit",
     "group": "A single race",
     "desc": "You deal 10% more damage to Khajiit and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x908"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Khajiit and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
@@ -2495,8 +2801,13 @@
     "name": "Argonian",
     "group": "A single race",
     "desc": "You deal 10% more damage to Argonians and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x90A"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You deal 10% more damage to Argonians and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],

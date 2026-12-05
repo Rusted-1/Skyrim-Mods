@@ -57,12 +57,25 @@ ID_PEDESTAL_REF = 0x800  # the placed pedestal inside the AP patch
 # The effects and the abilities that use them are listed in Tools/bonuses.py.
 MGEF_HIDE_IN_UI = 0x8000
 IDS = formids.load()
-OWN_EFFECTS = [  # (our id, editor id, vanilla template, actor value override, name, description)
-    (formids.get(IDS, edid), edid, template, av, name, desc)
-    for key, (edid, template, av, name, desc) in bonuses.EFFECTS.items()]
+# (our id, editor id, vanilla template, actor value override, name, description, perk option id or None)
+OWN_EFFECTS = [(formids.get(IDS, edid), edid, template, av, name, desc, None)
+               for key, (edid, template, av, name, desc) in bonuses.EFFECTS.items()]
 EFFECT_ID = {key: formids.get(IDS, v[0]) for key, v in bonuses.EFFECTS.items()}
+ALWAYS_HIDDEN = {bonuses.EFFECTS[k][0] for k in bonuses.ALWAYS_HIDDEN}
+# Perks (step 2): each rides on a "carrier" effect (copy of vanilla NN01PerkEffect, which applies a
+# perk while active), made a Script-archetype effect so it changes no stat itself.
+PERK_ID = {}
+for oid, (name, desc, entries) in bonuses.PERKS.items():
+    edid = 'WAY_FxPerk_' + oid
+    OWN_EFFECTS.append((formids.get(IDS, edid), edid, 'NN01PerkEffect', None, name, desc, oid))
+    EFFECT_ID[bonuses.perk_key(oid)] = formids.get(IDS, edid)
+    PERK_ID[oid] = formids.get(IDS, 'WAY_Perk_' + oid)
+HIT_SPELL_ID = {edid: formids.get(IDS, edid) for edid in bonuses.HIT_SPELLS}
 ABILITIES = [(formids.get(IDS, edid), edid, name, effs, oid, kind)
              for edid, name, effs, oid, kind in bonuses.all_abilities()]
+MGEF_NO_MAGNITUDE = 0x400
+MGEF_PERK_OFFSET = 0x88      # DATA: perk to apply (checked against vanilla NN01PerkEffect)
+ARCHETYPE_SCRIPT = 1
 
 # ---- vanilla forms (Skyrim.esm, index 0)
 PLAYER_REF = 0x00000014
@@ -80,7 +93,7 @@ def own_effects(me, hidden):
     the optional 'Hidden Bonuses' plugin, which overrides every one of them."""
     sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF'})
     out = b''
-    for own_id, edid, template, av_override, name, desc in OWN_EFFECTS:
+    for own_id, edid, template, av_override, name, desc, perk_oid in OWN_EFFECTS:
         t = sk.by_edid(template, 'MGEF')
         assert t, template
         subs = []
@@ -95,17 +108,62 @@ def own_effects(me, hidden):
                 continue                # drop enchanting keywords
             elif sig == 'DATA':
                 flags = struct.unpack_from('<I', d, 0)[0] & ~MGEF_HIDE_IN_UI
-                if hidden:
+                if hidden or edid in ALWAYS_HIDDEN:
                     flags |= MGEF_HIDE_IN_UI
+                if perk_oid and '<mag>' in desc:
+                    flags &= ~MGEF_NO_MAGNITUDE  # family-tree perks show their number
                 d = struct.pack('<I', flags) + d[4:]
                 if av_override is not None:  # e.g. Fortify Health copied as a SpeedMult effect
                     d = d[:0x44] + struct.pack('<i', av_override) + d[0x48:]
+                if perk_oid:                 # carrier: Script archetype, no actor value, applies our perk
+                    d = (d[:0x40] + struct.pack('<Ii', ARCHETYPE_SCRIPT, -1) + d[0x48:MGEF_PERK_OFFSET] +
+                         struct.pack('<I', me | PERK_ID[perk_oid]) + d[MGEF_PERK_OFFSET + 4:])
             subs.append((sig, d))
         for sig, d in subs:             # every FormID in the copy must point at Skyrim.esm (index 0)
             if sig in ('MDOB', 'ETYP', 'SNDD') and len(d) >= 4:
                 assert d[3] == 0, (edid, sig)
         out += record('MGEF', me | own_id, subs)
     return out
+
+_SK = None
+def skyrim_id(edid):
+    """FormID of a Skyrim.esm record by editor id (index 0, so usable as-is in our plugins)."""
+    global _SK
+    if _SK is None:
+        sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK'})
+        _SK = {}
+        for r in sk.records:
+            _SK.setdefault(r.edid.lower(), r.formid)
+    fid = _SK.get(edid.lower())
+    assert fid is not None and fid >> 24 == 0, 'not in Skyrim.esm: ' + edid
+    return fid
+
+CTDA_OPS = ['==', '!=', '>', '>=', '<', '<=']
+def ctda(cond):
+    """One 32-byte condition (layout checked against vanilla PerkFistsOfSteel)."""
+    func, p1, op, value, OR = cond
+    if isinstance(p1, str):
+        p1 = skyrim_id(p1)
+    return struct.pack('<B3xfHHIIIIi', (CTDA_OPS.index(op) << 5) | (1 if OR else 0), value, func, 0, p1, 0, 0, 0, -1)
+
+def perk_record(formid, edid, name, entries, me):
+    """A hidden, non-playable perk with entry points (layout checked against vanilla perks)."""
+    subs = [('EDID', zstr(edid)), ('FULL', zstr(name)), ('DESC', zstr('')), ('DATA', bytes([0, 0, 1, 0, 1]))]
+    for e in entries:
+        ep, tabs = bonuses.EP[e['ep']]
+        func = bonuses.FUNC[e['func']]
+        subs += [('PRKE', bytes([2, 0, 0])), ('DATA', bytes([ep, func, tabs]))]
+        for t, conds in enumerate(e['tabs']):
+            if conds:
+                assert t < tabs, (edid, e['ep'], t)
+                subs.append(('PRKC', struct.pack('<b', t)))
+                subs += [('CTDA', ctda(cnd)) for cnd in conds]
+        if e['func'] == 'spell':
+            subs += [('EPFT', bytes([5])), ('EPFD', struct.pack('<I', me | HIT_SPELL_ID[e['value']]))]
+        else:
+            subs += [('EPFT', bytes([1])), ('EPFD', struct.pack('<f', e['value']))]
+        subs.append(('PRKF', b''))
+    return record('PERK', formid, subs)
 
 def hidden_bonuses_patch():
     """Optional FOMOD choice: overrides every own effect with Hide in UI, so bonuses don't appear under
@@ -130,11 +188,29 @@ def main_plugin():
         subs = [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)),
                 ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)),
                 ('DESC', zstr('')), ('SPIT', spit)]
-        for key, magnitude in effects:
+        nudge = set()
+        for key, magnitude, cond in effects:
             subs += [('EFID', struct.pack('<I', me | EFFECT_ID[key])), ('EFIT', struct.pack('<fII', magnitude, 0, 0))]
+            if cond:
+                subs.append(('CTDA', ctda(bonuses.c(bonuses.EFFECT_CONDITIONS[cond]))))
+                if key == 'speed':
+                    nudge.add(cond)
+        for cond in sorted(nudge):  # speed that switches on/off needs a carry-weight change to apply
+            subs += [('EFID', struct.pack('<I', me | EFFECT_ID['carry_nudge'])),
+                     ('EFIT', struct.pack('<fII', 0.1, 0, 0)), ('CTDA', ctda(bonuses.c(bonuses.EFFECT_CONDITIONS[cond])))]
+        return record('SPEL', formid, subs)
+    def hit_spell(formid, edid, name, effects):
+        # Fire-and-forget contact spell cast on the target by a perk (like vanilla's falmer poison).
+        sp = struct.pack('<IIIfIIffI', 0, 1, 0, 0.0, 1, 1, 0.0, 0.0, 0)
+        subs = [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)), ('SPIT', sp)]
+        for mgef_edid, magnitude in effects:
+            subs += [('EFID', struct.pack('<I', skyrim_id(mgef_edid))), ('EFIT', struct.pack('<fII', magnitude, 0, 0))]
         return record('SPEL', formid, subs)
     mgef = own_effects(me, hidden=False)
     spel = b''.join(ability(me | fid, edid, name, effs) for fid, edid, name, effs, _, _ in ABILITIES)
+    spel += b''.join(hit_spell(me | HIT_SPELL_ID[edid], edid, name, effs) for edid, (name, effs) in bonuses.HIT_SPELLS.items())
+    perks = b''.join(perk_record(me | PERK_ID[oid], 'WAY_Perk_' + oid, name, entries, me)
+                     for oid, (name, desc, entries) in bonuses.PERKS.items())
 
     acti = record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
@@ -188,10 +264,12 @@ def main_plugin():
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('PlayerAlias')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
-    # Groups in the engine's standard order: GLOB, MGEF, SPEL, ACTI, BOOK, QUST, MESG.
+    # Groups in the engine's standard order: GLOB, MGEF, SPEL, ACTI, BOOK, QUST, PERK, MESG.
     body = (group('GLOB', 0, glob) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
-            group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('MESG', 0, messages))
-    count = 1 + len(OWN_EFFECTS) + len(ABILITIES) + 1 + 1 + 2 + 3  # GLOB MGEF SPEL ACTI BOOK QUST MESG
+            group('BOOK', 0, book) + group('QUST', 0, creator + mcm) + group('PERK', 0, perks) +
+            group('MESG', 0, messages))
+    count = (1 + len(OWN_EFFECTS) + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 1 + 1 + 2 + len(bonuses.PERKS)
+             + 3)  # GLOB MGEF SPEL ACTI BOOK QUST PERK MESG
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

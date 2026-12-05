@@ -23,10 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.2.2 – Stage 2 step 1 (abilities) COMPLETE: passed in-game testing (0.2.0) and SSEEdit with no errors (0.2.2), 2026-12-05.** Stage 1 (the frame) passed
-in-game testing and SSEEdit (0.1.16). 0.2.0 gives real abilities for stats, resistances, regeneration, move speed,
-shout cooldown, water breathing and the family-tree math (`docs/patch/v16-stage2-abilities.md`). Perks, scripts,
-casting speed and powers come in the next steps.
+**Status: 0.3.0 – Stage 2 step 2 (perks) built; SSEEdit and in-game test pending.** Step 1 (abilities) passed in game and SSEEdit (0.2.2). 0.3.0 adds 73 perks (`docs/patch/v19-stage2-perks.md`). Scripts, casting speed and powers come next.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate

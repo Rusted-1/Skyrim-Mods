@@ -185,8 +185,8 @@ PLURAL = {'Nord': 'Nords', 'Imperial': 'Imperials', 'Breton': 'Bretons', 'Redgua
 PEOPLE_GROUPS = {'Humans': ['Nords', 'Imperials', 'Bretons', 'Redguards'],
                  'Elves': ['Orsimer', 'Dunmer', 'Bosmer', 'Altmer'],
                  'Beasts': ['Khajiit', 'Argonians']}
-PREJ_BASE = {'damage': 5, 'taken': 2, 'intimidate': 5, 'trade': 5}   # vs a people group
-ATTR_BASE = {'persuade': 10, 'prices': 5}                             # with a people group
+PREJ_BASE = bonuses.PREJ_BASE   # vs a people group (one table, also used for the perks)
+ATTR_BASE = bonuses.ATTR_BASE   # with a people group
 
 def who(name):
     if name in PEOPLE_GROUPS:
@@ -206,10 +206,13 @@ def attr_text(name, k):
             % (who(name), n['persuade'], n['prices']))
 
 def peoples(prefix, text):
-    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': text(g, 1), 'effects': [], 'status': 'none'}
+    out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': text(g, 1)}
            for g in PEOPLE_GROUPS]
     out += [{'id': prefix + '_' + r['id'][5:], 'name': r['name'], 'group': 'A single race',
-             'desc': text(r['name'], 2), 'effects': [], 'status': 'none'} for r in races]
+             'desc': text(r['name'], 2)} for r in races]
+    for o in out:   # abilities (perks) from bonuses.py; persuasion is a script in step 3
+        o['effects'] = ABILITY_EFFECTS.get(o['id'], [])
+        o['status'] = bonuses.status(o['id'])
     return out
 attraction = peoples('attr', attr_text)
 prejudice = [{'id': 'prej_none', 'name': 'No one', 'desc': NONE_P.split('-', 1)[1].strip(), 'effects': [],

@@ -60,3 +60,47 @@ Totals (0.2.2) (they stack): frost 9 + 3 = 12%, magic 8%, move speed +10%.
 - Step 3: scripts (fall damage, gold/ingredients/scrolls, Azura, Boethiah, Molag Bal, Kynareth, drinks)
 - Casting speed: our own SKSE plugin (needs a C++ toolchain; I'll ask before installing anything)
 - Summons and powers: Stage 5
+
+---
+
+# Stage 2 step 2 testing (build 0.3.0: perks)
+
+## Before you start
+- [ ] Install `Outputs\Who Are You 0.3.0.zip` (Show for Active Effects) and run SSEEdit *Check for
+      Errors* on `WhoAreYou.esp` and `WhoAreYou - Hidden Bonuses.esp`.
+- [ ] New game, or MCM > **Reset my story** and confirm again: a story confirmed in 0.2.x doesn't
+      pick up the new perks on its own.
+
+## What's new
+73 perks. Each one rides on an effect inside the choice's ability, so it shows under Active
+Effects with a line of text, e.g. "Bloodline: Werebear" now also says "You take 5% less damage
+from weapons and damaging spells."
+
+## Run A (prices, armor, sneaking)
+Before confirming, note: the price of one item at a **Nord** merchant (Ulfberth at Warmaiden's,
+Whiterun) and your **armor rating** in heavy armor. Then pick and confirm:
+- Bloodline: **Zenithar** (buy 5% cheaper, sell 5% higher)
+- Family tree: **Orsimer** for both parents, anything else elsewhere (Heritage: Orsimer 2 + 4 + 4 = **10%**)
+- Birth: **A bad home**, Raised in: **Elsweyr**, Youth: **Street thief**
+- Attraction: **Nords** (5% better prices with Nords); Prejudice: **Khajiit** (single race: doubled)
+
+- [ ] Active Effects: Blessing of Zenithar, Heritage: Orsimer ("...**10**% more protection..."),
+      Born: A Bad Home, Raised in Elsweyr, Youth: Street Thief, Attraction: Nords, Prejudice: Khajiit,
+      each with its text
+- [ ] Ulfberth's price is lower than before (Zenithar 5% and Nords 5% stack)
+- [ ] Heavy armor rating is a little higher (Orsimer 10%)
+- [ ] Sneaking: you move a bit faster while crouched (Elsweyr 3%), normal speed standing
+- [ ] Pickpocket chance is 10% higher than before
+- [ ] Save, quit the game completely, load: Heritage: Orsimer still says 10%, and armor stays higher
+
+## Run B (Reset my story first)
+- Bloodline: **Vampire Lord**: hit an enemy with a melee weapon or fists, and you get a little
+  health, stamina and magicka back
+- [ ] The drain happens on melee hits and not with a bow
+
+## MCM
+- [ ] Zenithar, Orsimer, A bad home, Elsweyr: "Active: all of this choice's bonuses..."
+- [ ] Street thief, Nords, Khajiit: "Partly active..." (gold finding and persuasion are scripts, step 3)
+
+## Hide option
+- [ ] With **Hide**, none of the new effects show under Active Effects, but prices still change

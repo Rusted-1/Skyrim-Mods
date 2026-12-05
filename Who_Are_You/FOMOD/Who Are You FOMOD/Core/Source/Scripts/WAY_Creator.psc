@@ -109,11 +109,26 @@ Function OnGameLoaded()
 	RefreshSpeed()
 EndFunction
 
+; Sets a family-tree ability's number: every effect's magnitude, and for an effect that carries a
+; perk (Orsimer, Khajiit), every perk entry's multiplier (2% -> 1.02).
 Function SetAllMagnitudes(Spell s, float value)
 	int n = s.GetNumEffects()
 	int k = 0
 	While k < n
 		s.SetNthEffectMagnitude(k, value)
+		MagicEffect fx = s.GetNthEffectMagicEffect(k)
+		Perk p = None
+		If fx
+			p = fx.GetPerk()
+		EndIf
+		If p
+			int entries = p.GetNumEntries()
+			int j = 0
+			While j < entries
+				p.SetNthEntryValue(j, 0, 1.0 + value / 100.0)
+				j += 1
+			EndWhile
+		EndIf
 		k += 1
 	EndWhile
 EndFunction
