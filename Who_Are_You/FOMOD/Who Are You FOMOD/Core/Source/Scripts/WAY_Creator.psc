@@ -402,7 +402,7 @@ int Function ShowStep(int stepIdx)
 		int act = RunMenu(menu)
 		If act >= 0
 			int picked = JArray.getObj(list, act)
-			If ShowDetails(JMap.getStr(picked, "name"), JMap.getStr(picked, "desc"))
+			If ShowDetails(picked)
 				Choices[stepIdx] = JMap.getStr(picked, "id")
 				return GO_NEXT
 			EndIf
@@ -426,14 +426,18 @@ int Function ShowStep(int stepIdx)
 EndFunction
 
 ; Shows an option's full text. Returns true if the player chooses it.
-bool Function ShowDetails(string name, string desc)
+; The text comes PRE-WRAPPED from options.json ("lines"). Never split text into words in Papyrus:
+; the VM keeps one case-insensitive copy of every string, so single words pick up other scripts'
+; capitals ("body" -> "BODY").
+bool Function ShowDetails(int opt)
 	While true
 		UIListMenu menu = NewMenu()
-		AddEntry(menu, "== " + name + " ==", ACT_NONE)
-		string[] lines = WrapText(desc, 52)
+		AddEntry(menu, "== " + JMap.getStr(opt, "name") + " ==", ACT_NONE)
+		int lines = JMap.getObj(opt, "lines")
+		int count = JArray.count(lines)
 		int i = 0
-		While i < lines.Length && lines[i] != ""
-			AddEntry(menu, "   " + lines[i], ACT_NONE)
+		While i < count
+			AddEntry(menu, JArray.getStr(lines, i), ACT_NONE)
 			i += 1
 		EndWhile
 		AddEntry(menu, ">> Choose this", ACT_CONFIRM)
@@ -493,32 +497,6 @@ bool Function AskYesNo(string question)
 	AddEntry(menu, ">> Yes", ACT_CONFIRM)
 	AddEntry(menu, "<< No", ACT_BACK)
 	return RunMenu(menu) == ACT_CONFIRM
-EndFunction
-
-; Splits text into lines of at most `width` characters (array is padded with "").
-string[] Function WrapText(string text, int width)
-	string[] lines = Utility.CreateStringArray(24, "")
-	string[] words = StringUtil.Split(text, " ")
-	int line = 0
-	string cur = ""
-	int i = 0
-	While i < words.Length && line < lines.Length
-		string w = words[i]
-		If cur == ""
-			cur = w
-		ElseIf StringUtil.GetLength(cur) + 1 + StringUtil.GetLength(w) <= width
-			cur = cur + " " + w
-		Else
-			lines[line] = cur
-			line += 1
-			cur = w
-		EndIf
-		i += 1
-	EndWhile
-	If cur != "" && line < lines.Length
-		lines[line] = cur
-	EndIf
-	return lines
 EndFunction
 
 Function ClearChoices()
