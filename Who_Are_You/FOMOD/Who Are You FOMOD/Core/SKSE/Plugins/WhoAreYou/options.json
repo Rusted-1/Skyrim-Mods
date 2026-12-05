@@ -1527,130 +1527,130 @@
     "id": "attr_humans",
     "name": "Humans",
     "group": "A people",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Humans (Nords, Imperials, Bretons and Redguards) is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_elves",
     "name": "Elves",
     "group": "A people",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Elves (Orsimer, Dunmer, Bosmer and Altmer) is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_beasts",
     "name": "Beasts",
     "group": "A people",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Beasts (Khajiit and Argonians) is 20% easier, and you get 10% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Beasts (Khajiit and Argonians) is 20% easier, and you get 10% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_nord",
     "name": "Nord",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Nords is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Nords is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_imperial",
     "name": "Imperial",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Imperials is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Imperials is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_breton",
     "name": "Breton",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Bretons is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Bretons is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_redguard",
     "name": "Redguard",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Redguards is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Redguards is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_orsimer",
     "name": "Orsimer",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Orsimer is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Orsimer is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_dunmer",
     "name": "Dunmer",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Dunmer is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Dunmer is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_bosmer",
     "name": "Bosmer",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Bosmer is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Bosmer is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_altmer",
     "name": "Altmer",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Altmer is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Altmer is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_khajiit",
     "name": "Khajiit",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Khajiit is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Khajiit is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    },
    {
     "id": "attr_argonian",
     "name": "Argonian",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled.",
+    "desc": "Persuading Argonians is 10% easier, and you get 5% better prices when buying and selling with them.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" gain 10% persuasion chance and 5% buying and selling price. If it is to a single species such as Nord. The effects are doubled."
+     "Persuading Argonians is 10% easier, and you get 5% better prices when buying and selling with them."
     ]
    }
   ],
@@ -1668,143 +1668,133 @@
     "id": "prej_humans",
     "name": "Humans",
     "group": "A people",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 10% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 10% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and",
+     "persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_elves",
     "name": "Elves",
     "group": "A people",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 10% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 10% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and",
+     "persuasion with them are 10% harder."
     ]
    },
    {
     "id": "prej_beasts",
     "name": "Beasts",
     "group": "A people",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 10% more damage to Beasts (Khajiit and Argonians) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 10% more damage to Beasts (Khajiit and Argonians) and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them",
+     "are 10% harder."
     ]
    },
    {
     "id": "prej_nord",
     "name": "Nord",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Nords and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Nords and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_imperial",
     "name": "Imperial",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Imperials and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Imperials and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_breton",
     "name": "Breton",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Bretons and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Bretons and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_redguard",
     "name": "Redguard",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Redguards and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Redguards and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_orsimer",
     "name": "Orsimer",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Orsimer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Orsimer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_dunmer",
     "name": "Dunmer",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Dunmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Dunmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_bosmer",
     "name": "Bosmer",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Bosmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Bosmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_altmer",
     "name": "Altmer",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Altmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Altmer and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_khajiit",
     "name": "Khajiit",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Khajiit and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Khajiit and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    },
    {
     "id": "prej_argonian",
     "name": "Argonian",
     "group": "A single race",
-    "desc": "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but Buying/Selling/persuasion is 5% harder.",
+    "desc": "You deal 5% more damage to Argonians and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [],
     "chunks": [
-     "If a group of species, such as \"Humans\" deal 5% more damage to them and take 2% less. If a single species this effect is doubled. Intimidation is 5% easier but",
-     "Buying/Selling/persuasion is 5% harder."
+     "You deal 5% more damage to Argonians and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder."
     ]
    }
   ]
