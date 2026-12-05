@@ -548,7 +548,7 @@
    {
     "id": "divine_kynareth",
     "name": "Kynareth",
-    "desc": "Animals no longer attack you, start with +5 stamina.",
+    "desc": "Wild animals ignore you unless you attack them first, and you start with +5 stamina.",
     "group": "A pact with a Divine",
     "effects": [
      {
@@ -558,7 +558,7 @@
     ],
     "status": "part",
     "chunks": [
-     "Animals no longer attack you, start with +5 stamina."
+     "Wild animals ignore you unless you attack them first, and you start with +5 stamina."
     ],
     "label": "Kynareth ",
     "group_label": "A pact with a Divine "
@@ -618,12 +618,12 @@
    {
     "id": "daedric_azura",
     "name": "Azura",
-    "desc": "When you kill an animal, and not a person, refills the enchanted weapon by 5%, you deal 10% more damage during twilight.",
+    "desc": "When you kill an animal, and not a person, your equipped enchanted weapon is recharged by 5%. You deal 10% more damage during twilight (5 to 7 am and 6 to 8 pm).",
     "group": "A pact with a Daedric Prince",
     "effects": [],
     "status": "none",
     "chunks": [
-     "When you kill an animal, and not a person, refills the enchanted weapon by 5%, you deal 10% more damage during twilight."
+     "When you kill an animal, and not a person, your equipped enchanted weapon is recharged by 5%. You deal 10% more damage during twilight (5 to 7 am and 6 to 8 pm)."
     ],
     "label": "Azura ",
     "group_label": "A pact with a Daedric Prince "
@@ -631,12 +631,12 @@
    {
     "id": "daedric_boethiah",
     "name": "Boethiah",
-    "desc": "You are able to persuade and intimidate all people 5% more easily, gain 2% more experience when you kill an NPC.",
+    "desc": "You are able to persuade and intimidate all people 5% more easily, and every NPC you kill gives a little experience to the weapon or magic skill you killed them with.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You are able to persuade and intimidate all people 5% more easily, gain 2% more experience when you kill an NPC."
+     "You are able to persuade and intimidate all people 5% more easily, and every NPC you kill gives a little experience to the weapon or magic skill you killed them with."
     ],
     "label": "Boethiah ",
     "group_label": "A pact with a Daedric Prince "
@@ -683,12 +683,12 @@
    {
     "id": "daedric_jyggalag",
     "name": "Jyggalag",
-    "desc": "Deal 5% more damage to those who are not on the side of the law. (bandits, Forsworn, etc.)",
+    "desc": "Deal 5% more damage to those who are not on the side of the law: bandits, the Forsworn, and anyone with a bounty.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
     "status": "none",
     "chunks": [
-     "Deal 5% more damage to those who are not on the side of the law. (bandits, Forsworn, etc.)"
+     "Deal 5% more damage to those who are not on the side of the law: bandits, the Forsworn, and anyone with a bounty."
     ],
     "label": "Jyggalag ",
     "group_label": "A pact with a Daedric Prince "
@@ -748,12 +748,12 @@
    {
     "id": "daedric_molag_bal",
     "name": "Molag Bal",
-    "desc": "Soul trap any enemy if you have a soul gem. Intimidation checks are 5% easier.",
+    "desc": "Enemies you kill are soul trapped if you carry an empty soul gem big enough for them, which also trains Conjuration like casting Soul Trap. Intimidation checks are 5% easier.",
     "group": "A pact with a Daedric Prince",
     "effects": [],
     "status": "none",
     "chunks": [
-     "Soul trap any enemy if you have a soul gem. Intimidation checks are 5% easier."
+     "Enemies you kill are soul trapped if you carry an empty soul gem big enough for them, which also trains Conjuration like casting Soul Trap. Intimidation checks are 5% easier."
     ],
     "label": "Molag Bal ",
     "group_label": "A pact with a Daedric Prince "
@@ -994,7 +994,7 @@
    {
     "id": "race_argonian",
     "name": "Argonian",
-    "desc": "2% plague resistance (if a parent: gain water breathing)",
+    "desc": "2% plague resistance. If either of your parents is Argonian, you can also breathe underwater.",
     "effects": [
      {
       "type": "spell",
@@ -1011,7 +1011,7 @@
     ],
     "status": "all",
     "chunks": [
-     "2% plague resistance (if a parent: gain water breathing)"
+     "2% plague resistance. If either of your parents is Argonian, you can also breathe underwater."
     ],
     "label": "Argonian "
    }
@@ -1047,7 +1047,7 @@
    {
     "id": "birth_born_mid_battle",
     "name": "Born mid-battle",
-    "desc": "When your parents were fighting something: Gain +2 to health, heavy armor, and melee weapon damage.",
+    "desc": "When your parents were fighting something: Gain +2 health, and your heavy armor and melee weapon damage are 2% better.",
     "effects": [
      {
       "type": "spell",
@@ -1056,14 +1056,14 @@
     ],
     "status": "part",
     "chunks": [
-     "When your parents were fighting something: Gain +2 to health, heavy armor, and melee weapon damage."
+     "When your parents were fighting something: Gain +2 health, and your heavy armor and melee weapon damage are 2% better."
     ],
     "label": "Born mid-battle "
    },
    {
     "id": "birth_you_fell_right_out",
     "name": "You fell right out",
-    "desc": "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Gain +2% movement speed and stamina.",
+    "desc": "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Move 2% faster and gain +2 stamina.",
     "effects": [
      {
       "type": "spell",
@@ -1072,14 +1072,14 @@
     ],
     "status": "all",
     "chunks": [
-     "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Gain +2% movement speed and stamina."
+     "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Move 2% faster and gain +2 stamina."
     ],
     "label": "You fell right out "
    },
    {
     "id": "birth_born_in_a_library",
     "name": "Born in a library",
-    "desc": "In a library: Gain +2 to magic, magic regen, and speech.",
+    "desc": "In a library: Gain +2 magic, your magic regenerates 2% faster, and your speech is 2% better.",
     "effects": [
      {
       "type": "spell",
@@ -1088,7 +1088,7 @@
     ],
     "status": "part",
     "chunks": [
-     "In a library: Gain +2 to magic, magic regen, and speech."
+     "In a library: Gain +2 magic, your magic regenerates 2% faster, and your speech is 2% better."
     ],
     "label": "Born in a library "
    }
@@ -1189,11 +1189,11 @@
    {
     "id": "home_elsweyr",
     "name": "Elsweyr",
-    "desc": "Sneak 3% faster.",
+    "desc": "You move 3% faster while sneaking.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "Sneak 3% faster."
+     "You move 3% faster while sneaking."
     ],
     "label": "Elsweyr "
    },

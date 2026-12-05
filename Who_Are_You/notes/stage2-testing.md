@@ -15,7 +15,7 @@ Gift (test)") are gone.
 
 ## 1. A test story (one run covers most of it)
 Pick these, then confirm:
-- Bloodline: **Werebear** (magic resistance 5% + move 5% faster)
+- Bloodline: **Werebear** (move 5% faster)
 - Family tree, male line (ancestors → parents): **Nord, Nord, Imperial, Nord**
 - Family tree, female line: **Breton, Breton, Breton, Argonian**
 - Birth: **A loving home** (+5 Health, Stamina, Magicka)
@@ -23,7 +23,7 @@ Pick these, then confirm:
 - Youth: **Market guard in training** (move 5% faster)
 
 Expected under Active Effects:
-- [ ] Bloodline: Werebear: Resist Magic 5%, Swiftness 5%
+- [ ] Bloodline: Werebear: Swiftness 5%
 - [ ] Heritage: Nord: **9%** frost (2 + ancestors 1 + great-grandparents 2 + parents 4)
 - [ ] Heritage: Breton: **8%** magic (2 + 1 + 2 + 3)
 - [ ] Heritage: Argonian: **6%** disease (2 + parents 4)
@@ -33,7 +33,7 @@ Expected under Active Effects:
 - [ ] Youth: Market Guard: Swiftness 5%
 - [ ] No Imperial ability (gold finding is a script, step 3)
 
-Totals in the Magic menu (they stack): frost 9 + 3 = 12%, magic 5 + 8 = 13%, move speed +10%.
+Totals (0.2.2) (they stack): frost 9 + 3 = 12%, magic 8%, move speed +10%.
 - [ ] You visibly walk/run a little faster than before confirming
 
 ## 2. Save and load (family-tree numbers)
@@ -43,7 +43,7 @@ Totals in the Magic menu (they stack): frost 9 + 3 = 12%, magic 5 + 8 = 13%, mov
 ## 3. MCM
 - [ ] "Active bonuses" lists each ability, and the family ones with their total, e.g.
       "Heritage: Nord +9%"
-- [ ] Highlight Werebear: "Partly active…" (its weapon-damage part is a perk, step 2)
+- [ ] Highlight Werebear: "Partly active…" (its 5% less damage from any source is a perk, step 2)
 - [ ] Highlight A loving home: "Active: all of this choice's bonuses…"
 - [ ] Highlight Imperial or an attraction choice: "Not active yet…"
 - [ ] Prejudice "No one": "This choice has no bonuses."

@@ -237,15 +237,52 @@ data = {'version': 1, 'steps': steps, 'lists': {
     'good': good, 'bad': bad, 'attraction': attraction, 'prejudice': prejudice}}
 
 # ---- text fixes on top of the diagram's wording (the diagram stays as Rusted-1 wrote it) ----------
-# option id -> new full text, or [(exact old piece, new piece), ...]. Each old piece MUST still be in
-# the diagram text: if the box was edited, the build stops so the fix can be checked again.
+# option id -> (the diagram's text, new full text)   or   [(exact old piece, new piece), ...]
+# The old text MUST still match the diagram: if the box was edited, the build stops so the fix can
+# be checked again (never silently overwrite a newer wording).
 TEXT_FIXES = {
     # Rusted-1's rewrite (2026-12-05)
-    'bad_the_forsworn_ambush': "Your caravan was attacked by the forsworn, they took great pleasure in killing the "
-                               "Nord's young, many of whom were your friends. You now fear them. Take 15% more damage "
-                               "from the forsworn and deal 5% less.",
+    'bad_the_forsworn_ambush': (
+        "Your caravan was attacked by the forsworn, they took great pleasure in killing the young Nord young ones, "
+        "many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less.",
+        "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of "
+        "whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less."),
+    # text brought in line with the Stage 2 decisions (approved by Rusted-1, 2026-12-05)
+    'divine_kynareth': ("Animals no longer attack you, start with +5 stamina.",
+                        "Wild animals ignore you unless you attack them first, and you start with +5 stamina."),
+    'daedric_boethiah': (
+        "You are able to persuade and intimidate all people 5% more easily, gain 2% more experience when you kill an NPC.",
+        "You are able to persuade and intimidate all people 5% more easily, and every NPC you kill gives a little "
+        "experience to the weapon or magic skill you killed them with."),
+    'daedric_jyggalag': (
+        "Deal 5% more damage to those those who are not on the side of the law. (Bandits, forsworn, ect.)",
+        "Deal 5% more damage to those who are not on the side of the law: bandits, the Forsworn, and anyone with "
+        "a bounty."),
+    'daedric_molag_bal': (
+        "Soul trap any enemy if you have a soul gem. Intimidation checks are 5% easier.",
+        "Enemies you kill are soul trapped if you carry an empty soul gem big enough for them, which also trains "
+        "Conjuration like casting Soul Trap. Intimidation checks are 5% easier."),
+    'daedric_azura': (
+        "When you kill an animal, and not a person, refills the enchanted weapon by 5%, you deal 10% more damage "
+        "during twilight.",
+        "When you kill an animal, and not a person, your equipped enchanted weapon is recharged by 5%. You deal 10% "
+        "more damage during twilight (5 to 7 am and 6 to 8 pm)."),
+    'home_elsweyr': ("Sneak 3% faster.", "You move 3% faster while sneaking."),
+    'birth_born_mid_battle': (
+        "When your parents were fighting something: Gain +2 to health, heavy armor, and melee weapon damage.",
+        "When your parents were fighting something: Gain +2 health, and your heavy armor and melee weapon damage "
+        "are 2% better."),
+    'birth_born_in_a_library': (
+        "In a library: Gain +2 to magic, magic regen, and speech.",
+        "In a library: Gain +2 magic, your magic regenerates 2% faster, and your speech is 2% better."),
+    'birth_you_fell_right_out': (
+        "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Gain +2% movement "
+        "speed and stamina.",
+        "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Move 2% faster "
+        "and gain +2 stamina."),
+    'race_argonian': ("2% plague resistance (if a parent: gain water breathing)",
+                      "2% plague resistance. If either of your parents is Argonian, you can also breathe underwater."),
     # typos and grammar only - the meaning is unchanged
-    'daedric_jyggalag': [('those those who', 'those who'), ('(Bandits, forsworn, ect.)', '(bandits, Forsworn, etc.)')],
     'daedric_hermaeus_mora': [('5% faster - Start', '5% faster. Start')],
     'daedric_sheogorath': [('a random persons house', "a random person's house")],
     'creature_giant': [(', You move', ', you move')],
@@ -276,8 +313,11 @@ TEXT_FIXES = {
 
 def fix_text(o):
     f = TEXT_FIXES.get(o['id'])
-    if isinstance(f, str):
-        return f
+    if isinstance(f, tuple):
+        was, now = f
+        assert tidy(o['desc']) == tidy(was), ('%s: the diagram text changed since this rewrite - check '
+                                              'build_options.TEXT_FIXES. Diagram now says: %s' % (o['id'], o['desc']))
+        return now
     d = o['desc']
     for old, new in f or []:
         assert old in d, '%s: text fix no longer matches the diagram (%r) - check build_options.TEXT_FIXES' % (o['id'], old)

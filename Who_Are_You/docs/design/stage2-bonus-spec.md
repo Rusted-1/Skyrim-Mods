@@ -39,7 +39,7 @@ Defining moments and their chains are Stage 3/4.
 | Dark Seducer (Mazken) | Persuasion 5% easier (like Persuasion); +5% damage to the same sex | P, P |
 | Werewolf | Unarmed +5% damage; +5 Stamina | P, A |
 | Vampire Lord | Melee hits drain 2 Health, 2 Stamina and 2 Magicka from the target to you | P (hit spell) |
-| Werebear | 5% less weapon damage taken and 5% magic resistance; move 5% faster | P (like Agile Defender), A |
+| Werebear | 5% less damage taken from any source (weapons, magic, everything); move 5% faster | P (incoming damage + spell magnitude), A |
 | Lich | **Power:** summon a weak skeleton for 30 s; Magicka regenerates 5% faster | **L**, A |
 | Giant | Power attacks +5% damage; move 5% faster | P, A |
 | Hagraven | Spells cast 5% faster; +5 Magicka | **SKSE plugin** (casting speed), A |
@@ -156,7 +156,7 @@ Single race = double the group numbers. Built as **P** perks with "target's race
 | 9 | Elsweyr: move 3% faster while sneaking. |
 | 10 | Jyggalag: bandits, Forsworn, and NPCs with a bounty. |
 | 11 | Molag Bal: automatic soul trap on kill with a fitting empty gem; it also gives Conjuration XP. |
-| 12 | Werebear: 5% less weapon damage **and** 5% magic resistance. |
+| 12 | Werebear: 5% less damage from **any source** (changed back from "weapons + 5% magic resistance" on 2026-12-05). |
 | 13 | Sanguine: **all** drinks are twice as strong. |
 | — | Race base bonus lowered from **3% to 2%**. |
 

@@ -59,7 +59,8 @@ B = {
     'creature_xivilai':         ('Bloodline: Xivilai', [('resist_fire', 5)], 'part'),
     'creature_spider_daedra':   ('Bloodline: Spider Daedra', [('speed', 5)], 'part'),
     'creature_werewolf':        ('Bloodline: Werewolf', [('fortify_stamina', 5)], 'part'),
-    'creature_werebear':        ('Bloodline: Werebear', [('resist_magic', 5), ('speed', 5)], 'part'),
+    # Werebear's 5% less damage from ANY source is a perk (step 2); the ability is just the speed.
+    'creature_werebear':        ('Bloodline: Werebear', [('speed', 5)], 'part'),
     'creature_lich':            ('Bloodline: Lich', [('regen_magicka', 5)], 'part'),
     'creature_giant':           ('Bloodline: Giant', [('speed', 5)], 'part'),
     'creature_hagraven':        ('Bloodline: Hagraven', [('fortify_magicka', 5)], 'part'),
