@@ -217,9 +217,11 @@ It has one line per spell you cast with a bonus, e.g. `Firebolt (right hand): ch
 
 # Summons, powers and Drain Knowledge testing (build 0.6.1)
 
+**PASSED 2026-12-06:** 0.6.1 in game (Austin: "they all work"). Two changes asked for after the test, built in 0.6.2: Talos' ghost wears Ancient Nord armor, shield and sword, and Drain Knowledge does 7 damage per second (was 2). See the 0.6.2 section below.
+
 ## Before you start
-- [ ] Remove the old Who Are You? in Vortex and install `Outputs\Who Are You 0.6.1.zip`.
-- [ ] Start a **new game** (an existing save should also work, but the player script gained new
+- [x] Remove the old Who Are You? in Vortex and install `Outputs\Who Are You 0.6.1.zip`.
+- [x] Start a **new game** (an existing save should also work, but the player script gained new
       properties, so a new game is the cleanest test).
 
 ## What's new
@@ -235,45 +237,68 @@ None of these summons count toward the summon limit, so they never send your own
 Bloodline is one step, so each of these is its own story: **Reset my story** between runs.
 
 ## Run F: Spider Daedra
-- [ ] Magic > Powers: **Spider Call**, with its description
-- [ ] Use it: a summoning flash in front of you, then **two frostbite spiders**. They follow you,
+- [x] Magic > Powers: **Spider Call**, with its description
+- [x] Use it: a summoning flash in front of you, then **two frostbite spiders**. They follow you,
       attack your enemies, and ignore you and your followers. After **30 seconds** they leave with
       the same flash
-- [ ] Using it again while the spiders are out does **nothing**; once both are gone (or killed) it
+- [x] Using it again while the spiders are out does **nothing**; once both are gone (or killed) it
       works again
-- [ ] A spider that dies early vanishes with the flash
-- [ ] With a Conjuration summon out (e.g. Conjure Familiar), use Spider Call: **your familiar stays**
+- [x] A spider that dies early vanishes with the flash
+- [x] With a Conjuration summon out (e.g. Conjure Familiar), use Spider Call: **your familiar stays**
 
 ## Run G (Reset): Lich
-- [ ] Magic > Powers: **Raise Bones**
-- [ ] Use it: one skeleton (sword and shield) for 30 seconds
-- [ ] Using it again while the skeleton is out does **nothing**; once it's gone (or killed) it works again
-- [ ] With a Conjuration summon out, use Raise Bones: **your summon stays**
+- [x] Magic > Powers: **Raise Bones**
+- [x] Use it: one skeleton (sword and shield) for 30 seconds
+- [x] Using it again while the skeleton is out does **nothing**; once it's gone (or killed) it works again
+- [x] With a Conjuration summon out, use Raise Bones: **your summon stays**
 
 ## Run H (Reset): Hermaeus Mora
-- [ ] Magic > Alteration: **Drain Knowledge**, an Apprentice spell
-- [ ] Hold it on a living enemy (a bandit, a wolf): the beam drains their Health, costs about
+- [x] Magic > Alteration: **Drain Knowledge**, an Apprentice spell
+- [x] Hold it on a living enemy (a bandit, a wolf): the beam drains their Health, costs about
       5 Magicka per second, and trains Alteration
-- [ ] Keep it on them for 5+ seconds: some skill's bar moves (check the Skills menu; tell me if it's
+- [x] Keep it on them for 5+ seconds: some skill's bar moves (check the Skills menu; tell me if it's
       too hard to see and I'll add a notification)
-- [ ] On a **skeleton or draugr**, or a **Dwemer spider**: it still does damage, but no skill gets XP
+- [x] On a **skeleton or draugr**, or a **Dwemer spider**: it still does damage, but no skill gets XP
 
 ## Run I (Reset): Talos
-- [ ] Active Effects: **Talos' Voice** says "Your shouts are 5% stronger, and each shout has a 10%
+- [x] Active Effects: **Talos' Voice** says "Your shouts are 5% stronger, and each shout has a 10%
       chance to call a Nord ghost warrior in iron armor to fight beside you for 30 seconds."
-- [ ] Shout a lot (Unrelenting Force; `player.setav shoutrecoverymult 0` in the console makes this
+- [x] Shout a lot (Unrelenting Force; `player.setav shoutrecoverymult 0` in the console makes this
       quick). About 1 shout in 10: a summoning flash and a **blue, see-through Nord** named "Nord
       Ghost Warrior", in a full iron set (helmet, cuirass, gauntlets, boots, shield) with an iron sword
-- [ ] He fights for you, and leaves after 30 seconds (or vanishes when killed)
-- [ ] While he's out, more shouts never bring a second ghost
-- [ ] His level follows yours (`player.setlevel 30`, then the next ghost is tougher)
+- [x] He fights for you, and leaves after 30 seconds (or vanishes when killed)
+- [x] While he's out, more shouts never bring a second ghost
+- [x] His level follows yours (`player.setlevel 30`, then the next ghost is tougher)
 
 ## MCM (any of the four runs)
-- [ ] The choice says "Active: all of this choice's bonuses...", and the active bonuses list the
+- [x] The choice says "Active: all of this choice's bonuses...", and the active bonuses list the
       power or spell
 
 ## Reset and save/load
-- [ ] **Reset my story:** the powers and Drain Knowledge are gone from the Magic menu, and shouting
+- [x] **Reset my story:** the powers and Drain Knowledge are gone from the Magic menu, and shouting
       never brings a ghost
-- [ ] Save while a summon is out, load: it still leaves when its 30 seconds are up
-- [ ] MCM: no choice says "Partly active" any more
+- [x] Save while a summon is out, load: it still leaves when its 30 seconds are up
+- [x] MCM: no choice says "Partly active" any more
+
+# Ancient Nord ghost and stronger Drain Knowledge (build 0.6.2)
+
+## Before you start
+- [ ] Remove the old Who Are You? in Vortex and install `Outputs\Who Are You 0.6.2.zip`.
+      An existing 0.6.1 save is fine (no new script properties).
+
+## What's new
+- Talos' ghost wears the **Ancient Nord** helmet, armor, gauntlets and boots, with an **Ancient Nord
+  sword** and a **Banded Iron Shield** (vanilla has no Ancient Nord shield).
+- **Drain Knowledge** does **7 damage per second** (was 2). It still costs 5 Magicka per second.
+
+## Run J: Talos
+- [ ] Active Effects: **Talos' Voice** says "...a 10% chance to call a Nord ghost warrior in Ancient
+      Nord armor to fight beside you for 30 seconds."
+- [ ] Shout until the ghost comes: Ancient Nord helmet, armor, gauntlets and boots, an Ancient Nord
+      sword, a Banded Iron Shield, and still the blue, see-through look
+- [ ] He fights with the sword and blocks with the shield
+
+## Run K (Reset): Hermaeus Mora
+- [ ] Magic > Alteration: Drain Knowledge's description says "drains 7 points of Health per second"
+- [ ] On a living enemy, Health drops clearly faster than before (about 7 per second), and skill
+      XP still comes every 5 seconds

@@ -225,6 +225,11 @@ def perk_record(formid, edid, name, entries, me):
 TPL_STATS, TPL_FACTIONS, TPL_AI_DATA, TPL_AI_PACKS, TPL_BASE_DATA, TPL_INVENTORY, TPL_SCRIPT = \
     0x2, 0x4, 0x10, 0x20, 0x80, 0x100, 0x200
 ACBS_RESPAWN, ACBS_PC_LEVEL_MULT = 0x8, 0x80
+# Talos' ghost (Austin, 2026-12-06): the player's Ancient Nord set. Vanilla has no Ancient Nord shield
+# (draugr carry iron ones), so Austin picked the Banded Iron Shield.
+TALOS_GHOST_OUTFIT = ['ArmorDraugrHelmet', 'ArmorDraugrCuirass', 'ArmorDraugrGauntlets', 'ArmorDraugrBoots',
+                      'ArmorIronBandedShield']
+TALOS_GHOST_WEAPON = 'DraugrSword'   # Ancient Nord Sword
 SUMMON_FOLLOW_PACKAGE = 'HowlSummonedWolfFollowPlayer'   # vanilla: Howl of the Pack's wolves follow the player
 
 def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, pc_level=False,
@@ -366,16 +371,16 @@ def power_records(me):
         return script('WAY_SummonedActor', props)
     outfit = record('OTFT', P['WAY_TalosGhostOutfit'], [
         ('EDID', zstr('WAY_TalosGhostOutfit')),
-        ('INAM', struct.pack('<II', skyrim_id('ArmorIronSetAll'), skyrim_id('ArmorIronShield')))])
+        ('INAM', b''.join(struct.pack('<I', skyrim_id(e)) for e in TALOS_GHOST_OUTFIT))])
     npcs = (summon_npc(P['WAY_SummonSpider'], 'EncFrostbiteSpider', 'WAY_SummonSpider', 'Frostbite Spider',
                        P['WAY_SummonFaction'], actor_script(False)) +
             summon_npc(P['WAY_SummonSkeleton'], 'dunSummonedSkeleton01Melee1HShield', 'WAY_SummonSkeleton',
                        'Skeleton', P['WAY_SummonFaction'], actor_script(False)) +
             # A Nord man (the bandit template's own race and sex) whose level follows the player's,
-            # in a full iron set with an iron sword, and the ghost look.
+            # in Ancient Nord armor with an Ancient Nord sword and a banded iron shield, and the ghost look.
             summon_npc(P['WAY_TalosGhost'], 'EncBandit01Melee1HNordM', 'WAY_TalosGhost', 'Nord Ghost Warrior',
                        P['WAY_SummonFaction'], actor_script(True), tpl_clear=TPL_STATS | TPL_BASE_DATA | TPL_INVENTORY,
-                       pc_level=True, outfit=P['WAY_TalosGhostOutfit'], items=['IronSword']))
+                       pc_level=True, outfit=P['WAY_TalosGhostOutfit'], items=[TALOS_GHOST_WEAPON]))
     # Powers: a script effect that asks WAY_PlayerAlias to place the summons.
     def power_effect(edid, name, desc, which):
         return named_effect(P[edid], 'NN01PerkEffect', edid, name, desc, archetype=ARCHETYPE_SCRIPT, av=-1,

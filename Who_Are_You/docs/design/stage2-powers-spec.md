@@ -6,7 +6,7 @@ bonuses are already built. This spec covers only the parts marked **L** (later) 
 Foxy, the Undead Legion and Swarm, ...) waits until Stages 3 and 4 have built the moments
 (Austin, 2026-12-05).
 
-**Built in 0.6.0 (Spider Call made a lesser power in 0.6.1), waiting for the in-game test** (`Stage2_Testing.md`, "Summons, powers and
+**Built in 0.6.0 (Spider Call made a lesser power in 0.6.1); 0.6.1 passed in game 2026-12-06** (`Stage2_Testing.md`, "Summons, powers and
 Drain Knowledge"). Austin answered the questions (see **Decisions** at the bottom).
 
 ## The four parts
@@ -44,7 +44,8 @@ shield, the one Fort Snowhawk's necromancers raise). Weak, fixed level. A lesser
 No new power. Each time you **shout** (any shout, when it fires), there's a **10% chance** (decision 3)
 that a Nord ghost warrior appears beside you for 30 seconds:
 - The ghost look of Ysgramor's Tomb's Companion ghosts (vanilla's blue, see-through ghost effect).
-- A Nord man in a **full iron set**: helmet, armor, gauntlets, boots and an iron shield, with an iron sword.
+- A Nord man in the **Ancient Nord set** (helmet, armor, gauntlets, boots) with an **Ancient Nord
+  sword** and a **Banded Iron Shield** (decision 5; it was a full iron set until 0.6.2).
 - His level follows yours (like vanilla's ghosts) so he stays useful. "Weak" isn't in Talos's text.
 - **One ghost at a time:** shouting again while he's out doesn't add another.
 - SKSE tells the mod when a shout fires, so this is a short script. No new SKSE plugin code.
@@ -53,7 +54,8 @@ that a Nord ghost warrior appears beside you for 30 seconds:
 A new spell, given when the story is written (and taken back by Reset my story):
 - **Alteration, Apprentice.** It works like Flames: you hold it and a beam drains the target.
   Casting it trains Alteration.
-- **5 Magicka per second** while you hold it. **2 damage per second** to the target's Health.
+- **5 Magicka per second** while you hold it. **7 damage per second** to the target's Health
+  (decision 6; the design said 2, which was too weak in game).
 - **Every 5 seconds** that the beam stays on a **living** target, one random skill gets a small
   amount of experience: **5% of a level** (decision 4). It shows as the usual skill bar progress. Any of
   the 18 skills can be picked, so it's a slow way to train skills you don't use.
@@ -77,3 +79,8 @@ A new spell, given when the story is written (and taken back by Reset my story):
 3. **Talos:** **10%** chance per shout, one ghost at a time.
 4. **Drain Knowledge:** **5% of a level** to a random skill every 5 seconds the beam stays on a
    target, **living targets only**.
+5. **Talos' ghost (Austin, 2026-12-06, 0.6.2):** Ancient Nord armor and sword instead of iron, "to
+   make it more fitting". Vanilla has no Ancient Nord shield (draugr carry iron or ebony ones), so
+   Austin picked the **Banded Iron Shield**.
+6. **Drain Knowledge (Austin, 2026-12-06, 0.6.2):** **7 damage per second** instead of 2 ("simply too
+   weak").
