@@ -898,8 +898,8 @@ for i, c in enumerate(G):
     if not o or not any(e['type'] == 'script' and e['what'] == 'good_chain' and int(e['value']) == i for e in o['effects']):
         fail('%s: does not start chain %d' % (c[0], i))
         continue
-    if any(k.startswith('kill_') for k in c[1::2]) and not any(e.get('hidden') and e['type'] == 'spell' for e in o['effects']):
-        fail('%s: kill goals need the kill watcher' % c[0])
+    if any(k.startswith(('kill_', 'summon_')) for k in c[1::2]) and not any(e.get('hidden') and e['type'] == 'spell' for e in o['effects']):
+        fail('%s: kill and summon goals need the watcher' % c[0])
     if len(c) > 3 and (c[4] <= c[2] and c[3] == c[1] or c[6] <= c[2] and c[5] == c[1]):
         fail('%s: a Mastery goal on the same count must be above goal 1' % c[0])
     msg = by_edid.get('WAY_ChainChoice_' + c[0][5:])
@@ -913,6 +913,10 @@ _alias = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_PlayerAlias.psc'), en
 if 'Chains().CountKill(victim, source)' not in _body(_alias, 'OnPlayerKill(Actor victim)') \
    or 'Chains().ClearAll()' not in _body(_alias, 'ClearBonuses()') or '"good_chain"' not in _body(_alias, 'AddBonus('):
     fail('WAY_PlayerAlias: kills, Reset and AddBonus("good_chain") must reach WAY_GoodChains')
+# 0.11.2: summons are counted by what appears (raised dead and other mods' summons too)
+_gcsrc = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_GoodChains.psc'), encoding='utf-8').read()
+if 'Chains().NoteSummon(a)' not in _body(_alias, 'NoteSummon(Actor a)')    or 'HasMagicEffectWithKeyword(SummonUndeadKeyword)' not in _body(_gcsrc, 'NoteSummon(Actor a)')    or 'HasKeyword(ActorTypeDaedra)' not in _body(_gcsrc, 'NoteSummon(Actor a)') or not gc.get('ActorTypeDaedra'):
+    fail('WAY_GoodChains: summons (undead, raised dead, daedra) must be counted from the watcher')
 for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
               'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
     if _need not in _mcm:

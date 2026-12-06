@@ -1324,5 +1324,5 @@ for _i, _c in enumerate(GOOD_CHAINS):
     assert all(k in COUNTER_INDEX for k in _c[1::2])
 def chain_title(oid):
     return B[oid][0].replace('Good: ', '') if oid in B else oid.replace('good_', '').replace('_', ' ').capitalize()
-# Kill goals need the kill watcher (the hidden cloak); the rest count without it.
-CHAIN_NEEDS_WATCHER = {c[0] for c in GOOD_CHAINS if any(k.startswith('kill_') for k in c[1::2])}
+# Kill and summon goals need the watcher (the hidden cloak: it sees kills and the player's summons).
+CHAIN_NEEDS_WATCHER = {c[0] for c in GOOD_CHAINS if any(k.startswith(('kill_', 'summon_')) for k in c[1::2])}

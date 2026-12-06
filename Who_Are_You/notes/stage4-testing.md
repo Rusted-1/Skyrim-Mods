@@ -2,7 +2,11 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 2: goals and the choice (build 0.11.1) - TEST NOW
+## Step 2: goals and the choice (build 0.11.2) - TEST NOW
+
+**Rusted-1, 2026-12-06:** "most of it is working". Kinship with the dead didn't count **raised**
+undead (raising someone from the dead): 0.11.2 counts summons by what appears instead (see B). Recognizing other mods' summons and undead is planned for
+after the main mod (`Docs/Ideas_For_Later.md`).
 
 The 24 Good moments with a chain now count toward their goals. Reaching the first goal of a one-goal
 moment says "Perk earned"; the others let you choose the first or second perk, then count toward that
@@ -15,7 +19,7 @@ per moment in your story with its count, e.g. "37 / 100"), and with the "Testing
 the count" and "Jump to ...").
 
 ### A. Before you start
-- [ ] Install `Outputs\Who Are You 0.11.1.zip` (not 0.11.0), **new game** (or Reset my story), write any story.
+- [ ] Install `Outputs\Who Are You 0.11.2.zip` (not 0.11.0 or 0.11.1), **new game** (or Reset my story), write any story.
 - [ ] The MCM has the new **Good moments** page; Testing: Good moments has **35** rows (Born to smith is
       there now).
 - [ ] Add a few moments on Testing: Good moments, then open **Good moments**: each shows its count,
@@ -31,12 +35,17 @@ the count" and "Jump to ...").
         friend); dragon kills (The dragon dreams).
   - [ ] A kill by a follower or summon does **not** count.
 - [ ] **Spells cast**: Illusion (The ice cream prank), Alteration (Bending the world): +1 each cast.
-- [ ] **Kinship with the dead**: each undead summon (Raise Zombie, Reanimate Corpse, Dawnguard's
-      Conjure Boneman...) adds 1.
+- [ ] **Kinship with the dead** (0.11.2: counted by what appears, not by the spell): every undead you
+      summon or **raise** adds 1, once it shows up.
+  - [ ] **Raising a corpse counts** (Raise Zombie, Reanimate Corpse, Revenant, Dead Thrall).
+  - [ ] Summoned undead count (Dawnguard's Conjure Boneman, Mistman, Wrathman).
   - [ ] **Out of combat counts too** (summon ahead of a fight).
   - [ ] **A dual cast adds 1**, not 2.
-  - [ ] Scrolls, staffs and powers (the undead fear's Summon Skeleton) don't count.
-- [ ] **Scamps for chores**: each daedra summon adds 1 (in or out of combat; a dual cast adds 1).
+  - [ ] The same summon counts once: walking away and back, or through a door, doesn't add more.
+  - [ ] Powers (the undead fear's Summon Skeleton) don't count. Scrolls and staffs now **do** count
+        (what appears is counted, whatever made it).
+- [ ] **Scamps for chores**: each daedra you summon (atronachs, Dremora) adds 1, the same way: in or
+      out of combat, a dual cast adds 1, the same daedra once.
 - [ ] **Heart and soul healing**: a healing spell adds the Health it says it heals; Healing Hands adds
       its number every second you hold it.
 - [ ] **The ingredient hunter**: harvesting, picking up, and taking from chests and bodies count.

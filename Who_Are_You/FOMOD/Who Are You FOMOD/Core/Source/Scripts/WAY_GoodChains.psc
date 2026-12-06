@@ -42,6 +42,7 @@ Keyword Property MagicDamageFrost Auto
 Keyword Property MagicDamageShock Auto
 Keyword Property MagicRestoreHealth Auto
 Keyword Property SummonUndeadKeyword Auto
+Keyword Property ActorTypeDaedra Auto
 Keyword[] Property DaedraSummonKeywords Auto
 MiscObject Property Gold001 Auto
 {The inventory filter while nothing is gathered (so ingredient events don't come in for nothing).}
@@ -59,6 +60,8 @@ float[] testExtra    ; Testing page: added to a counter's value
 bool[] counterOn     ; some chain in the story uses this counter
 ObjectReference[] storedIn ; containers the player put ingredients into (taking them back isn't gathering)
 int storedNext = 0
+Actor[] summoned       ; summons already counted (the watcher cloak can reach the same one again)
+int summonedNext = 0
 bool healLoop = false
 Spell lastCast         ; a dual cast fires once from each hand: the second one is skipped
 int lastCastSlot = -1
@@ -74,6 +77,9 @@ Function Init()
 		testExtra = new float[32]
 		counterOn = new bool[32]
 		storedIn = new ObjectReference[64]
+	EndIf
+	If !summoned
+		summoned = new Actor[32]
 	EndIf
 EndFunction
 
@@ -359,8 +365,10 @@ Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
 			Add("cast_alteration", 1.0)
 		EndIf
 	EndIf
-	If HasEffectKeyword(s, SummonUndeadKeyword)
-		Add("summon_undead", 1.0) ; in or out of combat: summoning ahead of a fight counts too (Rusted-1, 2026-12-06)
+	If WAY_Native.Loaded()
+		; summons are counted by what appears (NoteSummon), not here
+	ElseIf HasEffectKeyword(s, SummonUndeadKeyword)
+		Add("summon_undead", 1.0) ; without WhoAreYou.dll: by the spell (raised dead may be missed)
 	Else
 		int k = 0
 		While k < DaedraSummonKeywords.Length
@@ -375,6 +383,26 @@ Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
 		CountHealing(s)
 	EndIf
 EndEvent
+
+; Kinship with the dead / Scamps for chores (0.11.2): counted by WHAT APPEARS, so raised dead and other
+; mods' summons count too. WAY_PlayerAlias.NoteSummon calls this when the watcher cloak reaches an actor
+; the player commands (WAY_Native.IsPlayerSummon). In or out of combat; each summon counts once.
+bool Function WantsSummons()
+	return IsOn("summon_undead") || IsOn("summon_daedra")
+EndFunction
+
+Function NoteSummon(Actor a)
+	If !a || !WantsSummons() || summoned.Find(a) >= 0
+		return
+	EndIf
+	summoned[summonedNext] = a
+	summonedNext = (summonedNext + 1) % summoned.Length
+	If a.HasKeyword(ActorTypeUndead) || a.HasMagicEffectWithKeyword(SummonUndeadKeyword)
+		Add("summon_undead", 1.0) ; undead, or a corpse you raised (it carries the raising spell's effect)
+	ElseIf a.HasKeyword(ActorTypeDaedra)
+		Add("summon_daedra", 1.0)
+	EndIf
+EndFunction
 
 ; Heart and soul healing (decision 7): the Health the spell's description says. A heal over time counts
 ; all of it; a concentration spell (Healing Hands...) counts its number for every second you hold it.

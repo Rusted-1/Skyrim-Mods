@@ -795,6 +795,7 @@ def main_plugin():
         prop_object('MagicDamageShock', skyrim_id('MagicDamageShock')),
         prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth')),
         prop_object('SummonUndeadKeyword', skyrim_id('MagicSummonUndead')),
+        prop_object('ActorTypeDaedra', skyrim_id('ActorTypeDaedra')),
         prop_object_array('DaedraSummonKeywords', [skyrim_id(x) for x in bonuses.DAEDRA_SUMMON_KEYWORDS]),
         prop_object('Gold001', skyrim_id('Gold001'))]
 

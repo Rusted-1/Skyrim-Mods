@@ -1069,7 +1069,14 @@ EndFunction
 ; From WAY_WatchEffect: the watcher cloak reached someone. If it's the player's summon (or raised
 ; dead), each conquered fear that makes summons stronger puts its ability on it.
 Function NoteSummon(Actor a)
-	If !summonBoostOn || !a || a == PlayerRef || !WAY_Native.Loaded() || !WAY_Native.IsPlayerSummon(a)
+	bool counting = Chains().WantsSummons() ; Kinship with the dead / Scamps for chores count summons (0.11.2)
+	If !(summonBoostOn || counting) || !a || a == PlayerRef || !WAY_Native.Loaded() || !WAY_Native.IsPlayerSummon(a)
+		return
+	EndIf
+	If counting
+		Chains().NoteSummon(a)
+	EndIf
+	If !summonBoostOn
 		return
 	EndIf
 	int k = 0
