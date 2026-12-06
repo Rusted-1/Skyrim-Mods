@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.5.0 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05. 0.5.0 adds the mod's own SKSE plugin for faster spellcasting (Hagraven, Inspired by a wizard): passed in game 2026-12-05. 0.6.1 completes Stage 2: Spider Call, Raise Bones, Talos' ghost warrior and Drain Knowledge (summons that don't count toward the summon limit): passed in game 2026-12-06. 0.6.2 gives the ghost Ancient Nord gear and Drain Knowledge 7 damage per second; in-game test pending.** Next: Stage 3 (tracking and fears).
+**Status: 0.5.0 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05. 0.5.0 adds the mod's own SKSE plugin for faster spellcasting (Hagraven, Inspired by a wizard): passed in game 2026-12-05. 0.6.1 completes Stage 2: Spider Call, Raise Bones, Talos' ghost warrior and Drain Knowledge (summons that don't count toward the summon limit): passed in game 2026-12-06. 0.6.2 gives the ghost Ancient Nord gear and Drain Knowledge 7 damage per second: passed 2026-12-06. STAGE 2 COMPLETE.** Next: Stage 3 (fears and kill tracking), spec in docs/design/stage3-fears-spec.md.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate
