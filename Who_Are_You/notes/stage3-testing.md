@@ -1,12 +1,15 @@
 # Who Are You? – Stage 3 testing
 
 **Step 1 (fears and kill tracking): PASSED 2026-12-06 with 0.7.3.**
-**Step 2 (the Conquered perks' "now" parts): build 0.8.0, to test (below).**
+**Step 2 (the Conquered perks' "now" parts): build 0.8.1, to test (below).**
 
-## The Conquered perks (build 0.8.0, Stage 3 step 2)
+## The Conquered perks (build 0.8.1, Stage 3 step 2)
+
+0.8.1 = 0.8.0 with the testing tools on their own MCM page, where you can give yourself any or all of
+the fears (Rusted-1, 2026-12-06: "That will make it go faster").
 
 ### Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.8.0.zip`. Pick
+- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.8.1.zip`. Pick
       **Testing tools** on the last page, and **Show** for Active Effects.
 - [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
 - [ ] Start a **new game** (the player alias has new properties).
@@ -29,14 +32,26 @@ are in; the rest come in Stage 5. Wolves, bears and werewolves only give the not
 | The Forsworn | 75 | while fighting them: 15% faster; 10% more damage to them, 10% less from them; their armor 15% weaker |
 | Wolves, bears, werewolves | 60 / 30 / 24 | the notification only (their perks come in Stage 5) |
 
-**Testing tip:** the testing tools have a new button per fear, **"Jump to N"**: it sets the count to
-the next number at once (first the overcome number, then the Conquered one).
+### 0. The Testing page (new in 0.8.1)
+- [ ] The MCM has a second page, **Testing**. "Your Story" no longer shows the testing buttons
+      (Reset my story is still there).
+- [ ] Every fear has a row, in your story or not. Selecting a fear that says "Add it" gives it to
+      you: its row shows "0 / 25", its penalty is on (Active Effects) and it appears under Your
+      fears on the Your Story page.
+- [ ] **Add all fears** gives you every fear at once.
+- [ ] A fear you have gets a second row: "Add 5 to the count" and **"Jump to N"** (sets the count to
+      the next number: first the overcome one, then the Conquered one).
+- [ ] Kills of a fear you added count, even if your story had no fear (the kill watcher is added
+      with it).
+- [ ] Gear: "Learn Soul Trap, get 5 soul gems" and "Learn Conjure Flame Atronach" are always there.
+- [ ] "Reset my story" removes the added fears, their penalties and Conquered perks.
+- [ ] Reinstall with **No testing tools**: the Testing page is gone.
 
 ### 1. Conquering (try two or three fears)
 - [ ] MCM > Testing: "Jump to 25" overcomes bandits, then the button says "Jump to 75". At 75:
       "Fear conquered: bandits." (both messages show if one jump passes both numbers).
 - [ ] MCM > Your fears: the row says **Conquered**; highlighting it says you have the perk.
-- [ ] Active bonuses: "Fear: Bandits (conquered)".
+- [ ] Active bonuses: "Fear: Bandits (conquered)" (only for a fear from your story: fears added on the Testing page aren't listed there).
 - [ ] Magic > Active Effects: "Bandits Conquered" with its text (Hidden Bonuses: not shown).
 - [ ] Wolves, bears or werewolves: only the notification, and the row says Conquered.
 - [ ] Killing more after conquering changes nothing.

@@ -468,6 +468,9 @@ def fear_alias_props(me):
         prop_int('ConquerBanditBonus', bonuses.CONQUER_BANDIT_BONUS),
         prop_int('ConquerUndeadCast', bonuses.CONQUER_UNDEAD_CAST),
         prop_object('SummonUndeadKeyword', skyrim_id('MagicSummonUndead')),
+        # MCM Testing page (0.8.1)
+        prop_string_array('FearTitle', [bonuses.B[f[1]][0] + ' ' for f in F]),
+        prop_object('WatcherAbility', me | HELPER_ID['WAY_AbWatcher']),
     ]
 
 _SK_KIND = None

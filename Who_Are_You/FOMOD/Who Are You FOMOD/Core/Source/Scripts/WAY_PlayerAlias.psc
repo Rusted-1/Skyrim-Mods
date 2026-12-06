@@ -92,6 +92,11 @@ int Property ConquerBanditBonus = 50 Auto
 int Property ConquerUndeadCast = 100 Auto
 {The undead conquered: % faster casting of undead summoning spells (WhoAreYou.dll).}
 Keyword Property SummonUndeadKeyword Auto
+; ---- MCM Testing page (0.8.1)
+string[] Property FearTitle Auto
+{Each fear's name on the Testing page ("Fear: Bandits ").}
+Spell Property WatcherAbility Auto
+{WAY_AbWatcher (counts kills): a fear added for testing needs it even if the story didn't give it.}
 
 ; ============================================================ the story's script bonuses
 float persuadeAll = 0.0       ; % easier with anyone
@@ -117,6 +122,7 @@ int cavesBase = 0        ; Skyrim's "Dungeons Cleared" when the story was writte
 Form[] dlcForm           ; DlcFile/DlcId looked up on every load
 Actor[] foes             ; enemies fighting the player that a "while fighting them" fear cares about
 bool summonBoostOn = false ; a conquered fear makes the player's summons stronger (NoteSummon)
+bool testWatcher = false   ; the Testing page added the kill watcher (Reset removes it)
 ; Kidnapped by necromancers, script-based soul trap mods (GIST): a soul gem leaving with no destination
 ; and a filled one arriving with no source at the same moment = a soul was trapped (see FearItemCheck)
 Form gemGone
@@ -354,6 +360,8 @@ Function ClearBonuses()
 	While i < fearStage.Length
 		If fearStage[i] == 3 && i < ConquerAbility.Length && ConquerAbility[i]
 			PlayerRef.RemoveSpell(ConquerAbility[i])
+		ElseIf fearStage[i] == 1 && FearAbility[i]
+			PlayerRef.RemoveSpell(FearAbility[i]) ; the creator removes story fears too; this covers test-added ones
 		EndIf
 		fearStage[i] = 0
 		fearKills[i] = 0
@@ -367,6 +375,10 @@ Function ClearBonuses()
 		foes[i] = None
 		i += 1
 	EndWhile
+	If testWatcher
+		testWatcher = false
+		PlayerRef.RemoveSpell(WatcherAbility)
+	EndIf
 	SendFearsToPlugin()
 	UpdateSummonBoost()
 	UpdateItemFilter()
@@ -1136,6 +1148,30 @@ Function TestAddProgress(int i)
 		return
 	EndIf
 	TestAddCount(i, TestAdd)
+EndFunction
+
+; Gives the player fear i as if it were in the story: its penalty, its count from 0, and the kill
+; watcher if the story didn't already give it.
+Function TestAddFear(int i)
+	If !fearStage || i < 0 || i >= FearKey.Length || fearStage[i] != 0
+		return
+	EndIf
+	AddBonus("fear", i as float, FearKey[i], 0)
+	If FearAbility[i]
+		PlayerRef.AddSpell(FearAbility[i], false)
+	EndIf
+	If WatcherAbility && !PlayerRef.HasSpell(WatcherAbility)
+		PlayerRef.AddSpell(WatcherAbility, false)
+		testWatcher = true
+	EndIf
+EndFunction
+
+Function TestAddAllFears()
+	int i = 0
+	While i < FearKey.Length
+		TestAddFear(i)
+		i += 1
+	EndWhile
 EndFunction
 
 ; The next number fear i is heading for: overcome, then conquer (0 once conquered).

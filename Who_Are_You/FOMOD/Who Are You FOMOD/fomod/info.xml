@@ -2,7 +2,7 @@
 <fomod>
   <Name>Who Are You?</Name>
   <Author>Rusted-1</Author>
-  <Version MachineVersion="0.8.0">0.8.0</Version>
+  <Version MachineVersion="0.8.1">0.8.1</Version>
   <Description>Write your character's history before your life in Skyrim begins: bloodline, family tree, childhood and five defining moments. Every step can be chosen or randomized. Stage 2 test build: the bonuses are real abilities, perks, scripts and an SKSE plugin (faster spellcasting); summons and powers come in later stages. Needs SKSE64, Address Library for SKSE Plugins, SkyUI, UIExtensions and JContainers SE.</Description>
   <Groups>
     <element>Gameplay</element>

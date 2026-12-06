@@ -95,7 +95,7 @@ Installs "WhoAreYou - Hidden Bonuses.esp". Load it after WhoAreYou.esp.</descrip
               </typeDescriptor>
             </plugin>
             <plugin name="Testing tools">
-              <description>For testing the mod: adds testing tools to the MCM (Who Are You? > Your Story > Testing). For each fear in your story you can spawn its enemies in front of you and add to its count, go to a cave to clear, and get the spells and soul gems to test the fears with.
+              <description>For testing the mod: adds a Testing page to the MCM (Who Are You? > Testing). There you can give yourself any or all of the fears, spawn their enemies in front of you, add to their counts or jump to the next number, go to a cave to clear, and get the spells and soul gems to test the fears with.
 
 They change your game (they spawn enemies and give items), so leave them out for a normal playthrough. No extra plugin: installs one small file, SKSE\Plugins\WhoAreYou\testing.json.</description>
               <files>

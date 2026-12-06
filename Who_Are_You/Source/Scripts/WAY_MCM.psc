@@ -18,6 +18,9 @@ string Property TESTING_PATH = "Data/SKSE/Plugins/WhoAreYou/testing.json" AutoRe
 int[] spawnIds
 int[] addIds
 int[] jumpIds
+int[] fearAddIds
+int addAllId = -1
+string Property TESTING_PAGE = "Testing " AutoReadOnly
 int soulGearId = -1
 int atronachId = -1
 int pendingSpawn = -1
@@ -30,12 +33,44 @@ Event OnConfigInit()
 	Pages[0] = "Your Story"
 EndEvent
 
+; The Testing page is there only with the "Testing tools" install option (0.8.1).
+Event OnConfigOpen()
+	If JContainers.fileExistsAtPath(TESTING_PATH)
+		Pages = new string[2]
+		Pages[1] = TESTING_PAGE
+	Else
+		Pages = new string[1]
+	EndIf
+	Pages[0] = "Your Story"
+EndEvent
+
 ; Displayed literals end in a space so they never pick up another mod's capitals (Papyrus keeps
 ; one case-insensitive copy of each string). Step titles and answers come from WAY_Creator labels.
 ; Two-column layout: question in the left column, answer in the right column of the same row.
 ; (One option per row with the answer as its value made long questions and answers overlap.)
 Event OnPageReset(string a_page)
 	SetCursorFillMode(LEFT_TO_RIGHT)
+	If a_page == TESTING_PAGE
+		questionIds = new int[1] ; the story page's options aren't on this page
+		answerIds = new int[1]
+		fearIds = new int[1]
+		questionIds[0] = -1
+		answerIds[0] = -1
+		fearIds[0] = -1
+		AddTestingPage()
+		return
+	EndIf
+	spawnIds = new int[1] ; the Testing page's options aren't on this page
+	addIds = new int[1]
+	jumpIds = new int[1]
+	fearAddIds = new int[1]
+	addAllId = -1
+	soulGearId = -1
+	atronachId = -1
+	spawnIds[0] = -1
+	addIds[0] = -1
+	jumpIds[0] = -1
+	fearAddIds[0] = -1
 	questionIds = new int[32]
 	answerIds = new int[32]
 	int k = 0
@@ -102,16 +137,16 @@ Event OnPageReset(string a_page)
 	Else
 		AddTextOptionST("OpenCreator", "Open the creator ", "", 0)
 	EndIf
-	AddTestingTools()
 EndEvent
 
-; One row per fear in the story: spawn its enemies | add to its count, then jump to its next number
-; (overcome, then conquer). Then soul trap / atronach gear.
-; Only with the "Testing tools" install option.
-Function AddTestingTools()
+; The Testing page (0.8.1; only with the "Testing tools" install option). Every fear has a row,
+; whether or not it's in your story: select its name to add it (or "Add all fears"). A fear that's on
+; gets a second row: add to its count | jump to its next number (overcome, then conquer).
+Function AddTestingPage()
 	spawnIds = new int[16]
 	addIds = new int[16]
 	jumpIds = new int[16]
+	fearAddIds = new int[16]
 	soulGearId = -1
 	atronachId = -1
 	int i = 0
@@ -119,43 +154,51 @@ Function AddTestingTools()
 		spawnIds[i] = -1
 		addIds[i] = -1
 		jumpIds[i] = -1
+		fearAddIds[i] = -1
 		i += 1
 	EndWhile
-	If !JContainers.fileExistsAtPath(TESTING_PATH)
-		return
-	EndIf
-	AddEmptyOption() ; next to Reset my story / Open the creator
+	addAllId = -1
 	If !Creator.Confirmed
-		AddTextOption("Testing tools: write your story first ", "", 0)
+		AddHeaderOption("Testing tools ", 0)
+		AddEmptyOption()
+		AddTextOption("Write your story first ", "", 0)
 		return
 	EndIf
 	WAY_PlayerAlias story = Creator.Story()
-	int shown = 0
+	AddHeaderOption("Fears ", 0)
+	AddEmptyOption()
+	addAllId = AddTextOption("Add all fears ", "", 0)
+	AddEmptyOption()
 	i = 0
 	While i < story.FearCount() && i < 16
-		If story.FearStageOf(i) > 0
-			spawnIds[i] = AddTextOption(story.TestLabel[i], "", 0)
-			addIds[i] = AddTextOption("Add " + story.TestAdd + " to the count ", story.FearRow[i], 0)
+		int stage = story.FearStageOf(i)
+		string value = "Add it "
+		If stage == 1
+			value = story.FearProgress(i) + " / " + story.FearOvercome[i]
+		ElseIf stage == 2
+			value = "Overcome, " + story.FearProgress(i) + " / " + story.FearConquer[i]
+		ElseIf stage == 3
+			value = "Conquered "
+		EndIf
+		fearAddIds[i] = AddTextOption(story.FearTitle[i], value, 0)
+		spawnIds[i] = AddTextOption(story.TestLabel[i], "", 0)
+		If stage > 0
+			addIds[i] = AddTextOption("Add " + story.TestAdd + " to the count ", "", 0)
 			int target = story.TestNextNumber(i)
 			If target > 0
-				jumpIds[i] = AddTextOption("Jump to " + target + " ", story.FearRow[i], 0)
+				jumpIds[i] = AddTextOption("Jump to " + target + " ", "", 0)
+			Else
 				AddEmptyOption()
 			EndIf
-			shown += 1
 		EndIf
 		i += 1
 	EndWhile
-	If story.Afraid("undead")
-		soulGearId = AddTextOption("Learn Soul Trap, get 5 soul gems ", "", 0)
-		shown += 1
-	EndIf
-	If story.Afraid("daedra")
-		atronachId = AddTextOption("Learn Conjure Flame Atronach ", "", 0)
-		shown += 1
-	EndIf
-	If shown == 0
-		AddTextOption("No fears in your story ", "", 0)
-	EndIf
+	AddEmptyOption()
+	AddEmptyOption()
+	AddHeaderOption("Gear ", 0)
+	AddEmptyOption()
+	soulGearId = AddTextOption("Learn Soul Trap, get 5 soul gems ", "", 0)
+	atronachId = AddTextOption("Learn Conjure Flame Atronach ", "", 0)
 EndFunction
 
 ; Stage 3: each fear in the story, with its kills (or caves cleared) toward overcoming and conquering it.
@@ -208,6 +251,18 @@ Event OnOptionHighlight(int a_option)
 	EndIf
 	If addIds && addIds.Find(a_option) >= 0
 		SetInfoText("Adds to this fear's count right away, as if you had killed (or cleared) that many.")
+		return
+	EndIf
+	If a_option == addAllId && addAllId >= 0
+		SetInfoText("Gives you every fear that isn't in your story yet, with its penalty, so you can test them all at once. Reset my story removes them.")
+		return
+	EndIf
+	If fearAddIds && fearAddIds.Find(a_option) >= 0
+		If Creator.Story().FearStageOf(fearAddIds.Find(a_option)) == 0
+			SetInfoText("Select to give yourself this fear (its penalty and its count), as if it were in your story. Reset my story removes it.")
+		Else
+			FearInfo(fearAddIds.Find(a_option))
+		EndIf
 		return
 	EndIf
 	If jumpIds && jumpIds.Find(a_option) >= 0
@@ -280,6 +335,16 @@ Event OnOptionSelect(int a_option)
 	EndIf
 	If jumpIds && jumpIds.Find(a_option) >= 0
 		Creator.Story().TestJump(jumpIds.Find(a_option))
+		ForcePageReset()
+		return
+	EndIf
+	If a_option == addAllId && addAllId >= 0
+		Creator.Story().TestAddAllFears()
+		ForcePageReset()
+		return
+	EndIf
+	If fearAddIds && fearAddIds.Find(a_option) >= 0
+		Creator.Story().TestAddFear(fearAddIds.Find(a_option))
 		ForcePageReset()
 		return
 	EndIf

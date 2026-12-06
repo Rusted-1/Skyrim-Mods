@@ -760,6 +760,20 @@ if '"Data/SKSE/Plugins/WhoAreYou/testing.json"' not in mcm_src or 'JContainers.f
    or '<folder source="TestingTools" destination="" />' not in module \
    or "TESTING = 'TestingTools/SKSE/Plugins/WhoAreYou/testing.json'" not in pack:
     fail('testing tools: the FOMOD option, the packaged testing.json and the MCM check must match')
+# 0.8.1: the tools have their own MCM page, shown only with the option; any fear can be added there
+if 'Pages[1] = TESTING_PAGE' not in mcm_src or 'If a_page == TESTING_PAGE' not in mcm_src    or 'AddTestingPage()' not in mcm_src.split('Event OnPageReset')[1].split('EndEvent')[0]:
+    fail('WAY_MCM: the Testing page (added in OnConfigOpen when testing.json exists)')
+if 'Creator.Story().TestAddAllFears()' not in mcm_src or 'Creator.Story().TestAddFear(' not in mcm_src:
+    fail('WAY_MCM: the "Add all fears" and per-fear add buttons')
+_taf = alias_src.split('Function TestAddFear(int i)')[1].split('EndFunction')[0] if 'Function TestAddFear(int i)' in alias_src else ''
+for need in ('AddBonus("fear"', 'AddSpell(FearAbility[i]', 'AddSpell(WatcherAbility', 'testWatcher = true'):
+    if need not in _taf:
+        fail('WAY_PlayerAlias.TestAddFear: missing %r' % need)
+_clr = alias_src.split('Function ClearBonuses()')[1].split('EndFunction')[0]
+if 'RemoveSpell(FearAbility[i])' not in _clr or 'RemoveSpell(WatcherAbility)' not in _clr:
+    fail('WAY_PlayerAlias.ClearBonuses must remove test-added fears and the test watcher')
+if ap.get('WatcherAbility') != by_edid['WAY_AbWatcher'].formid or    [t[:-1] for t in ap.get('FearTitle', [])] != [bonuses.B[f[1]][0] for f in F] or    any(not t.endswith(' ') for t in ap.get('FearTitle', [])):
+    fail('WAY_PlayerAlias FearTitle / WatcherAbility wrong')
 
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
