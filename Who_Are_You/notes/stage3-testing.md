@@ -1,5 +1,7 @@
 # Who Are You? – Stage 3 testing
 
+**Step 1 (fears and kill tracking): PASSED 2026-12-06 with 0.7.3.** Next: step 2, the Conquered perks.
+
 ## Fears and kill tracking (build 0.7.3, Stage 3 step 1)
 
 **Status (2026-12-06):** 0.7.1 PASSED in game: all 12 fears, counting, overcoming, the MCM and soul
@@ -7,19 +9,20 @@ trapping work (sections 1-4 ticked). Rusted-1: losing bandit loot as you pick it
 annoying", and testing should be quicker. 0.7.2 cuts the bandit loot before you see it and adds
 testing tools; 0.7.3 makes the tools an install option.
 
-**Still to test with 0.7.3:** "Before you start", section 0 (testing tools) and the Bandits part of
-section 3. Everything ticked passed in 0.7.1.
+**0.7.3 PASSED in game 2026-12-06** (Rusted-1: "it all works"): the testing tools, the bandit loot cut
+on bodies and in camp chests, and the rest. **STAGE 3 STEP 1 COMPLETE.** Reaching a Conquered number
+does nothing yet: the Conquered perks are step 2.
 
 0.7.1 replaces 0.7.0 (not tested): Kidnapped by necromancers now blocks **filling** soul gems,
 while filled gems you find, buy or are given still work (Rusted-1, 2026-12-06). How:
 docs/design/soul-trap-block-plan.md.
 
 ### Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.3.zip`.
+- [x] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.3.zip`.
       On the installer's last page, **Testing tools**, pick **Testing tools**.
       Choose **Show** for Active Effects.
-- [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
-- [ ] Start a **new game**. 0.7.2 gives the player alias new properties (the testing tools), which
+- [x] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
+- [x] Start a **new game**. 0.7.2 gives the player alias new properties (the testing tools), which
       an old save may not pick up.
 
 ### What's new
@@ -48,14 +51,14 @@ spawn each fear's enemies for you. Kill them **yourself**: `kill` and `killall` 
 in the MCM clears the fears, so you can write a new story to try other fears in the same save.
 
 ### 0. Testing tools (new in 0.7.2, an install option since 0.7.3)
-- [ ] MCM > Testing: one row per fear in your story is there (no switch to turn on).
-- [ ] "Spawn 3 bandits" (or the fear's enemies): close the menu, they appear a few steps in front of you.
-- [ ] "Add 5 to the count": the fear's count in Your fears goes up by 5 at once. Enough of them
+- [x] MCM > Testing: one row per fear in your story is there (no switch to turn on).
+- [x] "Spawn 3 bandits" (or the fear's enemies): close the menu, they appear a few steps in front of you.
+- [x] "Add 5 to the count": the fear's count in Your fears goes up by 5 at once. Enough of them
       overcomes the fear (the notification shows when you close the menu).
-- [ ] Trapped in a cave: its button is "Go to Swindler's Den"; you arrive inside the cave.
-- [ ] With Kidnapped by necromancers: "Learn Soul Trap, get 5 soul gems" gives both.
-- [ ] With The haunted house: "Learn Conjure Flame Atronach" teaches it (then try to equip it).
-- [ ] Reinstall with **No testing tools**: the rows are gone, Reset my story is still there.
+- [x] Trapped in a cave: its button is "Go to Swindler's Den"; you arrive inside the cave.
+- [x] With Kidnapped by necromancers: "Learn Soul Trap, get 5 soul gems" gives both.
+- [x] With The haunted house: "Learn Conjure Flame Atronach" teaches it (then try to equip it).
+- [x] Reinstall with **No testing tools**: the rows are gone, Reset my story is still there.
 
 ### 1. The MCM
 - [x] With a fear in your story, a new **Your fears** section lists it, e.g. "Bandits killed 0 / 25".
@@ -73,16 +76,16 @@ in the MCM clears the fears, so you can write a new story to try other fears in 
 - [x] Necromancers count 2 for Kidnapped by necromancers.
 
 ### 3. The penalties
-- [ ] **Bandits (changed in 0.7.2):** nothing disappears while you loot any more.
-  - [ ] A dead bandit's body already has only about half its gold, potions, arrows... when you open
+- [x] **Bandits (changed in 0.7.2):** nothing disappears while you loot any more.
+  - [x] A dead bandit's body already has only about half its gold, potions, arrows... when you open
         it, and you can take everything you see (killed by you or by a follower).
-  - [ ] In Swindler's Den (a bandit camp): the first time you open a chest it already shows only
+  - [x] In Swindler's Den (a bandit camp): the first time you open a chest it already shows only
         about half. Take something, close it and open it again: no further cut.
-  - [ ] Entering a bandit camp shows "The raid comes back to you. You can't bring yourself to take it
+  - [x] Entering a bandit camp shows "The raid comes back to you. You can't bring yourself to take it
         all." once per camp.
-  - [ ] Chests outside bandit camps, and weapons, armor, notes and keys anywhere, are never cut.
-  - [ ] Save in the camp, load: the chests you opened aren't cut again.
-  - [ ] `WhoAreYou.log`: "Bandit camp container ...: took N item(s)" for each chest you opened.
+  - [x] Chests outside bandit camps, and weapons, armor, notes and keys anywhere, are never cut.
+  - [x] Save in the camp, load: the chests you opened aren't cut again.
+  - [x] `WhoAreYou.log`: "Bandit camp container ...: took N item(s)" for each chest you opened.
 - [x] **Falmer:** Stamina and Magicka drop by 20 when a Falmer starts fighting you, and come back a
       few seconds after the fight (or after you kill them).
 - [x] **Caves:** inside a cave or dungeon you walk slower and lose 20 Stamina and 10 Magicka; outside

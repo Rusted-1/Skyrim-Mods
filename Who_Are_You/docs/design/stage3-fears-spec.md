@@ -119,7 +119,7 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
    caves/dungeons cleared, in caves and dungeons you move 10% faster and get +20 Stamina and Magicka.
 
 ## Build steps
-1. Kill tracking, the 12 fear penalties, overcoming (notifications, MCM progress). **Built in 0.7.0**
+1. Kill tracking, the 12 fear penalties, overcoming (notifications, MCM progress). **PASSED with 0.7.3**
    (2026-12-06), testing in notes/stage3-testing.md.
 2. The Conquered perks' "now" parts.
 3. The Injuries and Losses (their own spec first, since several need decisions).
