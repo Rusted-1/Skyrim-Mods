@@ -6,7 +6,7 @@ bonuses are already built. This spec covers only the parts marked **L** (later) 
 Foxy, the Undead Legion and Swarm, ...) waits until Stages 3 and 4 have built the moments
 (Austin, 2026-12-05).
 
-**Built in 0.6.0 (Spider Call made a lesser power in 0.6.1); 0.6.1 passed in game 2026-12-06** (`Stage2_Testing.md`, "Summons, powers and
+**Built in 0.6.0 (Spider Call made a lesser power in 0.6.1); 0.6.1 passed in game 2026-12-06; 0.6.2 (decisions 5 and 6) passed 2026-12-06. DONE.** (`Stage2_Testing.md`, "Summons, powers and
 Drain Knowledge"). Austin answered the questions (see **Decisions** at the bottom).
 
 ## The four parts
