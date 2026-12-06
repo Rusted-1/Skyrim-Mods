@@ -2,6 +2,8 @@
 // the soul-trap block of the fear Kidnapped by necromancers (0.7.1), and the bandit-camp chest cut of
 // the fear The bandit raid (0.7.2), and parts of the Conquered perks (0.8.0): more gold and gems in
 // bandit-camp chests, faster undead summoning, and telling Papyrus which actors are the player's summons.
+// Injuries (0.9.2): slower spell charging (Magic makes you sick), telling Papyrus what was made at a forge
+// or an alchemy lab (Melted the forge, Alchemy disaster), and harvests that give nothing (Alchemy disaster).
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // How it works (Docs/Casting_Speed_Plugin_Plan.md, section 3a):
@@ -30,6 +32,13 @@ namespace
 	// charge this much faster on top of g_percent. 100 = twice as fast.
 	std::atomic<float>           g_summonPercent{ 0.0f };
 	std::atomic<RE::BGSKeyword*> g_summonKeyword{ nullptr };
+	// Magic makes you sick (0.9.2): the charge time is multiplied by this (2 = twice as long).
+	std::atomic<float> g_castSlow{ 1.0f };
+	// Melted the forge / Alchemy disaster (0.9.2): which crafting WAY_PlayerAlias wants to hear about,
+	// and the % chance that a harvested plant gives nothing.
+	std::atomic<bool>  g_watchForge{ false };
+	std::atomic<bool>  g_watchAlchemy{ false };
+	std::atomic<float> g_harvestLoss{ 0.0f };
 
 	bool HasEffectKeyword(RE::MagicItem* a_spell, RE::BGSKeyword* a_keyword)
 	{
@@ -53,7 +62,8 @@ namespace
 
 			const float general = g_percent.load(std::memory_order_relaxed);
 			const float summon = g_summonPercent.load(std::memory_order_relaxed);
-			if ((general <= 0.0f && summon <= 0.0f) || !a_caster) {
+			const float slow = g_castSlow.load(std::memory_order_relaxed);
+			if ((general <= 0.0f && summon <= 0.0f && slow == 1.0f) || !a_caster) {
 				return;
 			}
 			const auto player = RE::PlayerCharacter::GetSingleton();
@@ -72,7 +82,8 @@ namespace
 			if (summon > 0.0f && HasEffectKeyword(spell, g_summonKeyword.load(std::memory_order_relaxed))) {
 				speed *= 1.0f + summon / 100.0f;
 			}
-			if (a_caster->castingTimer > 0.0f && speed > 1.0f) {
+			speed /= slow;  // Magic makes you sick: 2 = half as fast, so twice as long
+			if (a_caster->castingTimer > 0.0f && speed != 1.0f) {
 				const float before = a_caster->castingTimer;
 				a_caster->castingTimer = before / speed;
 				// one line per cast, so the speed-up can be checked in the log instead of with a stopwatch
@@ -252,6 +263,103 @@ namespace
 
 	ActivateSink g_activateSink;
 
+	// ------------------------------------------------------------------ injuries (0.9.2)
+	// Skyrim.esm keywords of forges (the Skyforge has its own) - not tanning racks, smelters,
+	// grindstones or workbenches (Rusted-1: "Only at the forge").
+	constexpr RE::FormID FORGE_KEYWORDS[] = { 0x00088105, 0x000F46CE };  // CraftingSmithingForge, CraftingSmithingSkyforge
+	constexpr RE::FormID GREEN_THUMB = 0x00105F2E;                       // perk: two ingredients per plant
+
+	bool AtForge(RE::PlayerCharacter* a_player)
+	{
+		const auto furniture = a_player->GetOccupiedFurniture().get();
+		const auto base = furniture ? furniture->GetBaseObject() : nullptr;
+		const auto keywords = base ? base->As<RE::BGSKeywordForm>() : nullptr;
+		if (!keywords) {
+			return false;
+		}
+		for (const auto id : FORGE_KEYWORDS) {
+			const auto kw = RE::TESForm::LookupByID<RE::BGSKeyword>(id);
+			if (kw && keywords->HasKeyword(kw)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// Something was crafted: things made at a forge, and potions and poisons (not food: the cooking pot
+	// makes AlchemyItems too) go to WAY_PlayerAlias as the "WAY_Crafted" mod event.
+	class CraftSink final : public RE::BSTEventSink<RE::ItemCrafted::Event>
+	{
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::ItemCrafted::Event* a_event, RE::BSTEventSource<RE::ItemCrafted::Event>*) override
+		{
+			const bool forge = g_watchForge.load(std::memory_order_relaxed);
+			const bool alchemy = g_watchAlchemy.load(std::memory_order_relaxed);
+			const auto player = RE::PlayerCharacter::GetSingleton();
+			if ((!forge && !alchemy) || !a_event || !a_event->item || !player) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const char* what = nullptr;
+			if (const auto potion = a_event->item->As<RE::AlchemyItem>()) {
+				if (alchemy && !potion->IsFood()) {
+					what = "alchemy";
+				}
+			} else if (forge && AtForge(player)) {
+				what = "forge";
+			}
+			if (what) {
+				SKSE::log::info("Crafted {} ({:08X}): {}", a_event->item->GetName(), a_event->item->GetFormID(), what);
+				SKSE::ModCallbackEvent e{ "WAY_Crafted", what, 0.0f, a_event->item };
+				SKSE::GetModCallbackEventSource()->SendEvent(&e);
+			}
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
+
+	CraftSink g_craftSink;
+
+	// The player harvested a plant: a g_harvestLoss% chance it gave nothing. The item is taken back on
+	// the next frame (after the game has added it): one, or two with the Green Thumb perk.
+	class HarvestSink final : public RE::BSTEventSink<RE::TESHarvestedEvent::ItemHarvested>
+	{
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::TESHarvestedEvent::ItemHarvested* a_event,
+			RE::BSTEventSource<RE::TESHarvestedEvent::ItemHarvested>*) override
+		{
+			const float loss = g_harvestLoss.load(std::memory_order_relaxed);
+			const auto  player = RE::PlayerCharacter::GetSingleton();
+			if (loss <= 0.0f || !a_event || !a_event->produceItem || !player || a_event->harvester != player) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			static std::mt19937 rng{ std::random_device{}() };
+			std::uniform_real_distribution<float> roll(0.0f, 100.0f);
+			if (roll(rng) >= loss) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const auto item = a_event->produceItem;
+			SKSE::GetTaskInterface()->AddTask([item]() {
+				const auto pc = RE::PlayerCharacter::GetSingleton();
+				if (!pc) {
+					return;
+				}
+				const auto perk = RE::TESForm::LookupByID<RE::BGSPerk>(GREEN_THUMB);
+				std::int32_t n = perk && pc->HasPerk(perk) ? 2 : 1;
+				const auto counts = pc->GetInventoryCounts();
+				const auto have = counts.find(item);
+				n = have == counts.end() ? 0 : (std::min)(n, have->second);
+				if (n > 0) {
+					pc->RemoveItem(item, n, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+					SKSE::ModCallbackEvent e{ "WAY_HarvestLost", "", static_cast<float>(n), item };
+					SKSE::GetModCallbackEventSource()->SendEvent(&e);  // WAY_PlayerAlias shows the message
+				}
+				SKSE::log::info("Harvest lost: {} ({:08X}), took back {}", item->GetName(), item->GetFormID(), n);
+			});
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
+
+	HarvestSink g_harvestSink;
+
 	// save data: the containers already cut ('CUTS', version 1: count, then form IDs)
 	constexpr std::uint32_t SAVE_ID = 'WAYU';
 	constexpr std::uint32_t CUTS = 'CUTS';
@@ -375,6 +483,25 @@ namespace
 		SKSE::log::info("[script] {}", a_line.c_str());
 	}
 
+	void SetCastSlow(RE::StaticFunctionTag*, float a_factor)
+	{
+		g_castSlow.store(std::clamp(a_factor, 1.0f, 5.0f), std::memory_order_relaxed);
+		SKSE::log::info("Spell charge time x{}", a_factor);
+	}
+
+	void SetCraftWatch(RE::StaticFunctionTag*, bool a_forge, bool a_alchemy)
+	{
+		g_watchForge.store(a_forge, std::memory_order_relaxed);
+		g_watchAlchemy.store(a_alchemy, std::memory_order_relaxed);
+		SKSE::log::info("Crafting watch: forge {}, alchemy {}", a_forge, a_alchemy);
+	}
+
+	void SetHarvestLoss(RE::StaticFunctionTag*, float a_percent)
+	{
+		g_harvestLoss.store(std::clamp(a_percent, 0.0f, 100.0f), std::memory_order_relaxed);
+		SKSE::log::info("Harvest loss {}%", a_percent);
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
@@ -386,6 +513,9 @@ namespace
 		a_vm->RegisterFunction("SetSummonCastSpeed"sv, "WAY_Native"sv, SetSummonCastSpeed);
 		a_vm->RegisterFunction("IsPlayerSummon"sv, "WAY_Native"sv, IsPlayerSummon);
 		a_vm->RegisterFunction("Log"sv, "WAY_Native"sv, Log);
+		a_vm->RegisterFunction("SetCastSlow"sv, "WAY_Native"sv, SetCastSlow);
+		a_vm->RegisterFunction("SetCraftWatch"sv, "WAY_Native"sv, SetCraftWatch);
+		a_vm->RegisterFunction("SetHarvestLoss"sv, "WAY_Native"sv, SetHarvestLoss);
 		return true;
 	}
 
@@ -400,10 +530,21 @@ namespace
 			g_lootCut.store(0.0f, std::memory_order_relaxed);
 			g_lootBonus.store(0.0f, std::memory_order_relaxed);
 			g_summonPercent.store(0.0f, std::memory_order_relaxed);
+			g_castSlow.store(1.0f, std::memory_order_relaxed);
+			g_watchForge.store(false, std::memory_order_relaxed);
+			g_watchAlchemy.store(false, std::memory_order_relaxed);
+			g_harvestLoss.store(0.0f, std::memory_order_relaxed);
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESActivateEvent>(&g_activateSink);
 			SKSE::log::info("Watching activations (bandit-camp containers)");
+			if (const auto crafted = RE::ItemCrafted::GetEventSource()) {
+				crafted->AddEventSink(&g_craftSink);
+			}
+			if (const auto harvested = RE::TESHarvestedEvent::GetEventSource()) {
+				harvested->AddEventSink(&g_harvestSink);
+			}
+			SKSE::log::info("Watching crafting and harvesting (injuries)");
 			break;
 		default:
 			break;
@@ -414,7 +555,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.9.1", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.9.2", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

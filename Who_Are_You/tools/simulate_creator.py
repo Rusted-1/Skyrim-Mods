@@ -251,7 +251,8 @@ for r in hidden.records:
         fail('hidden patch: %s differs from the main effect beyond the hide flag' % r.edid)
 HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneCloak'}  # always hidden
 POWER_FX = {'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge'}             # always shown (0.6.0)
-if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX | POWER_FX):
+MOMENT_FX = {'WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed'}   # injuries' timed spells (0.9.2), not bonuses
+if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX | POWER_FX | MOMENT_FX):
     fail('hidden patch does not cover every effect')
 
 # ---- scripts (Stage 2 step 3) ---------------------------------------------------------------
@@ -527,7 +528,7 @@ if len(skills) != 18 or len(set(skills)) != 18:
 # Talos: 10% per shout (actor action 4), registered on every load
 if script_bonus([], 'divine_talos', 'talos_ghost') != 10:
     fail('Talos ghost: should be a 10% chance')
-if 'UpdateShoutWatch()' not in alias_src.split('Function Setup()')[1].split('EndFunction')[0] or \
+if 'UpdateInjuryWatch()' not in alias_src.split('Function Setup()')[1].split('EndFunction')[0] or    'UpdateShoutWatch()' not in alias_src.split('Function UpdateInjuryWatch()')[1].split('EndFunction')[0] or \
    'actionType == 4' not in alias_src:
     fail('Talos ghost: Setup must register for shouts (actor action 4)')
 # summoned actors: our faction (allied to the player), no respawn, WAY_SummonedActor for 30 s, own AI
@@ -744,6 +745,64 @@ _nudge = struct.pack('<I', by_edid[bonuses.EFFECTS['carry_nudge'][0]].formid)
 for r in by_edid.values():
     if r.type == 'SPEL' and any(struct.unpack('<I', e)[0] in _speed for e in r.all('EFID')) and _nudge not in r.all('EFID'):
         fail('%s changes speed but has no carry-weight nudge, so the speed never applies' % r.edid)
+# ---- 0.9.2: the injuries' moment parts ---------------------------------------------------------------
+if any(bonuses.status(o) != 'all' for o in bonuses.INJURIES):
+    fail('every injury and loss is fully built in 0.9.2')
+_M = bonuses.INJURY_MOMENTS
+_shop = ap.get('AlchShopSpells') or []
+_frenzy = sk_edid_id = None
+for _f in _shop:
+    _r = by_id_full = {r.formid: r for r in full.records}.get(_f)
+    if not _r or _r.type != 'SPEL':
+        fail('AlchShopSpells: %s is not one of our spells' % hex(_f))
+        break
+    _efs = [struct.unpack('<I', e)[0] for e in _r.all('EFID')]
+    if 0x00073F29 in _efs:   # AlchInfluenceAggUp = Frenzy
+        fail("Ate the alchemist's shop must leave out Frenzy (Rusted-1)")
+    if any(struct.unpack('<fII', it)[2] not in (0, _M['alch_shop_seconds']) for it in _r.all('EFIT')):
+        fail("Ate the alchemist's shop: %s must last %d seconds (or be instant)" % (_r.edid, _M['alch_shop_seconds']))
+if len(_shop) != 54:
+    fail("Ate the alchemist's shop: 54 ingredient effects (55 minus Frenzy), found %d" % len(_shop))
+if 0x00073F30 not in [struct.unpack('<I', e)[0] for f in _shop for r in full.records if r.formid == f for e in r.all('EFID')]:
+    fail("Ate the alchemist's shop keeps Paralysis (Rusted-1)")
+if len(ap.get('RawFoods') or []) != len(_M['raw_foods']) or ap.get('InjuryKey') != bonuses.INJURIES:
+    fail('WAY_PlayerAlias: RawFoods / InjuryKey')
+_sun = by_edid.get('WAY_FxSunBurn')
+_sd = _sun.get('DATA') if _sun else b''
+if not _sun or struct.unpack_from('<Ii', _sd, 0x40) != (0, 24) or struct.unpack_from('<i', _sd, 0x10)[0] != 41    or not struct.unpack_from('<I', _sd, 0)[0] & 0x4 or struct.unpack_from('<I', _sd, 0)[0] & 0x2:
+    fail('WAY_FxSunBurn: a detrimental Health rate (Value Modifier), resisted by Fire Resistance, no Recover')
+_sa = by_edid[bonuses.ability_edid('bad_allergic_to_the_sun')]
+if struct.pack('<I', _sun.formid) not in _sa.all('EFID'):
+    fail('Sun Allergy: the sun damage effect is missing')
+for _nat in ('SetCastSlow(float factor)', 'SetCraftWatch(bool forge, bool alchemy)', 'SetHarvestLoss(float pct)'):
+    if 'Function %s global native' % _nat not in open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Native.psc'),
+                                                       encoding='utf-8').read():
+        fail('WAY_Native.%s must be declared' % _nat)
+_cpp2 = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+for _need in ('"SetCastSlow"sv', '"SetCraftWatch"sv', '"SetHarvestLoss"sv', 'AddEventSink(&g_craftSink)',
+              'AddEventSink(&g_harvestSink)', 'speed /= slow', '"WAY_Crafted"', '"WAY_HarvestLost"',
+              '0x00088105', '0x000F46CE'):
+    if _need not in _cpp2:
+        fail('WhoAreYou.dll (injuries 0.9.2): missing %r' % _need)
+_iw = _body(alias_src, 'UpdateInjuryWatch()')
+for _need in ('WAY_Native.SetCastSlow(', 'WAY_Native.SetCraftWatch(', 'WAY_Native.SetHarvestLoss(',
+              'RegisterForActorAction(2)', 'UpdateJumpWatch()', 'ShopTick()'):
+    if _need not in _iw:
+        fail('WAY_PlayerAlias.UpdateInjuryWatch: missing %s' % _need)
+for _need in ('RegisterForModEvent("WAY_Crafted", "OnCrafted")', 'RegisterForModEvent("WAY_HarvestLost", "OnHarvestLost")',
+              'RegisterForMenu("Crafting Menu")'):
+    if _need not in _body(alias_src, 'Setup()'):
+        fail('WAY_PlayerAlias.Setup: missing %s' % _need)
+if 'UpdateInjuryWatch()' not in _body(alias_src, 'ClearBonuses()') or 'UpdateInjuryWatch()' not in _body(alias_src, 'TestAddInjury(int i)'):
+    fail('WAY_PlayerAlias: Reset and the Testing page must refresh the injury watch')
+_creator = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Creator.psc'), encoding='utf-8').read()
+if not _creator.split('Confirmed = true', 1)[-1].lstrip().startswith('Story().UpdateInjuryWatch()'):
+    fail('WAY_Creator: writing the story must start the injury watch')
+for _need in ('story.TestSetAlways(', 'story.TestAlchShop()', 'story.TestFusMishap()', 'story.TestRawMeat()',
+              'story.TestMagicFire()'):
+    if _need not in _mcm:
+        fail('WAY_MCM Testing page: missing %s' % _need)
+
 # 0.9.1: the Testing page logs each added injury with the player's stats to WhoAreYou.log
 _native = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Native.psc'), encoding='utf-8').read()
 _cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()

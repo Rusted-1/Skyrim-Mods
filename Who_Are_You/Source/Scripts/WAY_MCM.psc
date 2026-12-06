@@ -22,6 +22,7 @@ int[] fearAddIds
 int addAllId = -1
 int[] injuryAddIds
 int addAllInjuriesId = -1
+int[] momentIds            ; Testing page, injury moments: 0 chances always, 1 shop, 2 Fus, 3 raw meat, 4 fire
 string Property TESTING_PAGE = "Testing " AutoReadOnly
 int soulGearId = -1
 int atronachId = -1
@@ -70,6 +71,8 @@ Event OnPageReset(string a_page)
 	injuryAddIds = new int[1]
 	injuryAddIds[0] = -1
 	addAllInjuriesId = -1
+	momentIds = new int[1]
+	momentIds[0] = -1
 	soulGearId = -1
 	atronachId = -1
 	spawnIds[0] = -1
@@ -174,6 +177,22 @@ Function AddInjuryTests(WAY_PlayerAlias story)
 	If n % 2 == 1
 		AddEmptyOption()
 	EndIf
+	; the moment parts (0.9.2): set them off now instead of waiting for them
+	momentIds = new int[5]
+	AddEmptyOption()
+	AddEmptyOption()
+	AddHeaderOption("Injury moments ", 0)
+	AddEmptyOption()
+	string always = "Off "
+	If story.TestAlwaysOn()
+		always = "On "
+	EndIf
+	momentIds[0] = AddTextOption("Chances always happen ", always, 0)
+	momentIds[1] = AddTextOption("Alchemist's shop: an effect now ", "", 0)
+	momentIds[2] = AddTextOption("Fus mishap now ", "", 0)
+	momentIds[3] = AddTextOption("Get raw beef to eat ", "", 0)
+	momentIds[4] = AddTextOption("Magic sickness: catch fire now ", "", 0)
+	AddEmptyOption()
 EndFunction
 
 Function AddTestingPage()
@@ -195,6 +214,8 @@ Function AddTestingPage()
 	addAllInjuriesId = -1
 	injuryAddIds = new int[1]
 	injuryAddIds[0] = -1
+	momentIds = new int[1]
+	momentIds[0] = -1
 	If !Creator.Confirmed
 		AddHeaderOption("Testing tools ", 0)
 		AddEmptyOption()
@@ -291,6 +312,21 @@ Event OnOptionHighlight(int a_option)
 		SetInfoText("Adds to this fear's count right away, as if you had killed (or cleared) that many.")
 		return
 	EndIf
+	If momentIds && momentIds.Find(a_option) >= 0
+		int m = momentIds.Find(a_option)
+		If m == 0
+			SetInfoText("While on, every injury's chance happens every time (forge, alchemy, harvesting, shouts, spells). Turn it off when you're done.")
+		ElseIf m == 1
+			SetInfoText("Gives you one random alchemist's shop effect when you close the menu (it also comes by itself every minute).")
+		ElseIf m == 2
+			SetInfoText("Mudcrabs and/or spiders appear in front of you when you close the menu, as if a shout had gone wrong.")
+		ElseIf m == 3
+			SetInfoText("Puts a piece of raw beef in your pack. Eat it with A weak stomach to test the poisoning.")
+		Else
+			SetInfoText("Sets you on fire as a spell would with Magic makes you sick (3 fire damage per second for 5 seconds).")
+		EndIf
+		return
+	EndIf
 	If a_option == addAllInjuriesId && addAllInjuriesId >= 0
 		SetInfoText("Gives you every injury and loss built so far, so you can test them all at once. Reset my story removes them.")
 		return
@@ -382,6 +418,23 @@ Event OnOptionSelect(int a_option)
 	If jumpIds && jumpIds.Find(a_option) >= 0
 		Creator.Story().TestJump(jumpIds.Find(a_option))
 		ForcePageReset()
+		return
+	EndIf
+	If momentIds && momentIds.Find(a_option) >= 0
+		int m = momentIds.Find(a_option)
+		WAY_PlayerAlias story = Creator.Story()
+		If m == 0
+			story.TestSetAlways(!story.TestAlwaysOn())
+			ForcePageReset()
+		ElseIf m == 1
+			story.TestAlchShop()
+		ElseIf m == 2
+			story.TestFusMishap()
+		ElseIf m == 3
+			story.TestRawMeat()
+		Else
+			story.TestMagicFire()
+		EndIf
 		return
 	EndIf
 	If a_option == addAllInjuriesId && addAllInjuriesId >= 0

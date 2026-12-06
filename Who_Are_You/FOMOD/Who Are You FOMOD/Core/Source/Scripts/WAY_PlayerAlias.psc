@@ -107,6 +107,32 @@ string[] Property InjuryTitle Auto
 string[] Property InjuryScript Auto
 {...and its script bonus, if any ("" = none), with InjuryScriptValue.}
 int[] Property InjuryScriptValue Auto
+; ---- injuries part 2 (0.9.2): the moment parts (Tools/bonuses.py INJURY_MOMENTS)
+string[] Property InjuryKey Auto
+{Option id of each InjuryAbility (Hurt() looks injuries up by id).}
+Spell[] Property AlchShopSpells Auto
+{Ate the alchemist's shop: one spell per ingredient effect (no Frenzy), at its weakest, 5 seconds.}
+float Property AlchShopEvery Auto
+Form[] Property RawFoods Auto
+{A weak stomach: raw meat and fish.}
+Spell Property WeakStomachSpell Auto
+Form[] Property FusCreatures Auto
+{The Fus mishap: leveled mudcrabs and small frostbite spiders.}
+int Property FusChance Auto
+int Property FusCount Auto
+Form Property IronDagger Auto
+int Property ForgeDaggerChance Auto
+int Property ForgeFireChance Auto
+Spell Property ForgeFireSpell Auto
+float Property JumpStamina Auto
+int Property MagicFireChance Auto
+Spell Property MagicFireSpell Auto
+float Property CastSlow Auto
+{Magic makes you sick: spells take this many times as long to charge (WhoAreYou.dll).}
+float Property HarvestLoss Auto
+int Property AlchemyMishapChance Auto
+Spell Property AlchemyMishapSpell Auto
+Form Property TestRawFood Auto
 
 ; ============================================================ the story's script bonuses
 float persuadeAll = 0.0       ; % easier with anyone
@@ -134,6 +160,12 @@ Actor[] foes             ; enemies fighting the player that a "while fighting th
 bool summonBoostOn = false ; a conquered fear makes the player's summons stronger (NoteSummon)
 bool testWatcher = false   ; the Testing page added the kill watcher (Reset removes it)
 bool[] testInjury          ; injuries the Testing page added (Reset removes them)
+bool testAlways = false    ; Testing page: every injury chance happens (100%)
+float nextShopAt = 0.0     ; real time of the next alchemist's shop effect
+bool foePolling = false    ; UpdateFoes is checking every 2 seconds (OnUpdate is shared)
+bool craftFire = false     ; set on fire when the crafting menu closes (Melted the forge)
+bool craftMishap = false   ; paralyzed and shocked when it closes (Alchemy disaster)
+Actor[] fusSpawned         ; the last Fus mishap creatures (deleted once dead or left behind)
 ; Kidnapped by necromancers, script-based soul trap mods (GIST): a soul gem leaving with no destination
 ; and a filled one arriving with no source at the same moment = a soul was trapped (see FearItemCheck)
 Form gemGone
@@ -189,6 +221,7 @@ Event OnPlayerLoadGame()
 EndEvent
 
 Event OnLocationChange(Location akOldLoc, Location akNewLoc)
+	UpdateJumpWatch()
 	(GetOwningQuest() as WAY_Creator).MarkBountyTargets()
 	UpdateUnderground()
 	CheckCaves()
@@ -242,12 +275,15 @@ Function Setup()
 	SendFearsToPlugin()
 	UpdateSummonBoost()
 	RegisterForModEvent("WAY_SoulTrapBlocked", "OnSoulTrapBlocked")
-	UpdateShoutWatch()
+	RegisterForMenu("Crafting Menu")
+	RegisterForModEvent("WAY_Crafted", "OnCrafted")
+	RegisterForModEvent("WAY_HarvestLost", "OnHarvestLost")
+	UpdateInjuryWatch()
 EndFunction
 
 ; Talos: SKSE reports every shout (actor action 4, "voice fire") only while the story has the ghost.
 Function UpdateShoutWatch()
-	If talosChance > 0.0
+	If talosChance > 0.0 || Hurt("bad_the_fus_mishap")
 		RegisterForActorAction(4)
 	Else
 		UnregisterForActorAction(4)
@@ -403,6 +439,7 @@ Function ClearBonuses()
 	SendFearsToPlugin()
 	UpdateSummonBoost()
 	UpdateItemFilter()
+	UpdateInjuryWatch()
 EndFunction
 
 ; ============================================================ persuasion
@@ -426,6 +463,8 @@ Event OnMenuClose(string menuName)
 		RestoreSpeech()
 	ElseIf menuName == "Book Menu"
 		BookClosed()
+	ElseIf menuName == "Crafting Menu"
+		CraftingDone()
 	EndIf
 EndEvent
 
@@ -538,6 +577,9 @@ Event OnObjectEquipped(Form akBaseObject, ObjectReference akReference)
 		return
 	EndIf
 	Potion drink = akBaseObject as Potion
+	If drink && RawFoods.Find(akBaseObject) >= 0 && Hurt("bad_a_weak_stomach")
+		WeakStomachSpell.Cast(PlayerRef, PlayerRef)
+	EndIf
 	If drink
 		If drinksOn && drink.IsFood() && drink.GetUseSound() == ITMPotionUse
 			If drinksToSkip > 0
@@ -595,9 +637,19 @@ Function UsePower(int power)
 EndFunction
 
 Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
-	If actionType == 4 && akActor == PlayerRef && talosChance > 0.0 && !StillOut(talosGhostRef)
-		If Utility.RandomFloat(0.0, 100.0) < talosChance
+	If akActor != PlayerRef
+		return
+	EndIf
+	If actionType == 4 ; a shout
+		If talosChance > 0.0 && !StillOut(talosGhostRef) && Utility.RandomFloat(0.0, 100.0) < talosChance
 			talosGhostRef = Summon(TalosGhost, 0.0)
+		EndIf
+		If Hurt("bad_the_fus_mishap") && Roll(FusChance)
+			FusMishap()
+		EndIf
+	ElseIf actionType == 2 && slot < 2 && (source as Spell) ; a spell from either hand (not scrolls or staffs)
+		If Hurt("bad_magic_makes_you_sick") && Roll(MagicFireChance)
+			MagicFireSpell.Cast(PlayerRef, PlayerRef)
 		EndIf
 	EndIf
 EndEvent
@@ -974,6 +1026,7 @@ Function UpdateFoes()
 		EndIf
 		f += 1
 	EndWhile
+	foePolling = any
 	If any
 		RegisterForSingleUpdate(2.0)
 	EndIf
@@ -981,6 +1034,7 @@ EndFunction
 
 Event OnUpdate()
 	UpdateFoes()
+	ShopTick()
 EndEvent
 
 ; The fears' item penalties. Returns true when the item was taken away.
@@ -1188,6 +1242,174 @@ Function TestAddFear(int i)
 	EndIf
 EndFunction
 
+; ============================================================ injuries: the moment parts (0.9.2)
+; True while the player has this injury or loss (from the story or the Testing page).
+bool Function Hurt(string oid)
+	int i = InjuryKey.Find(oid)
+	return i >= 0 && i < InjuryAbility.Length && PlayerRef.HasSpell(InjuryAbility[i])
+EndFunction
+
+; A pct% chance (always, while the Testing page's "Chances always happen" is on).
+bool Function Roll(int pct)
+	return testAlways || Utility.RandomInt(0, 99) < pct
+EndFunction
+
+; Turns the watches on or off for the injuries the player has: on load, when the story is written,
+; when the Testing page adds one, and on Reset.
+Function UpdateInjuryWatch()
+	UpdateShoutWatch()
+	bool sick = Hurt("bad_magic_makes_you_sick")
+	If sick
+		RegisterForActorAction(2)
+	Else
+		UnregisterForActorAction(2)
+	EndIf
+	UpdateJumpWatch()
+	If WAY_Native.Loaded()
+		float slow = 1.0
+		If sick
+			slow = CastSlow
+		EndIf
+		WAY_Native.SetCastSlow(slow)
+		bool botched = Hurt("bad_alchemy_disaster")
+		WAY_Native.SetCraftWatch(Hurt("bad_melted_the_forge"), botched)
+		float loss = 0.0
+		If botched && testAlways
+			loss = 100.0
+		ElseIf botched
+			loss = HarvestLoss
+		EndIf
+		WAY_Native.SetHarvestLoss(loss)
+	EndIf
+	ShopTick()
+EndFunction
+
+; Down the stairs: every jump costs Stamina (you can still jump with less).
+Function UpdateJumpWatch()
+	If Hurt("bad_down_the_stairs")
+		RegisterForAnimationEvent(PlayerRef, "JumpUp")
+	Else
+		UnregisterForAnimationEvent(PlayerRef, "JumpUp")
+	EndIf
+EndFunction
+
+Event OnAnimationEvent(ObjectReference akSource, string asEventName)
+	If asEventName == "JumpUp" && akSource == PlayerRef && Hurt("bad_down_the_stairs")
+		PlayerRef.DamageActorValue("Stamina", JumpStamina)
+	EndIf
+EndEvent
+
+; Ate the alchemist's shop: every AlchShopEvery seconds a random ingredient effect. Updates don't run
+; while a menu is open, so it never happens in one.
+Function ShopTick()
+	If !Hurt("bad_ate_the_alchemist_s_shop")
+		nextShopAt = 0.0
+		return
+	EndIf
+	float now = Utility.GetCurrentRealTime()
+	If nextShopAt <= 0.0 || nextShopAt - now > AlchShopEvery ; first time, or a new session's clock
+		nextShopAt = now + AlchShopEvery
+	ElseIf now >= nextShopAt - 0.5
+		AlchShopEffect()
+		nextShopAt = now + AlchShopEvery
+	EndIf
+	If !foePolling ; otherwise OnUpdate already comes every 2 seconds
+		RegisterForSingleUpdate(nextShopAt - now)
+	EndIf
+EndFunction
+
+Function AlchShopEffect()
+	AlchShopSpells[Utility.RandomInt(0, AlchShopSpells.Length - 1)].Cast(PlayerRef, PlayerRef)
+EndFunction
+
+; The Fus mishap: FusCount mudcrabs and/or small spiders come out in front of you and attack.
+Function FusMishap()
+	If !fusSpawned
+		fusSpawned = new Actor[32]
+	EndIf
+	int i = 0
+	While i < fusSpawned.Length
+		If fusSpawned[i] && (fusSpawned[i].IsDead() || !fusSpawned[i].Is3DLoaded())
+			fusSpawned[i].Delete()
+			fusSpawned[i] = None
+		EndIf
+		i += 1
+	EndWhile
+	i = 0
+	While i < FusCount
+		float a = PlayerRef.GetAngleZ() - 40.0 + i * 80.0 / FusCount
+		float d = 150.0 + Utility.RandomFloat(0.0, 100.0)
+		Actor crab = PlayerRef.PlaceAtMe(FusCreatures[Utility.RandomInt(0, FusCreatures.Length - 1)], 1) as Actor
+		If crab
+			crab.MoveTo(PlayerRef, d * Math.Sin(a), d * Math.Cos(a), 0.0)
+			crab.StartCombat(PlayerRef)
+			int slot = fusSpawned.Find(None)
+			If slot >= 0
+				fusSpawned[slot] = crab
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+; WhoAreYou.dll: something was made at a forge ("forge") or a potion/poison at an alchemy lab ("alchemy").
+Event OnCrafted(string eventName, string strArg, float numArg, Form sender)
+	If strArg == "forge" && Hurt("bad_melted_the_forge")
+		If sender && Roll(ForgeDaggerChance)
+			PlayerRef.RemoveItem(sender, 1, true)
+			PlayerRef.AddItem(IronDagger, 1)
+		EndIf
+		If Roll(ForgeFireChance)
+			craftFire = true
+		EndIf
+	ElseIf strArg == "alchemy" && Hurt("bad_alchemy_disaster") && Roll(AlchemyMishapChance)
+		craftMishap = true
+	EndIf
+EndEvent
+
+; WhoAreYou.dll took back what a plant gave (Alchemy disaster).
+Event OnHarvestLost(string eventName, string strArg, float numArg, Form sender)
+	Debug.Notification("It crumbled in your hands. You got nothing.")
+EndEvent
+
+; The game is paused while crafting, so the fire and the paralysis come when you leave the station.
+Function CraftingDone()
+	If craftFire
+		craftFire = false
+		ForgeFireSpell.Cast(PlayerRef, PlayerRef)
+	EndIf
+	If craftMishap
+		craftMishap = false
+		AlchemyMishapSpell.Cast(PlayerRef, PlayerRef)
+	EndIf
+EndFunction
+
+; ---- Testing page: the moment parts
+bool Function TestAlwaysOn()
+	return testAlways
+EndFunction
+
+Function TestSetAlways(bool on)
+	testAlways = on
+	UpdateInjuryWatch()
+EndFunction
+
+Function TestAlchShop()
+	AlchShopEffect()
+EndFunction
+
+Function TestFusMishap()
+	FusMishap()
+EndFunction
+
+Function TestRawMeat()
+	PlayerRef.AddItem(TestRawFood, 1)
+EndFunction
+
+Function TestMagicFire()
+	MagicFireSpell.Cast(PlayerRef, PlayerRef)
+EndFunction
+
 ; Testing page: gives the player injury i (its ability and script bonus) as if it were in the story.
 Function TestAddInjury(int i)
 	If i < 0 || i >= InjuryAbility.Length || PlayerRef.HasSpell(InjuryAbility[i])
@@ -1202,6 +1424,7 @@ Function TestAddInjury(int i)
 		AddBonus(InjuryScript[i], InjuryScriptValue[i] as float, "", 0)
 	EndIf
 	testInjury[i] = true
+	UpdateInjuryWatch()
 	If WAY_Native.Loaded()
 		Utility.Wait(0.1)
 		WAY_Native.Log("Testing page: added " + InjuryTitle[i] + "(has it: " + PlayerRef.HasSpell(InjuryAbility[i]) 			+ "). Before: " + before + " After: " + StatsLine())

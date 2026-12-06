@@ -33,6 +33,14 @@ bool Function IsPlayerSummon(Actor a) global native
 ; Testing (0.9.1): writes `line` to Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log.
 Function Log(string line) global native
 
+; Injuries (0.9.2). Spells take factor times as long to charge (1 = normal; Magic makes you sick: 2).
+Function SetCastSlow(float factor) global native
+; Send the "WAY_Crafted" mod event (strArg "forge" / "alchemy", sender = the item) for things made at a
+; forge and potions or poisons made at an alchemy lab.
+Function SetCraftWatch(bool forge, bool alchemy) global native
+; pct% chance that harvesting a plant gives nothing (Alchemy disaster; 0 = off).
+Function SetHarvestLoss(float pct) global native
+
 ; Is WhoAreYou.dll loaded? (SKSE says -1 for a plugin it didn't load.)
 bool Function Loaded() global
 	return SKSE.GetPluginVersion("WhoAreYou") != -1

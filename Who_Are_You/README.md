@@ -38,7 +38,7 @@ and so are the fears (Stage 3 steps 1 and 2: penalties, counting, overcoming, Co
   - [x] Part 1: always-on and place-based parts of 12 of them; Falmer conquered at 1.5 m; updated
         descriptions (0.9.1)
   - [ ] Part 2: the moment parts (the alchemist's shop, the forge, sun damage, raw meat, the Fus
-        mishap, the jump cost, slower spell charging and catching fire, the alchemy disaster)
+        mishap, the jump cost, slower spell charging and catching fire, the alchemy disaster) (0.9.2, testing)
 - [ ] **Stage 4** – the 35 Good chains (milestones, perk choices, Mastery perks, about 13 custom
       powers and spells such as Breach of Oblivion and Summon the Legion)
 - [ ] **Stage 5** – the Conquered perks' "later" parts (friendly wolves and bears, fleeing enemies,

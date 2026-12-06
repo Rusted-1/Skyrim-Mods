@@ -769,6 +769,7 @@ Function ApplyStory()
 	EndWhile
 	RefreshSpeed()
 	Confirmed = true
+	Story().UpdateInjuryWatch() ; the injuries' moment parts (jumps, shouts, spells, crafting...)
 	MarkBountyTargets()
 	WAY_StoryWritten.SetValue(1)
 	PlayerRef.RemoveItem(WAY_JournalBook, PlayerRef.GetItemCount(WAY_JournalBook), true)

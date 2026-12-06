@@ -3,7 +3,42 @@
 **Step 1 (fears and kill tracking): PASSED 2026-12-06 with 0.7.3.**
 **Step 2 (the Conquered perks' "now" parts): PASSED 2026-12-06 with 0.8.1.**
 **Step 3, part 1 (Injuries and Losses: abilities and perks): PASSED 2026-12-06 with 0.9.1** (0.9.0's always-on speed didn't apply; Rusted-1: "It all worked").
-**Step 3, part 2 (the moment parts): next.**
+**Step 3, part 2 (the moment parts): build 0.9.2, to test (below).**
+
+## Injuries and Losses, part 2 (build 0.9.2)
+
+The moment parts. All 15 injuries and losses are now fully built ("Active" in Your story).
+Fastest way: MCM > Testing > **Add all injuries and losses**, then turn on **Chances always happen**
+(Injury moments section) so every chance happens every time. Turn it off to check the normal chances.
+
+### Before you start
+- [ ] Install `Outputs\Who Are You 0.9.2.zip`, **new game**, write any story, add all injuries.
+- [ ] Active Effects now also lists Alchemical Hiccups, Weak Stomach and Fus Mishap, and the texts of
+      Forge Burns, Sun Allergy, Bad Legs, Magic Sickness and Botched Alchemy mention the new parts.
+
+### What to check
+- [ ] **Alchemical Hiccups** (Ate the alchemist's shop): about once a minute a random ingredient effect
+      for 5 seconds (Active Effects; some are instant, like Restore Health). Never Frenzy; Paralysis
+      can happen. "Alchemist's shop: an effect now" gives one right away.
+- [ ] **Weak Stomach**: "Get raw beef to eat", eat it: 3 poison damage per second for 8 seconds,
+      slightly slower, Stamina doesn't refill. Cooked meat does nothing.
+- [ ] **Fus Mishap**: shout (any shout). With "Chances always happen" on, 5 mudcrabs and/or small
+      frostbite spiders appear in front of you and attack. "Fus mishap now" does it right away.
+- [ ] **Bad Legs** (Down the stairs): each jump takes 10 Stamina.
+- [ ] **Sun Allergy**: outdoors on a clear or cloudy day you lose 1 Health per second (less with fire
+      resistance); indoors, at night or in rain/snow it stops.
+- [ ] **Forge Burns** (Melted the forge): make something at a forge. With chances on, it turns into
+      an iron dagger, and when you leave the forge you burn (1 damage per second for 10 seconds).
+      Tanning racks, smelters, grindstones and workbenches do nothing.
+- [ ] **Magic Sickness**: spells take about twice as long to charge (`WhoAreYou.log`: "charge 0.500 s
+      -> 1.000 s"-style lines). With chances on, every spell cast sets you on fire (3 per second for
+      5 seconds). "Magic sickness: catch fire now" does it right away. Scrolls and staffs don't.
+- [ ] **Botched Alchemy**: with chances on, picking a plant gives nothing ("It crumbled in your hands.
+      You got nothing."); making a potion and leaving the alchemy lab paralyzes you for 5 seconds
+      while you take 2 shock damage per second.
+- [ ] Turn "Chances always happen" off: the chances are back to normal (forge 25% / 10%, shouts 10%,
+      spells 10%, plants 25%, potions 10%).
+- [ ] "Reset my story" removes everything (no more jump cost, hiccups or crafting effects).
 
 ## 0.9.1 – retest of the injuries (after "they don't seem to work")
 
@@ -24,7 +59,7 @@ part doesn't change.
 
 ## Injuries and Losses, part 1 (build 0.9.0, Stage 3 step 3)
 
-Spec and Rusted-1's answers: Docs/Stage3_Injuries_Spec.md. This build has the parts that are always on
+Spec and Rusted-1's answers: docs/design/stage3-injuries-spec.md. This build has the parts that are always on
 (or on in a place: sunlight, rain, water, a Dwemer ruin). The parts that happen at a moment (eating,
 crafting, shouting, casting, harvesting, jumping, catching fire, sun damage) come in part 2, so
 "Ate the alchemist's shop", "A weak stomach" and "The Fus mishap" aren't in yet.

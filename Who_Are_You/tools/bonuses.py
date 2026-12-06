@@ -70,6 +70,11 @@ EFFECTS['hurt_carry'] = ('WAY_FxHurtCarry', 'EnchFortifyCarryConstantSelf', None
 EFFECTS['weapon_speed'] = ('WAY_FxWeaponSpeed', 'EnchFortifyHealthConstantSelf', 85, 'Stiff Fingers', '')
 EFFECT_SCALE.update({'hurt_stamina_rate': -1, 'hurt_carry': -1})
 ALWAYS_HIDDEN |= {'hurt_stamina_rate', 'hurt_carry', 'weapon_speed'}
+# Sun damage (0.9.2): a constant Value Modifier on Health is a rate (vanilla AbRestoreHealth heals
+# <mag> per second); made detrimental it hurts <mag> per second, and Fire Resistance lowers it.
+EFFECTS['sun_burn'] = ('WAY_FxSunBurn', 'AbRestoreHealth', None, 'Sunburn', '')
+EFFECT_DATA = {'sun_burn': {'flags_on': 0x4, 'flags_off': 0x2, 'resist': 41}}   # detrimental, not Recover; FireResist
+ALWAYS_HIDDEN |= {'sun_burn'}
 SPEED_KEYS = {'speed', 'fear_speed', 'boost_speed'}   # a conditioned speed effect gets the carry nudge
 
 # ==========================================================================================
@@ -778,13 +783,19 @@ SMALL_ANIMALS = any_of('GetIsRace', ['FoxRace', 'SkeeverRace', 'SkeeverWhiteRace
 WEAPONS_AND_BOWS = KW('WeapTypeSword', 'WeapTypeWarAxe', 'WeapTypeMace', 'WeapTypeDagger', 'WeapTypeGreatsword',
                       'WeapTypeBattleaxe', 'WeapTypeWarhammer', 'WeapTypeBow')
 PERKS.update({
-    'bad_melted_the_forge': ('Forge Burns', 'Smithing improves 25% slower.',
+    'bad_melted_the_forge': ('Forge Burns', 'Smithing improves 25% slower. When you make something at a forge, '
+        'there is a 25% chance it becomes an iron dagger and a 10% chance you catch fire (1 fire damage per '
+        'second for 10 seconds).',
         [E('skill_use', down(25), t0=[c('IsAdvanceSkill', SMITHING)])]),
     'bad_the_snapped_bowstring': ('Cut Fingers', 'Bows draw and melee weapons swing 15% slower, and they deal '
         '5% less damage.', [E('attack_damage', down(5), t1=WEAPONS_AND_BOWS)]),
-    'bad_magic_makes_you_sick': ('Magic Sickness', 'You have 50 less Magicka, and spells cost 50% more.',
+    'bad_magic_makes_you_sick': ('Magic Sickness', 'You have 50 less Magicka, spells cost 50% more and take twice '
+        'as long to charge, and each spell you cast has a 10% chance to set you on fire (3 fire damage per '
+        'second for 5 seconds).',
         [E('spell_cost', up(50))]),
-    'bad_alchemy_disaster': ('Botched Alchemy', 'Potions you make are 25% weaker.', [E('alchemy', down(25))]),
+    'bad_alchemy_disaster': ('Botched Alchemy', 'Potions you make are 25% weaker, a plant you harvest has a 25% '
+        'chance to give you nothing, and each potion you make has a 10% chance to paralyze you for 5 seconds '
+        'while you take 2 shock damage per second.', [E('alchemy', down(25))]),
     'bad_headbutting_rocks': ('Brain Damage', 'Your skills improve 1.5 times as slowly, persuasion is 25% '
         'harder, prices are 25% worse, and sneak attacks and power attacks hurt you 5% more.',
         [E('skill_use', round(1 / 1.5, 4))] + prices(-25) +
@@ -796,36 +807,61 @@ SCRIPT_CARRIERS.update({
     'bad_trying_to_breathe_water': ('Damaged Lungs', 'You have 25 less Stamina, it regenerates 20% slower, '
         'and you move 10% slower.'),
     'bad_the_belly_flop': ('Broken Ribs', 'You can carry 20 less, and your Stamina regenerates 15% slower.'),
-    'bad_allergic_to_the_sun': ('Sun Allergy', 'In direct sunlight you move 15% slower, and your Stamina '
-        'regenerates 20% slower.'),
+    'bad_allergic_to_the_sun': ('Sun Allergy', 'In direct sunlight you take 1 fire damage per second, move 15% '
+        'slower, and your Stamina regenerates 20% slower.'),
+    'bad_ate_the_alchemist_s_shop': ('Alchemical Hiccups', 'Every minute you gain a random effect that an '
+        'ingredient can give (anything but Frenzy) for 5 seconds.'),
+    'bad_a_weak_stomach': ('Weak Stomach', 'Eating raw meat or fish poisons you for 8 seconds: 3 damage per '
+        'second, you move 5% slower, and your Stamina doesn\'t regenerate.'),
+    'bad_the_fus_mishap': ('Fus Mishap', 'Every time you shout, there is a 10% chance that 5 mudcrabs and/or '
+        'spiders appear and attack you.'),
     'bad_can_t_swim': ("Can't Swim", 'You swim 50% slower, and in the rain you move 15% slower.'),
-    'bad_down_the_stairs': ('Bad Legs', 'You move 15% slower.'),
+    'bad_down_the_stairs': ('Bad Legs', 'You move 15% slower, and jumping costs 10 Stamina.'),
     'bad_the_dwemer_trap': ('Dwemer Dread', 'In a Dwemer ruin with a companion you have 10 less Stamina, and '
         'it regenerates 12% slower.'),
 })
 SCRIPTS['bad_headbutting_rocks'] = [('persuade', -25, None)]
-# status: 'all' = everything the design says is in; 'part' = the moment parts come in step 2.
-# Not built yet (only moment parts): the alchemist's shop, a weak stomach, the Fus mishap.
+# status: 'all' = everything the design says is in (0.9.2: the moment parts too, see INJURY_MOMENTS).
 B.update({
+    'bad_ate_the_alchemist_s_shop': ('Injury: Alchemical Hiccups', [], 'all'),
+    'bad_a_weak_stomach':          ('Injury: Weak Stomach', [], 'all'),
+    'bad_the_fus_mishap':          ('Injury: Fus Mishap', [], 'all'),
     'bad_trying_to_breathe_water': ('Injury: Damaged Lungs', [('fear_stamina', 25), ('hurt_stamina_rate', 20),
                                                              ('fear_speed', 10)], 'all'),
     'bad_the_belly_flop':          ('Injury: Broken Ribs', [('hurt_carry', 20), ('hurt_stamina_rate', 15)], 'all'),
-    'bad_melted_the_forge':        ('Injury: Forge Burns', [], 'part'),
-    'bad_allergic_to_the_sun':     ('Injury: Sun Allergy', [('fear_speed', 15, 'sunlight'),
-                                                            ('hurt_stamina_rate', 20, 'sunlight')], 'part'),
+    'bad_melted_the_forge':        ('Injury: Forge Burns', [], 'all'),
+    'bad_allergic_to_the_sun':     ('Injury: Sun Allergy', [('sun_burn', 1, 'sunlight'), ('fear_speed', 15, 'sunlight'),
+                                                            ('hurt_stamina_rate', 20, 'sunlight')], 'all'),
     'bad_can_t_swim':              ("Injury: Can't Swim", [('fear_speed', 50, 'swimming'), ('fear_speed', 15, 'rain')],
                                     'all'),
-    'bad_down_the_stairs':         ('Injury: Bad Legs', [('fear_speed', 15)], 'part'),
+    'bad_down_the_stairs':         ('Injury: Bad Legs', [('fear_speed', 15)], 'all'),
     'bad_the_snapped_bowstring':   ('Injury: Cut Fingers', [('weapon_speed', 0.85, 'no_weapon_speed_boost'),
                                                             ('weapon_speed', -0.15, 'weapon_speed_boost')], 'all'),
-    'bad_magic_makes_you_sick':    ('Injury: Magic Sickness', [('fear_magicka', 50)], 'part'),
-    'bad_alchemy_disaster':        ('Injury: Botched Alchemy', [], 'part'),
+    'bad_magic_makes_you_sick':    ('Injury: Magic Sickness', [('fear_magicka', 50)], 'all'),
+    'bad_alchemy_disaster':        ('Injury: Botched Alchemy', [], 'all'),
     'bad_headbutting_rocks':       ('Injury: Brain Damage', [], 'all'),
     'bad_foxy_passes_away':        ("Loss: Foxy's Memory", [], 'all'),
     'bad_the_dwemer_trap':         ('Loss: Dwemer Dread', [('fear_stamina', 10, 'dwemer_companion'),
                                                            ('hurt_stamina_rate', 12, 'dwemer_companion')], 'all'),
 })
 assert all(k in INJURIES for k in B if k in INJURIES)
+# The moment parts (0.9.2, Rusted-1's decisions 2026-12-06). WAY_PlayerAlias runs them; the chances and
+# timings go to it as properties, the crafting/harvest/charge parts through WhoAreYou.dll.
+INJURY_MOMENTS = {
+    'alch_shop_every': 60.0,           # seconds between the alchemist's shop effects
+    'alch_shop_seconds': 5,            # how long each lasts (instant ones, like Restore Health, stay instant)
+    'alch_shop_skip': ['AlchInfluenceAggUp'],   # Frenzy (Rusted-1: leave it out; Paralysis stays)
+    # raw meat and fish (Rusted-1: the listed meats + salmon and clam meat)
+    'raw_foods': ['FoodBeef', 'FoodChicken', 'FoodDogMeat', 'FoodHorkerMeat', 'FoodHorseMeat', 'FoodGoatMeat',
+                  'FoodMammothMeat', 'DA03FoodMammothMeat', 'FoodPheasant', 'FoodRabbit', 'FoodVenison',
+                  'FoodSalmon', 'FoodClamMeat'],
+    'stomach_seconds': 8, 'stomach_poison': 3, 'stomach_slow': 5,
+    'fus_chance': 10, 'fus_count': 5, 'fus_creatures': ['LCharMudcrab', 'LCharFrostbiteSpiderNoGiant'],
+    'forge_dagger': 25, 'forge_fire': 10, 'forge_burn': (1, 10),      # damage per second, seconds
+    'jump_stamina': 10.0,
+    'magic_fire': 10, 'magic_burn': (3, 5), 'cast_slow': 2.0,          # spells take twice as long to charge
+    'harvest_loss': 25, 'alchemy_mishap': 10, 'mishap_shock': (2, 5), 'mishap_paralysis': 5,
+}
 
 # attraction / prejudice abilities (prices etc. are perks, persuasion is a script)
 for key in list(GROUPS) + list(RACE_FORMS):

@@ -1,6 +1,6 @@
 # Who Are You? – Stage 3 step 3: Injuries and Losses (spec)
 
-**Status: answered by Rusted-1 (2026-12-06); build step 1 done in 0.9.0 (to test), step 2 next.** See "Decisions" at the end.
+**Status: answered by Rusted-1 (2026-12-06); build step 1 PASSED with 0.9.1 (2026-12-06), step 2 built in 0.9.2 (to test).** See "Decisions" at the end.
 
 The last Bad moments: 13 **Injuries** and 2 **Losses**. Like every other choice, each one is an
 ability you get when your story is written, listed under Active Effects with its own text, and
@@ -129,3 +129,24 @@ Each has my suggestion; "yes to all suggestions" is a fine answer.
 
 Also: the Falmer's Conquered perk changes from 3 m to **1.5 m** ("3 meters was a little larger
 than what I had intended").
+
+## Build step 2 (0.9.2): how the moment parts work
+- **Ate the alchemist's shop:** 54 spells (every ingredient effect in Skyrim.esm but Frenzy), each at
+  the weakest magnitude an ingredient gives it, 5 seconds (instant ones stay instant). The player
+  script casts a random one every 60 seconds of real play (not in menus).
+- **A weak stomach:** eating one of 13 raw foods casts 3 poison damage per second, 5% slower and no
+  Stamina regeneration for 8 seconds (vanilla ingredient effects).
+- **The Fus mishap:** every shout, 10%: 5 from vanilla's leveled mudcrab and small frostbite spider
+  lists, in front of you, attacking. The previous batch is removed once dead or left behind.
+- **Down the stairs:** the player's "JumpUp" animation event takes 10 Stamina.
+- **Allergic to the sun:** a hidden 1-per-second Health drain in the ability, with the sunlight
+  conditions, resisted by Fire Resistance.
+- **Melted the forge / Alchemy disaster:** WhoAreYou.dll hears Skyrim's "item crafted" event; things
+  made while using a forge (or the Skyforge), and potions/poisons, go to the player script, which rolls
+  the chances. The fire and the paralysis come when the crafting menu closes.
+- **Alchemy disaster, harvesting:** the DLL hears Skyrim's "item harvested" event and takes the plant's
+  ingredient back (two with Green Thumb).
+- **Magic makes you sick:** the existing casting-speed hook now also multiplies the charge time by 2.
+  Catching fire: 10% per spell cast from a hand (not scrolls, staffs or powers).
+- **Testing page:** "Injury moments": chances always happen, an alchemist's shop effect now, a Fus
+  mishap now, raw beef, catch fire now.

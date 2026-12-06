@@ -63,6 +63,7 @@ OWN_EFFECTS = [(formids.get(IDS, edid), edid, template, av, name, desc, None)
                for key, (edid, template, av, name, desc) in bonuses.EFFECTS.items()]
 EFFECT_ID = {key: formids.get(IDS, v[0]) for key, v in bonuses.EFFECTS.items()}
 ALWAYS_HIDDEN = {bonuses.EFFECTS[k][0] for k in bonuses.ALWAYS_HIDDEN}
+EFFECT_DATA = {bonuses.EFFECTS[k][0]: v for k, v in bonuses.EFFECT_DATA.items()}
 # Perks (step 2): each rides on a "carrier" effect (copy of vanilla NN01PerkEffect, which applies a
 # perk while active), made a Script-archetype effect so it changes no stat itself.
 PERK_ID = {}
@@ -139,6 +140,10 @@ def own_effects(me, hidden):
                 if perk_oid and '<mag>' in desc:
                     flags &= ~MGEF_NO_MAGNITUDE  # family-tree perks show their number
                 d = struct.pack('<I', flags) + d[4:]
+                over = EFFECT_DATA.get(edid)
+                if over:                     # e.g. the sun burn: detrimental, no Recover, Fire Resistance
+                    fl = (struct.unpack_from('<I', d, 0)[0] | over['flags_on']) & ~over['flags_off']
+                    d = struct.pack('<I', fl) + d[4:0x10] + struct.pack('<i', over['resist']) + d[0x14:]
                 if av_override is not None:  # e.g. Fortify Health copied as a SpeedMult effect
                     d = d[:0x44] + struct.pack('<i', av_override) + d[0x48:]
                 if perk_oid:                 # carrier: Script archetype, no actor value, applies our perk
@@ -159,7 +164,8 @@ def skyrim_id(edid):
     if _SK is None:
         sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB', 'WRLD',
                                                              'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
-                                                             'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM', 'NPC_'})
+                                                             'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM', 'NPC_',
+                                                             'ALCH', 'LVLN'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -423,6 +429,96 @@ FEAR_GLOBALS = [bonuses.UNDERGROUND_GLOBAL] + [bonuses.fight_global(f[0]) for f 
 
 INJURIES_BUILT = [o for o in bonuses.INJURIES if o in bonuses.B]   # the ones with an ability so far
 
+# ---- Injuries part 2 (0.9.2): the moment parts' spells, cast on the player by WAY_PlayerAlias -----
+M = bonuses.INJURY_MOMENTS
+AV_CARRY = 32
+ARCHETYPE_PEAK = 34
+def alch_shop_effects():
+    """[(effect edid, Skyrim.esm id, weakest magnitude, seconds)]: every effect an ingredient can give
+    (Skyrim.esm), at the weakest magnitude any ingredient gives it, for alch_shop_seconds - or
+    instantly, for the instant ones (an ingredient gives them with no duration: Restore/Damage Health...)."""
+    sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'INGR', 'MGEF'})
+    mg = {r.formid: r for r in sk.records if r.type == 'MGEF'}
+    eff = {}
+    for r in sk.records:
+        if r.type == 'INGR':
+            for e, it in zip(r.all('EFID'), r.all('EFIT')):
+                fid = struct.unpack('<I', e)[0]
+                mag, _area, dur = struct.unpack('<fII', it)
+                eff.setdefault(fid, []).append((mag, dur))
+    out = []
+    for fid in sorted(eff, key=lambda f: mg[f].edid):
+        edid = mg[fid].edid
+        if edid in M['alch_shop_skip']:
+            continue
+        archetype = struct.unpack_from('<I', mg[fid].get('DATA'), 0x40)[0]
+        instant = archetype == 0 and min(d for _, d in eff[fid]) == 0
+        out.append((edid, fid, min(m for m, _ in eff[fid]), 0 if instant else M['alch_shop_seconds']))
+    return out
+
+MOMENT_MGEF = ['WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed']
+MOMENT_SPELLS = ['WAY_SpWeakStomach', 'WAY_SpForgeFire', 'WAY_SpMagicFire', 'WAY_SpAlchemyMishap']
+
+def moment_records(me):
+    """(MGEF bytes, SPEL bytes, record count, alias props) for the injuries' moment parts."""
+    ids = {e: me | formids.get(IDS, e) for e in MOMENT_MGEF + MOMENT_SPELLS}
+    # Fire and shock damage on yourself: vanilla Firebolt / Lightning Bolt (their burning and sparks)
+    # delivered to Self, without their keywords so Augmented Flames etc. don't make them stronger.
+    # A Value Modifier with a duration does <magnitude> damage per second.
+    mgef = named_effect(ids['WAY_FxBurning'], 'FireDamageFFAimed', 'WAY_FxBurning', 'Burning',
+                        'You are on fire.', delivery=DELIVERY_SELF, keep_vmad=False, drop=('KSIZ', 'KWDA'))
+    mgef += named_effect(ids['WAY_FxShocked'], 'ShockDamageFFAimed', 'WAY_FxShocked', 'Shocked',
+                         'Lightning runs through you.', delivery=DELIVERY_SELF, keep_vmad=False, drop=('KSIZ', 'KWDA'))
+    # Speed changes only apply with a carry-weight change (see carry_nudge); this one lasts as long as the spell.
+    mgef += helper_effect(ids['WAY_FxNudgeTimed'], 'WAY_FxNudgeTimed', ARCHETYPE_PEAK, AV_CARRY, 1, DELIVERY_SELF,
+                          ('hide', 'recover', 'no_area'))
+    nudge = ids['WAY_FxNudgeTimed']
+    def spell(edid, effects):
+        sp = struct.pack('<IIIfIIffI', 0, 1, SPELL_TYPE['spell'], 0.0, 1, DELIVERY_SELF, 0.0, 0.0, 0)
+        subs = [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(edid)),
+                ('MDOB', struct.pack('<I', HAND_SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', EITHER_HAND)),
+                ('DESC', zstr('')), ('SPIT', sp)]
+        for fid, mag, dur in effects:
+            subs += [('EFID', struct.pack('<I', fid)), ('EFIT', struct.pack('<fII', float(mag), 0, dur))]
+        return record('SPEL', me | formids.get(IDS, edid), subs)
+    shop = alch_shop_effects()
+    spel = b''
+    shop_ids = []
+    for edid, fid, mag, dur in shop:
+        effs = [(fid, mag, dur)]
+        if edid == 'AlchDamageSpeed':
+            effs.append((nudge, 0.1, dur))
+        spel += spell('WAY_SpAlchShop_' + edid, effs)
+        shop_ids.append(me | formids.get(IDS, 'WAY_SpAlchShop_' + edid))
+    t = M['stomach_seconds']
+    spel += spell('WAY_SpWeakStomach', [(skyrim_id('AlchDamageHealthDuration'), M['stomach_poison'], t),
+                                        (skyrim_id('AlchDamageSpeed'), M['stomach_slow'], t),
+                                        (skyrim_id('AlchDamageStaminaRate'), 100, t), (nudge, 0.1, t)])
+    spel += spell('WAY_SpForgeFire', [(ids['WAY_FxBurning'],) + M['forge_burn']])
+    spel += spell('WAY_SpMagicFire', [(ids['WAY_FxBurning'],) + M['magic_burn']])
+    spel += spell('WAY_SpAlchemyMishap', [(skyrim_id('AlchParalysis'), 0, M['mishap_paralysis']),
+                                          (ids['WAY_FxShocked'],) + M['mishap_shock']])
+    props = [
+        prop_string_array('InjuryKey', INJURIES_BUILT),
+        prop_object_array('AlchShopSpells', shop_ids),
+        prop_float('AlchShopEvery', M['alch_shop_every']),
+        prop_object_array('RawFoods', [skyrim_id(x) for x in M['raw_foods']]),
+        prop_object('WeakStomachSpell', ids['WAY_SpWeakStomach']),
+        prop_object_array('FusCreatures', [skyrim_id(x) for x in M['fus_creatures']]),
+        prop_int('FusChance', M['fus_chance']), prop_int('FusCount', M['fus_count']),
+        prop_object('IronDagger', skyrim_id('IronDagger')),
+        prop_int('ForgeDaggerChance', M['forge_dagger']), prop_int('ForgeFireChance', M['forge_fire']),
+        prop_object('ForgeFireSpell', ids['WAY_SpForgeFire']),
+        prop_float('JumpStamina', M['jump_stamina']),
+        prop_int('MagicFireChance', M['magic_fire']), prop_object('MagicFireSpell', ids['WAY_SpMagicFire']),
+        prop_float('CastSlow', M['cast_slow']),
+        prop_float('HarvestLoss', float(M['harvest_loss'])),
+        prop_int('AlchemyMishapChance', M['alchemy_mishap']),
+        prop_object('AlchemyMishapSpell', ids['WAY_SpAlchemyMishap']),
+        prop_object('TestRawFood', skyrim_id('FoodBeef')),
+    ]
+    return mgef, spel, len(MOMENT_MGEF) + len(MOMENT_SPELLS) + len(shop), props
+
 def fear_alias_props(me):
     """WAY_PlayerAlias's fear data, one array slot per bonuses.FEARS entry (same order)."""
     F = bonuses.FEARS
@@ -598,6 +694,9 @@ def main_plugin():
     mgef += p_mgef
     spel += p_spel
     fact += p_fact
+    m_mgef, m_spel, m_count, m_props = moment_records(me)
+    mgef += m_mgef
+    spel += m_spel
 
     acti = record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
@@ -648,7 +747,7 @@ def main_plugin():
                    prop_object('SummonSpider', me | POWER_ID['WAY_SummonSpider']),
                    prop_object('SummonSkeleton', me | POWER_ID['WAY_SummonSkeleton']),
                    prop_object('TalosGhost', me | POWER_ID['WAY_TalosGhost']),
-                   prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))] + fear_alias_props(me)
+                   prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))] + fear_alias_props(me) + m_props
     # Alias 0 = the player, running WAY_PlayerAlias: on every save load it re-applies the family-tree
     # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
     creator = record('QUST', cid, [
@@ -674,7 +773,8 @@ def main_plugin():
     count = (1 + 2 + len(OWN_EFFECTS) + 4 + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 4 + 1 + 1 + 2
              + len(bonuses.PERKS) + 3   # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG
              + len(POWER_EDIDS)         # summons: FACT, 3 NPC_, OTFT, 3 MGEF, 3 SPEL
-             + len(FEAR_GLOBALS))       # Stage 3 globals
+             + len(FEAR_GLOBALS)        # Stage 3 globals
+             + m_count)                 # injuries' moment parts: 3 MGEF, the spells
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 
