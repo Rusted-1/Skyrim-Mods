@@ -28,3 +28,30 @@ To ask Rusted-1 when we build it:
   if you had trapped a soul), or does it mean the soul gem counts as a Conjuration effect?
 - Who counts as Thalmor: the Thalmor faction (soldiers, wizards, justiciars, embassy staff)?
 - Like the other fears: 15 kills overcome it, 30 in all conquer it.
+
+## After the main mod: DLC integration (Rusted-1, 2026-12-06)
+
+Once the main mod is done, go through Dawnguard, Dragonborn and Hearthfire: their creatures, spells,
+summons, items and places, and make every part of the mod (fears, injuries, Good moments' goals and
+perks) recognize them.
+
+## After the main mod: recognize other mods' summons, undead and daedra (Rusted-1, 2026-12-06)
+
+Rusted-1's worry: mods that add more daedra and undead summons or raised dead, "and whatever else
+might be added by other mods", may not be detected, because much of the mod checks Skyrim's own
+spells and keywords. We need a system so added content is recognized.
+
+Found while testing 0.11.1: Kinship with the dead missed **raised** undead (raising someone from the
+dead).
+
+Ideas to look at when we build it:
+- Count summons by **what appears**, not by the spell: the watcher cloak already sees every actor the
+  player commands (WAY_Native.IsPlayerSummon). Undead = ActorTypeUndead keyword, or a raised corpse
+  (it carries a reanimate effect); daedra = ActorTypeDaedra. Mods that use Skyrim's summoning system
+  then count without any patch.
+- Spells by **school and effect type** (archetype: summon, reanimate, damage element) instead of lists
+  of vanilla spells.
+- Creatures by **keyword and race** (ActorTypeUndead / Daedra / Dragon, Vampire) rather than vanilla
+  form lists; check what popular creature mods use.
+- A small **compatibility list file** (JSON in SKSE\Plugins\WhoAreYou) that patches or users can add
+  forms to, for mods that don't use the vanilla keywords.
