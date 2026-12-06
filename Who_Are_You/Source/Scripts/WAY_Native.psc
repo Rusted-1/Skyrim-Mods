@@ -13,6 +13,11 @@ Function SetSoulTrapBlocked(bool blocked) global native
 ; False if the plugin couldn't install the block (another mod changed the code, or an unknown game version).
 bool Function SoulTrapBlockWorks() global native
 
+; The bandit raid (0.7.2): the first time the player opens a container in a location with keyword `camp`,
+; `percent` of its gold, `gem`-keyword gems, potions, ingredients, arrows and soul gems is removed
+; before the menu shows. 0 = off. Also forgotten on every save load.
+Function SetBanditLootCut(float percent, Keyword camp, Keyword gem) global native
+
 ; Is WhoAreYou.dll loaded? (SKSE says -1 for a plugin it didn't load.)
 bool Function Loaded() global
 	return SKSE.GetPluginVersion("WhoAreYou") != -1

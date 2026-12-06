@@ -260,7 +260,7 @@ alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8')
 handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore'}   # calm cloak does that one
 SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
             types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
-                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR'})
+                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_'})
 sk_type = {r.formid: r.type for r in SK.records}
 for name, lst in lists.items():
     for o in lst:
@@ -625,8 +625,8 @@ for need in ('PAPYRUS_TRAPSOUL{ 53948, 54772 }', 'ACTOR_TRAPSOUL{ 37863, 38818 }
         fail('WhoAreYou.dll soul-trap block: missing %r' % need)
 for fn in ('Setup()', 'Overcome(int i)', 'ClearBonuses()'):
     body = alias_src.split('Function ' + fn)[1].split('EndFunction')[0]
-    if 'SendSoulTrapBlock()' not in body:
-        fail('WAY_PlayerAlias.%s must send the soul-trap block' % fn)
+    if 'SendFearsToPlugin()' not in body:
+        fail('WAY_PlayerAlias.%s must send the fears to the plugin' % fn)
 if 'RegisterForModEvent("WAY_SoulTrapBlocked"' not in alias_src or 'SoulGemFilled' in alias_src:
     fail('WAY_PlayerAlias: register WAY_SoulTrapBlocked; the 0.7.0 filled-gem list is gone')
 _dll = os.path.join(ROOT, 'Plugin', 'build', 'Release', 'WhoAreYou.dll')
@@ -647,9 +647,34 @@ setup = alias_src.split('Function Setup()')[1].split('EndFunction')[0]
 if 'UpdateUnderground()' not in setup or 'CheckCaves()' not in setup or 'GetFormFromFile(DlcId[d]' not in setup:
     fail('WAY_PlayerAlias.Setup: must look up the DLC forms and check underground / caves on load')
 filt = alias_src.split('Function UpdateItemFilter()')[1].split('EndFunction')[0]
-for k in ('bandits', 'bears', 'undead'):
+for k in ('bears', 'undead'):
     if 'Afraid("%s")' % k not in filt:
         fail('UpdateItemFilter: the %s fear needs all item events' % k)
+# bandit loot (0.7.2): cut before you see it - bodies at death (Papyrus), camp containers on opening (DLL)
+if 'Story.BanditBodyDied(target)' not in watch_src:
+    fail('WAY_WatchEffect.OnDying must call Story.BanditBodyDied')
+if 'LootKind(item) && !UI.IsMenuOpen' in alias_src or 'You leave part of it behind' in alias_src:
+    fail('WAY_PlayerAlias: the 0.7.0 cut-on-pickup should be gone')
+for need in ('AddEventSink<RE::TESActivateEvent>(&g_activateSink)', 'base->GetFormType() != RE::FormType::Container',
+             'loc->HasKeyword(g_campKeyword)', 'g_cutContainers.insert(ref->GetFormID()).second', 'SetUniqueID(SAVE_ID)',
+             '"SetBanditLootCut"sv', 'g_lootCut.store(0.0f'):
+    if need not in main_cpp:
+        fail('WhoAreYou.dll bandit-camp cut: missing %r' % need)
+send = alias_src.split('Function SendFearsToPlugin()')[1].split('EndFunction')[0]
+if 'SetBanditLootCut(cut, BanditCamp, GemKeyword)' not in send or 'SetSoulTrapBlocked(Afraid("undead"))' not in send:
+    fail('SendFearsToPlugin must send both the soul-trap block and the bandit loot cut')
+# testing tools (0.7.2): one spawn per fear, real Skyrim.esm NPCs (the cave fear goes to a cell instead)
+spawn = ap.get('TestSpawn', [])
+if len(spawn) != len(F) or len(ap.get('TestLabel', [])) != len(F) or len(ap.get('TestSpawnCount', [])) != len(F):
+    fail('testing tools: TestSpawn/TestLabel/TestSpawnCount need one slot per fear')
+for (key, *_), fid, n, lab in zip(F, spawn, ap.get('TestSpawnCount', []), ap.get('TestLabel', [])):
+    if key == 'caves':
+        if fid or ap.get('TestCell') != [bonuses.TEST_CAVE_CELL]:
+            fail('testing tools: the cave fear goes to %s' % bonuses.TEST_CAVE_CELL)
+    elif sk_type.get(fid) != 'NPC_' or n < 1:
+        fail('testing tools: %s spawns %s x%d, not a Skyrim.esm NPC' % (key, hex(fid), n))
+    if not lab.endswith(' '):
+        fail('testing tools: label %r must end in a space' % lab)
 
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000

@@ -12,6 +12,16 @@ bool openCreatorOnClose = false
 int[] questionIds
 int[] answerIds
 int[] fearIds ; "Your fears" rows, one per fear slot (-1 = not shown)
+; Testing tools (0.7.2): shown when testingTools is on. Spawning/going/gear wait for the menu to close.
+bool testingTools = false
+int toolsToggleId = -1
+int[] spawnIds
+int[] addIds
+int soulGearId = -1
+int atronachId = -1
+int pendingSpawn = -1
+bool pendingSoulGear = false
+bool pendingAtronach = false
 
 Event OnConfigInit()
 	ModName = "Who Are You?"
@@ -91,7 +101,53 @@ Event OnPageReset(string a_page)
 	Else
 		AddTextOptionST("OpenCreator", "Open the creator ", "", 0)
 	EndIf
+	toolsToggleId = AddToggleOption("Testing tools ", testingTools, 0)
+	AddTestingTools()
 EndEvent
+
+; One row per fear in the story: spawn its enemies | add to its count. Then soul trap / atronach gear.
+Function AddTestingTools()
+	spawnIds = new int[16]
+	addIds = new int[16]
+	soulGearId = -1
+	atronachId = -1
+	int i = 0
+	While i < 16
+		spawnIds[i] = -1
+		addIds[i] = -1
+		i += 1
+	EndWhile
+	If !testingTools || !Creator.Confirmed
+		If testingTools
+			AddEmptyOption()
+			AddTextOption("Write your story first ", "", 0)
+		EndIf
+		return
+	EndIf
+	AddEmptyOption()
+	WAY_PlayerAlias story = Creator.Story()
+	int shown = 0
+	i = 0
+	While i < story.FearCount() && i < 16
+		If story.FearStageOf(i) > 0
+			spawnIds[i] = AddTextOption(story.TestLabel[i], "", 0)
+			addIds[i] = AddTextOption("Add " + story.TestAdd + " to the count ", story.FearRow[i], 0)
+			shown += 1
+		EndIf
+		i += 1
+	EndWhile
+	If story.Afraid("undead")
+		soulGearId = AddTextOption("Learn Soul Trap, get 5 soul gems ", "", 0)
+		shown += 1
+	EndIf
+	If story.Afraid("daedra")
+		atronachId = AddTextOption("Learn Conjure Flame Atronach ", "", 0)
+		shown += 1
+	EndIf
+	If shown == 0
+		AddTextOption("No fears in your story ", "", 0)
+	EndIf
+EndFunction
 
 ; Stage 3: each fear in the story, with its kills (or caves cleared) toward overcoming and conquering it.
 Function AddFears()
@@ -135,6 +191,18 @@ int Function StepOfOption(int a_option)
 EndFunction
 
 Event OnOptionHighlight(int a_option)
+	If a_option == toolsToggleId
+		SetInfoText("Shows tools for testing your fears: spawn their enemies, add to their counts, and get the gear to test them.")
+		return
+	EndIf
+	If spawnIds && spawnIds.Find(a_option) >= 0
+		SetInfoText("Spawns them a few steps in front of you when you close the menu. Kill them yourself: only your kills count.")
+		return
+	EndIf
+	If addIds && addIds.Find(a_option) >= 0
+		SetInfoText("Adds to this fear's count right away, as if you had killed (or cleared) that many.")
+		return
+	EndIf
 	If fearIds && fearIds.Find(a_option) >= 0
 		FearInfo(fearIds.Find(a_option))
 		return
@@ -182,6 +250,31 @@ Function FearInfo(int f)
 EndFunction
 
 Event OnOptionSelect(int a_option)
+	If a_option == toolsToggleId
+		testingTools = !testingTools
+		ForcePageReset()
+		return
+	EndIf
+	If spawnIds && spawnIds.Find(a_option) >= 0
+		pendingSpawn = spawnIds.Find(a_option)
+		ShowMessage("Done when you close the menu.", false, "OK", "")
+		return
+	EndIf
+	If addIds && addIds.Find(a_option) >= 0
+		Creator.Story().TestAddProgress(addIds.Find(a_option))
+		ForcePageReset()
+		return
+	EndIf
+	If a_option == soulGearId && soulGearId >= 0
+		pendingSoulGear = true
+		ShowMessage("Done when you close the menu.", false, "OK", "")
+		return
+	EndIf
+	If a_option == atronachId && atronachId >= 0
+		pendingAtronach = true
+		ShowMessage("Done when you close the menu.", false, "OK", "")
+		return
+	EndIf
 	int i = StepOfOption(a_option)
 	If i < 0 || Creator.ChoiceName(i) == ""
 		return
@@ -215,6 +308,22 @@ Event OnConfigClose()
 	If openCreatorOnClose
 		openCreatorOnClose = false
 		RegisterForSingleUpdate(0.5)
+	EndIf
+	; testing tools picked in the menu (spawning and moving need the game running)
+	WAY_PlayerAlias story = Creator.Story()
+	If pendingSoulGear
+		pendingSoulGear = false
+		story.TestSoulGear()
+	EndIf
+	If pendingAtronach
+		pendingAtronach = false
+		story.TestAtronachSpell()
+	EndIf
+	If pendingSpawn >= 0
+		int f = pendingSpawn
+		pendingSpawn = -1
+		Utility.Wait(0.5) ; returns once the menus are closed
+		story.TestSpawnFor(f)
 	EndIf
 EndEvent
 

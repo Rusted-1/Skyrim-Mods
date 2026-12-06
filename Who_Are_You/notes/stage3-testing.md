@@ -1,13 +1,17 @@
 # Who Are You? – Stage 3 testing
 
-## Fears and kill tracking (build 0.7.1, Stage 3 step 1)
+## Fears and kill tracking (build 0.7.2, Stage 3 step 1)
+
+**0.7.1 tested 2026-12-06:** all the fears work. Rusted-1: losing bandit loot as you pick it up is
+"super annoying", and testing should be quicker. 0.7.2 cuts the bandit loot before you see it and
+adds testing tools to the MCM. Only sections 0 and 3 (Bandits) need testing again.
 
 0.7.1 replaces 0.7.0 (not tested): Kidnapped by necromancers now blocks **filling** soul gems,
 while filled gems you find, buy or are given still work (Rusted-1, 2026-12-06). How:
 docs/design/soul-trap-block-plan.md.
 
 ### Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.1.zip`.
+- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.2.zip`.
       Choose **Show** for Active Effects.
 - [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
 - [ ] Start a **new game**. 0.7.0 gives the player alias many new properties, which an old save
@@ -34,10 +38,19 @@ fears still say "Partly active" in the MCM.
 | Kidnapped by necromancers | 40 undead (necromancers count 2) | 10% less damage to the undead; you can't fill soul gems (filled ones you get still work) |
 | The Forsworn ambush | 25 Forsworn | 15% more damage from the Forsworn, 5% less to them |
 
-**Testing tips.** `tgm` (god mode) makes the long fights quick. To spawn enemies, find their
-form id with the console's `help` (for example `help LvlBandit 4`), then `player.placeatme <id> 5`.
-Kill them **yourself**: `kill` and `killall` give no killer, so they don't count. "Reset my story"
+**Testing tips.** `tgm` (god mode) makes the long fights quick. The MCM's testing tools (section 0)
+spawn each fear's enemies for you. Kill them **yourself**: `kill` and `killall` give no killer, so they don't count. "Reset my story"
 in the MCM clears the fears, so you can write a new story to try other fears in the same save.
+
+### 0. Testing tools (new in 0.7.2)
+- [ ] MCM > Testing: turn on **Testing tools**. One row per fear in your story appears.
+- [ ] "Spawn 3 bandits" (or the fear's enemies): close the menu, they appear a few steps in front of you.
+- [ ] "Add 5 to the count": the fear's count in Your fears goes up by 5 at once. Enough of them
+      overcomes the fear (the notification shows when you close the menu).
+- [ ] Trapped in a cave: its button is "Go to Swindler's Den"; you arrive inside the cave.
+- [ ] With Kidnapped by necromancers: "Learn Soul Trap, get 5 soul gems" gives both.
+- [ ] With The haunted house: "Learn Conjure Flame Atronach" teaches it (then try to equip it).
+- [ ] Turning Testing tools off hides the rows again.
 
 ### 1. The MCM
 - [ ] With a fear in your story, a new **Your fears** section lists it, e.g. "Bandits killed 0 / 25".
@@ -55,9 +68,16 @@ in the MCM clears the fears, so you can write a new story to try other fears in 
 - [ ] Necromancers count 2 for Kidnapped by necromancers.
 
 ### 3. The penalties
-- [ ] **Bandits:** loot gold, potions or arrows from a dead bandit or a chest in a bandit camp: about
-      half disappears, with "The raid comes back to you. You leave part of it behind." Weapons,
-      armor, notes and keys are never cut. Loot outside a bandit camp is not cut.
+- [ ] **Bandits (changed in 0.7.2):** nothing disappears while you loot any more.
+  - [ ] A dead bandit's body already has only about half its gold, potions, arrows... when you open
+        it, and you can take everything you see (killed by you or by a follower).
+  - [ ] In Swindler's Den (a bandit camp): the first time you open a chest it already shows only
+        about half. Take something, close it and open it again: no further cut.
+  - [ ] Entering a bandit camp shows "The raid comes back to you. You can't bring yourself to take it
+        all." once per camp.
+  - [ ] Chests outside bandit camps, and weapons, armor, notes and keys anywhere, are never cut.
+  - [ ] Save in the camp, load: the chests you opened aren't cut again.
+  - [ ] `WhoAreYou.log`: "Bandit camp container ...: took N item(s)" for each chest you opened.
 - [ ] **Falmer:** Stamina and Magicka drop by 20 when a Falmer starts fighting you, and come back a
       few seconds after the fight (or after you kill them).
 - [ ] **Caves:** inside a cave or dungeon you walk slower and lose 20 Stamina and 10 Magicka; outside

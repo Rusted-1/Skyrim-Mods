@@ -43,6 +43,9 @@ EndFunction
 int Function AddTextOption(string a_text, string a_value, int a_flags)
 	return 0
 EndFunction
+int Function AddToggleOption(string a_text, bool a_checked, int a_flags)
+	return 0
+EndFunction
 int Function AddEmptyOption()
 	return 0
 EndFunction

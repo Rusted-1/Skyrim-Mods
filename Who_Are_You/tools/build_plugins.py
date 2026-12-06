@@ -157,7 +157,7 @@ def skyrim_id(edid):
     if _SK is None:
         sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB',
                                                              'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
-                                                             'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM'})
+                                                             'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM', 'NPC_'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -447,6 +447,16 @@ def fear_alias_props(me):
         prop_int_array('DlcWeight', [d[3] for d in dlc]),
         prop_string_array('MagicSchools', bonuses.MAGIC_SCHOOLS),
         prop_object('HagravenRace', skyrim_id('HagravenRace')),
+        # MCM testing tools (0.7.2)
+        prop_string_array('TestLabel', [bonuses.FEAR_TEST[f[0]][0] for f in F]),
+        prop_object_array('TestSpawn', [skyrim_id(bonuses.FEAR_TEST[f[0]][1]) if bonuses.FEAR_TEST[f[0]][1] else 0
+                                        for f in F]),
+        prop_int_array('TestSpawnCount', [bonuses.FEAR_TEST[f[0]][2] for f in F]),
+        prop_int('TestAdd', bonuses.TEST_ADD),
+        prop_string_array('TestCell', [bonuses.TEST_CAVE_CELL]),
+        prop_object('TestSoulTrap', skyrim_id('SoulTrap')),
+        prop_object('TestSoulGem', skyrim_id('SoulGemPetty')),
+        prop_object('TestAtronach', skyrim_id('ConjureFlameAtronach')),
         prop_object_array('BearParts', [skyrim_id(x) for x in bonuses.BEAR_PARTS]),
         prop_object_array('DaedraSummonKeywords', [skyrim_id(x) for x in bonuses.DAEDRA_SUMMON_KEYWORDS]),
     ]

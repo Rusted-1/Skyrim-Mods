@@ -43,6 +43,9 @@ Event OnDying(Actor akKiller)
 	If akKiller == PlayerRef && target
 		Story.OnPlayerKill(target)
 	EndIf
+	If target
+		Story.BanditBodyDied(target) ; the bandit fear's loot cut, whoever killed them
+	EndIf
 EndEvent
 
 Function Provoke()

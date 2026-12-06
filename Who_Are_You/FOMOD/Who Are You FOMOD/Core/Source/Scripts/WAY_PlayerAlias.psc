@@ -68,6 +68,16 @@ int[] Property DlcFear Auto
 int[] Property DlcWeight Auto
 string[] Property MagicSchools Auto
 Race Property HagravenRace Auto
+; MCM testing tools (0.7.2), one slot per fear like the arrays above
+string[] Property TestLabel Auto
+Form[] Property TestSpawn Auto
+int[] Property TestSpawnCount Auto
+int Property TestAdd = 5 Auto
+string[] Property TestCell Auto
+{[0] = the cell "Go to" uses for the cave fear (Swindler's Den: a bandit camp and a cave).}
+Spell Property TestSoulTrap Auto
+SoulGem Property TestSoulGem Auto
+Spell Property TestAtronach Auto
 Form[] Property BearParts Auto
 Keyword[] Property DaedraSummonKeywords Auto
 
@@ -103,6 +113,7 @@ SoulGem gemCame
 int gemCameCount = 0
 float gemCameAt = -100.0
 Form selfRemoved         ; the filled gem we just took back (its own remove event is ignored)
+Location[] campsSeen     ; bandit camps the "raid comes back to you" message was shown in
 int selfRemovedCount = 0
 float soulMsgAt = -100.0
 
@@ -151,6 +162,13 @@ Event OnLocationChange(Location akOldLoc, Location akNewLoc)
 	(GetOwningQuest() as WAY_Creator).MarkBountyTargets()
 	UpdateUnderground()
 	CheckCaves()
+	If akNewLoc && Afraid("bandits") && akNewLoc.HasKeyword(BanditCamp) && campsSeen.Find(akNewLoc) < 0
+		int slot = campsSeen.Find(None)
+		If slot >= 0
+			campsSeen[slot] = akNewLoc
+		EndIf
+		Debug.Notification("The raid comes back to you. You can't bring yourself to take it all.")
+	EndIf
 EndEvent
 
 Function Setup()
@@ -164,6 +182,9 @@ Function Setup()
 	If !hitActor
 		hitActor = new Actor[16]
 		hitSource = new Form[16]
+	EndIf
+	If !campsSeen
+		campsSeen = new Location[128]
 	EndIf
 	If !fearStage
 		fearStage = new int[16]
@@ -188,7 +209,7 @@ Function Setup()
 	SendCastSpeed()
 	gemGoneAt = -100.0
 	gemCameAt = -100.0
-	SendSoulTrapBlock()
+	SendFearsToPlugin()
 	RegisterForModEvent("WAY_SoulTrapBlocked", "OnSoulTrapBlocked")
 	UpdateShoutWatch()
 EndFunction
@@ -218,8 +239,7 @@ EndFunction
 ; Item events only matter with a gold/ingredient/scroll bonus; otherwise only (rare) gold events come in.
 Function UpdateItemFilter()
 	RemoveAllInventoryEventFilters()
-	If goldPct <= 0.0 && ingredientPct <= 0.0 && scrollPct <= 0.0 && !Afraid("bandits") && !Afraid("bears") \
-			&& !Afraid("undead")
+	If goldPct <= 0.0 && ingredientPct <= 0.0 && scrollPct <= 0.0 && !Afraid("bears") && !Afraid("undead")
 		AddInventoryEventFilter(Gold001)
 	EndIf
 EndFunction
@@ -273,7 +293,7 @@ Function AddBonus(string what, float value, string who, int races)
 			If FearKey[f] == "caves"
 				cavesBase = Game.QueryStat("Dungeons Cleared")
 			EndIf
-			SendSoulTrapBlock()
+			SendFearsToPlugin()
 		EndIf
 	EndIf
 	UpdateItemFilter()
@@ -330,7 +350,7 @@ Function ClearBonuses()
 		foes[i] = None
 		i += 1
 	EndWhile
-	SendSoulTrapBlock()
+	SendFearsToPlugin()
 	UpdateItemFilter()
 EndFunction
 
@@ -440,8 +460,7 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
 	If !akDestContainer && !akItemReference && akBaseItem as SoulGem && Afraid("undead")
 		SoulGemGone(akBaseItem, aiItemCount)
 	EndIf
-	If akDestContainer && (FindBonus(akBaseItem) > 0.0 || (Afraid("bandits") && LootKind(akBaseItem))) \
-			&& storedIn.Find(akDestContainer) < 0
+	If akDestContainer && FindBonus(akBaseItem) > 0.0 && storedIn.Find(akDestContainer) < 0
 		storedIn[storedNext] = akDestContainer
 		storedNext = (storedNext + 1) % storedIn.Length
 	EndIf
@@ -774,7 +793,7 @@ Function Overcome(int i)
 		FightGlobal[i].SetValue(0.0)
 	EndIf
 	Debug.Notification("You have overcome your fear of " + FearName[i])
-	SendSoulTrapBlock()
+	SendFearsToPlugin()
 	UpdateItemFilter()
 EndFunction
 
@@ -888,28 +907,7 @@ bool Function FearItemCheck(Form item, int count, ObjectReference ref, ObjectRef
 		Debug.Notification("You can't bring yourself to touch it.")
 		return true
 	EndIf
-	; The bandit raid: only half of the loot from bandit bodies and containers in bandit camps
-	If Afraid("bandits") && LootKind(item) && !UI.IsMenuOpen("BarterMenu") && storedIn.Find(source) < 0
-		bool bandits = false
-		If body
-			bandits = FearWeight(body, FearKey.Find("bandits")) > 0
-		Else
-			Location here = PlayerRef.GetCurrentLocation()
-			bandits = here && here.HasKeyword(BanditCamp)
-		EndIf
-		If bandits
-			float cut = count * BanditLootCut / 100.0
-			int n = cut as int
-			If Utility.RandomFloat(0.0, 1.0) < cut - n
-				n += 1
-			EndIf
-			If n > 0
-				PlayerRef.RemoveItem(item, n, true)
-				Debug.Notification("The raid comes back to you. You leave part of it behind.")
-				return true
-			EndIf
-		EndIf
-	EndIf
+	; (The bandit raid's loot is cut before you see it: bodies in BanditBodyDied, camp chests by WhoAreYou.dll.)
 	return false
 EndFunction
 
@@ -953,9 +951,15 @@ bool Function JustNow(float t)
 	return d >= 0.0 && d < SOUL_SWAP_SECONDS
 EndFunction
 
-Function SendSoulTrapBlock()
+; Tells WhoAreYou.dll which of its fear parts are on (it forgets them on every load).
+Function SendFearsToPlugin()
 	If WAY_Native.Loaded()
 		WAY_Native.SetSoulTrapBlocked(Afraid("undead"))
+		float cut = 0.0
+		If Afraid("bandits")
+			cut = BanditLootCut
+		EndIf
+		WAY_Native.SetBanditLootCut(cut, BanditCamp, GemKeyword)
 	EndIf
 EndFunction
 
@@ -999,4 +1003,90 @@ Function UndoSoulFill(Form filled, int filledCount, Form gone, int goneCount)
 	PlayerRef.RemoveItem(filled, filledCount, true)
 	PlayerRef.AddItem(gone, goneCount, true)
 	SoulMessage()
+EndFunction
+
+; ============================================================ bandit bodies (0.7.2)
+; From WAY_WatchEffect.OnDying, whoever the killer: while you fear bandits, part of a bandit's gold,
+; gems, potions, ingredients, arrows and soul gems is gone before you loot the body. A short wait
+; first, so the death items (the gold bandits carry) are on the body.
+Function BanditBodyDied(Actor a)
+	If !Afraid("bandits") || FearWeight(a, FearKey.Find("bandits")) <= 0
+		return
+	EndIf
+	Utility.Wait(0.5)
+	int n = a.GetNumItems()
+	Form[] items = new Form[64]
+	int k = 0
+	int i = 0
+	While i < n && k < items.Length
+		Form f = a.GetNthForm(i)
+		If f && LootKind(f)
+			items[k] = f
+			k += 1
+		EndIf
+		i += 1
+	EndWhile
+	i = 0
+	While i < k
+		int cut = CutCount(a.GetItemCount(items[i]))
+		If cut > 0
+			a.RemoveItem(items[i], cut, true)
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+; How many of `count` the bandit fear takes (BanditLootCut %, the remainder by chance).
+int Function CutCount(int count)
+	float cut = count * BanditLootCut / 100.0
+	int n = cut as int
+	If Utility.RandomFloat(0.0, 1.0) < cut - n
+		n += 1
+	EndIf
+	return n
+EndFunction
+
+; ============================================================ MCM testing tools (0.7.2)
+; Called by WAY_MCM: adding to a count runs at once; spawning, going somewhere and gear run when the
+; menu closes (WAY_MCM.OnConfigClose).
+
+; Adds TestAdd to fear i's count, as if you had killed (or cleared) that many.
+Function TestAddProgress(int i)
+	If !fearStage || i < 0 || i >= FearKey.Length || fearStage[i] == 0
+		return
+	EndIf
+	If FearKey[i] == "caves"
+		cavesBase -= TestAdd ; CheckCaves counts Dungeons Cleared - cavesBase
+		CheckCaves()
+	Else
+		AddFearProgress(i, TestAdd)
+	EndIf
+EndFunction
+
+; Spawns fear i's test enemies a few steps in front of the player (the cave fear: go to Swindler's Den).
+Function TestSpawnFor(int i)
+	If i < 0 || i >= FearKey.Length
+		return
+	EndIf
+	If !TestSpawn[i]
+		Debug.CenterOnCell(TestCell[0])
+		return
+	EndIf
+	float a = PlayerRef.GetAngleZ()
+	int k = 0
+	While k < TestSpawnCount[i]
+		ObjectReference r = PlayerRef.PlaceAtMe(TestSpawn[i], 1)
+		float side = (k - (TestSpawnCount[i] - 1) / 2.0) * 120.0
+		r.MoveTo(PlayerRef, 500.0 * Math.Sin(a) + side * Math.Cos(a), 500.0 * Math.Cos(a) - side * Math.Sin(a), 0.0)
+		k += 1
+	EndWhile
+EndFunction
+
+Function TestSoulGear()
+	PlayerRef.AddSpell(TestSoulTrap, false)
+	PlayerRef.AddItem(TestSoulGem, 5)
+EndFunction
+
+Function TestAtronachSpell()
+	PlayerRef.AddSpell(TestAtronach, false)
 EndFunction

@@ -1,5 +1,6 @@
 // Who Are You? - SKSE plugin: the player's casting-speed bonus (Hagraven 5%, Inspired by a Wizard 2%),
-// and the soul-trap block of the fear Kidnapped by necromancers (0.7.1).
+// the soul-trap block of the fear Kidnapped by necromancers (0.7.1), and the bandit-camp chest cut of
+// the fear The bandit raid (0.7.2).
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // How it works (Docs/Casting_Speed_Plugin_Plan.md, section 3a):
@@ -14,6 +15,9 @@
 //   loads or a new game starts, so one save's bonus never leaks into another.
 
 #include <atomic>
+#include <mutex>
+#include <random>
+#include <unordered_set>
 
 namespace
 {
@@ -98,6 +102,142 @@ namespace
 
 	bool g_soulHookInstalled = false;
 
+	// ------------------------------------------------------------------ the bandit-camp chest cut (0.7.2)
+	// The bandit raid: you take only part of the loot in bandit camps. Cutting it as you pick it up
+	// meant watching it vanish, so it's cut BEFORE you see it: when the player opens (activates) a
+	// container in a bandit camp for the first time, part of its gold, gems, potions, ingredients,
+	// arrows and soul gems is removed. The activate event comes in while the game is still handling
+	// the activation; the container menu opens afterwards. Containers already cut are kept in the
+	// plugin's own save data, so a chest is never cut twice. (Bandit bodies are cut by Papyrus, at death.)
+	std::atomic<float>         g_lootCut{ 0.0f };  // percent taken; 0 = fear off
+	RE::BGSKeyword*            g_campKeyword = nullptr;
+	RE::BGSKeyword*            g_gemKeyword = nullptr;
+	std::mutex                 g_cutLock;
+	std::unordered_set<RE::FormID> g_cutContainers;
+
+	bool IsLootKind(RE::TESBoundObject& a_obj)
+	{
+		switch (a_obj.GetFormType()) {
+		case RE::FormType::AlchemyItem:  // potions and food
+		case RE::FormType::Ingredient:
+		case RE::FormType::Ammo:
+		case RE::FormType::SoulGem:
+			return true;
+		case RE::FormType::Misc:  // gold and gems (keys are KeyMaster, never cut)
+			{
+				if (a_obj.GetFormID() == 0xF) {
+					return true;  // Gold001
+				}
+				const auto kw = a_obj.As<RE::BGSKeywordForm>();
+				return g_gemKeyword && kw && kw->HasKeyword(g_gemKeyword);
+			}
+		default:
+			return false;
+		}
+	}
+
+	void CutContainer(RE::TESObjectREFR* a_ref, float a_percent)
+	{
+		static std::mt19937 rng{ std::random_device{}() };
+		std::uniform_real_distribution<float> roll(0.0f, 1.0f);
+		auto inv = a_ref->GetInventory([](RE::TESBoundObject& o) { return IsLootKind(o); });  // fills leveled lists
+		int taken = 0;
+		for (auto& [obj, data] : inv) {
+			const auto count = data.first;
+			if (count <= 0 || (data.second && data.second->IsQuestObject())) {
+				continue;
+			}
+			const float cut = count * a_percent / 100.0f;
+			auto n = static_cast<std::int32_t>(cut);
+			if (roll(rng) < cut - static_cast<float>(n)) {
+				++n;  // e.g. 1 potion at 50%: a coin flip
+			}
+			if (n > 0) {
+				a_ref->RemoveItem(obj, n, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+				taken += n;
+			}
+		}
+		SKSE::log::info("Bandit camp container {} ({:08X}): took {} item(s)", a_ref->GetName(), a_ref->GetFormID(), taken);
+	}
+
+	class ActivateSink final : public RE::BSTEventSink<RE::TESActivateEvent>
+	{
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::TESActivateEvent* a_event, RE::BSTEventSource<RE::TESActivateEvent>*) override
+		{
+			const float percent = g_lootCut.load(std::memory_order_relaxed);
+			const auto  player = RE::PlayerCharacter::GetSingleton();
+			if (percent <= 0.0f || !a_event || !player || a_event->actionRef.get() != player || !a_event->objectActivated) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const auto ref = a_event->objectActivated.get();
+			const auto base = ref->GetBaseObject();
+			if (!base || base->GetFormType() != RE::FormType::Container) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const auto loc = player->GetCurrentLocation();
+			if (!loc || !g_campKeyword || !loc->HasKeyword(g_campKeyword)) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			{
+				std::scoped_lock lock(g_cutLock);
+				if (!g_cutContainers.insert(ref->GetFormID()).second) {
+					return RE::BSEventNotifyControl::kContinue;  // cut before
+				}
+			}
+			CutContainer(ref, percent);
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
+
+	ActivateSink g_activateSink;
+
+	// save data: the containers already cut ('CUTS', version 1: count, then form IDs)
+	constexpr std::uint32_t SAVE_ID = 'WAYU';
+	constexpr std::uint32_t CUTS = 'CUTS';
+
+	void OnSave(SKSE::SerializationInterface* a_intfc)
+	{
+		std::scoped_lock lock(g_cutLock);
+		if (!a_intfc->OpenRecord(CUTS, 1)) {
+			SKSE::log::error("Could not save the cut containers");
+			return;
+		}
+		const auto count = static_cast<std::uint32_t>(g_cutContainers.size());
+		a_intfc->WriteRecordData(count);
+		for (const auto id : g_cutContainers) {
+			a_intfc->WriteRecordData(id);
+		}
+	}
+
+	void OnLoad(SKSE::SerializationInterface* a_intfc)
+	{
+		std::scoped_lock lock(g_cutLock);
+		g_cutContainers.clear();
+		std::uint32_t type, version, length;
+		while (a_intfc->GetNextRecordInfo(type, version, length)) {
+			if (type != CUTS || version != 1) {
+				continue;
+			}
+			std::uint32_t count = 0;
+			a_intfc->ReadRecordData(count);
+			for (std::uint32_t i = 0; i < count; ++i) {
+				RE::FormID id = 0, now = 0;
+				a_intfc->ReadRecordData(id);
+				if (a_intfc->ResolveFormID(id, now)) {  // load order may have changed
+					g_cutContainers.insert(now);
+				}
+			}
+		}
+		SKSE::log::info("{} bandit-camp container(s) already cut in this save", g_cutContainers.size());
+	}
+
+	void OnRevert(SKSE::SerializationInterface*)
+	{
+		std::scoped_lock lock(g_cutLock);
+		g_cutContainers.clear();
+	}
+
 	void InstallSoulTrapHook()
 	{
 		const auto site = PAPYRUS_TRAPSOUL.address() + JUMP_OFFSET;
@@ -138,12 +278,21 @@ namespace
 		return g_soulHookInstalled;
 	}
 
+	void SetBanditLootCut(RE::StaticFunctionTag*, float a_percent, RE::BGSKeyword* a_camp, RE::BGSKeyword* a_gem)
+	{
+		g_campKeyword = a_camp;
+		g_gemKeyword = a_gem;
+		g_lootCut.store(std::clamp(a_percent, 0.0f, 100.0f), std::memory_order_relaxed);
+		SKSE::log::info("Bandit-camp loot cut {}%", a_percent);
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
 		a_vm->RegisterFunction("GetCastSpeed"sv, "WAY_Native"sv, GetCastSpeed);
 		a_vm->RegisterFunction("SetSoulTrapBlocked"sv, "WAY_Native"sv, SetSoulTrapBlocked);
 		a_vm->RegisterFunction("SoulTrapBlockWorks"sv, "WAY_Native"sv, SoulTrapBlockWorks);
+		a_vm->RegisterFunction("SetBanditLootCut"sv, "WAY_Native"sv, SetBanditLootCut);
 		return true;
 	}
 
@@ -155,6 +304,11 @@ namespace
 		case SKSE::MessagingInterface::kNewGame:
 			g_percent.store(0.0f, std::memory_order_relaxed);  // the save's own script sends its numbers
 			g_blockSoulTrap.store(false, std::memory_order_relaxed);
+			g_lootCut.store(0.0f, std::memory_order_relaxed);
+			break;
+		case SKSE::MessagingInterface::kDataLoaded:
+			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESActivateEvent>(&g_activateSink);
+			SKSE::log::info("Watching activations (bandit-camp containers)");
 			break;
 		default:
 			break;
@@ -165,13 +319,18 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.7.1", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.7.2", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
 	if (!SKSE::GetPapyrusInterface()->Register(RegisterPapyrus)) {
 		SKSE::log::error("Could not register WAY_Native functions");
 	}
+	const auto save = SKSE::GetSerializationInterface();
+	save->SetUniqueID(SAVE_ID);
+	save->SetSaveCallback(OnSave);
+	save->SetLoadCallback(OnLoad);
+	save->SetRevertCallback(OnRevert);
 	if (!SKSE::GetMessagingInterface()->RegisterListener(OnMessage)) {
 		SKSE::log::error("Could not listen for save loads");
 	}

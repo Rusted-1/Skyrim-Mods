@@ -354,6 +354,26 @@ FEAR_ROW = {
     'magic': 'Magic users killed ', 'undead': 'Undead killed ', 'forsworn': 'Forsworn killed ',
 }
 assert set(FEAR_ROW) == set(FEAR_INDEX)
+# MCM testing tools (0.7.2): per fear, (button text, Skyrim.esm NPC to spawn, how many). Low-level or
+# leveled enemies (Lvl...: they scale to the player). 'caves' has no enemy: its button goes to
+# Swindler's Den (TEST_CAVE_CELL), a bandit camp that is also a cave you can clear.
+FEAR_TEST = {
+    'bandits':    ('Spawn 3 bandits ', 'EncBandit01Melee2HNordM', 3),
+    'falmer':     ('Spawn 3 Falmer ', 'LvlFalmerMelee', 3),
+    'caves':      ("Go to Swindler's Den ", None, 0),
+    'spiders':    ('Spawn 3 frostbite spiders ', 'EncFrostbiteSpider', 3),
+    'wolves':     ('Spawn 3 wolves ', 'EncWolf', 3),
+    'bears':      ('Spawn a bear ', 'EncBear', 1),
+    'daedra':     ('Spawn 2 flame atronachs ', 'EncAtronachFlame', 2),
+    'vampires':   ('Spawn 2 vampires ', 'EncVampire00NordF', 2),
+    'werewolves': ('Spawn a werewolf ', 'EncWerewolf01', 1),
+    'magic':      ('Spawn 2 fire mages ', 'LvlWarlockFire', 2),
+    'undead':     ('Spawn 3 skeletons ', 'EncSkeleton01Melee1H', 3),
+    'forsworn':   ('Spawn 3 Forsworn ', 'EncForsworn01Melee1HBretonM04', 3),
+}
+assert set(FEAR_TEST) == set(FEAR_INDEX)
+TEST_CAVE_CELL = 'SwindlersDen01'
+TEST_ADD = 5   # "Add 5 to the count"
 def fight_global(key): return 'WAY_Fight_' + key
 UNDERGROUND_GLOBAL = 'WAY_FearUnderground'
 # What a kill counts as: (form type, Skyrim.esm editor id, how many kills it is). A Faction means
