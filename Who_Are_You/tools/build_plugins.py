@@ -99,7 +99,9 @@ ARCHETYPE_CALM, ARCHETYPE_CLOAK = 6, 35
 CAST_CONSTANT, CAST_CONCENTRATION = 0, 2
 DELIVERY_SELF, DELIVERY_AIMED = 0, 2
 ABILITIES = [(formids.get(IDS, edid), edid, name, effs, oid, kind)
-             for edid, name, effs, oid, kind in bonuses.all_abilities() + bonuses.conquer_abilities()]
+             for edid, name, effs, oid, kind in bonuses.all_abilities() + bonuses.conquer_abilities()
+             + bonuses.chain_abilities()]
+CHAIN_ABILITY_ID = {key: formids.get(IDS, edid) for edid, _, _, key, _ in bonuses.chain_abilities()}
 CONQUER_ID = {key: formids.get(IDS, edid) for edid, _, _, key, kind in bonuses.conquer_abilities() if kind == 'conquer'}
 SUMMON_BOOST_ID = {key: formids.get(IDS, edid) for edid, _, _, key, kind in bonuses.conquer_abilities() if kind == 'summon'}
 MGEF_NO_MAGNITUDE = 0x400
@@ -798,6 +800,22 @@ def main_plugin():
         prop_object('ActorTypeDaedra', skyrim_id('ActorTypeDaedra')),
         prop_object_array('DaedraSummonKeywords', [skyrim_id(x) for x in bonuses.DAEDRA_SUMMON_KEYWORDS]),
         prop_object('Gold001', skyrim_id('Gold001'))]
+    # Stage 4 step 3a: each chain's perk abilities (0 = nothing built yet) and script bonuses
+    def part_ability(c, part):
+        key = bonuses.chain_key(c[0], part)
+        return me | CHAIN_ABILITY_ID[key] if key in CHAIN_ABILITY_ID else 0
+    parts = bonuses.CHAIN_PARTS
+    chain_scripts = [(gi * 4 + parts.index(part), what, int(value), who or '')
+                     for gi, c in enumerate(G) for part in parts
+                     for what, value, who in bonuses.CHAIN_PERKS.get((c[0], part), (0, 0, 0, 0, []))[4]]
+    for part, prop in zip(parts, ('ChainAbilityA', 'ChainAbilityAM', 'ChainAbilityB', 'ChainAbilityBM')):
+        chain_props.append(prop_object_array(prop, [part_ability(c, part) for c in G]))
+    for part, prop in zip(parts, ('ChainLaterA', 'ChainLaterAM', 'ChainLaterB', 'ChainLaterBM')):
+        chain_props.append(prop_string_array(prop, [bonuses.CHAIN_LATER.get((c[0], part), '') for c in G]))
+    chain_props += [prop_int_array('ChainScriptPart', [x[0] for x in chain_scripts]),
+                    prop_string_array('ChainScriptWhat', [x[1] for x in chain_scripts]),
+                    prop_int_array('ChainScriptValue', [x[2] for x in chain_scripts]),
+                    prop_string_array('ChainScriptWho', [x[3] for x in chain_scripts])]
 
     creator_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('WAY_JournalBook', bid),
                      prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', me | ID_DETAILS_MSG),

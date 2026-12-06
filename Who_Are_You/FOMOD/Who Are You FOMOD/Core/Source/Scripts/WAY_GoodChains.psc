@@ -46,6 +46,21 @@ Keyword Property ActorTypeDaedra Auto
 Keyword[] Property DaedraSummonKeywords Auto
 MiscObject Property Gold001 Auto
 {The inventory filter while nothing is gathered (so ingredient events don't come in for nothing).}
+Spell[] Property ChainAbilityA Auto
+{Step 3a: the first perk's ability per chain (one-goal chains: their perk). None = nothing built yet.}
+Spell[] Property ChainAbilityAM Auto
+Spell[] Property ChainAbilityB Auto
+Spell[] Property ChainAbilityBM Auto
+string[] Property ChainLaterA Auto
+{What each part still lacks (shown in the MCM); "" = nothing.}
+string[] Property ChainLaterAM Auto
+string[] Property ChainLaterB Auto
+string[] Property ChainLaterBM Auto
+int[] Property ChainScriptPart Auto
+{Script bonuses of the perks: chain * 4 + part (0 A, 1 A Mastery, 2 B, 3 B Mastery) -> WAY_PlayerAlias.AddBonus.}
+string[] Property ChainScriptWhat Auto
+int[] Property ChainScriptValue Auto
+string[] Property ChainScriptWho Auto
 bool Property ChoicePopup = true Auto Hidden
 {MCM setting (decision 1): the choice pop-up opens by itself the next time you're out of combat.}
 
@@ -63,6 +78,7 @@ int storedNext = 0
 Actor[] summoned       ; summons already counted (the watcher cloak can reach the same one again)
 int summonedNext = 0
 bool healLoop = false
+int[] granted          ; per chain, the perk parts given: 1 A, 2 A Mastery, 4 B, 8 B Mastery
 Spell lastCast         ; a dual cast fires once from each hand: the second one is skipped
 int lastCastSlot = -1
 float lastCastTime = 0.0
@@ -81,6 +97,9 @@ Function Init()
 	If !summoned
 		summoned = new Actor[32]
 	EndIf
+	If !granted
+		granted = new int[32]
+	EndIf
 EndFunction
 
 Event OnInit()
@@ -92,6 +111,7 @@ Event OnPlayerLoadGame()
 	Init()
 	Register()
 	CheckAll()
+	GrantAll() ; a save from before 0.12.0 gets the perks its chains already earned
 EndEvent
 
 ; WAY_PlayerAlias.AddBonus("good_chain", i): the story (or the Testing page) has this Good moment.
@@ -136,6 +156,19 @@ Function ClearAll()
 		base[i] = 0.0
 		testExtra[i] = 0.0
 		counterOn[i] = false
+		granted[i] = 0
+		i += 1
+	EndWhile
+	i = 0
+	While i < ChainKey.Length ; the perks' abilities (WAY_PlayerAlias.ClearBonuses resets their script bonuses)
+		int part = 0
+		While part < 4
+			Spell ab = PartAbility(i, part)
+			If ab
+				PlayerRef.RemoveSpell(ab)
+			EndIf
+			part += 1
+		EndWhile
 		i += 1
 	EndWhile
 	Register()
@@ -271,6 +304,84 @@ Function CheckChain(int i)
 		stage[i] = 6
 		Debug.Notification("Mastery earned: " + ChainTitle[i])
 	EndIf
+	If stage[i] != s
+		GrantForStage(i)
+	EndIf
+EndFunction
+
+; ============================================================ the perks (step 3a)
+; The parts a stage has earned: first perk (+ its Mastery), second perk (+ its Mastery), a one-goal perk.
+Function GrantForStage(int i)
+	int s = stage[i]
+	If s == 3 || s == 5 || s == 7
+		Grant(i, 0)
+	EndIf
+	If s == 5
+		Grant(i, 1)
+	EndIf
+	If s == 4 || s == 6
+		Grant(i, 2)
+	EndIf
+	If s == 6
+		Grant(i, 3)
+	EndIf
+EndFunction
+
+Function GrantAll()
+	int i = 0
+	While stage && i < ChainKey.Length
+		GrantForStage(i)
+		i += 1
+	EndWhile
+EndFunction
+
+Spell Function PartAbility(int i, int part)
+	If part == 0
+		return ChainAbilityA[i]
+	ElseIf part == 1
+		return ChainAbilityAM[i]
+	ElseIf part == 2
+		return ChainAbilityB[i]
+	EndIf
+	return ChainAbilityBM[i]
+EndFunction
+
+string Function PartLater(int i, int part)
+	If part == 0
+		return ChainLaterA[i]
+	ElseIf part == 1
+		return ChainLaterAM[i]
+	ElseIf part == 2
+		return ChainLaterB[i]
+	EndIf
+	return ChainLaterBM[i]
+EndFunction
+
+; Once per part: its ability (Magic > Active Effects) and its script bonuses.
+Function Grant(int i, int part)
+	int bit = 1
+	int k = 0
+	While k < part
+		bit *= 2
+		k += 1
+	EndWhile
+	If Math.LogicalAnd(granted[i], bit) != 0
+		return
+	EndIf
+	granted[i] = granted[i] + bit
+	Spell ab = PartAbility(i, part)
+	If ab
+		PlayerRef.AddSpell(ab, false)
+	EndIf
+	WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+	int code = i * 4 + part
+	k = 0
+	While k < ChainScriptPart.Length
+		If ChainScriptPart[k] == code
+			story.AddBonus(ChainScriptWhat[k], ChainScriptValue[k] as float, ChainScriptWho[k], 0)
+		EndIf
+		k += 1
+	EndWhile
 EndFunction
 
 ; ============================================================ what counts
@@ -552,6 +663,7 @@ Function Choose(int i, int which)
 		stage[i] = 4
 		Debug.Notification("Second perk chosen: " + ChainTitle[i])
 	EndIf
+	GrantForStage(i)
 	CheckChain(i) ; a base stat may already be past the Mastery goal
 EndFunction
 
@@ -631,12 +743,42 @@ string Function RowInfo(int i)
 		what = CounterRow[c] + "toward " + CurrentGoal(i) + ". "
 	EndIf
 	int s = StageOf(i)
-	If s == 2
+	If s == 1
+		return what + "Reach it to get this moment's perk."
+	ElseIf s == 2
 		return "Select the first or second perk below. Your pick can't be changed later."
-	ElseIf s >= 5
-		return "Every goal of this moment is reached. Its perks arrive in a later version of the mod."
 	EndIf
-	return what + "The perks themselves arrive in a later version of the mod."
+	; the parts you have; what they still lack
+	string later = ""
+	If s == 3 || s == 5 || s == 7
+		later = Join(later, PartLater(i, 0))
+	EndIf
+	If s == 5
+		later = Join(later, PartLater(i, 1))
+	EndIf
+	If s == 4 || s == 6
+		later = Join(later, PartLater(i, 2))
+	EndIf
+	If s == 6
+		later = Join(later, PartLater(i, 3))
+	EndIf
+	string text = what + "Your perk is in Magic > Active Effects."
+	If s >= 5
+		text = "Every goal of this moment is reached: your perks are in Magic > Active Effects."
+	EndIf
+	If later != ""
+		text += " Still to come in a later version: " + later + "."
+	EndIf
+	return text
+EndFunction
+
+string Function Join(string a, string b)
+	If a == ""
+		return b
+	ElseIf b == ""
+		return a
+	EndIf
+	return a + "; " + b
 EndFunction
 
 ; ============================================================ Testing page

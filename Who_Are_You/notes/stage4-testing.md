@@ -4,6 +4,222 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
+## Step 3a: the chain perks - perks and abilities (build 0.12.0) - TEST NOW
+
+When you choose a perk, and when you reach its Mastery, you now get an ability: it shows in
+**Magic > Active Effects** with its name and text, and it does what the text says. A Mastery is
+added to the perk (you keep both). The parts that need new scripts, powers or research are not in
+yet; each perk lists them under "later", and the MCM shows them when you highlight the moment.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.12.0.zip`, **new game**, write any story.
+- [ ] Testing: Good moments: add a moment. Testing: Good chains: **Jump to** its goal, then **Take
+      the first perk** (or second). Magic > Active Effects shows the perk with its text.
+- [ ] **Jump to** again: "Mastery earned", and the Mastery perk is in Active Effects too.
+- [ ] Good moments page: highlight the moment: "Still to come in a later version: ..." lists the
+      missing parts (or nothing, if the perk is complete).
+- [ ] Reset my story: every chain perk leaves Active Effects (and spell costs, damage and so on go
+      back).
+- [ ] Easy numbers to check: spell costs in the Magic menu, carry weight and Magicka/Stamina in the
+      Inventory/Stats, shout cooldowns, lockpicking. Damage changes you can feel in a fight.
+
+### B. Every perk
+
+**The Dragon Dreams**
+- [ ] Perk, **Dragon Dreams: Dragonbane**: You deal 15% more damage to dragons, and their breath hurts
+      you 10% less.
+
+**A Werewolf Best Friend**
+- [ ] Perk, **Werewolf: The Pack's Breath**: You have 20 more Stamina, and it regenerates 15% faster.
+
+**Heart and Soul Healing**
+- [ ] Perk, **Heart and Soul: The Healer**: Restoration spells cost 10% less, and healing spells heal
+      15% more. *Later: restoring Stamina or Magicka while you heal.*
+
+**The Lonely Khajiit Ghost**
+- [ ] Perk, **Khajiit Ghost: The Ghost's Ward**: The undead deal 30% less damage to you. *Later: the
+      Return to Rest power.*
+
+**Kinship with the Dead**
+- [ ] First perk, **Kinship: Build Them Up**: Your summoned and raised undead last 50% longer and deal
+      10% more damage. You have 20 more Magicka. *Later: +30% Health and armor for your undead.*
+- First perk Mastery: nothing yet. *Later: the Summon the Legion power.*
+- [ ] Second perk, **Kinship: More Bodies**: You can have two more summons at once. *Later: double
+      undead from Novice and Apprentice spells, Magicka regeneration per undead, the skeleton helpers.*
+- Second perk Mastery: nothing yet. *Later: the Summon the Swarm power.*
+
+**Arrow through the Window**
+- [ ] First perk, **Arrow: Quick Draw**: Bows deal 10% more damage. *Later: 25% faster shooting, two
+      arrows per shot.*
+- First perk Mastery: nothing yet. *Later: 30% faster shooting, five arrows per shot.*
+- [ ] Second perk, **Arrow: Piercing Shots**: Bows deal 5% more damage, and your arrows ignore 15% of
+      the target's armor.
+- [ ] Second perk Mastery, **Arrow Mastery: Crippling Shots**: Bows deal 30% more damage and arrows 10%
+      more. An arrow that hits has a 20% chance to knock the enemy down for 4 seconds and a 15% chance
+      to slow them by 15% for 10 seconds. *Later: the 30% chance to disarm.*
+
+**The Freezing Argonian**
+- [ ] First perk, **Argonian: The Healer's Brew**: Potions you make are 20% stronger. *Later: potions
+      also restoring 5 Health, Stamina and Magicka.*
+- [ ] First perk Mastery, **Argonian Mastery: The Healer's Art**: Potions you make are 30% stronger
+      again. *Later: potions lasting 15% longer and shared with allies within 10 m.*
+- [ ] Second perk, **Argonian: The Poisoner's Brew**: Poisons you make are 30% stronger. *Later: poisons
+      lasting 15% longer and spreading from kills.*
+- Second perk Mastery: nothing yet. *Later: stronger poisons that spread on hit.*
+
+**Watching the Fighters**
+- [ ] First perk, **Fighters: Two-Handed**: Two-handed weapons deal 30% more damage, and each hit has a
+      15% chance to paralyze the enemy for 10 seconds. *Later: the 5% chance to send enemies flying.*
+- [ ] First perk Mastery, **Fighters Mastery: Two-Handed**: Two-handed weapons deal 20% more damage
+      again, and every hit slows the enemy by 20% for 10 seconds. *Later: power attacks knocking down
+      everyone within 5 m.*
+- [ ] Second perk, **Fighters: One-Handed**: One-handed weapons deal 25% more damage, and 15% more again
+      when you hold one in each hand. With a shield your armor is 15% better. *Later: faster charging
+      and swinging with a spell in the other hand.*
+- Second perk Mastery: nothing yet. *Later: Whittled.*
+
+**Struck by Lightning**
+- First perk: nothing yet. *Later: the 10% chance to paralyze.*
+- First perk Mastery: nothing yet. *Later: Magicka drain, paralysis, explosions and the instant kill.*
+- [ ] Second perk, **Lightning: Cheap Sparks**: Shock spells cost 10% less. *Later: casting 5% faster,
+      cheaper when dual-wielding.*
+- [ ] Second perk Mastery, **Lightning Mastery: The Storm**: Shock spells cost 20% less and are 20%
+      stronger, and 15% stronger again against enemies above half Health. *Later: casting 20% faster.*
+
+**The Ingredient Hunter**
+- [ ] First perk, **Hunter: Strong Brews**: Potions you make are 50% stronger. *Later: brewing three at
+      once.*
+- First perk Mastery: nothing yet. *Later: brewing five at once, ingredients back.*
+- [ ] Second perk, **Hunter: Full Baskets**: Every plant you harvest gives double, and containers and
+      bodies hold 50% more ingredients again. *Later: the 10% chance of triple.*
+- Second perk Mastery: nothing yet. *Later: triple to quintuple harvests.*
+
+**The Shooting Star**
+- [ ] First perk, **Star: Thrifty Magic**: Spells cost 10% less, and you have 10 more Magicka.
+- [ ] First perk Mastery, **Star Mastery: The Wellspring**: You have 50 more Magicka, it regenerates 25%
+      faster, spells cost 15% less and cast 10% faster. *Later: the Second Heart.*
+- [ ] Second perk, **Star: Bright Magic**: Damage spells deal 10% more damage, and spells last 10%
+      longer.
+- [ ] Second perk Mastery, **Star Mastery: The Comet**: Damage spells deal 25% more damage, and spells
+      last 30% longer. *Later: atronachs from spell kills, the dual-wielding aura, the Second Heart.*
+
+**Throwing Hands**
+- [ ] First perk, **Hands: Light Feet**: Unarmed power attacks cost 5% less Stamina. *Later: swinging
+      15% faster.*
+- [ ] First perk Mastery, **Hands Mastery: Whirlwind**: With empty hands you move 20% faster, deal 10%
+      more unarmed damage, and power attacks cost 20% less Stamina. *Later: swinging 30% faster.*
+- [ ] Second perk, **Hands: Heavy Fists**: Unarmed attacks deal 15% more damage. *Later: swinging 5%
+      faster.*
+- [ ] Second perk Mastery, **Hands Mastery: Iron Fists**: Unarmed attacks deal 50% more damage and slow
+      the enemy by 20% for 10 seconds, with a 10% chance to paralyze them for 10 seconds. Unarmed power
+      attacks deal 20% more and ignore 10% of the target's armor.
+
+**Rage against the Dead**
+- [ ] First perk, **Rage: Grave Hatred**: You deal 10% more damage to the undead. *Later: attacking the
+      undead 5% faster.*
+- [ ] First perk Mastery, **Rage Mastery: The Undying Hunter**: You deal 40% more damage to the undead,
+      and your attacks ignore 30% of their armor. *Later: healing from undead kills, moving and
+      attacking faster.*
+- [ ] Second perk, **Rage: Grave Ward**: The undead deal 10% less damage to you. *Later: slowing the
+      undead near you.*
+- Second perk Mastery: nothing yet. *Later: the sun aura and turning the undead.*
+
+**One with the Snow**
+- First perk: nothing yet. *Later: the 15% slow from frost spells.*
+- [ ] First perk Mastery, **Snow Mastery: Deep Winter**: Frost spells cost 30% less. *Later: the 60%
+      slow, Stamina drain, casting 20% faster.*
+- [ ] Second perk, **Snow: Winter Friends**: Frost spells cost 15% less. *Later: the frost atronach when
+      combat starts.*
+- [ ] Second perk Mastery, **Snow Mastery: The Frozen Heart**: You take 30% less frost damage. *Later:
+      the atronach and ice wraith power, exploding kills.*
+
+**Born to Smith**
+- First perk: nothing yet. *Later: all of it (research).*
+- First perk Mastery: nothing yet. *Later: all of it (research).*
+- Second perk: nothing yet. *Later: all of it (research).*
+- Second perk Mastery: nothing yet. *Later: all of it (research).*
+
+**Reading the Dragon Tongue**
+- [ ] First perk, **Tongue: Quick Voice**: Shouts recharge 25% faster and deal 5% more damage. *Later:
+      more Speech experience from word walls.*
+- [ ] First perk Mastery, **Tongue Mastery: The Endless Voice**: Shouts recharge 50% faster again and
+      deal 10% more damage.
+- [ ] Second perk, **Tongue: Thunder Voice**: Shouts deal 25% more damage and recharge 5% faster.
+      *Later: shouts knocking everyone down.*
+- [ ] Second perk Mastery, **Tongue Mastery: The Storm Voice**: Shouts deal 50% more damage again.
+      *Later: the dragon priest.*
+
+**A Vampire Friend**
+- [ ] First perk, **Vampire: Ash Collector**: You deal 15% more damage to vampires, and they leave twice
+      as much vampire dust.
+- [ ] First perk Mastery, **Vampire Mastery: Ash Hoarder**: You deal 20% more damage to vampires again,
+      and they leave four times as much vampire dust. *Later: moving and attacking faster against
+      vampires.*
+- [ ] Second perk, **Vampire: Old Friends**: Vampires deal 10% less damage to you. *Later: vampires
+      moving slower.*
+- Second perk Mastery: nothing yet. *Later: all of it (vampires switching sides).*
+
+**Pockets and Pouches**
+- [ ] First perk, **Pockets: Deep Pockets**: You can carry 50 more. *Later: running and fast travel
+      while over-encumbered (research).*
+- [ ] First perk Mastery, **Pockets Mastery: Bottomless Bags**: You can carry 100 more again. *Later:
+      cheaper running while over-encumbered (research).*
+- Second perk: nothing yet. *Later: all of it (item weights, research).*
+- Second perk Mastery: nothing yet. *Later: all of it (item weights, research).*
+
+**Fire and Flame**
+- First perk: nothing yet. *Later: all of it (casting faster, the dual-wielding parts).*
+- [ ] First perk Mastery, **Flame Mastery: Wildfire**: Fire spells cost 40% less and are 15% stronger.
+      *Later: casting 30% faster, the dual-wielding parts.*
+- [ ] Second perk, **Flame: Kindling**: Fire spells cost 15% less. *Later: healing from burning
+      enemies.*
+- [ ] Second perk Mastery, **Flame Mastery: Pure Burn**: Fire spells are 30% stronger and last 25%
+      longer. *Later: the Pure burn effect, flame atronachs, casting 10% faster.*
+
+**Born to Sneak**
+- [ ] First perk, **Sneak: Quick Shadow**: You sneak 25% faster and are 5% harder to detect.
+- [ ] First perk Mastery, **Sneak Mastery: The Quick Shadow**: You sneak 35% faster again and are 10%
+      harder to detect again. *Later: the burst of speed when you crouch.*
+- [ ] Second perk, **Sneak: Unseen**: You sneak 5% faster and are 20% harder to detect.
+- [ ] Second perk Mastery, **Sneak Mastery: The Unseen**: You are 30% harder to detect again and sneak
+      5% faster again. *Later: vanishing when you crouch.*
+
+**The Useful Lockpick**
+- [ ] First perk, **Lockpick: Light Touch**: Locks are 20% easier to pick. *Later: being harder to
+      detect while picking.*
+- [ ] First perk Mastery, **Lockpick Mastery: Master Touch**: Locks are 35% easier to pick again.
+      *Later: being invisible while picking.*
+- Second perk: nothing yet. *Later: all of it (research).*
+- Second perk Mastery: nothing yet. *Later: all of it (research).*
+
+**The Ice Cream Prank**
+- [ ] First perk, **Prank: Lasting Tricks**: Illusion spells last 25% longer and cast 5% faster.
+- [ ] First perk Mastery, **Prank Mastery: The Long Joke**: Illusion spells last 50% longer again.
+      *Later: courage for allies, fleeing enemies.*
+- [ ] Second perk, **Prank: Cheap Tricks**: Illusion spells cost 20% less. *Later: 10% more range
+      (research).*
+- [ ] Second perk Mastery, **Prank Mastery: Free Tricks**: Illusion spells cost 25% less again. *Later:
+      25% more range (research), the 15% chance to paralyze.*
+
+**Bending the World**
+- [ ] First perk, **Bending: Lasting Change**: Alteration spells last 25% longer and cost 10% less, and
+      Magelight lasts 20% longer.
+- [ ] First perk Mastery, **Bending Mastery: Lasting World**: Alteration spells last 30% longer again
+      and cost 25% less again, and Magelight lasts 50% longer. *Later: Magelight weakening enemies.*
+- [ ] Second perk, **Bending: Strong Change**: Alteration spells are 20% stronger. *Later: thorns.*
+- [ ] Second perk Mastery, **Bending Mastery: Strong World**: Alteration spells are 30% stronger again.
+      *Later: thorns for allies, spell absorption and reflection.*
+
+**Scamps for Chores**
+- [ ] First perk, **Scamps: Strong Helpers**: Your summoned daedra deal 15% more damage. *Later: +25%
+      Health and Stamina for your daedra.*
+- [ ] First perk Mastery, **Scamps Mastery: The Household**: You can summon one more daedra, daedra
+      summons last 25% longer, and your summoned daedra deal 30% more damage. *Later: +40% Health for
+      your daedra.*
+- [ ] Second perk, **Scamps: Cheap Gates**: Daedra summoning spells cost 15% less. *Later: the Minor
+      Oblivion Gate spell, casting 10% faster.*
+- Second perk Mastery: nothing yet. *Later: all of it (the Breach of Oblivion power).*
+
 ## Step 2: goals and the choice (build 0.11.3) - PASSED 2026-12-06
 
 **Rusted-1, 2026-12-06:** "most of it is working". Kinship with the dead didn't count **raised**

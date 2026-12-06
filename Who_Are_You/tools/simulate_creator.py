@@ -195,7 +195,7 @@ sk_ids = set(sk_kind)
 COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', 'SCRL', 'NPC_', 'MISC', 'BOOK'},
               501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}}
 FORM_FUNCS = {69, 71, 72, 501, 560, 693, 713}      # condition functions whose first parameter is a form
-KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 500, 597, 673, 681}   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
+KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 430, 500, 597, 673, 681}   # 430 GetHealthPercentage (0.12.0)   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
 reached = set()
 for r in full.records:
     if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
@@ -858,7 +858,7 @@ if 'BoostFits(a, k)' not in _body(alias_src, 'NoteSummon(Actor a)') or 'VampireD
    or 'Lockpick' not in _body(alias_src, 'FindBonus(Form item)'):
     fail('WAY_PlayerAlias: summon kinds, vampire dust, lockpicks')
 if len(ap.get('SummonBoostKind') or []) != len(ap.get('SummonBoostFear') or []) or \
-   list(ap.get('SummonBoostFear') or [])[-2:] != ['good_kinship_with_the_dead', 'good_one_with_the_snow']:
+   list(ap.get('SummonBoostFear') or []) != list(bonuses.SUMMON_BOOST):
     fail('WAY_PlayerAlias: SummonBoostKind must have one slot per summon boost')
 for _nat in ('SetSchoolCastSpeed(string school, float percent)', 'SetHarvestDouble(float pct)'):
     if 'Function %s global native' % _nat not in _native:
@@ -920,6 +920,38 @@ if 'Chains().NoteSummon(a)' not in _body(_alias, 'NoteSummon(Actor a)')    or 'H
 # 0.11.3: raised corpses were missed by the cloak: after every cast, the DLL's list of commanded actors
 if '"GetPlayerSummons"sv' not in _cpp or 'commandedActors' not in _cpp    or 'WAY_Native.GetPlayerSummons()' not in _body(_gcsrc, 'CheckSummonsSoon()')    or 'CheckSummonsSoon()' not in _gcsrc.split('Event OnActorAction')[1].split('EndEvent')[0]:
     fail('WAY_GoodChains: summons and raised dead must be read from the DLL after a cast (0.11.3)')
+# ---- 0.12.0: the chains' perks (Stage 4 step 3a) -------------------------------------------------
+_parts = bonuses.CHAIN_PARTS
+for _gi, _c in enumerate(G):
+    _own = ['a'] if len(_c) == 3 else list(_parts)
+    for _pi, _part in enumerate(_parts):
+        _key = (_c[0], _part)
+        _ab = (gc.get('ChainAbility' + _part.upper()) or [0] * len(G))[_gi]
+        if _part not in _own:
+            if _key in bonuses.CHAIN_PERKS or _key in bonuses.CHAIN_LATER or _ab:
+                fail('%s has no part %s (one-goal chain)' % _key)
+            continue
+        if _key not in bonuses.CHAIN_PERKS and _key not in bonuses.CHAIN_LATER:
+            fail('%s part %s: neither built nor listed as still to come' % _key)
+        _rec = by_edid.get(bonuses.ability_edid(bonuses.chain_key(*_key)))
+        if (_key in bonuses.CHAIN_PERKS) != bool(_rec) or (_rec and (_ab & 0xFFFFFF) != (_rec.formid & 0xFFFFFF)):
+            fail('%s part %s: its ability is missing or not given by WAY_GoodChains' % _key)
+        if (gc.get('ChainLater' + _part.upper()) or [''] * len(G))[_gi] != bonuses.CHAIN_LATER.get(_key, ''):
+            fail('%s part %s: the "still to come" text differs' % _key)
+_whats = {'summon_boost', 'harvest_double', 'ingredients', 'cast_speed', 'vampire_dust', 'school_cast'}
+for _key, _v in bonuses.CHAIN_PERKS.items():
+    for _w, _val, _who in _v[4]:
+        if _w not in _whats or _w == 'summon_boost' and _who not in bonuses.SUMMON_BOOST:
+            fail('%s part %s: unknown script bonus %s %s' % (_key[0], _key[1], _w, _who))
+    if _v[1].endswith(' ') or '  ' in _v[1] or not _v[1].endswith('.'):
+        fail('%s part %s: text spacing / full stop' % _key)
+if 'GrantForStage(i)' not in _body(_gcsrc, 'Choose(int i, int which)') or 'GrantForStage(i)' not in _body(_gcsrc, 'CheckChain(int i)') \
+   or 'PlayerRef.RemoveSpell(ab)' not in _body(_gcsrc, 'ClearAll()') or 'GrantAll()' not in _gcsrc.split('Event OnPlayerLoadGame')[1].split('EndEvent')[0] \
+   or 'story.AddBonus(' not in _body(_gcsrc, 'Grant(int i, int part)'):
+    fail('WAY_GoodChains: perks must be given on choosing and Mastery, again on load, and removed on Reset')
+for _h in ('WAY_SpChainParalyze10', 'WAY_SpChainSlow15', 'WAY_SpChainSlow20'):
+    if _h not in by_edid:
+        fail('hit spell %s missing' % _h)
 for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
               'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
     if _need not in _mcm:
