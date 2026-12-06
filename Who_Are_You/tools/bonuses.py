@@ -1167,7 +1167,7 @@ COUNTERS = [
     ('kill_shock',      'Kills with shock spells ',      'event', '', '', ''),
     ('kill_frost',      'Kills with frost spells ',      'event', '', '', ''),
     ('kill_fire',       'Kills with fire spells ',       'event', '', '', ''),
-    ('summon_undead',   'Undead summoned in combat ',    'event', '', '', ''),
+    ('summon_undead',   'Undead summoned ',            'event', '', '', ''),
     ('summon_daedra',   'Daedra summoned ',              'event', '', '', ''),
     ('cast_illusion',   'Illusion spells cast ',         'event', '', '', ''),
     ('cast_alteration', 'Alteration spells cast ',       'event', '', '', ''),

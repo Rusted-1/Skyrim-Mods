@@ -60,6 +60,9 @@ bool[] counterOn     ; some chain in the story uses this counter
 ObjectReference[] storedIn ; containers the player put ingredients into (taking them back isn't gathering)
 int storedNext = 0
 bool healLoop = false
+Spell lastCast         ; a dual cast fires once from each hand: the second one is skipped
+int lastCastSlot = -1
+float lastCastTime = 0.0
 
 ; ============================================================ start, reset, events
 Function Init()
@@ -334,12 +337,19 @@ bool Function HasEffectKeyword(Form f, Keyword kw)
 	return false
 EndFunction
 
-; Spells cast from a hand: Illusion / Alteration, undead (in combat) and daedra summons, healing.
+; Spells cast from a hand: Illusion / Alteration, undead and daedra summons, healing. A dual cast counts once.
 Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
 	Spell s = source as Spell
 	If actionType != 2 || akActor != PlayerRef || !s
 		return
 	EndIf
+	float now = Utility.GetCurrentRealTime()
+	If s == lastCast && slot != lastCastSlot && now - lastCastTime < 0.3
+		return ; the other hand of the same dual cast: one cast counts once (Rusted-1, 2026-12-06)
+	EndIf
+	lastCast = s
+	lastCastSlot = slot
+	lastCastTime = now
 	MagicEffect main = s.GetNthEffectMagicEffect(s.GetCostliestEffectIndex())
 	If main
 		string school = main.GetAssociatedSkill()
@@ -350,9 +360,7 @@ Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
 		EndIf
 	EndIf
 	If HasEffectKeyword(s, SummonUndeadKeyword)
-		If PlayerRef.IsInCombat()
-			Add("summon_undead", 1.0)
-		EndIf
+		Add("summon_undead", 1.0) ; in or out of combat: summoning ahead of a fight counts too (Rusted-1, 2026-12-06)
 	Else
 		int k = 0
 		While k < DaedraSummonKeywords.Length

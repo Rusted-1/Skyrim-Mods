@@ -93,7 +93,7 @@ count, like the fears.
 
 "Goal 1 / Goal 2" = the two goals. Each perk lists its parts with how it's made.
 
-**Kinship with the dead** (summon 100 undead in combat / 250)
+**Kinship with the dead** (summon 100 undead / 250; in or out of combat, a dual cast counts once - Rusted-1 2026-12-06)
 - A: undead last 150% longer, +30% Health and armor, +10% damage, +20 Magicka — S + A, **?13** ("150% longer")
 - A Mastery: the **Summon the Legion** power (designed with you 2026-12-03, `docs/design/undead-powers.md`)
 - B: +2 summon limit; double undead from Novice/Apprentice spells; Magicka regenerates 10% faster per allied undead in combat; in combat, 10% chance every 10 s of a weak skeleton for 30 s — P + S + A

@@ -2,7 +2,7 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 2: goals and the choice (build 0.11.0)
+## Step 2: goals and the choice (build 0.11.1)
 
 The 24 Good moments with a chain now count toward their goals. Reaching the first goal of a one-goal
 moment says "Perk earned"; the others let you choose the first or second perk, then count toward that
@@ -14,7 +14,7 @@ your story with its count ("37 / 100"). New Testing page **Testing: Good chains*
 "Add 10 to the count" and "Jump to ...".
 
 ### Before you start
-- [ ] Install `Outputs\Who Are You 0.11.0.zip`, **new game** (or Reset my story), write any story.
+- [ ] Install `Outputs\Who Are You 0.11.1.zip`, **new game** (or Reset my story), write any story.
 - [ ] Testing: Good moments now has 35 rows (Born to smith is there too: its smithing bonus is still to
       come, but its goals count).
 - [ ] Add a few moments there, then open **Good moments**: each shows its count, e.g. "0 / 20".
@@ -25,7 +25,8 @@ your story with its count ("37 / 100"). New Testing page **Testing: Good chains*
       friend, The dragon dreams): only your killing hit counts. Bows include crossbows; Watching the
       fighters' first goal counts any melee kill.
 - [ ] **Spells cast** (The ice cream prank: Illusion, Bending the world: Alteration) and **summons**
-      (Scamps for chores: daedra; Kinship with the dead: undead, only while in combat).
+      (Scamps for chores: daedra; Kinship with the dead: undead, in or out of combat, so you can
+      summon ahead of a fight). A dual cast counts once.
 - [ ] **Heart and soul healing**: healing spells add the Health they say they heal; Healing Hands adds
       its number every second you hold it.
 - [ ] **The ingredient hunter**: harvesting, picking up, and taking from containers and bodies count.
