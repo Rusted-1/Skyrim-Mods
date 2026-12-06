@@ -30,6 +30,9 @@ Function SetSummonCastSpeed(float percent, Keyword kw) global native
 ; Is `a` summoned (or raised) by the player? (Its commanding actor is the player.)
 bool Function IsPlayerSummon(Actor a) global native
 
+; Testing (0.9.1): writes `line` to Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log.
+Function Log(string line) global native
+
 ; Is WhoAreYou.dll loaded? (SKSE says -1 for a plugin it didn't load.)
 bool Function Loaded() global
 	return SKSE.GetPluginVersion("WhoAreYou") != -1

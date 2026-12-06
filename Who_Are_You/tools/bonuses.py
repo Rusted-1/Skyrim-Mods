@@ -582,7 +582,7 @@ CONQUER_LATER_ONLY = {'wolves', 'bears', 'werewolves'}
 # (WAY_PlayerAlias.NoteSummon; WhoAreYou.dll says whose summon it is). A magic effect's perk works on
 # any actor, so the summon's own damage is changed. fear key -> (name, [(effect key, number)], [entries])
 SUMMON_BOOST = {
-    'daedra': ('Conquered Daedra: Your Summon', [('boost_speed', 5), ('carry_nudge', 0.1)],
+    'daedra': ('Conquered Daedra: Your Summon', [('boost_speed', 5)],   # the speed nudge is automatic (0.9.1)
                [E('incoming_damage', down(10))]),
     'undead': ('Conquered Undead: Your Summon', [], [E('incoming_damage', down(10))] + damage_to(10, ())),
 }

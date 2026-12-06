@@ -1846,12 +1846,12 @@
    {
     "id": "good_throwing_hands",
     "name": "Throwing hands",
-    "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\"",
+    "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\".",
     "effects": [],
     "status": "none",
     "chunks": [
      "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for",
-     "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\""
+     "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\"."
     ],
     "label": "Throwing hands "
    },
@@ -2082,7 +2082,7 @@
    {
     "id": "bad_the_bandit_raid",
     "name": "The bandit raid",
-    "desc": "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your head. You take 10% more damage from bandits and find 50% less loot in their chests and dungeons.",
+    "desc": "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your head. You take 10% more damage from bandits, and you find only half the gold, gems, potions, ingredients and arrows on their bodies and in their camps. Kill 25 bandits to overcome this fear, and 75 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2105,7 +2105,8 @@
     "status": "part",
     "chunks": [
      "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your",
-     "head. You take 10% more damage from bandits and find 50% less loot in their chests and dungeons."
+     "head. You take 10% more damage from bandits, and you find only half the gold, gems, potions, ingredients and arrows on their bodies and in their camps. Kill 25 bandits to overcome",
+     "this fear, and 75 in all to conquer it."
     ],
     "label": "The bandit raid ",
     "group_label": "Fears "
@@ -2113,7 +2114,7 @@
    {
     "id": "bad_captured_by_the_falmer",
     "name": "Captured by the Falmer",
-    "desc": "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more damage from their poisons and have -20 stamina and magic when fighting them.",
+    "desc": "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more damage from their poisons and have -20 stamina and magic when fighting them. Kill 20 Falmer to overcome this fear, and 60 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2136,7 +2137,7 @@
     "status": "part",
     "chunks": [
      "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more",
-     "damage from their poisons and have -20 stamina and magic when fighting them."
+     "damage from their poisons and have -20 stamina and magic when fighting them. Kill 20 Falmer to overcome this fear, and 60 in all to conquer it."
     ],
     "label": "Captured by the Falmer ",
     "group_label": "Fears "
@@ -2144,7 +2145,7 @@
    {
     "id": "bad_trapped_in_a_cave",
     "name": "Trapped in a cave",
-    "desc": "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or underground, you move 5% slower and have -20 stamina, and -10 magic.",
+    "desc": "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or underground, you move 5% slower and have -20 stamina, and -10 magic. Clear 10 caves or dungeons to overcome this fear, and 30 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2167,7 +2168,7 @@
     "status": "all",
     "chunks": [
      "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or",
-     "underground, you move 5% slower and have -20 stamina, and -10 magic."
+     "underground, you move 5% slower and have -20 stamina, and -10 magic. Clear 10 caves or dungeons to overcome this fear, and 30 in all to conquer it."
     ],
     "label": "Trapped in a cave ",
     "group_label": "Fears "
@@ -2175,7 +2176,7 @@
    {
     "id": "bad_the_spider_in_your_stomach",
     "name": "The spider in your stomach",
-    "desc": "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10% more damage from them and their venom deals 15% more damage to you.",
+    "desc": "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10% more damage from them and their venom deals 15% more damage to you. Kill 30 frostbite spiders to overcome this fear, and 90 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2198,7 +2199,7 @@
     "status": "part",
     "chunks": [
      "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10%",
-     "more damage from them and their venom deals 15% more damage to you."
+     "more damage from them and their venom deals 15% more damage to you. Kill 30 frostbite spiders to overcome this fear, and 90 in all to conquer it."
     ],
     "label": "The spider in your stomach ",
     "group_label": "Fears "
@@ -2206,7 +2207,7 @@
    {
     "id": "bad_wolves_took_your_sister",
     "name": "Wolves took your sister",
-    "desc": "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina.",
+    "desc": "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina. Kill 20 wolves to overcome this fear, and 60 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2228,7 +2229,8 @@
     ],
     "status": "part",
     "chunks": [
-     "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina."
+     "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina.",
+     "Kill 20 wolves to overcome this fear, and 60 in all to conquer it."
     ],
     "label": "Wolves took your sister ",
     "group_label": "Fears "
@@ -2236,7 +2238,7 @@
    {
     "id": "bad_the_bear_attack",
     "name": "The bear attack",
-    "desc": "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard enough. You take 15% more damage from them and are unable to harvest their furs or claws.",
+    "desc": "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard enough. You take 15% more damage from them and are unable to harvest their furs or claws. Kill 10 bears to overcome this fear, and 30 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2259,7 +2261,7 @@
     "status": "part",
     "chunks": [
      "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard",
-     "enough. You take 15% more damage from them and are unable to harvest their furs or claws."
+     "enough. You take 15% more damage from them and are unable to harvest their furs or claws. Kill 10 bears to overcome this fear, and 30 in all to conquer it."
     ],
     "label": "The bear attack ",
     "group_label": "Fears "
@@ -2267,7 +2269,7 @@
    {
     "id": "bad_the_haunted_house",
     "name": "The haunted house",
-    "desc": "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra.",
+    "desc": "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra. Kill 10 daedra to overcome this fear, and 30 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2290,7 +2292,8 @@
     "status": "part",
     "chunks": [
      "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric",
-     "blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra."
+     "blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra. Kill 10 daedra to",
+     "overcome this fear, and 30 in all to conquer it."
     ],
     "label": "The haunted house ",
     "group_label": "Fears "
@@ -2298,7 +2301,7 @@
    {
     "id": "bad_the_vampire_in_the_nursery",
     "name": "The vampire in the nursery",
-    "desc": "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting vampires deal 10% less damage to them and take 5% more damage as well.",
+    "desc": "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting vampires deal 10% less damage to them and take 5% more damage as well. Kill 8 vampires to overcome this fear, and 24 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2321,7 +2324,7 @@
     "status": "part",
     "chunks": [
      "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting",
-     "vampires deal 10% less damage to them and take 5% more damage as well."
+     "vampires deal 10% less damage to them and take 5% more damage as well. Kill 8 vampires to overcome this fear, and 24 in all to conquer it."
     ],
     "label": "The vampire in the nursery ",
     "group_label": "Fears "
@@ -2329,7 +2332,7 @@
    {
     "id": "bad_the_werewolf_rampage",
     "name": "The werewolf rampage",
-    "desc": "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more.",
+    "desc": "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more. Kill 8 werewolves to overcome this fear, and 24 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2352,7 +2355,7 @@
     "status": "part",
     "chunks": [
      "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of",
-     "them. When fighting a werewolf you deal 10% less damage and take 15% more."
+     "them. When fighting a werewolf you deal 10% less damage and take 15% more. Kill 8 werewolves to overcome this fear, and 24 in all to conquer it."
     ],
     "label": "The werewolf rampage ",
     "group_label": "Fears "
@@ -2360,7 +2363,7 @@
    {
     "id": "bad_the_melted_magician",
     "name": "The melted magician",
-    "desc": "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast.",
+    "desc": "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast. Kill 15 people who fight with magic to overcome this fear, and 45 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2383,7 +2386,8 @@
     "status": "all",
     "chunks": [
      "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then",
-     "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast."
+     "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast. Kill 15 people who fight with",
+     "magic to overcome this fear, and 45 in all to conquer it."
     ],
     "label": "The melted magician ",
     "group_label": "Fears "
@@ -2391,7 +2395,7 @@
    {
     "id": "bad_kidnapped_by_necromancers",
     "name": "Kidnapped by necromancers",
-    "desc": "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems.",
+    "desc": "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems. Kill 40 undead (necromancers count twice) to overcome this fear, and 120 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2414,7 +2418,8 @@
     "status": "part",
     "chunks": [
      "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You",
-     "survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems."
+     "survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems. Kill 40 undead (necromancers count twice) to",
+     "overcome this fear, and 120 in all to conquer it."
     ],
     "label": "Kidnapped by necromancers ",
     "group_label": "Fears "
@@ -2422,7 +2427,7 @@
    {
     "id": "bad_the_forsworn_ambush",
     "name": "The Forsworn ambush",
-    "desc": "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less.",
+    "desc": "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less. Kill 25 Forsworn to overcome this fear, and 75 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2445,7 +2450,7 @@
     "status": "part",
     "chunks": [
      "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the",
-     "forsworn and deal 5% less."
+     "forsworn and deal 5% less. Kill 25 Forsworn to overcome this fear, and 75 in all to conquer it."
     ],
     "label": "The Forsworn ambush ",
     "group_label": "Fears "
@@ -2453,7 +2458,7 @@
    {
     "id": "bad_trying_to_breathe_water",
     "name": "Trying to breathe water",
-    "desc": "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged your lungs. Start with -25 stamina, regain stamina 20% slower, run 10% slower.",
+    "desc": "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged your lungs. Start with -25 stamina, regain stamina 20% slower, move 10% slower.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [
@@ -2465,7 +2470,7 @@
     "status": "all",
     "chunks": [
      "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged",
-     "your lungs. Start with -25 stamina, regain stamina 20% slower, run 10% slower."
+     "your lungs. Start with -25 stamina, regain stamina 20% slower, move 10% slower."
     ],
     "label": "Trying to breathe water ",
     "group_label": "Injuries "
@@ -2473,14 +2478,14 @@
    {
     "id": "bad_ate_the_alchemist_s_shop",
     "name": "Ate the alchemist's shop",
-    "desc": "You thought it would be a fun idea to eat all the ingredients in the alchemists shop. All. Of. Them. You were deemed a case study after that. Randomly gain any effect that is normally granted by any ingredient every 1 minute for 5 seconds.",
+    "desc": "You thought it would be a fun idea to eat all the ingredients in the alchemist's shop. All. Of. Them. You were deemed a case study after that. Every minute you gain a random effect that an ingredient can give (anything but Frenzy) for 5 seconds.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You thought it would be a fun idea to eat all the ingredients in the alchemists shop. All. Of. Them. You were deemed a case study after that. Randomly gain any effect that is",
-     "normally granted by any ingredient every 1 minute for 5 seconds."
+     "You thought it would be a fun idea to eat all the ingredients in the alchemist's shop. All. Of. Them. You were deemed a case study after that. Every minute you gain a random effect",
+     "that an ingredient can give (anything but Frenzy) for 5 seconds."
     ],
     "label": "Ate the alchemist's shop ",
     "group_label": "Injuries "
@@ -2507,7 +2512,7 @@
    {
     "id": "bad_melted_the_forge",
     "name": "Melted the forge",
-    "desc": "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become an iron dagger. 10% chance when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds.",
+    "desc": "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. When you make something at a forge, there is a 25% chance it becomes an iron dagger and a 10% chance you burst into flames, taking 1 fire damage per second for 10 seconds.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [
@@ -2518,8 +2523,8 @@
     ],
     "status": "part",
     "chunks": [
-     "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become an iron",
-     "dagger. 10% chance when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds."
+     "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. When you make something at a forge, there is a 25% chance it",
+     "becomes an iron dagger and a 10% chance you burst into flames, taking 1 fire damage per second for 10 seconds."
     ],
     "label": "Melted the forge ",
     "group_label": "Injuries "
@@ -2547,7 +2552,7 @@
    {
     "id": "bad_can_t_swim",
     "name": "Can't swim",
-    "desc": "Water, you hate water. You don't know why but you simply cannot swim. When in water or raining, move 15% slower, sink if you are not actively moving around in water.",
+    "desc": "Water, you hate water. You don't know why but you simply cannot swim. You swim 50% slower, and in the rain you move 15% slower.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [
@@ -2558,7 +2563,7 @@
     ],
     "status": "all",
     "chunks": [
-     "Water, you hate water. You don't know why but you simply cannot swim. When in water or raining, move 15% slower, sink if you are not actively moving around in water."
+     "Water, you hate water. You don't know why but you simply cannot swim. You swim 50% slower, and in the rain you move 15% slower."
     ],
     "label": "Can't swim ",
     "group_label": "Injuries "
@@ -2566,14 +2571,14 @@
    {
     "id": "bad_a_weak_stomach",
     "name": "A weak stomach",
-    "desc": "When you were younger you tried to eat raw food like the Argonian kids. You all found out that you had a rather weak stomach. When you eat raw meat, you take 3 poison damage per second for 8 seconds, move 5% slower, and are unable to regenerate stamina in that time.",
+    "desc": "When you were younger you tried to eat raw food like the Argonian kids. You all found out that you had a rather weak stomach. When you eat raw meat or fish, you take 3 poison damage per second for 8 seconds, move 5% slower, and are unable to regenerate stamina in that time.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
     "status": "none",
     "chunks": [
-     "When you were younger you tried to eat raw food like the Argonian kids. You all found out that you had a rather weak stomach. When you eat raw meat, you take 3 poison damage per",
-     "second for 8 seconds, move 5% slower, and are unable to regenerate stamina in that time."
+     "When you were younger you tried to eat raw food like the Argonian kids. You all found out that you had a rather weak stomach. When you eat raw meat or fish, you take 3 poison",
+     "damage per second for 8 seconds, move 5% slower, and are unable to regenerate stamina in that time."
     ],
     "label": "A weak stomach ",
     "group_label": "Injuries "
@@ -2581,14 +2586,14 @@
    {
     "id": "bad_the_fus_mishap",
     "name": "The Fus mishap",
-    "desc": "When at a young age you randomly said the word Fus, instead of something good happening. Mudcrabs and spiders came out of your mouth. When using Thu'ums, random chance to spawn 5 mudcrabs and/or spiders that will be hostile to you.",
+    "desc": "When at a young age you randomly said the word Fus, instead of something good happening. Mudcrabs and spiders came out of your mouth. Every time you shout, there is a 10% chance that 5 mudcrabs and/or spiders appear and attack you.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [],
     "status": "none",
     "chunks": [
-     "When at a young age you randomly said the word Fus, instead of something good happening. Mudcrabs and spiders came out of your mouth. When using Thu'ums, random chance to spawn 5",
-     "mudcrabs and/or spiders that will be hostile to you."
+     "When at a young age you randomly said the word Fus, instead of something good happening. Mudcrabs and spiders came out of your mouth. Every time you shout, there is a 10% chance",
+     "that 5 mudcrabs and/or spiders appear and attack you."
     ],
     "label": "The Fus mishap ",
     "group_label": "Injuries "
@@ -2656,7 +2661,7 @@
    {
     "id": "bad_alchemy_disaster",
     "name": "Alchemy disaster",
-    "desc": "A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions are 25% weaker, you may not get any ingredients when harvesting, and may randomly be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds.",
+    "desc": "A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions you make are 25% weaker, harvesting a plant has a 25% chance to give you nothing, and each potion you make has a 10% chance to paralyze you for 5 seconds while you take 2 shock damage per second.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [
@@ -2668,7 +2673,8 @@
     "status": "part",
     "chunks": [
      "A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions",
-     "are 25% weaker, you may not get any ingredients when harvesting, and may randomly be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds."
+     "you make are 25% weaker, harvesting a plant has a 25% chance to give you nothing, and each potion you make has a 10% chance to paralyze you for 5 seconds while you take 2 shock",
+     "damage per second."
     ],
     "label": "Alchemy disaster ",
     "group_label": "Injuries "
@@ -2676,7 +2682,7 @@
    {
     "id": "bad_headbutting_rocks",
     "name": "Headbutting rocks",
-    "desc": "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slow and your speech is always reduced by 25%. Take 5% more damage to the head.",
+    "desc": "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slowly, persuading people is 25% harder and prices are 25% worse, and sneak attacks and power attacks deal 5% more damage to you.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [
@@ -2692,8 +2698,8 @@
     ],
     "status": "all",
     "chunks": [
-     "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slow and your speech is always reduced by",
-     "25%. Take 5% more damage to the head."
+     "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slowly, persuading people is 25% harder and",
+     "prices are 25% worse, and sneak attacks and power attacks deal 5% more damage to you."
     ],
     "label": "Headbutting rocks ",
     "group_label": "Injuries "
@@ -2701,7 +2707,7 @@
    {
     "id": "bad_foxy_passes_away",
     "name": "Foxy passes away",
-    "desc": "The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals.",
+    "desc": "The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals (foxes, skeevers, rabbits, mudcrabs, chickens, dogs and goats).",
     "group": "Losses",
     "requires": "good_foxy",
     "kind": "loss",
@@ -2713,7 +2719,7 @@
     ],
     "status": "all",
     "chunks": [
-     "The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals."
+     "The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals (foxes, skeevers, rabbits, mudcrabs, chickens, dogs and goats)."
     ],
     "label": "Foxy passes away ",
     "group_label": "Losses "
@@ -2721,7 +2727,7 @@
    {
     "id": "bad_the_dwemer_trap",
     "name": "The Dwemer trap",
-    "desc": "Finding such a cool dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This event traumatized you greatly. When traveling with a companion in a dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12%.",
+    "desc": "Finding such a cool Dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This event traumatized you greatly. When traveling with a companion in a Dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12%.",
     "group": "Losses",
     "requires": "good_lost_in_a_dwemer_factory",
     "kind": "loss",
@@ -2733,8 +2739,8 @@
     ],
     "status": "all",
     "chunks": [
-     "Finding such a cool dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This",
-     "event traumatized you greatly. When traveling with a companion in a dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12%."
+     "Finding such a cool Dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This",
+     "event traumatized you greatly. When traveling with a companion in a Dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12%."
     ],
     "label": "The Dwemer trap ",
     "group_label": "Losses "

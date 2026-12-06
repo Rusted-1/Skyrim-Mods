@@ -536,12 +536,17 @@ def main_plugin():
             subs += [('EFID', struct.pack('<I', me | EFFECT_ID[key])), ('EFIT', struct.pack('<fII', magnitude, 0, 0))]
             if cond:
                 subs += [('CTDA', ctda(cd)) for cd in bonuses.EFFECT_CONDITIONS[cond]]   # all must be true
-                if key in bonuses.SPEED_KEYS:
-                    nudge.add(cond)
-        for cond in sorted(nudge):  # speed that switches on/off needs a carry-weight change to apply
+            if key in bonuses.SPEED_KEYS:
+                nudge.add(cond or '')
+        # Skyrim applies a SpeedMult change only when carry weight changes too: every speed effect gets
+        # a tiny carry-weight effect with the same conditions. Unconditioned ones need it as well, or an
+        # ability added mid-game (injuries, the Testing page) changes nothing until the inventory does
+        # (0.9.1; found when Damaged Lungs / Bad Legs didn't slow the player).
+        for cond in sorted(nudge):
             subs += [('EFID', struct.pack('<I', me | EFFECT_ID['carry_nudge'])),
                      ('EFIT', struct.pack('<fII', 0.1, 0, 0))]
-            subs += [('CTDA', ctda(cd)) for cd in bonuses.EFFECT_CONDITIONS[cond]]
+            if cond:
+                subs += [('CTDA', ctda(cd)) for cd in bonuses.EFFECT_CONDITIONS[cond]]
         return record('SPEL', formid, subs)
     def hit_spell(formid, edid, name, effects):
         # Fire-and-forget contact spell cast on the target by a perk (like vanilla's falmer poison).

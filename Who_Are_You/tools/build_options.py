@@ -344,18 +344,71 @@ TEXT_FIXES = {
     'bad_melted_the_forge': [('a iron dagger', 'an iron dagger'), ('10% when smithing', '10% chance when smithing')],
 }
 
+# Descriptions brought in line with what is built (Rusted-1 asked, 2026-12-06): applied after TEXT_FIXES.
+DESC_UPDATES = {
+    'bad_the_bandit_raid': [('You take 10% more damage from bandits and find 50% less loot in their chests and dungeons.',
+                             'You take 10% more damage from bandits, and you find only half the gold, gems, potions, '
+                             'ingredients and arrows on their bodies and in their camps.')],
+    'bad_trying_to_breathe_water': [('run 10% slower', 'move 10% slower')],
+    'bad_ate_the_alchemist_s_shop': [("alchemists shop", "alchemist's shop"),
+        ('Randomly gain any effect that is normally granted by any ingredient every 1 minute for 5 seconds.',
+         'Every minute you gain a random effect that an ingredient can give (anything but Frenzy) for 5 seconds.')],
+    'bad_melted_the_forge': [('25% chance when you make something for it to become an iron dagger. 10% chance when '
+                              'smithing something for you to burst into flames. Take 1 fire damage for 10 seconds.',
+                              'When you make something at a forge, there is a 25% chance it becomes an iron dagger and '
+                              'a 10% chance you burst into flames, taking 1 fire damage per second for 10 seconds.')],
+    'bad_can_t_swim': [('When in water or raining, move 15% slower, sink if you are not actively moving around in water.',
+                        'You swim 50% slower, and in the rain you move 15% slower.')],
+    'bad_a_weak_stomach': [('When you eat raw meat,', 'When you eat raw meat or fish,')],
+    'bad_the_fus_mishap': [("When using Thu'ums, random chance to spawn 5 mudcrabs and/or spiders that will be hostile "
+                            "to you.", 'Every time you shout, there is a 10% chance that 5 mudcrabs and/or spiders '
+                            'appear and attack you.')],
+    'bad_alchemy_disaster': [('Potions are 25% weaker, you may not get any ingredients when harvesting, and may randomly '
+                              'be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds.',
+                              'Potions you make are 25% weaker, harvesting a plant has a 25% chance to give you nothing, '
+                              'and each potion you make has a 10% chance to paralyze you for 5 seconds while you take 2 '
+                              'shock damage per second.')],
+    'bad_headbutting_rocks': [('Your skills level up 1.5 times as slow and your speech is always reduced by 25%. Take 5% '
+                               'more damage to the head.',
+                               'Your skills level up 1.5 times as slowly, persuading people is 25% harder and prices are '
+                               '25% worse, and sneak attacks and power attacks deal 5% more damage to you.')],
+    'bad_foxy_passes_away': [('5% less damage to small animals',
+                              '5% less damage to small animals (foxes, skeevers, rabbits, mudcrabs, chickens, dogs and goats)')],
+    'bad_the_dwemer_trap': [('cool dwemer place', 'cool Dwemer place'), ('in a dwemer ruin', 'in a Dwemer ruin')],
+}
+# Every fear also says how it is overcome and conquered (bonuses.FEARS numbers).
+FEAR_KILLS = {'bandits': 'bandits', 'falmer': 'Falmer', 'spiders': 'frostbite spiders', 'wolves': 'wolves',
+              'bears': 'bears', 'daedra': 'daedra', 'vampires': 'vampires', 'werewolves': 'werewolves',
+              'magic': 'people who fight with magic', 'undead': 'undead (necromancers count twice)',
+              'forsworn': 'Forsworn'}
+
+def fear_line(oid):
+    for key, fid, name, ov, cq, fight in bonuses.FEARS:
+        if fid == oid:
+            if key == 'caves':
+                return ' Clear %d caves or dungeons to overcome this fear, and %d in all to conquer it.' % (ov, cq)
+            return ' Kill %d %s to overcome this fear, and %d in all to conquer it.' % (ov, FEAR_KILLS[key], cq)
+    return ''
+
 def fix_text(o):
     f = TEXT_FIXES.get(o['id'])
     if isinstance(f, tuple):
         was, now = f
         assert tidy(o['desc']) == tidy(was), ('%s: the diagram text changed since this rewrite - check '
                                               'build_options.TEXT_FIXES. Diagram now says: %s' % (o['id'], o['desc']))
-        return now
-    d = o['desc']
-    for old, new in f or []:
-        assert old in d, '%s: text fix no longer matches the diagram (%r) - check build_options.TEXT_FIXES' % (o['id'], old)
+        d = now
+    else:
+        d = o['desc']
+        for old, new in f or []:
+            assert old in d, '%s: text fix no longer matches the diagram (%r) - check build_options.TEXT_FIXES' % (o['id'], old)
+            d = d.replace(old, new)
+    for old, new in DESC_UPDATES.get(o['id'], []):
+        assert old in d, '%s: description update no longer matches (%r) - check build_options.DESC_UPDATES' % (o['id'], old)
         d = d.replace(old, new)
-    return d
+    d = d.rstrip()
+    if d and d[-1] not in '.!?':
+        d += '.'   # a few diagram texts end without a full stop
+    return d + fear_line(o['id'])
 
 def shown(text):
     """Text the game DISPLAYS gets a trailing space. Papyrus keeps one case-insensitive copy of every

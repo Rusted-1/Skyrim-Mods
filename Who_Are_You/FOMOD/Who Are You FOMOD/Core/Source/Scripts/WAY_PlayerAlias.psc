@@ -1196,11 +1196,21 @@ Function TestAddInjury(int i)
 	If !testInjury
 		testInjury = new bool[32]
 	EndIf
+	string before = StatsLine()
 	PlayerRef.AddSpell(InjuryAbility[i], false)
 	If InjuryScript[i] != ""
 		AddBonus(InjuryScript[i], InjuryScriptValue[i] as float, "", 0)
 	EndIf
 	testInjury[i] = true
+	If WAY_Native.Loaded()
+		Utility.Wait(0.1)
+		WAY_Native.Log("Testing page: added " + InjuryTitle[i] + "(has it: " + PlayerRef.HasSpell(InjuryAbility[i]) 			+ "). Before: " + before + " After: " + StatsLine())
+	EndIf
+EndFunction
+
+; Testing: the numbers the injuries change, for WhoAreYou.log.
+string Function StatsLine()
+	return "Stamina " + PlayerRef.GetActorValue("Stamina") as int + ", Magicka " + PlayerRef.GetActorValue("Magicka") as int 		+ ", carry " + PlayerRef.GetActorValue("CarryWeight") as int + ", speed " + PlayerRef.GetActorValue("SpeedMult") 		+ ", stamina regen " + PlayerRef.GetActorValue("StaminaRateMult") + ", weapon speed " 		+ PlayerRef.GetActorValue("WeaponSpeedMult") + "."
 EndFunction
 
 Function TestAddAllInjuries()

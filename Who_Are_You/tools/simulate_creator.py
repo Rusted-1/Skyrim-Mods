@@ -738,6 +738,32 @@ if 'RemoveSpell(InjuryAbility[i])' not in _clr2:
 if 'Creator.Story().TestAddAllInjuries()' not in _mcm or 'Creator.Story().TestAddInjury(' not in _mcm:
     fail('WAY_MCM: the Testing page Injuries section')
 
+# 0.9.1: speed changes need the carry-weight nudge, conditioned or not (the injuries' speed didn't apply)
+_speed = {by_edid[bonuses.EFFECTS[k][0]].formid for k in bonuses.SPEED_KEYS if bonuses.EFFECTS[k][0] in by_edid}
+_nudge = struct.pack('<I', by_edid[bonuses.EFFECTS['carry_nudge'][0]].formid)
+for r in by_edid.values():
+    if r.type == 'SPEL' and any(struct.unpack('<I', e)[0] in _speed for e in r.all('EFID')) and _nudge not in r.all('EFID'):
+        fail('%s changes speed but has no carry-weight nudge, so the speed never applies' % r.edid)
+# 0.9.1: the Testing page logs each added injury with the player's stats to WhoAreYou.log
+_native = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Native.psc'), encoding='utf-8').read()
+_cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+if 'Function Log(string line) global native' not in _native or '"Log"sv' not in _cpp    or 'WAY_Native.Log(' not in _body(alias_src, 'TestAddInjury(int i)'):
+    fail('WAY_Native.Log: declared, registered in the DLL, and used by TestAddInjury')
+# 0.9.1: descriptions match what is built (build_options.DESC_UPDATES), and every fear says how it is overcome
+import ast
+_bo = ast.parse(open(os.path.join(ROOT, 'Tools', 'build_options.py'), encoding='utf-8').read())
+_desc = next(ast.literal_eval(n.value) for n in _bo.body
+             if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'DESC_UPDATES')
+for oid, pairs in _desc.items():
+    o = find(everything, oid)
+    for old, new in pairs:
+        if not o or new not in o['desc']:
+            fail('%s: description update %r not in options.json' % (oid, new[:40]))
+for key, fid, name, ov, cq, fight in bonuses.FEARS:
+    o = find(everything, fid)
+    if not o or ('%d in all to conquer it.' % cq) not in o['desc']:
+        fail('%s: the description must say how it is overcome and conquered' % fid)
+
 # soul trap block (0.7.1, Docs/Soul_Trap_Block_Plan.md): the DLL hook + GIST-style swap-back
 main_cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
 for need in ('PAPYRUS_TRAPSOUL{ 53948, 54772 }', 'ACTOR_TRAPSOUL{ 37863, 38818 }', 'JUMP_OFFSET = 0x6',

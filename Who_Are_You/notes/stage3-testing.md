@@ -2,7 +2,24 @@
 
 **Step 1 (fears and kill tracking): PASSED 2026-12-06 with 0.7.3.**
 **Step 2 (the Conquered perks' "now" parts): PASSED 2026-12-06 with 0.8.1.**
-**Step 3, part 1 (Injuries and Losses: abilities and perks): build 0.9.0, to test (below).**
+**Step 3, part 1 (Injuries and Losses: abilities and perks): 0.9.0 didn't work for Rusted-1; retest with 0.9.1 (below).**
+
+## 0.9.1 – retest of the injuries (after "they don't seem to work")
+
+Found and fixed: a speed change that is always on (Damaged Lungs, Bad Legs, the daedra summon
+boost) never applied, because Skyrim only refreshes speed when carry weight changes too. Only the
+speed changes that depend on a place (Sun Allergy, Can't Swim, caves) had that refresh before.
+New: each injury the Testing page adds writes a line to
+`Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log` with your Stamina, Magicka, carry
+weight, speed, Stamina regeneration and weapon speed **before and after**, so we can see which
+part doesn't change.
+
+- [ ] Install `Outputs\Who Are You 0.9.1.zip`, **new game**, write any story.
+- [ ] MCM > Testing > add the injuries **one at a time**, then send me `WhoAreYou.log` (or tell me
+      which ones did nothing and what you looked at: Active Effects, the stats screen, walking speed).
+- [ ] The rest of the 0.9.0 list below.
+- [ ] Descriptions in the creator now match what is built (e.g. Can't swim, Headbutting rocks), and
+      every fear says how many kills overcome and conquer it.
 
 ## Injuries and Losses, part 1 (build 0.9.0, Stage 3 step 3)
 
@@ -12,7 +29,7 @@ crafting, shouting, casting, harvesting, jumping, catching fire, sun damage) com
 "Ate the alchemist's shop", "A weak stomach" and "The Fus mishap" aren't in yet.
 
 ### Before you start
-- [ ] Install `Outputs\Who Are You 0.9.0.zip` (Testing tools, Show), SSEEdit *Check for Errors*,
+- [ ] Install `Outputs\Who Are You 0.9.1.zip` (Testing tools, Show), SSEEdit *Check for Errors*,
       **new game**.
 - [ ] Write any story, then MCM > Testing > **Add all injuries and losses** (12 rows, all say
       "Added" afterwards). Magic > Active Effects lists each one with its text.

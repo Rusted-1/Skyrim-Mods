@@ -368,6 +368,13 @@ namespace
 		return commander && commander.get() == RE::PlayerCharacter::GetSingleton();
 	}
 
+	// Testing (0.9.1): Papyrus writes a line to WhoAreYou.log, so in-game tests can be checked
+	// without Papyrus logging.
+	void Log(RE::StaticFunctionTag*, RE::BSFixedString a_line)
+	{
+		SKSE::log::info("[script] {}", a_line.c_str());
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
@@ -378,6 +385,7 @@ namespace
 		a_vm->RegisterFunction("SetBanditLootBonus"sv, "WAY_Native"sv, SetBanditLootBonus);
 		a_vm->RegisterFunction("SetSummonCastSpeed"sv, "WAY_Native"sv, SetSummonCastSpeed);
 		a_vm->RegisterFunction("IsPlayerSummon"sv, "WAY_Native"sv, IsPlayerSummon);
+		a_vm->RegisterFunction("Log"sv, "WAY_Native"sv, Log);
 		return true;
 	}
 
@@ -406,7 +414,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.8.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.9.1", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
