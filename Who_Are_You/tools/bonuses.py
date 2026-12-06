@@ -386,9 +386,6 @@ BANDIT_LOOT_CUT = 50     # % of what you take from bandit bodies and bandit-camp
 GEM_KEYWORD = 'VendorItemGem'
 BEAR_PARTS = ['BearClaws', 'BearPelt', 'BearCavePelt', 'BearSnowPelt']
 DAEDRA_SUMMON_KEYWORDS = ['MagicSummonFire', 'MagicSummonFrost', 'MagicSummonShock']  # atronachs, Dremora Lord
-SOUL_GEMS = [('SoulGemPetty', 'SoulGemPettyFilled'), ('SoulGemLesser', 'SoulGemLesserFilled'),
-             ('SoulGemCommon', 'SoulGemCommonFilled'), ('SoulGemGreater', 'SoulGemGreaterFilled'),
-             ('SoulGemGrand', 'SoulGemGrandFilled'), ('SoulGemBlack', 'SoulGemBlackFilled')]
 EFFECT_CONDITIONS['underground'] = [c('IsInInterior'), c('GetGlobalValue', UNDERGROUND_GLOBAL)]
 for _f in FEARS:
     if _f[5]:

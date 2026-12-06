@@ -617,8 +617,21 @@ for i, (key, oid, name, ov, cq, fight) in enumerate(F):
     want_global = fight and any(len(x) > 2 and x[2] == 'fight_' + key for x in bonuses.B[oid][1]) if oid in bonuses.B else False
     if want_global and not any(struct.unpack_from('<HxxI', cd, 8) == (74, glob.formid) for cd in ab.all('CTDA')):
         fail('fear %s: "while fighting them" effects are not conditioned on %s' % (key, glob.edid))
-if len(ap.get('SoulGemEmpty', [])) != len(ap.get('SoulGemFilled', [])) or not ap.get('SoulGemEmpty'):
-    fail('soul gem pairs: empty and filled lists differ')
+# soul trap block (0.7.1, Docs/Soul_Trap_Block_Plan.md): the DLL hook + GIST-style swap-back
+main_cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+for need in ('PAPYRUS_TRAPSOUL{ 53948, 54772 }', 'ACTOR_TRAPSOUL{ 37863, 38818 }', 'JUMP_OFFSET = 0x6',
+             'write_branch<5>(site, TrapSoul::thunk)', '"SetSoulTrapBlocked"sv', 'g_blockSoulTrap.store(false'):
+    if need not in main_cpp:
+        fail('WhoAreYou.dll soul-trap block: missing %r' % need)
+for fn in ('Setup()', 'Overcome(int i)', 'ClearBonuses()'):
+    body = alias_src.split('Function ' + fn)[1].split('EndFunction')[0]
+    if 'SendSoulTrapBlock()' not in body:
+        fail('WAY_PlayerAlias.%s must send the soul-trap block' % fn)
+if 'RegisterForModEvent("WAY_SoulTrapBlocked"' not in alias_src or 'SoulGemFilled' in alias_src:
+    fail('WAY_PlayerAlias: register WAY_SoulTrapBlocked; the 0.7.0 filled-gem list is gone')
+_dll = os.path.join(ROOT, 'Plugin', 'build', 'Release', 'WhoAreYou.dll')
+if os.path.exists(_dll) and os.path.getmtime(_dll) < os.path.getmtime(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp')):
+    fail('WhoAreYou.dll is older than Plugin/src/main.cpp: run Plugin/Build-Plugin.ps1')
 if len(ap.get('MatchForm', [])) != len(ap.get('MatchFear', [])) or len(ap.get('MatchForm', [])) != len(ap.get('MatchWeight', [])):
     fail('fear match arrays differ in length')
 if [w for f_, w in zip(ap.get('MatchForm', []), ap.get('MatchWeight', [])) if sk_edid.get(f_) == 'NecromancerFaction'] != [2]:
