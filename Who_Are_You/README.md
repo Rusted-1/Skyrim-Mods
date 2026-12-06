@@ -23,7 +23,30 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.5.0 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05. 0.5.0 adds the mod's own SKSE plugin for faster spellcasting (Hagraven, Inspired by a wizard): passed in game 2026-12-05. 0.6.1 completes Stage 2: Spider Call, Raise Bones, Talos' ghost warrior and Drain Knowledge (summons that don't count toward the summon limit): passed in game 2026-12-06. 0.6.2 gives the ghost Ancient Nord gear and Drain Knowledge 7 damage per second: passed 2026-12-06. STAGE 2 COMPLETE.** **0.7.3: Stage 3 step 1 PASSED in game 2026-12-06:** the 12 fears have their penalties, your kills are counted, reaching the number overcomes a fear, soul trapping is blocked while you fear the undead, bandit loot is cut before you see it, and the installer can add MCM testing tools (notes/stage3-testing.md). Next: the Conquered perks (Stage 3 step 2). Spec: docs/design/stage3-fears-spec.md.
+**Status (2026-12-06): 0.9.0, Stage 3 step 3 part 1 being tested.** Stages 1 and 2 are complete,
+and so are the fears (Stage 3 steps 1 and 2: penalties, counting, overcoming, Conquered perks).
+
+## Progress
+- [x] **Stage 1** – the creator, MCM, journal and start-room pedestals (0.1.16)
+- [x] **Stage 2** – bonuses for bloodline, family tree, childhood, attraction and prejudice; the SKSE
+      plugin; Spider Call, Raise Bones, Talos' ghost, Drain Knowledge (0.6.2)
+- [x] **Stage 3 step 1** – the 12 fears: penalties, kill counting, overcoming, soul-trap block, bandit
+      loot cut, MCM testing tools as an install option (0.7.3)
+- [x] **Stage 3 step 2** – the Conquered perks' "now" parts; MCM Testing page, add any or all fears
+      (0.8.1)
+- [ ] **Stage 3 step 3** – the 13 Injuries and 2 Losses (spec: `docs/design/stage3-injuries-spec.md`)
+  - [ ] Part 1: always-on and place-based parts of 12 of them; Falmer conquered at 1.5 m (0.9.0, testing)
+  - [ ] Part 2: the moment parts (the alchemist's shop, the forge, sun damage, raw meat, the Fus
+        mishap, the jump cost, slower spell charging and catching fire, the alchemy disaster)
+- [ ] **Stage 4** – the 35 Good chains (milestones, perk choices, Mastery perks, about 13 custom
+      powers and spells such as Breach of Oblivion and Summon the Legion)
+- [ ] **Stage 5** – the Conquered perks' "later" parts (friendly wolves and bears, fleeing enemies,
+      the Dremora spawn, Burning sun, the exploding vampires, Call Pack, stomping spiders and the
+      venom bottles)
+- [ ] **Not scheduled yet** – the 3 Daedric pacts not started (Namira, Sheogorath, Vaermina) and the
+      family-tree unique modifiers (on hold)
+
+Testing checklists: `notes/stage3-testing.md` (current), `notes/stage1-testing.md`, `notes/stage2-testing.md`.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate
