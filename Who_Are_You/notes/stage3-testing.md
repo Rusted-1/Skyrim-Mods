@@ -1,18 +1,21 @@
 # Who Are You? – Stage 3 testing
 
 **Step 1 (fears and kill tracking): PASSED 2026-12-06 with 0.7.3.**
-**Step 2 (the Conquered perks' "now" parts): build 0.8.1, to test (below).**
+**Step 2 (the Conquered perks' "now" parts): PASSED 2026-12-06 with 0.8.1.** Next: step 3, the
+Injuries and Losses (their spec first).
 
 ## The Conquered perks (build 0.8.1, Stage 3 step 2)
 
 0.8.1 = 0.8.0 with the testing tools on their own MCM page, where you can give yourself any or all of
 the fears (Rusted-1, 2026-12-06: "That will make it go faster").
 
+**0.8.1 PASSED in game 2026-12-06** (Rusted-1: "it all works"). **STAGE 3 STEP 2 COMPLETE.**
+
 ### Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.8.1.zip`. Pick
+- [x] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.8.1.zip`. Pick
       **Testing tools** on the last page, and **Show** for Active Effects.
-- [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
-- [ ] Start a **new game** (the player alias has new properties).
+- [x] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
+- [x] Start a **new game** (the player alias has new properties).
 
 ### What's new
 When a fear's count reaches its **Conquered** number (the total: 75 bandits, not 75 more after
@@ -33,56 +36,55 @@ are in; the rest come in Stage 5. Wolves, bears and werewolves only give the not
 | Wolves, bears, werewolves | 60 / 30 / 24 | the notification only (their perks come in Stage 5) |
 
 ### 0. The Testing page (new in 0.8.1)
-- [ ] The MCM has a second page, **Testing**. "Your Story" no longer shows the testing buttons
+- [x] The MCM has a second page, **Testing**. "Your Story" no longer shows the testing buttons
       (Reset my story is still there).
-- [ ] Every fear has a row, in your story or not. Selecting a fear that says "Add it" gives it to
+- [x] Every fear has a row, in your story or not. Selecting a fear that says "Add it" gives it to
       you: its row shows "0 / 25", its penalty is on (Active Effects) and it appears under Your
       fears on the Your Story page.
-- [ ] **Add all fears** gives you every fear at once.
-- [ ] A fear you have gets a second row: "Add 5 to the count" and **"Jump to N"** (sets the count to
+- [x] **Add all fears** gives you every fear at once.
+- [x] A fear you have gets a second row: "Add 5 to the count" and **"Jump to N"** (sets the count to
       the next number: first the overcome one, then the Conquered one).
-- [ ] Kills of a fear you added count, even if your story had no fear (the kill watcher is added
+- [x] Kills of a fear you added count, even if your story had no fear (the kill watcher is added
       with it).
-- [ ] Gear: "Learn Soul Trap, get 5 soul gems" and "Learn Conjure Flame Atronach" are always there.
-- [ ] "Reset my story" removes the added fears, their penalties and Conquered perks.
-- [ ] Reinstall with **No testing tools**: the Testing page is gone.
+- [x] Gear: "Learn Soul Trap, get 5 soul gems" and "Learn Conjure Flame Atronach" are always there.
+- [x] "Reset my story" removes the added fears, their penalties and Conquered perks.
+- [x] Reinstall with **No testing tools**: the Testing page is gone.
 
 ### 1. Conquering (try two or three fears)
-- [ ] MCM > Testing: "Jump to 25" overcomes bandits, then the button says "Jump to 75". At 75:
+- [x] MCM > Testing: "Jump to 25" overcomes bandits, then the button says "Jump to 75". At 75:
       "Fear conquered: bandits." (both messages show if one jump passes both numbers).
-- [ ] MCM > Your fears: the row says **Conquered**; highlighting it says you have the perk.
-- [ ] Active bonuses: "Fear: Bandits (conquered)" (only for a fear from your story: fears added on the Testing page aren't listed there).
-- [ ] Magic > Active Effects: "Bandits Conquered" with its text (Hidden Bonuses: not shown).
-- [ ] Wolves, bears or werewolves: only the notification, and the row says Conquered.
-- [ ] Killing more after conquering changes nothing.
-- [ ] Save, load: still conquered, the perk is still there.
-- [ ] "Reset my story" removes the Conquered perk and clears the counts.
-- [ ] In "Your story", highlight Trapped in a cave or The melted magician: now **Active**. The others
+- [x] MCM > Your fears: the row says **Conquered**; highlighting it says you have the perk.
+- [x] Active bonuses: "Fear: Bandits (conquered)" (only for a fear from your story: fears added on the Testing page aren't listed there).
+- [x] Magic > Active Effects: "Bandits Conquered" with its text (Hidden Bonuses: not shown).
+- [x] Wolves, bears or werewolves: only the notification, and the row says Conquered.
+- [x] Killing more after conquering changes nothing.
+- [x] Save, load: still conquered, the perk is still there.
+- [x] "Reset my story" removes the Conquered perk and clears the counts.
+- [x] In "Your story", highlight Trapped in a cave or The melted magician: now **Active**. The others
       still say "Partly active" (their Conquered perks have later parts).
 
 ### 2. The perks
-- [ ] **Bandits:** fighting bandits you run faster (it stops a few seconds after the fight).
-  - [ ] In a bandit camp you haven't been to (Swindler's Den, if you didn't open its chests yet in
+- [x] **Bandits:** fighting bandits you run faster (it stops a few seconds after the fight).
+  - [x] In a bandit camp you haven't been to (Swindler's Den, if you didn't open its chests yet in
         this save): the first opening of a chest shows more gold (and gems) than usual. Opening it
         again adds nothing. `WhoAreYou.log`: "Bandit camp container ...: added N gold/gem item(s)".
-- [ ] **The Falmer:** sneak near Falmer (spawn 3): more than about 3 steps away they don't notice
-      you, even in the open; closer, they can. *(This is the part I'm least sure of: tell me what
-      happens.)*
-- [ ] **Caves:** in a cave you're faster with +20 Stamina and Magicka; outside, back to normal.
-- [ ] **Spiders:** a frostbite spider's bite or spit doesn't poison you.
-- [ ] **Daedra:** with Conjure Flame Atronach (testing tools) you can have **two** atronachs out at
+- [x] **The Falmer:** sneak near Falmer (spawn 3): more than about 3 steps away they don't notice
+      you, even in the open; closer, they can. *(Passed.)*
+- [x] **Caves:** in a cave you're faster with +20 Stamina and Magicka; outside, back to normal.
+- [x] **Spiders:** a frostbite spider's bite or spit doesn't poison you.
+- [x] **Daedra:** with Conjure Flame Atronach (testing tools) you can have **two** atronachs out at
       once. Its cost is lower than before (the Magicka cost shown in the spell menu).
-  - [ ] Your atronach moves a little faster (hard to see) and the log is quiet; just check nothing
+  - [x] Your atronach moves a little faster (hard to see) and the log is quiet; just check nothing
         seems off.
-- [ ] **The undead:** with Raise Zombie (`player.addspell 7e8e1`) you can raise **two** corpses; the
+- [x] **The undead:** with Raise Zombie (`player.addspell 7e8e1`) you can raise **two** corpses; the
       spell charges about twice as fast. `WhoAreYou.log`: "Raise Zombie (... hand): charge ... s".
-  - [ ] Optional, Twin Souls (`player.addperk d5f1c`): with it, three summons of a kind at once.
-- [ ] **Magic:** +20 Magicka in the stats; spells cost less than before.
-- [ ] **Forsworn:** faster while fighting them; nothing seems off with their damage.
+  - [x] Optional, Twin Souls (`player.addperk d5f1c`): with it, three summons of a kind at once.
+- [x] **Magic:** +20 Magicka in the stats; spells cost less than before.
+- [x] **Forsworn:** faster while fighting them; nothing seems off with their damage.
 
 ### 3. Nothing else broke
-- [ ] The fear penalties and overcoming still work as in 0.7.3.
-- [ ] Stage 2 bonuses still work (powers, gold finding, kill XP).
+- [x] The fear penalties and overcoming still work as in 0.7.3.
+- [x] Stage 2 bonuses still work (powers, gold finding, kill XP).
 
 ## Fears and kill tracking (build 0.7.3, Stage 3 step 1)
 

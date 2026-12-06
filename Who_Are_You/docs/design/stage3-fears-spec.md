@@ -121,7 +121,7 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
 ## Build steps
 1. Kill tracking, the 12 fear penalties, overcoming (notifications, MCM progress). **PASSED with 0.7.3**
    (2026-12-06), testing in notes/stage3-testing.md.
-2. The Conquered perks' "now" parts. **Built in 0.8.0** (2026-12-06), testing in notes/stage3-testing.md.
+2. The Conquered perks' "now" parts. **PASSED with 0.8.1** (2026-12-06), testing in notes/stage3-testing.md.
    How: each Conquered perk is an ability the script adds at the Conquered number (never the
    creator), with a carrier for its Active Effects text (tools/bonuses.py `CONQUERED`). Extra
    summons use Twin Souls' entry point ("add 1", after Twin Souls' "set 2"); your summons get their
