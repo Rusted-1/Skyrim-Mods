@@ -675,6 +675,14 @@ for (key, *_), fid, n, lab in zip(F, spawn, ap.get('TestSpawnCount', []), ap.get
         fail('testing tools: %s spawns %s x%d, not a Skyrim.esm NPC' % (key, hex(fid), n))
     if not lab.endswith(' '):
         fail('testing tools: label %r must end in a space' % lab)
+# ... only with the "Testing tools" install option (0.7.3): it installs the file the MCM looks for
+mcm_src = open(os.path.join(psc_dir, 'WAY_MCM.psc'), encoding='utf-8').read()
+module = open(os.path.join(ROOT, 'Outputs', 'Who Are You FOMOD', 'fomod', 'ModuleConfig.xml'), encoding='utf-8').read()
+pack = open(os.path.join(ROOT, 'Tools', 'package.py'), encoding='utf-8').read()
+if '"Data/SKSE/Plugins/WhoAreYou/testing.json"' not in mcm_src or 'JContainers.fileExistsAtPath(TESTING_PATH)' not in mcm_src \
+   or '<folder source="TestingTools" destination="" />' not in module \
+   or "TESTING = 'TestingTools/SKSE/Plugins/WhoAreYou/testing.json'" not in pack:
+    fail('testing tools: the FOMOD option, the packaged testing.json and the MCM check must match')
 
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000

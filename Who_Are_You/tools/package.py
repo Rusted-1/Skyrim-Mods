@@ -45,6 +45,13 @@ with open(os.path.join(F, NOTE), 'w', encoding='utf-8') as f:
             "https://github.com/Rusted-1/Skyrim-Mods/tree/main/Who_Are_You/Plugin\n"
             "The rest of Who Are You? (plugins, scripts, data) is not covered by this license.\n")
 
+# The "Testing tools" install option (0.7.3): this file's presence shows the MCM testing tools.
+TESTING = 'TestingTools/SKSE/Plugins/WhoAreYou/testing.json'
+os.makedirs(os.path.dirname(os.path.join(F, TESTING)), exist_ok=True)
+with open(os.path.join(F, TESTING), 'w', encoding='utf-8') as f:
+    f.write('{"testingTools": true, "note": "Installed by the Testing tools option: Who Are You? shows its '
+            'testing tools in the MCM while this file exists."}\n')
+
 info = os.path.join(F, 'fomod', 'info.xml')
 s = open(info, encoding='utf-8').read()
 s = re.sub(r'<Version MachineVersion="[^"]*">[^<]*</Version>', '<Version MachineVersion="%s">%s</Version>' % (V, V), s)
@@ -58,7 +65,7 @@ with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED) as z:
 
 z = zipfile.ZipFile(OUT)
 names = set(z.namelist())
-bad = [d for d in list(copies.values()) + [NOTE] if d not in names]
+bad = [d for d in list(copies.values()) + [NOTE, TESTING] if d not in names]
 bad += ['differs: ' + d for s_, d in copies.items()
         if d in names and hashlib.md5(open(s_, 'rb').read()).digest() != hashlib.md5(z.read(d)).digest()]
 print('%s  %d bytes, %d files' % (OUT, os.path.getsize(OUT), len(names)))

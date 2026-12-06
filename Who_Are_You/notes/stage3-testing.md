@@ -1,6 +1,8 @@
 # Who Are You? – Stage 3 testing
 
-## Fears and kill tracking (build 0.7.2, Stage 3 step 1)
+## Fears and kill tracking (build 0.7.3, Stage 3 step 1)
+
+0.7.3 = 0.7.2 with the testing tools as an install option (Rusted-1, 2026-12-06).
 
 **0.7.1 tested 2026-12-06:** all the fears work. Rusted-1: losing bandit loot as you pick it up is
 "super annoying", and testing should be quicker. 0.7.2 cuts the bandit loot before you see it and
@@ -11,7 +13,8 @@ while filled gems you find, buy or are given still work (Rusted-1, 2026-12-06). 
 docs/design/soul-trap-block-plan.md.
 
 ### Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.2.zip`.
+- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.3.zip`.
+      On the installer's last page, **Testing tools**, pick **Testing tools**.
       Choose **Show** for Active Effects.
 - [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
 - [ ] Start a **new game**. 0.7.0 gives the player alias many new properties, which an old save
@@ -42,15 +45,15 @@ fears still say "Partly active" in the MCM.
 spawn each fear's enemies for you. Kill them **yourself**: `kill` and `killall` give no killer, so they don't count. "Reset my story"
 in the MCM clears the fears, so you can write a new story to try other fears in the same save.
 
-### 0. Testing tools (new in 0.7.2)
-- [ ] MCM > Testing: turn on **Testing tools**. One row per fear in your story appears.
+### 0. Testing tools (new in 0.7.2, an install option since 0.7.3)
+- [ ] MCM > Testing: one row per fear in your story is there (no switch to turn on).
 - [ ] "Spawn 3 bandits" (or the fear's enemies): close the menu, they appear a few steps in front of you.
 - [ ] "Add 5 to the count": the fear's count in Your fears goes up by 5 at once. Enough of them
       overcomes the fear (the notification shows when you close the menu).
 - [ ] Trapped in a cave: its button is "Go to Swindler's Den"; you arrive inside the cave.
 - [ ] With Kidnapped by necromancers: "Learn Soul Trap, get 5 soul gems" gives both.
 - [ ] With The haunted house: "Learn Conjure Flame Atronach" teaches it (then try to equip it).
-- [ ] Turning Testing tools off hides the rows again.
+- [ ] Reinstall with **No testing tools**: the rows are gone, Reset my story is still there.
 
 ### 1. The MCM
 - [ ] With a fear in your story, a new **Your fears** section lists it, e.g. "Bandits killed 0 / 25".

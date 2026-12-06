@@ -12,9 +12,9 @@ bool openCreatorOnClose = false
 int[] questionIds
 int[] answerIds
 int[] fearIds ; "Your fears" rows, one per fear slot (-1 = not shown)
-; Testing tools (0.7.2): shown when testingTools is on. Spawning/going/gear wait for the menu to close.
-bool testingTools = false
-int toolsToggleId = -1
+; Testing tools (0.7.2): shown when the "Testing tools" install option was picked (0.7.3: it installs
+; TESTING_PATH). Spawning, going somewhere and gear wait for the menu to close.
+string Property TESTING_PATH = "Data/SKSE/Plugins/WhoAreYou/testing.json" AutoReadOnly
 int[] spawnIds
 int[] addIds
 int soulGearId = -1
@@ -101,11 +101,11 @@ Event OnPageReset(string a_page)
 	Else
 		AddTextOptionST("OpenCreator", "Open the creator ", "", 0)
 	EndIf
-	toolsToggleId = AddToggleOption("Testing tools ", testingTools, 0)
 	AddTestingTools()
 EndEvent
 
 ; One row per fear in the story: spawn its enemies | add to its count. Then soul trap / atronach gear.
+; Only with the "Testing tools" install option.
 Function AddTestingTools()
 	spawnIds = new int[16]
 	addIds = new int[16]
@@ -117,14 +117,14 @@ Function AddTestingTools()
 		addIds[i] = -1
 		i += 1
 	EndWhile
-	If !testingTools || !Creator.Confirmed
-		If testingTools
-			AddEmptyOption()
-			AddTextOption("Write your story first ", "", 0)
-		EndIf
+	If !JContainers.fileExistsAtPath(TESTING_PATH)
 		return
 	EndIf
-	AddEmptyOption()
+	AddEmptyOption() ; next to Reset my story / Open the creator
+	If !Creator.Confirmed
+		AddTextOption("Testing tools: write your story first ", "", 0)
+		return
+	EndIf
 	WAY_PlayerAlias story = Creator.Story()
 	int shown = 0
 	i = 0
@@ -191,10 +191,6 @@ int Function StepOfOption(int a_option)
 EndFunction
 
 Event OnOptionHighlight(int a_option)
-	If a_option == toolsToggleId
-		SetInfoText("Shows tools for testing your fears: spawn their enemies, add to their counts, and get the gear to test them.")
-		return
-	EndIf
 	If spawnIds && spawnIds.Find(a_option) >= 0
 		SetInfoText("Spawns them a few steps in front of you when you close the menu. Kill them yourself: only your kills count.")
 		return
@@ -250,11 +246,6 @@ Function FearInfo(int f)
 EndFunction
 
 Event OnOptionSelect(int a_option)
-	If a_option == toolsToggleId
-		testingTools = !testingTools
-		ForcePageReset()
-		return
-	EndIf
 	If spawnIds && spawnIds.Find(a_option) >= 0
 		pendingSpawn = spawnIds.Find(a_option)
 		ShowMessage("Done when you close the menu.", false, "OK", "")
