@@ -23,8 +23,8 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-06): 0.9.0, Stage 3 step 3 part 1 being tested.** Stages 1 and 2 are complete,
-and so are the fears (Stage 3 steps 1 and 2: penalties, counting, overcoming, Conquered perks).
+**Status (2026-12-06): 0.9.2, Stages 1, 2 and 3 are complete** (Stage 3: the fears, their
+Conquered perks, and all 15 Injuries and Losses). Next: Stage 4, the Good chains.
 
 ## Progress
 - [x] **Stage 1** – the creator, MCM, journal and start-room pedestals (0.1.16)
@@ -34,11 +34,11 @@ and so are the fears (Stage 3 steps 1 and 2: penalties, counting, overcoming, Co
       loot cut, MCM testing tools as an install option (0.7.3)
 - [x] **Stage 3 step 2** – the Conquered perks' "now" parts; MCM Testing page, add any or all fears
       (0.8.1)
-- [ ] **Stage 3 step 3** – the 13 Injuries and 2 Losses (spec: `docs/design/stage3-injuries-spec.md`)
+- [x] **Stage 3 step 3** – the 13 Injuries and 2 Losses (spec: `docs/design/stage3-injuries-spec.md`)
   - [x] Part 1: always-on and place-based parts of 12 of them; Falmer conquered at 1.5 m; updated
         descriptions (0.9.1)
-  - [ ] Part 2: the moment parts (the alchemist's shop, the forge, sun damage, raw meat, the Fus
-        mishap, the jump cost, slower spell charging and catching fire, the alchemy disaster) (0.9.2, testing)
+  - [x] Part 2: the moment parts (the alchemist's shop, the forge, sun damage, raw meat, the Fus
+        mishap, the jump cost, slower spell charging and catching fire, the alchemy disaster) (0.9.2)
 - [ ] **Stage 4** – the 35 Good chains (milestones, perk choices, Mastery perks, about 13 custom
       powers and spells such as Breach of Oblivion and Summon the Legion)
 - [ ] **Stage 5** – the Conquered perks' "later" parts (friendly wolves and bears, fleeing enemies,

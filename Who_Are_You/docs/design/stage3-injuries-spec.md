@@ -1,6 +1,6 @@
 # Who Are You? – Stage 3 step 3: Injuries and Losses (spec)
 
-**Status: answered by Rusted-1 (2026-12-06); build step 1 PASSED with 0.9.1 (2026-12-06), step 2 built in 0.9.2 (to test).** See "Decisions" at the end.
+**Status: answered by Rusted-1 (2026-12-06); build step 1 PASSED with 0.9.1 (2026-12-06), step 2 PASSED with 0.9.2 (2026-12-06). Done.** See "Decisions" at the end.
 
 The last Bad moments: 13 **Injuries** and 2 **Losses**. Like every other choice, each one is an
 ability you get when your story is written, listed under Active Effects with its own text, and
