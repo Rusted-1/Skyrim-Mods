@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4: the Good moments and their chains (spec)
 
-**Status: answered by Rusted-1 (2026-12-06) except 5, 6 and 14 (more information asked).** See "Decisions" at the end.
+**Status: answered by Rusted-1 (2026-12-06); 6 waits on research (player-only weights).** See "Decisions" at the end.
 
 The 35 Good moments are the last big part of the design. Right now none of them does anything yet
 (they show "Not active yet" in the creator). This stage builds:
@@ -348,8 +348,12 @@ Each step gets its own build and test list, like Stage 3.
 3. **Kills "with" something:** as suggested (the killing hit; bows include crossbows; fists and
    claws are unarmed; spells by damage type; summons' and followers' kills don't count).
 4. **Word walls:** count words learned (30 / 50).
-5. **Born to smith:** Rusted-1 wants more information first (see below).
-6. **Pockets and pouches, item weights:** Rusted-1 wants more information first (see below).
+5. **Born to smith** (after the details below): strength = smithed gear comes out already improved
+   (Epic for 1.5x, Legendary for 3x); weight = worn armor weighs less (vanilla's Conditioning
+   effect), and for everything else materials back; "improve 10% / 30% stronger" = Fortify Smithing.
+6. **Pockets and pouches:** Rusted-1 asked for the lower weights to apply **only to items in your
+   inventory**. Plan: research a DLL change to how the game adds up the player's inventory weight
+   (item records stay as they are). See "6, player-only" below.
 7. **Heart and soul healing:** as suggested (each healing spell counts the Health its description
    says; the pulse every 5 s while casting and for 5 s after).
 8. **Extra arrows:** as suggested (slight spread, no ammo used, can't be picked up).
@@ -360,7 +364,7 @@ Each step gets its own build and test list, like Stage 3.
     is a spell you start with (Joining the Vigilants), Adept, as suggested.
 12. **Friend-onach:** Health = half your maximum Stamina; damage grows **1 per 5 Stamina**; 60 s.
 13. **Kinship A:** undead last **1.5x** as long.
-14. **Poisons 5x:** to be looked at for balance (options below).
+14. **Poisons:** option (b) at **3x**, spreading as written.
 15. **Vampire flirting:** they stop fighting, say a line like "Don't be a stranger," and leave.
 16. **Breach of Oblivion:** an MCM setting for the maximum (default 30).
 
@@ -415,3 +419,17 @@ and it spreads to everyone within 10 m. Options:
 **Open: Bone Ship as a spell.** Its box says "once a day". As a spell you start with, should it keep
 the once-a-day limit? *Suggestion:* yes, Apprentice Conjuration, and the skeletons don't count
 toward your summon limit (like Raise Bones).
+
+**6, player-only (Rusted-1's question, 2026-12-06).** Instead of changing item records, the DLL would
+change how the game adds up **your** inventory's weight (Skyrim keeps one running total per
+inventory). Items keep their normal weight everywhere else: in shops, chests, on the ground and
+with your followers; they get the lower weight only while they're in your pack. To check in the
+research:
+- where the game computes that total, so the change only touches the player's inventory;
+- whether the inventory menu's per-item "weight" column can show the lower number too (if not, the
+  column shows normal weights while your total and carry weight use the lower ones);
+- running and fast travel while over-encumbered (a separate change to the game's check).
+This is a new DLL hook, so I'll report what I find before writing it.
+
+**Bone Ship** (not answered): built with the suggestion (once a day, Apprentice Conjuration,
+skeletons outside the summon limit) unless Rusted-1 changes it when testing.
