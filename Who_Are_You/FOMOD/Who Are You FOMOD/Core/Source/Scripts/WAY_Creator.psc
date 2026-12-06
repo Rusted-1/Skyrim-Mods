@@ -373,6 +373,10 @@ string Function AppliedLabel(int i)
 		return appliedLabel[i]
 	EndIf
 	If appliedForms[i]
+		Spell s = appliedForms[i] as Spell
+		If s && Story().FearAbility.Find(s) >= 0 && !PlayerRef.HasSpell(s)
+			return s.GetName() + " (overcome) " ; Stage 3: the fear's penalty was removed
+		EndIf
 		return appliedForms[i].GetName()
 	EndIf
 	int amount = appliedAVValue[i] as int

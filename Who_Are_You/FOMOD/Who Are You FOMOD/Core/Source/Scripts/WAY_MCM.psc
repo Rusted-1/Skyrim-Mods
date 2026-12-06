@@ -11,6 +11,7 @@ bool openCreatorOnClose = false
 ; which step was touched.
 int[] questionIds
 int[] answerIds
+int[] fearIds ; "Your fears" rows, one per fear slot (-1 = not shown)
 
 Event OnConfigInit()
 	ModName = "Who Are You?"
@@ -79,6 +80,8 @@ Event OnPageReset(string a_page)
 		EndIf
 	EndIf
 
+	AddFears()
+
 	AddEmptyOption()
 	AddEmptyOption()
 	AddHeaderOption("Testing ", 0)
@@ -90,6 +93,39 @@ Event OnPageReset(string a_page)
 	EndIf
 EndEvent
 
+; Stage 3: each fear in the story, with its kills (or caves cleared) toward overcoming and conquering it.
+Function AddFears()
+	fearIds = new int[16]
+	WAY_PlayerAlias story = Creator.Story()
+	int n = story.FearCount()
+	int shown = 0
+	int i = 0
+	While i < 16
+		fearIds[i] = -1
+		If i < n && story.FearStageOf(i) > 0
+			If shown == 0
+				AddEmptyOption()
+				AddEmptyOption()
+				AddHeaderOption("Your fears ", 0)
+				AddEmptyOption()
+			EndIf
+			int kills = story.FearProgress(i)
+			string value
+			If story.FearStageOf(i) == 1
+				value = kills + " / " + story.FearOvercome[i]
+			Else
+				value = "Overcome, " + kills + " / " + story.FearConquer[i]
+			EndIf
+			fearIds[i] = AddTextOption(story.FearRow[i], value, 0)
+			shown += 1
+		EndIf
+		i += 1
+	EndWhile
+	If shown % 2 == 1
+		AddEmptyOption()
+	EndIf
+EndFunction
+
 int Function StepOfOption(int a_option)
 	int i = answerIds.Find(a_option)
 	If i < 0
@@ -99,6 +135,10 @@ int Function StepOfOption(int a_option)
 EndFunction
 
 Event OnOptionHighlight(int a_option)
+	If fearIds && fearIds.Find(a_option) >= 0
+		FearInfo(fearIds.Find(a_option))
+		return
+	EndIf
 	int i = StepOfOption(a_option)
 	If i < 0
 		return
@@ -122,6 +162,24 @@ Event OnOptionHighlight(int a_option)
 		SetInfoText("Not active yet: this choice's bonuses arrive in a later version. Select to read what it will give.")
 	EndIf
 EndEvent
+
+Function FearInfo(int f)
+	WAY_PlayerAlias story = Creator.Story()
+	string which = story.FearKey[f]
+	string what = "Kills of them"
+	If which == "caves"
+		what = "Caves and dungeons cleared (Skyrim counts one when it says the place is cleared)"
+	ElseIf which == "magic"
+		what = "Kills of people who fight with Destruction or Conjuration magic, and of Hagravens"
+	ElseIf which == "undead"
+		what = "Kills of the undead (necromancers count twice)"
+	EndIf
+	If story.FearStageOf(f) == 1
+		SetInfoText(what + ". At " + story.FearOvercome[f] + " you overcome this fear and its penalty goes away.")
+	Else
+		SetInfoText("Overcome: the penalty is gone. " + what + " still count: at " + story.FearConquer[f] 			+ " you conquer it (the Conquered perks arrive in a later version).")
+	EndIf
+EndFunction
 
 Event OnOptionSelect(int a_option)
 	int i = StepOfOption(a_option)

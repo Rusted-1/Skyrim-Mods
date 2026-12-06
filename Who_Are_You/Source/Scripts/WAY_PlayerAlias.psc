@@ -13,6 +13,10 @@ on a reset (ClearBonuses).
 - Summons (0.6.0): the powers Spider Call and Raise Bones (WAY_PowerEffect calls UsePower) and
   Talos' ghost warrior (a chance on every shout) are placed here, like vanilla Howl of the Pack's
   wolves, so they never count toward the summon limit. Drain Knowledge's skill XP (DrainKnowledgeTick).
+- Fears (Stage 3): counts the player's kills of each feared kind (and dungeons cleared), removes a
+  fear's penalty when it's overcome, tells the fear abilities when "they" are fighting the player and
+  when the player is underground, and runs the penalties a perk can't (bandit loot, bear parts,
+  summoning daedra, soul gems).
 Also: on every save load it asks the creator to re-apply the family-tree numbers, and on every
 location change to mark the targets of running bounty quests (Jyggalag).}
 
@@ -35,6 +39,40 @@ ActorBase Property TalosGhost Auto
 Activator Property SummonFX Auto
 {Vanilla SummonTargetFXActivator: the flash and sound of a summon.}
 
+; ---- Stage 3: fears. One slot per Tools/bonuses.py FEARS entry, in that order.
+Spell[] Property FearAbility Auto
+{The fear's ability (penalty + its Active Effects text): removed when the fear is overcome.}
+string[] Property FearKey Auto
+string[] Property FearName Auto
+{For the notification: "You have overcome your fear of " + this (ends with a period).}
+string[] Property FearRow Auto
+{MCM progress row, e.g. "Bandits killed ".}
+int[] Property FearOvercome Auto
+int[] Property FearConquer Auto
+GlobalVariable[] Property FightGlobal Auto
+{1 while one of "them" is fighting the player (None for fears without "while fighting them").}
+GlobalVariable Property UndergroundGlobal Auto
+Keyword[] Property UndergroundTypes Auto
+Keyword Property BanditCamp Auto
+Keyword Property GemKeyword Auto
+int Property BanditLootCut = 50 Auto
+Form[] Property MatchForm Auto
+{What a kill counts as: a Faction (in it), Race (is it) or Keyword (has it) ...}
+int[] Property MatchFear Auto
+{... for which fear ...}
+int[] Property MatchWeight Auto
+{... and how many kills it is (necromancers: 2).}
+string[] Property DlcFile Auto
+int[] Property DlcId Auto
+int[] Property DlcFear Auto
+int[] Property DlcWeight Auto
+string[] Property MagicSchools Auto
+Race Property HagravenRace Auto
+Form[] Property BearParts Auto
+Keyword[] Property DaedraSummonKeywords Auto
+SoulGem[] Property SoulGemEmpty Auto
+SoulGem[] Property SoulGemFilled Auto
+
 ; ============================================================ the story's script bonuses
 float persuadeAll = 0.0       ; % easier with anyone
 float persuadeOpposite = 0.0  ; % easier with the opposite sex
@@ -51,6 +89,13 @@ bool soulTrapOn = false
 bool drinksOn = false
 float castSpeedPct = 0.0      ; % faster spellcasting (the SKSE plugin does it)
 float talosChance = 0.0       ; % chance per shout of Talos' ghost warrior
+
+; fears: 0 = not in the story, 1 = afraid (penalty on), 2 = overcome (3 = conquered: step 2)
+int[] fearStage
+int[] fearKills
+int cavesBase = 0        ; Skyrim's "Dungeons Cleared" when the story was written
+Form[] dlcForm           ; DlcFile/DlcId looked up on every load
+Actor[] foes             ; enemies fighting the player that a "while fighting them" fear cares about
 
 ; summons: one pair of spiders, one skeleton and one ghost at a time
 Actor spiderA
@@ -95,6 +140,8 @@ EndEvent
 
 Event OnLocationChange(Location akOldLoc, Location akNewLoc)
 	(GetOwningQuest() as WAY_Creator).MarkBountyTargets()
+	UpdateUnderground()
+	CheckCaves()
 EndEvent
 
 Function Setup()
@@ -109,6 +156,22 @@ Function Setup()
 		hitActor = new Actor[16]
 		hitSource = new Form[16]
 	EndIf
+	If !fearStage
+		fearStage = new int[16]
+		fearKills = new int[16]
+		foes = new Actor[16]
+	EndIf
+	dlcForm = new Form[8]
+	int d = 0
+	While d < DlcId.Length && d < dlcForm.Length
+		If Game.GetModByName(DlcFile[d]) != 255
+			dlcForm[d] = Game.GetFormFromFile(DlcId[d], DlcFile[d])
+		EndIf
+		d += 1
+	EndWhile
+	UpdateUnderground()
+	CheckCaves()
+	UpdateFoes()
 	RegisterForMenu("Dialogue Menu")
 	RegisterForMenu("Book Menu")
 	skillBooksRead = Game.QueryStat("Skill Books Read")
@@ -142,7 +205,8 @@ EndFunction
 ; Item events only matter with a gold/ingredient/scroll bonus; otherwise only (rare) gold events come in.
 Function UpdateItemFilter()
 	RemoveAllInventoryEventFilters()
-	If goldPct <= 0.0 && ingredientPct <= 0.0 && scrollPct <= 0.0
+	If goldPct <= 0.0 && ingredientPct <= 0.0 && scrollPct <= 0.0 && !Afraid("bandits") && !Afraid("bears") \
+			&& !Afraid("undead")
 		AddInventoryEventFilter(Gold001)
 	EndIf
 EndFunction
@@ -188,6 +252,15 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "talos_ghost"
 		talosChance += value
 		UpdateShoutWatch()
+	ElseIf what == "fear"
+		int f = value as int
+		If f >= 0 && f < FearKey.Length && fearStage[f] == 0
+			fearStage[f] = 1
+			fearKills[f] = 0
+			If FearKey[f] == "caves"
+				cavesBase = Game.QueryStat("Dungeons Cleared")
+			EndIf
+		EndIf
 	EndIf
 	UpdateItemFilter()
 EndFunction
@@ -229,6 +302,20 @@ Function ClearBonuses()
 	SendCastSpeed()
 	talosChance = 0.0
 	UpdateShoutWatch()
+	i = 0
+	While i < fearStage.Length
+		fearStage[i] = 0
+		fearKills[i] = 0
+		If i < FightGlobal.Length && FightGlobal[i]
+			FightGlobal[i].SetValue(0.0)
+		EndIf
+		i += 1
+	EndWhile
+	i = 0
+	While i < foes.Length
+		foes[i] = None
+		i += 1
+	EndWhile
 	UpdateItemFilter()
 EndFunction
 
@@ -305,6 +392,11 @@ EndFunction
 
 ; ============================================================ container finds
 Event OnItemAdded(Form akBaseItem, int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
+	If aiItemCount > 0 && fearStage
+		If FearItemCheck(akBaseItem, aiItemCount, akItemReference, akSourceContainer)
+			return ; a fear took it
+		EndIf
+	EndIf
 	If !akSourceContainer || aiItemCount <= 0
 		return ; picked up from the world, or the extra we just gave
 	EndIf
@@ -330,7 +422,8 @@ Event OnItemAdded(Form akBaseItem, int aiItemCount, ObjectReference akItemRefere
 EndEvent
 
 Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemReference, ObjectReference akDestContainer)
-	If akDestContainer && FindBonus(akBaseItem) > 0.0 && storedIn.Find(akDestContainer) < 0
+	If akDestContainer && (FindBonus(akBaseItem) > 0.0 || (Afraid("bandits") && LootKind(akBaseItem))) \
+			&& storedIn.Find(akDestContainer) < 0
 		storedIn[storedNext] = akDestContainer
 		storedNext = (storedNext + 1) % storedIn.Length
 	EndIf
@@ -349,6 +442,13 @@ EndFunction
 
 ; ============================================================ skill books, drinks
 Event OnObjectEquipped(Form akBaseObject, ObjectReference akReference)
+	Spell sp = akBaseObject as Spell
+	If sp && Afraid("daedra") && SummonsDaedra(sp)
+		PlayerRef.UnequipSpell(sp, 0)
+		PlayerRef.UnequipSpell(sp, 1)
+		Debug.Notification("You can't bring yourself to summon a daedra.")
+		return
+	EndIf
 	Potion drink = akBaseObject as Potion
 	If drink
 		If drinksOn && drink.IsFood() && drink.GetUseSound() == ITMPotionUse
@@ -469,9 +569,10 @@ Function OnPlayerKill(Actor victim)
 		Recharge(1, "RightItemCharge")
 		Recharge(0, "LeftItemCharge")
 	EndIf
-	If soulTrapOn
+	If soulTrapOn && !Afraid("undead") ; the necromancers' fear: no soul gems get filled
 		TrapSoulOf(victim)
 	EndIf
+	CountFearKill(victim)
 EndFunction
 
 ; The skill a weapon or spell trains ("" for fists and unknown sources).
@@ -519,4 +620,301 @@ Function TrapSoulOf(Actor victim)
 		SoulCaptureSound.Play(PlayerRef)
 		Game.AdvanceSkill("Conjuration", SoulTrap.GetMagickaCost())
 	EndIf
+EndFunction
+
+; ============================================================ fears (Stage 3)
+bool Function Afraid(string which)
+	If !fearStage
+		return false
+	EndIf
+	int i = FearKey.Find(which)
+	return i >= 0 && fearStage[i] == 1
+EndFunction
+
+; for the MCM
+int Function FearCount()
+	return FearKey.Length
+EndFunction
+
+int Function FearStageOf(int i)
+	If !fearStage || i < 0 || i >= FearKey.Length
+		return 0
+	EndIf
+	return fearStage[i]
+EndFunction
+
+int Function FearProgress(int i)
+	If !fearStage || i < 0 || i >= FearKey.Length
+		return 0
+	EndIf
+	return fearKills[i]
+EndFunction
+
+Function CountFearKill(Actor victim)
+	int i = 0
+	While i < FearKey.Length
+		If fearStage[i] == 1 || fearStage[i] == 2 ; keeps counting toward Conquered after overcoming
+			int w = FearWeight(victim, i)
+			If w > 0
+				AddFearProgress(i, w)
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+; How many kills this actor is worth for fear i (0 = not one of "them").
+int Function FearWeight(Actor a, int fear)
+	If !a || fear < 0
+		return 0
+	EndIf
+	If FearKey[fear] == "magic"
+		If IsMagicUser(a)
+			return 1
+		EndIf
+		return 0
+	EndIf
+	int best = 0
+	int k = 0
+	While k < MatchForm.Length
+		If MatchFear[k] == fear && MatchWeight[k] > best && Matches(a, MatchForm[k])
+			best = MatchWeight[k]
+		EndIf
+		k += 1
+	EndWhile
+	k = 0
+	While k < DlcFear.Length && k < dlcForm.Length
+		If DlcFear[k] == fear && DlcWeight[k] > best && dlcForm[k] && Matches(a, dlcForm[k])
+			best = DlcWeight[k]
+		EndIf
+		k += 1
+	EndWhile
+	return best
+EndFunction
+
+bool Function Matches(Actor a, Form f)
+	Faction fa = f as Faction
+	If fa
+		return a.IsInFaction(fa)
+	EndIf
+	Race r = f as Race
+	If r
+		return a.GetRace() == r
+	EndIf
+	Keyword kw = f as Keyword
+	If kw
+		return a.HasKeyword(kw)
+	EndIf
+	return false
+EndFunction
+
+; The melted magician (decision 3): a person (or a Hagraven) who fights with Destruction or
+; Conjuration (necromancy is Conjuration): a spell they know or hold in a hand.
+bool Function IsMagicUser(Actor a)
+	If a.GetRace() == HagravenRace
+		return true
+	EndIf
+	If !a.HasKeyword(ActorTypeNPC)
+		return false
+	EndIf
+	If CombatSpell(a.GetEquippedSpell(0)) || CombatSpell(a.GetEquippedSpell(1))
+		return true
+	EndIf
+	ActorBase b = a.GetLeveledActorBase()
+	int n = b.GetSpellCount()
+	int i = 0
+	While i < n
+		If CombatSpell(b.GetNthSpell(i))
+			return true
+		EndIf
+		i += 1
+	EndWhile
+	return false
+EndFunction
+
+bool Function CombatSpell(Spell s)
+	If !s
+		return false
+	EndIf
+	MagicEffect fx = s.GetNthEffectMagicEffect(s.GetCostliestEffectIndex())
+	return fx && MagicSchools.Find(fx.GetAssociatedSkill()) >= 0
+EndFunction
+
+Function AddFearProgress(int i, int n)
+	fearKills[i] = fearKills[i] + n
+	If fearStage[i] == 1 && fearKills[i] >= FearOvercome[i]
+		Overcome(i)
+	EndIf
+EndFunction
+
+Function Overcome(int i)
+	fearStage[i] = 2
+	If FearAbility[i]
+		PlayerRef.RemoveSpell(FearAbility[i])
+	EndIf
+	If FightGlobal[i]
+		FightGlobal[i].SetValue(0.0)
+	EndIf
+	Debug.Notification("You have overcome your fear of " + FearName[i])
+	UpdateItemFilter()
+EndFunction
+
+; Trapped in a cave: Skyrim counts "Dungeons Cleared" when a dungeon's "cleared" message shows.
+Function CheckCaves()
+	int i = FearKey.Find("caves")
+	If i < 0 || !fearStage || fearStage[i] == 0
+		return
+	EndIf
+	int cleared = Game.QueryStat("Dungeons Cleared") - cavesBase
+	If cleared > fearKills[i]
+		AddFearProgress(i, cleared - fearKills[i])
+	EndIf
+EndFunction
+
+; 1 while the player's location is a dungeon, cave, mine, crypt...: the cave fear's conditions also
+; need the player to be indoors (IsInInterior), so a dungeon's outside part doesn't count.
+Function UpdateUnderground()
+	bool under = false
+	Location here = PlayerRef.GetCurrentLocation()
+	If here
+		int k = 0
+		While k < UndergroundTypes.Length && !under
+			under = here.HasKeyword(UndergroundTypes[k])
+			k += 1
+		EndWhile
+	EndIf
+	UndergroundGlobal.SetValue(under as float)
+EndFunction
+
+; From WAY_WatchEffect: someone near the player started fighting. Kept only if a "while fighting
+; them" fear (still on) cares about them; checked every 2 seconds until they stop.
+Function NoteFoe(Actor a)
+	If !fearStage || !a || foes.Find(a) >= 0 || !a.IsHostileToActor(PlayerRef)
+		return
+	EndIf
+	bool wanted = false
+	int i = 0
+	While i < FightGlobal.Length && !wanted
+		wanted = FightGlobal[i] && fearStage[i] == 1 && FearWeight(a, i) > 0
+		i += 1
+	EndWhile
+	int slot = foes.Find(None)
+	If wanted && slot >= 0
+		foes[slot] = a
+		UpdateFoes()
+	EndIf
+EndFunction
+
+Function UpdateFoes()
+	bool any = false
+	int i = 0
+	While i < foes.Length
+		Actor a = foes[i]
+		If a && (a.IsDead() || a.IsDisabled() || !a.Is3DLoaded() || !a.IsInCombat() || !a.IsHostileToActor(PlayerRef))
+			foes[i] = None
+		ElseIf a
+			any = true
+		EndIf
+		i += 1
+	EndWhile
+	int f = 0
+	While f < FightGlobal.Length
+		If FightGlobal[f]
+			bool fighting = false
+			If fearStage[f] == 1
+				int k = 0
+				While k < foes.Length && !fighting
+					fighting = foes[k] && FearWeight(foes[k], f) > 0
+					k += 1
+				EndWhile
+			EndIf
+			FightGlobal[f].SetValue(fighting as float)
+		EndIf
+		f += 1
+	EndWhile
+	If any
+		RegisterForSingleUpdate(2.0)
+	EndIf
+EndFunction
+
+Event OnUpdate()
+	UpdateFoes()
+EndEvent
+
+; The fears' item penalties. Returns true when the item was taken away.
+bool Function FearItemCheck(Form item, int count, ObjectReference ref, ObjectReference source)
+	; Kidnapped by necromancers: a gem filled just now (soul trap: no source, no reference) turns back
+	SoulGem gem = item as SoulGem
+	If gem && !source && !ref && Afraid("undead")
+		int g = SoulGemFilled.Find(gem)
+		If g >= 0
+			PlayerRef.RemoveItem(gem, count, true)
+			PlayerRef.AddItem(SoulGemEmpty[g], count, true)
+			Debug.Notification("You can't bring yourself to keep the soul.")
+			return true
+		EndIf
+		return false
+	EndIf
+	If !source
+		return false
+	EndIf
+	Actor body = source as Actor
+	If body && !body.IsDead()
+		return false ; pickpocketing, a follower's pack, a reward
+	EndIf
+	; The bear attack: pelts and claws stay on the bear
+	If body && Afraid("bears") && BearParts.Find(item) >= 0 && FearWeight(body, FearKey.Find("bears")) > 0
+		PlayerRef.RemoveItem(item, count, true, body)
+		Debug.Notification("You can't bring yourself to touch it.")
+		return true
+	EndIf
+	; The bandit raid: only half of the loot from bandit bodies and containers in bandit camps
+	If Afraid("bandits") && LootKind(item) && !UI.IsMenuOpen("BarterMenu") && storedIn.Find(source) < 0
+		bool bandits = false
+		If body
+			bandits = FearWeight(body, FearKey.Find("bandits")) > 0
+		Else
+			Location here = PlayerRef.GetCurrentLocation()
+			bandits = here && here.HasKeyword(BanditCamp)
+		EndIf
+		If bandits
+			float cut = count * BanditLootCut / 100.0
+			int n = cut as int
+			If Utility.RandomFloat(0.0, 1.0) < cut - n
+				n += 1
+			EndIf
+			If n > 0
+				PlayerRef.RemoveItem(item, n, true)
+				Debug.Notification("The raid comes back to you. You leave part of it behind.")
+				return true
+			EndIf
+		EndIf
+	EndIf
+	return false
+EndFunction
+
+; Loot the bandit fear cuts: never notes, keys, weapons or armor, so a quest item is never lost.
+bool Function LootKind(Form item)
+	If item == Gold001 || item as Potion || item as Ingredient || item as Ammo || item as SoulGem
+		return true
+	EndIf
+	return item as MiscObject && item.HasKeyword(GemKeyword)
+EndFunction
+
+; The haunted house: a spell that conjures an atronach or a Dremora.
+bool Function SummonsDaedra(Spell sp)
+	int n = sp.GetNumEffects()
+	int i = 0
+	While i < n
+		MagicEffect fx = sp.GetNthEffectMagicEffect(i)
+		int k = 0
+		While fx && k < DaedraSummonKeywords.Length
+			If fx.HasKeyword(DaedraSummonKeywords[k])
+				return true
+			EndIf
+			k += 1
+		EndWhile
+		i += 1
+	EndWhile
+	return false
 EndFunction

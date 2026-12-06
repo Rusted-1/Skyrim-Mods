@@ -103,7 +103,7 @@ for oid, items in bonuses.SCRIPTS.items():
         e = {'type': 'script', 'what': what, 'value': float(value)}
         if who == 'family':        # like the race abilities: base + generation bonus of every pick
             e.update(scale='family', base=value)
-        elif who == 'opposite_sex':
+        elif isinstance(who, str):   # 'opposite_sex', or a fear's key (Stage 3)
             e['who'] = who
         elif who:
             e['races'] = [skyrim_race(r) for r in who]
