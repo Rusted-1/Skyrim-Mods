@@ -1,9 +1,13 @@
 # Who Are You? – Stage 3 testing
 
-## Fears and kill tracking (build 0.7.0, Stage 3 step 1)
+## Fears and kill tracking (build 0.7.1, Stage 3 step 1)
+
+0.7.1 replaces 0.7.0 (not tested): Kidnapped by necromancers now blocks **filling** soul gems,
+while filled gems you find, buy or are given still work (Rusted-1, 2026-12-06). How:
+docs/design/soul-trap-block-plan.md.
 
 ### Before you start
-- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.0.zip`.
+- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.1.zip`.
       Choose **Show** for Active Effects.
 - [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
 - [ ] Start a **new game**. 0.7.0 gives the player alias many new properties, which an old save
@@ -27,7 +31,7 @@ fears still say "Partly active" in the MCM.
 | The vampire in the nursery | 8 vampires | 10% less damage to vampires, 5% more from them |
 | The werewolf rampage | 8 werewolves | 10% less damage to werewolves, 15% more from them |
 | The melted magician | 15 people who fight with magic | -10 Magicka, spells cost 15% more |
-| Kidnapped by necromancers | 40 undead (necromancers count 2) | 10% less damage to the undead; soul gems don't fill |
+| Kidnapped by necromancers | 40 undead (necromancers count 2) | 10% less damage to the undead; you can't fill soul gems (filled ones you get still work) |
 | The Forsworn ambush | 25 Forsworn | 15% more damage from the Forsworn, 5% less to them |
 
 **Testing tips.** `tgm` (god mode) makes the long fights quick. To spawn enemies, find their
@@ -63,8 +67,16 @@ in the MCM clears the fears, so you can write a new story to try other fears in 
       to touch it."
 - [ ] **Daedra:** equipping Conjure Flame Atronach (or any atronach/Dremora spell) unequips it, with
       "You can't bring yourself to summon a daedra." Familiar and Raise Zombie still work.
-- [ ] **Undead:** soul trap something with a soul gem: the gem stays empty, with "You can't bring
-      yourself to keep the soul." Molag Bal's soul trap (if in the story) doesn't fill gems either.
+- [ ] **Undead, soul trapping** (you have GIST, so this tests both ways a gem gets filled):
+  - [ ] Soul trap a creature and kill it with empty gems in your inventory: no gem gets filled,
+        and you see "You can't bring yourself to keep the soul." once.
+  - [ ] With Azura's Star (empty) and a Grand-soul creature: the star stays empty too.
+  - [ ] Filled soul gems you loot, buy or add with the console (`player.additem 2e4e3 1`, a filled
+        Petty gem) **stay filled**, and you can use them to enchant or recharge a weapon.
+  - [ ] Molag Bal's soul trap (if in the story) doesn't fill gems either.
+  - [ ] After overcoming the fear: soul trapping fills gems again.
+  - [ ] `Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log` says "Hooked the jump to
+        Actor::TrapSoul", "Soul-trap block on", and "Soul trap blocked" when Azura's Star was tried.
 - [ ] **Magic:** -10 Magicka, and a spell's cost is 15% higher than without the fear.
 - [ ] The damage fears (spiders, vampires, werewolves, Forsworn): the numbers are hard to see in
       game; just check nothing seems far off.

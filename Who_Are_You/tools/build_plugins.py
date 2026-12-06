@@ -449,8 +449,6 @@ def fear_alias_props(me):
         prop_object('HagravenRace', skyrim_id('HagravenRace')),
         prop_object_array('BearParts', [skyrim_id(x) for x in bonuses.BEAR_PARTS]),
         prop_object_array('DaedraSummonKeywords', [skyrim_id(x) for x in bonuses.DAEDRA_SUMMON_KEYWORDS]),
-        prop_object_array('SoulGemEmpty', [skyrim_id(e) for e, _ in bonuses.SOUL_GEMS]),
-        prop_object_array('SoulGemFilled', [skyrim_id(f) for _, f in bonuses.SOUL_GEMS]),
     ]
 
 _SK_KIND = None

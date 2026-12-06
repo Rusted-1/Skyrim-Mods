@@ -70,8 +70,6 @@ string[] Property MagicSchools Auto
 Race Property HagravenRace Auto
 Form[] Property BearParts Auto
 Keyword[] Property DaedraSummonKeywords Auto
-SoulGem[] Property SoulGemEmpty Auto
-SoulGem[] Property SoulGemFilled Auto
 
 ; ============================================================ the story's script bonuses
 float persuadeAll = 0.0       ; % easier with anyone
@@ -96,6 +94,17 @@ int[] fearKills
 int cavesBase = 0        ; Skyrim's "Dungeons Cleared" when the story was written
 Form[] dlcForm           ; DlcFile/DlcId looked up on every load
 Actor[] foes             ; enemies fighting the player that a "while fighting them" fear cares about
+; Kidnapped by necromancers, script-based soul trap mods (GIST): a soul gem leaving with no destination
+; and a filled one arriving with no source at the same moment = a soul was trapped (see FearItemCheck)
+Form gemGone
+int gemGoneCount = 0
+float gemGoneAt = -100.0
+SoulGem gemCame
+int gemCameCount = 0
+float gemCameAt = -100.0
+Form selfRemoved         ; the filled gem we just took back (its own remove event is ignored)
+int selfRemovedCount = 0
+float soulMsgAt = -100.0
 
 ; summons: one pair of spiders, one skeleton and one ghost at a time
 Actor spiderA
@@ -177,6 +186,10 @@ Function Setup()
 	skillBooksRead = Game.QueryStat("Skill Books Read")
 	UpdateItemFilter()
 	SendCastSpeed()
+	gemGoneAt = -100.0
+	gemCameAt = -100.0
+	SendSoulTrapBlock()
+	RegisterForModEvent("WAY_SoulTrapBlocked", "OnSoulTrapBlocked")
 	UpdateShoutWatch()
 EndFunction
 
@@ -260,6 +273,7 @@ Function AddBonus(string what, float value, string who, int races)
 			If FearKey[f] == "caves"
 				cavesBase = Game.QueryStat("Dungeons Cleared")
 			EndIf
+			SendSoulTrapBlock()
 		EndIf
 	EndIf
 	UpdateItemFilter()
@@ -316,6 +330,7 @@ Function ClearBonuses()
 		foes[i] = None
 		i += 1
 	EndWhile
+	SendSoulTrapBlock()
 	UpdateItemFilter()
 EndFunction
 
@@ -422,6 +437,9 @@ Event OnItemAdded(Form akBaseItem, int aiItemCount, ObjectReference akItemRefere
 EndEvent
 
 Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemReference, ObjectReference akDestContainer)
+	If !akDestContainer && !akItemReference && akBaseItem as SoulGem && Afraid("undead")
+		SoulGemGone(akBaseItem, aiItemCount)
+	EndIf
 	If akDestContainer && (FindBonus(akBaseItem) > 0.0 || (Afraid("bandits") && LootKind(akBaseItem))) \
 			&& storedIn.Find(akDestContainer) < 0
 		storedIn[storedNext] = akDestContainer
@@ -756,6 +774,7 @@ Function Overcome(int i)
 		FightGlobal[i].SetValue(0.0)
 	EndIf
 	Debug.Notification("You have overcome your fear of " + FearName[i])
+	SendSoulTrapBlock()
 	UpdateItemFilter()
 EndFunction
 
@@ -843,16 +862,17 @@ EndEvent
 
 ; The fears' item penalties. Returns true when the item was taken away.
 bool Function FearItemCheck(Form item, int count, ObjectReference ref, ObjectReference source)
-	; Kidnapped by necromancers: a gem filled just now (soul trap: no source, no reference) turns back
+	; Kidnapped by necromancers: a filled gem with no source, at the moment a gem left (GIST's swap)
 	SoulGem gem = item as SoulGem
-	If gem && !source && !ref && Afraid("undead")
-		int g = SoulGemFilled.Find(gem)
-		If g >= 0
-			PlayerRef.RemoveItem(gem, count, true)
-			PlayerRef.AddItem(SoulGemEmpty[g], count, true)
-			Debug.Notification("You can't bring yourself to keep the soul.")
+	If gem && !source && !ref && Afraid("undead") && gem.GetSoulSize() > 0
+		If JustNow(gemGoneAt)
+			UndoSoulFill(gem, count, gemGone, gemGoneCount)
+			gemGoneAt = -100.0
 			return true
 		EndIf
+		gemCame = gem
+		gemCameCount = count
+		gemCameAt = Utility.GetCurrentRealTime()
 		return false
 	EndIf
 	If !source
@@ -917,4 +937,66 @@ bool Function SummonsDaedra(Spell sp)
 		i += 1
 	EndWhile
 	return false
+EndFunction
+
+; ============================================================ soul trap block (0.7.1)
+; Docs/Soul_Trap_Block_Plan.md. Two parts, because soul trap mods work in two ways:
+; - WhoAreYou.dll makes Actor.TrapSoul fail for the player while the fear is on (vanilla soul trap,
+;   and Azura's Star / the Black Star with GIST). It tells us with the mod event WAY_SoulTrapBlocked.
+; - Script-based mods like GIST swap an empty gem for a filled one themselves: that swap is undone
+;   here. A filled gem from a chest, a shop, a quest or the console isn't a swap, so it stays filled.
+float Property SOUL_SWAP_SECONDS = 2.0 AutoReadOnly
+
+; Within the last SOUL_SWAP_SECONDS (real time restarts with the game, so a saved time can be ahead).
+bool Function JustNow(float t)
+	float d = Utility.GetCurrentRealTime() - t
+	return d >= 0.0 && d < SOUL_SWAP_SECONDS
+EndFunction
+
+Function SendSoulTrapBlock()
+	If WAY_Native.Loaded()
+		WAY_Native.SetSoulTrapBlocked(Afraid("undead"))
+	EndIf
+EndFunction
+
+Event OnSoulTrapBlocked(string eventName, string strArg, float numArg, Form sender)
+	SoulMessage()
+EndEvent
+
+Function SoulMessage()
+	float since = Utility.GetCurrentRealTime() - soulMsgAt
+	If since < 0.0 || since > 3.0 ; GIST may try a star and then a gem: one message
+		Debug.Notification("You can't bring yourself to keep the soul.")
+	EndIf
+	soulMsgAt = Utility.GetCurrentRealTime()
+EndFunction
+
+Function SoulGemGone(Form gem, int count)
+	If gem == selfRemoved && selfRemovedCount > 0
+		selfRemovedCount -= count ; our own UndoSoulFill taking the filled gem back
+		return
+	EndIf
+	If JustNow(gemCameAt)
+		UndoSoulFill(gemCame, gemCameCount, gem, count)
+		gemCameAt = -100.0
+		return
+	EndIf
+	gemGone = gem
+	gemGoneCount = count
+	gemGoneAt = Utility.GetCurrentRealTime()
+EndFunction
+
+; Take the filled gem back and return the gem that left.
+Function UndoSoulFill(Form filled, int filledCount, Form gone, int goneCount)
+	If !filled || !gone
+		return
+	EndIf
+	If selfRemoved != filled
+		selfRemovedCount = 0
+	EndIf
+	selfRemoved = filled
+	selfRemovedCount += filledCount
+	PlayerRef.RemoveItem(filled, filledCount, true)
+	PlayerRef.AddItem(gone, goneCount, true)
+	SoulMessage()
 EndFunction
