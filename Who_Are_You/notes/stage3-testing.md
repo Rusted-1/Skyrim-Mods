@@ -1,6 +1,73 @@
 # Who Are You? – Stage 3 testing
 
-**Step 1 (fears and kill tracking): PASSED 2026-12-06 with 0.7.3.** Next: step 2, the Conquered perks.
+**Step 1 (fears and kill tracking): PASSED 2026-12-06 with 0.7.3.**
+**Step 2 (the Conquered perks' "now" parts): build 0.8.0, to test (below).**
+
+## The Conquered perks (build 0.8.0, Stage 3 step 2)
+
+### Before you start
+- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.8.0.zip`. Pick
+      **Testing tools** on the last page, and **Show** for Active Effects.
+- [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
+- [ ] Start a **new game** (the player alias has new properties).
+
+### What's new
+When a fear's count reaches its **Conquered** number (the total: 75 bandits, not 75 more after
+overcoming), you get "Fear conquered: bandits." and the fear's Conquered perk. Only the "now" parts
+are in; the rest come in Stage 5. Wolves, bears and werewolves only give the notification for now.
+
+| Fear | Conquered at | What you get now |
+|---|---|---|
+| Bandits | 75 | while fighting bandits: 10% faster, 10% more damage to them; a bandit-camp chest you open for the first time has 50% more gold and gems |
+| The Falmer | 60 | they can't detect you sneaking more than 3 m away; 10% more damage to them; their poisons 10% weaker |
+| Caves | 30 cleared | in caves and dungeons: 10% faster, +20 Stamina, +20 Magicka |
+| Spiders | 90 | frostbite spider venom does nothing to you; 10% less damage from spiders |
+| Daedra | 30 | one more daedra summon; 20% more damage to daedra; daedra summoning spells 15% cheaper; your summons take 10% less damage and move 5% faster |
+| Vampires | 24 | 10% more damage to vampires |
+| Magic users | 45 | +20 Magicka; spells 5% stronger and 20% cheaper |
+| The undead | 120 | one more undead summon or raised corpse; undead summoning 15% cheaper and twice as fast to cast; your summons deal 10% more damage and take 10% less |
+| The Forsworn | 75 | while fighting them: 15% faster; 10% more damage to them, 10% less from them; their armor 15% weaker |
+| Wolves, bears, werewolves | 60 / 30 / 24 | the notification only (their perks come in Stage 5) |
+
+**Testing tip:** the testing tools have a new button per fear, **"Jump to N"**: it sets the count to
+the next number at once (first the overcome number, then the Conquered one).
+
+### 1. Conquering (try two or three fears)
+- [ ] MCM > Testing: "Jump to 25" overcomes bandits, then the button says "Jump to 75". At 75:
+      "Fear conquered: bandits." (both messages show if one jump passes both numbers).
+- [ ] MCM > Your fears: the row says **Conquered**; highlighting it says you have the perk.
+- [ ] Active bonuses: "Fear: Bandits (conquered)".
+- [ ] Magic > Active Effects: "Bandits Conquered" with its text (Hidden Bonuses: not shown).
+- [ ] Wolves, bears or werewolves: only the notification, and the row says Conquered.
+- [ ] Killing more after conquering changes nothing.
+- [ ] Save, load: still conquered, the perk is still there.
+- [ ] "Reset my story" removes the Conquered perk and clears the counts.
+- [ ] In "Your story", highlight Trapped in a cave or The melted magician: now **Active**. The others
+      still say "Partly active" (their Conquered perks have later parts).
+
+### 2. The perks
+- [ ] **Bandits:** fighting bandits you run faster (it stops a few seconds after the fight).
+  - [ ] In a bandit camp you haven't been to (Swindler's Den, if you didn't open its chests yet in
+        this save): the first opening of a chest shows more gold (and gems) than usual. Opening it
+        again adds nothing. `WhoAreYou.log`: "Bandit camp container ...: added N gold/gem item(s)".
+- [ ] **The Falmer:** sneak near Falmer (spawn 3): more than about 3 steps away they don't notice
+      you, even in the open; closer, they can. *(This is the part I'm least sure of: tell me what
+      happens.)*
+- [ ] **Caves:** in a cave you're faster with +20 Stamina and Magicka; outside, back to normal.
+- [ ] **Spiders:** a frostbite spider's bite or spit doesn't poison you.
+- [ ] **Daedra:** with Conjure Flame Atronach (testing tools) you can have **two** atronachs out at
+      once. Its cost is lower than before (the Magicka cost shown in the spell menu).
+  - [ ] Your atronach moves a little faster (hard to see) and the log is quiet; just check nothing
+        seems off.
+- [ ] **The undead:** with Raise Zombie (`player.addspell 7e8e1`) you can raise **two** corpses; the
+      spell charges about twice as fast. `WhoAreYou.log`: "Raise Zombie (... hand): charge ... s".
+  - [ ] Optional, Twin Souls (`player.addperk d5f1c`): with it, three summons of a kind at once.
+- [ ] **Magic:** +20 Magicka in the stats; spells cost less than before.
+- [ ] **Forsworn:** faster while fighting them; nothing seems off with their damage.
+
+### 3. Nothing else broke
+- [ ] The fear penalties and overcoming still work as in 0.7.3.
+- [ ] Stage 2 bonuses still work (powers, gold finding, kill XP).
 
 ## Fears and kill tracking (build 0.7.3, Stage 3 step 1)
 

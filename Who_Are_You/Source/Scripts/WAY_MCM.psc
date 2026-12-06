@@ -17,6 +17,7 @@ int[] fearIds ; "Your fears" rows, one per fear slot (-1 = not shown)
 string Property TESTING_PATH = "Data/SKSE/Plugins/WhoAreYou/testing.json" AutoReadOnly
 int[] spawnIds
 int[] addIds
+int[] jumpIds
 int soulGearId = -1
 int atronachId = -1
 int pendingSpawn = -1
@@ -104,17 +105,20 @@ Event OnPageReset(string a_page)
 	AddTestingTools()
 EndEvent
 
-; One row per fear in the story: spawn its enemies | add to its count. Then soul trap / atronach gear.
+; One row per fear in the story: spawn its enemies | add to its count, then jump to its next number
+; (overcome, then conquer). Then soul trap / atronach gear.
 ; Only with the "Testing tools" install option.
 Function AddTestingTools()
 	spawnIds = new int[16]
 	addIds = new int[16]
+	jumpIds = new int[16]
 	soulGearId = -1
 	atronachId = -1
 	int i = 0
 	While i < 16
 		spawnIds[i] = -1
 		addIds[i] = -1
+		jumpIds[i] = -1
 		i += 1
 	EndWhile
 	If !JContainers.fileExistsAtPath(TESTING_PATH)
@@ -132,6 +136,11 @@ Function AddTestingTools()
 		If story.FearStageOf(i) > 0
 			spawnIds[i] = AddTextOption(story.TestLabel[i], "", 0)
 			addIds[i] = AddTextOption("Add " + story.TestAdd + " to the count ", story.FearRow[i], 0)
+			int target = story.TestNextNumber(i)
+			If target > 0
+				jumpIds[i] = AddTextOption("Jump to " + target + " ", story.FearRow[i], 0)
+				AddEmptyOption()
+			EndIf
 			shown += 1
 		EndIf
 		i += 1
@@ -169,8 +178,10 @@ Function AddFears()
 			string value
 			If story.FearStageOf(i) == 1
 				value = kills + " / " + story.FearOvercome[i]
-			Else
+			ElseIf story.FearStageOf(i) == 2
 				value = "Overcome, " + kills + " / " + story.FearConquer[i]
+			Else
+				value = "Conquered "
 			EndIf
 			fearIds[i] = AddTextOption(story.FearRow[i], value, 0)
 			shown += 1
@@ -197,6 +208,10 @@ Event OnOptionHighlight(int a_option)
 	EndIf
 	If addIds && addIds.Find(a_option) >= 0
 		SetInfoText("Adds to this fear's count right away, as if you had killed (or cleared) that many.")
+		return
+	EndIf
+	If jumpIds && jumpIds.Find(a_option) >= 0
+		SetInfoText("Sets this fear's count to its next number right away: first the one that overcomes it, then the one that conquers it.")
 		return
 	EndIf
 	If fearIds && fearIds.Find(a_option) >= 0
@@ -238,10 +253,17 @@ Function FearInfo(int f)
 	ElseIf which == "undead"
 		what = "Kills of the undead (necromancers count twice)"
 	EndIf
+	bool perkLater = !story.ConquerAbility[f]
 	If story.FearStageOf(f) == 1
 		SetInfoText(what + ". At " + story.FearOvercome[f] + " you overcome this fear and its penalty goes away.")
+	ElseIf story.FearStageOf(f) == 2 && perkLater
+		SetInfoText("Overcome: the penalty is gone. " + what + " still count: at " + story.FearConquer[f] 			+ " you conquer it (this Conquered perk arrives in a later version).")
+	ElseIf story.FearStageOf(f) == 2
+		SetInfoText("Overcome: the penalty is gone. " + what + " still count: at " + story.FearConquer[f] 			+ " you conquer it and get its Conquered perk.")
+	ElseIf perkLater
+		SetInfoText("Conquered. This fear's Conquered perk arrives in a later version.")
 	Else
-		SetInfoText("Overcome: the penalty is gone. " + what + " still count: at " + story.FearConquer[f] 			+ " you conquer it (the Conquered perks arrive in a later version).")
+		SetInfoText("Conquered: you have this fear's Conquered perk (see Magic > Active Effects).")
 	EndIf
 EndFunction
 
@@ -253,6 +275,11 @@ Event OnOptionSelect(int a_option)
 	EndIf
 	If addIds && addIds.Find(a_option) >= 0
 		Creator.Story().TestAddProgress(addIds.Find(a_option))
+		ForcePageReset()
+		return
+	EndIf
+	If jumpIds && jumpIds.Find(a_option) >= 0
+		Creator.Story().TestJump(jumpIds.Find(a_option))
 		ForcePageReset()
 		return
 	EndIf

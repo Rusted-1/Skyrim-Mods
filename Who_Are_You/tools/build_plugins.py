@@ -96,7 +96,9 @@ ARCHETYPE_CALM, ARCHETYPE_CLOAK = 6, 35
 CAST_CONSTANT, CAST_CONCENTRATION = 0, 2
 DELIVERY_SELF, DELIVERY_AIMED = 0, 2
 ABILITIES = [(formids.get(IDS, edid), edid, name, effs, oid, kind)
-             for edid, name, effs, oid, kind in bonuses.all_abilities()]
+             for edid, name, effs, oid, kind in bonuses.all_abilities() + bonuses.conquer_abilities()]
+CONQUER_ID = {key: formids.get(IDS, edid) for edid, _, _, key, kind in bonuses.conquer_abilities() if kind == 'conquer'}
+SUMMON_BOOST_ID = {key: formids.get(IDS, edid) for edid, _, _, key, kind in bonuses.conquer_abilities() if kind == 'summon'}
 MGEF_NO_MAGNITUDE = 0x400
 MGEF_PERK_OFFSET = 0x88      # DATA: perk to apply (checked against vanilla NN01PerkEffect)
 ARCHETYPE_SCRIPT = 1
@@ -208,7 +210,7 @@ def perk_record(formid, edid, name, entries, me):
     for e in entries:
         ep, tabs = bonuses.EP[e['ep']]
         func = bonuses.FUNC[e['func']]
-        subs += [('PRKE', bytes([2, 0, 0])), ('DATA', bytes([ep, func, tabs]))]
+        subs += [('PRKE', bytes([2, 0, e.get('prio', 0)])), ('DATA', bytes([ep, func, tabs]))]
         for t, conds in enumerate(e['tabs']):
             if conds:
                 assert t < tabs, (edid, e['ep'], t)
@@ -459,6 +461,13 @@ def fear_alias_props(me):
         prop_object('TestAtronach', skyrim_id('ConjureFlameAtronach')),
         prop_object_array('BearParts', [skyrim_id(x) for x in bonuses.BEAR_PARTS]),
         prop_object_array('DaedraSummonKeywords', [skyrim_id(x) for x in bonuses.DAEDRA_SUMMON_KEYWORDS]),
+        # Conquered perks (0.8.0): the ability per fear (none for wolves, bears, werewolves yet)
+        prop_object_array('ConquerAbility', [me | CONQUER_ID[f[0]] if f[0] in CONQUER_ID else 0 for f in F]),
+        prop_string_array('SummonBoostFear', list(bonuses.SUMMON_BOOST)),
+        prop_object_array('SummonBoost', [me | SUMMON_BOOST_ID[k] for k in bonuses.SUMMON_BOOST]),
+        prop_int('ConquerBanditBonus', bonuses.CONQUER_BANDIT_BONUS),
+        prop_int('ConquerUndeadCast', bonuses.CONQUER_UNDEAD_CAST),
+        prop_object('SummonUndeadKeyword', skyrim_id('MagicSummonUndead')),
     ]
 
 _SK_KIND = None

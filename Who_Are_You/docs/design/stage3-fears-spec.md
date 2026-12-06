@@ -121,5 +121,14 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
 ## Build steps
 1. Kill tracking, the 12 fear penalties, overcoming (notifications, MCM progress). **PASSED with 0.7.3**
    (2026-12-06), testing in notes/stage3-testing.md.
-2. The Conquered perks' "now" parts.
+2. The Conquered perks' "now" parts. **Built in 0.8.0** (2026-12-06), testing in notes/stage3-testing.md.
+   How: each Conquered perk is an ability the script adds at the Conquered number (never the
+   creator), with a carrier for its Active Effects text (tools/bonuses.py `CONQUERED`). Extra
+   summons use Twin Souls' entry point ("add 1", after Twin Souls' "set 2"); your summons get their
+   bonuses from an ability the watcher cloak puts on them (WhoAreYou.dll says whose summon it is);
+   the bandit-chest gold and gems and the faster undead summoning are WhoAreYou.dll.
+   **Picked, for Rusted-1 to confirm:** bandit-camp chests hold 50% more gold and gems (the fear cut
+   50%); "summoning spells 15% cheaper" (daedra) means daedra summoning spells; the spiders' "venom
+   three times more powerful" moves to Stage 5 with the venom bottles it needs; the Falmer's
+   detection uses vanilla's sneak-detection entry point (+100, like Stealth's +25) and needs testing.
 3. The Injuries and Losses (their own spec first, since several need decisions).

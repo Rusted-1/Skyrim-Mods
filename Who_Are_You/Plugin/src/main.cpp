@@ -1,6 +1,7 @@
 // Who Are You? - SKSE plugin: the player's casting-speed bonus (Hagraven 5%, Inspired by a Wizard 2%),
 // the soul-trap block of the fear Kidnapped by necromancers (0.7.1), and the bandit-camp chest cut of
-// the fear The bandit raid (0.7.2).
+// the fear The bandit raid (0.7.2), and parts of the Conquered perks (0.8.0): more gold and gems in
+// bandit-camp chests, faster undead summoning, and telling Papyrus which actors are the player's summons.
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // How it works (Docs/Casting_Speed_Plugin_Plan.md, section 3a):
@@ -25,6 +26,23 @@ namespace
 
 	std::atomic<float> g_percent{ 0.0f };
 	std::atomic<bool>  g_blockSoulTrap{ false };
+	// The undead conquered (0.8.0): spells with this keyword on one of their effects (undead summoning)
+	// charge this much faster on top of g_percent. 100 = twice as fast.
+	std::atomic<float>           g_summonPercent{ 0.0f };
+	std::atomic<RE::BGSKeyword*> g_summonKeyword{ nullptr };
+
+	bool HasEffectKeyword(RE::MagicItem* a_spell, RE::BGSKeyword* a_keyword)
+	{
+		if (!a_spell || !a_keyword) {
+			return false;
+		}
+		for (const auto effect : a_spell->effects) {
+			if (effect && effect->baseEffect && effect->baseEffect->HasKeyword(a_keyword)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
 	// ------------------------------------------------------------------ the hook
 	struct SetCastingTimerForCharge
@@ -33,8 +51,9 @@ namespace
 		{
 			func(a_caster);  // Skyrim sets castingTimer first
 
-			const float percent = g_percent.load(std::memory_order_relaxed);
-			if (percent <= 0.0f || !a_caster) {
+			const float general = g_percent.load(std::memory_order_relaxed);
+			const float summon = g_summonPercent.load(std::memory_order_relaxed);
+			if ((general <= 0.0f && summon <= 0.0f) || !a_caster) {
 				return;
 			}
 			const auto player = RE::PlayerCharacter::GetSingleton();
@@ -49,9 +68,13 @@ namespace
 			if (!spell || spell->GetSpellType() != RE::MagicSystem::SpellType::kSpell) {
 				return;  // scrolls and staffs have their own types
 			}
-			if (a_caster->castingTimer > 0.0f) {
+			float speed = 1.0f + general / 100.0f;
+			if (summon > 0.0f && HasEffectKeyword(spell, g_summonKeyword.load(std::memory_order_relaxed))) {
+				speed *= 1.0f + summon / 100.0f;
+			}
+			if (a_caster->castingTimer > 0.0f && speed > 1.0f) {
 				const float before = a_caster->castingTimer;
-				a_caster->castingTimer = before / (1.0f + percent / 100.0f);
+				a_caster->castingTimer = before / speed;
 				// one line per cast, so the speed-up can be checked in the log instead of with a stopwatch
 				SKSE::log::info("{} ({} hand): charge {:.3f} s -> {:.3f} s",
 					spell->GetName(), a_caster->castingSource == Source::kLeftHand ? "left" : "right",
@@ -110,6 +133,7 @@ namespace
 	// the activation; the container menu opens afterwards. Containers already cut are kept in the
 	// plugin's own save data, so a chest is never cut twice. (Bandit bodies are cut by Papyrus, at death.)
 	std::atomic<float>         g_lootCut{ 0.0f };  // percent taken; 0 = fear off
+	std::atomic<float>         g_lootBonus{ 0.0f };  // bandits conquered (0.8.0): percent more gold and gems; 0 = off
 	RE::BGSKeyword*            g_campKeyword = nullptr;
 	RE::BGSKeyword*            g_gemKeyword = nullptr;
 	std::mutex                 g_cutLock;
@@ -160,14 +184,46 @@ namespace
 		SKSE::log::info("Bandit camp container {} ({:08X}): took {} item(s)", a_ref->GetName(), a_ref->GetFormID(), taken);
 	}
 
+	// Bandits conquered (0.8.0): "find more valuables in their chests". Gold and gems only.
+	void BoostContainer(RE::TESObjectREFR* a_ref, float a_percent)
+	{
+		static std::mt19937 rng{ std::random_device{}() };
+		std::uniform_real_distribution<float> roll(0.0f, 1.0f);
+		auto inv = a_ref->GetInventory([](RE::TESBoundObject& o) {
+			if (o.GetFormType() != RE::FormType::Misc) {
+				return false;
+			}
+			const auto kw = o.As<RE::BGSKeywordForm>();
+			return o.GetFormID() == 0xF || (g_gemKeyword && kw && kw->HasKeyword(g_gemKeyword));
+		});
+		int added = 0;
+		for (auto& [obj, data] : inv) {
+			const auto count = data.first;
+			if (count <= 0 || (data.second && data.second->IsQuestObject())) {
+				continue;
+			}
+			const float more = count * a_percent / 100.0f;
+			auto n = static_cast<std::int32_t>(more);
+			if (roll(rng) < more - static_cast<float>(n)) {
+				++n;  // e.g. 1 gem at 50%: a coin flip for a second one
+			}
+			if (n > 0) {
+				a_ref->AddObjectToContainer(obj, nullptr, n, nullptr);
+				added += n;
+			}
+		}
+		SKSE::log::info("Bandit camp container {} ({:08X}): added {} gold/gem item(s)", a_ref->GetName(), a_ref->GetFormID(), added);
+	}
+
 	class ActivateSink final : public RE::BSTEventSink<RE::TESActivateEvent>
 	{
 	public:
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESActivateEvent* a_event, RE::BSTEventSource<RE::TESActivateEvent>*) override
 		{
 			const float percent = g_lootCut.load(std::memory_order_relaxed);
+			const float bonus = g_lootBonus.load(std::memory_order_relaxed);
 			const auto  player = RE::PlayerCharacter::GetSingleton();
-			if (percent <= 0.0f || !a_event || !player || a_event->actionRef.get() != player || !a_event->objectActivated) {
+			if ((percent <= 0.0f && bonus <= 0.0f) || !a_event || !player || a_event->actionRef.get() != player || !a_event->objectActivated) {
 				return RE::BSEventNotifyControl::kContinue;
 			}
 			const auto ref = a_event->objectActivated.get();
@@ -182,10 +238,14 @@ namespace
 			{
 				std::scoped_lock lock(g_cutLock);
 				if (!g_cutContainers.insert(ref->GetFormID()).second) {
-					return RE::BSEventNotifyControl::kContinue;  // cut before
+					return RE::BSEventNotifyControl::kContinue;  // cut (or boosted) before
 				}
 			}
-			CutContainer(ref, percent);
+			if (percent > 0.0f) {
+				CutContainer(ref, percent);
+			} else {
+				BoostContainer(ref, bonus);
+			}
 			return RE::BSEventNotifyControl::kContinue;
 		}
 	};
@@ -286,6 +346,28 @@ namespace
 		SKSE::log::info("Bandit-camp loot cut {}%", a_percent);
 	}
 
+	void SetBanditLootBonus(RE::StaticFunctionTag*, float a_percent)
+	{
+		g_lootBonus.store(std::clamp(a_percent, 0.0f, 500.0f), std::memory_order_relaxed);
+		SKSE::log::info("Bandit-camp loot bonus {}%", a_percent);
+	}
+
+	void SetSummonCastSpeed(RE::StaticFunctionTag*, float a_percent, RE::BGSKeyword* a_keyword)
+	{
+		g_summonKeyword.store(a_keyword, std::memory_order_relaxed);
+		g_summonPercent.store(std::clamp(a_percent, 0.0f, 400.0f), std::memory_order_relaxed);
+		SKSE::log::info("Summoning speed bonus {}% (keyword {})", a_percent, a_keyword ? a_keyword->GetFormEditorID() : "none");
+	}
+
+	bool IsPlayerSummon(RE::StaticFunctionTag*, RE::Actor* a_actor)
+	{
+		if (!a_actor || !a_actor->IsCommandedActor()) {
+			return false;
+		}
+		const auto commander = a_actor->GetCommandingActor();
+		return commander && commander.get() == RE::PlayerCharacter::GetSingleton();
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
@@ -293,6 +375,9 @@ namespace
 		a_vm->RegisterFunction("SetSoulTrapBlocked"sv, "WAY_Native"sv, SetSoulTrapBlocked);
 		a_vm->RegisterFunction("SoulTrapBlockWorks"sv, "WAY_Native"sv, SoulTrapBlockWorks);
 		a_vm->RegisterFunction("SetBanditLootCut"sv, "WAY_Native"sv, SetBanditLootCut);
+		a_vm->RegisterFunction("SetBanditLootBonus"sv, "WAY_Native"sv, SetBanditLootBonus);
+		a_vm->RegisterFunction("SetSummonCastSpeed"sv, "WAY_Native"sv, SetSummonCastSpeed);
+		a_vm->RegisterFunction("IsPlayerSummon"sv, "WAY_Native"sv, IsPlayerSummon);
 		return true;
 	}
 
@@ -305,6 +390,8 @@ namespace
 			g_percent.store(0.0f, std::memory_order_relaxed);  // the save's own script sends its numbers
 			g_blockSoulTrap.store(false, std::memory_order_relaxed);
 			g_lootCut.store(0.0f, std::memory_order_relaxed);
+			g_lootBonus.store(0.0f, std::memory_order_relaxed);
+			g_summonPercent.store(0.0f, std::memory_order_relaxed);
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESActivateEvent>(&g_activateSink);
@@ -319,7 +406,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.7.2", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.8.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

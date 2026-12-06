@@ -374,7 +374,13 @@ string Function AppliedLabel(int i)
 	EndIf
 	If appliedForms[i]
 		Spell s = appliedForms[i] as Spell
-		If s && Story().FearAbility.Find(s) >= 0 && !PlayerRef.HasSpell(s)
+		int f = -1
+		If s
+			f = Story().FearAbility.Find(s)
+		EndIf
+		If f >= 0 && Story().FearStageOf(f) == 3
+			return s.GetName() + " (conquered) " ; Stage 3: the Conquered perk is on
+		ElseIf f >= 0 && !PlayerRef.HasSpell(s)
 			return s.GetName() + " (overcome) " ; Stage 3: the fear's penalty was removed
 		EndIf
 		return appliedForms[i].GetName()

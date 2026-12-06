@@ -55,8 +55,13 @@ EFFECTS['fear_stamina'] = ('WAY_FxFearStamina', 'EnchFortifyStaminaConstantSelf'
 EFFECTS['fear_magicka'] = ('WAY_FxFearMagicka', 'EnchFortifyMagickaConstantSelf', None, 'Shaken Magicka', '')
 EFFECTS['fear_speed'] = ('WAY_FxFearSpeed', 'EnchFortifyHealthConstantSelf', 30, 'Shaken Pace', '')
 EFFECT_SCALE.update({'fear_stamina': -1, 'fear_magicka': -1, 'fear_speed': -1})
-ALWAYS_HIDDEN = {'carry_nudge', 'fear_stamina', 'fear_magicka', 'fear_speed'}
-SPEED_KEYS = {'speed', 'fear_speed'}   # a conditioned speed effect gets the carry nudge
+# Conquered perks (Stage 3 step 2): the same, positive. The Conquered carrier describes them.
+EFFECTS['boost_stamina'] = ('WAY_FxBoostStamina', 'EnchFortifyStaminaConstantSelf', None, 'Steeled Stamina', '')
+EFFECTS['boost_magicka'] = ('WAY_FxBoostMagicka', 'EnchFortifyMagickaConstantSelf', None, 'Steeled Magicka', '')
+EFFECTS['boost_speed'] = ('WAY_FxBoostSpeed', 'EnchFortifyHealthConstantSelf', 30, 'Steeled Pace', '')
+ALWAYS_HIDDEN = {'carry_nudge', 'fear_stamina', 'fear_magicka', 'fear_speed',
+                 'boost_stamina', 'boost_magicka', 'boost_speed'}
+SPEED_KEYS = {'speed', 'fear_speed', 'boost_speed'}   # a conditioned speed effect gets the carry nudge
 
 # ==========================================================================================
 # PERKS (step 2). A choice's perk rides on a "carrier" effect inside the choice's ability, so it
@@ -72,7 +77,8 @@ SPEED_KEYS = {'speed', 'fear_speed'}   # a conditioned speed effect gets the car
 F = {'GetCurrentTime': 18, 'GetIsRace': 69, 'GetIsSex': 70, 'GetInFaction': 71, 'GetIsID': 72,
      'IsSneaking': 286, 'HasKeyword': 560, 'GetEquippedItemType': 597, 'IsAdvanceSkill': 681,
      'SpellHasKeyword': 693, 'SpellHasCastingPerk': 713,
-     'GetGlobalValue': 74, 'IsInInterior': 300}   # both checked in vanilla MGEF/SPEL conditions
+     'GetGlobalValue': 74, 'IsInInterior': 300,   # both checked in vanilla MGEF/SPEL conditions
+     'GetDistance': 1}                            # parameter: a reference (the player)
 # entry point: (index, number of condition tabs). Tab 0 is always the perk owner (you).
 EP = {'buy_price': (8, 2),            # tab 1 merchant
       'skill_use': (22, 1),
@@ -96,7 +102,9 @@ EP = {'buy_price': (8, 2),            # tab 1 merchant
       'sell_price': (60, 2),            # tab 1 merchant
       'alchemy': (66, 1),
       'smithing': (76, 2),              # tab 1 item
-      'armor_rating': (85, 2)}          # tab 1 armor
+      'armor_rating': (85, 2),          # tab 1 armor
+      'target_armor': (37, 3),          # tab 1 weapon, 2 target; like Bone Breaker (x0.75 = ignores 25%)
+      'summon_count': (68, 2)}          # tab 1 spell; like Twin Souls (which SETS 2)
 FUNC = {'set': 1, 'add': 2, 'mul': 3, 'spell': 10}
 
 def c(func, p1=0, op='==', value=1.0, OR=False):
@@ -112,10 +120,10 @@ def any_of(func, items):
     items = list(items)
     return [c(func, x, OR=(n < len(items) - 1)) for n, x in enumerate(items)]
 
-def E(ep, value, func='mul', t0=(), t1=(), t2=()):
+def E(ep, value, func='mul', t0=(), t1=(), t2=(), prio=0):
     """One perk entry. value: the multiplier for 'mul' (1.05 = +5%), points for 'add', a spell
-    editor id for 'spell'."""
-    return {'ep': ep, 'func': func, 'value': value, 'tabs': [list(t0), list(t1), list(t2)]}
+    editor id for 'spell'. prio: entries of one entry point run from low to high priority."""
+    return {'ep': ep, 'func': func, 'value': value, 'tabs': [list(t0), list(t1), list(t2)], 'prio': prio}
 
 def up(pct):   return round(1 + pct / 100.0, 4)
 def down(pct): return round(1 - pct / 100.0, 4)
@@ -502,6 +510,73 @@ SCRIPTS = {
     'divine_talos':             [('talos_ghost', 10, None)],                          # 10%: Rusted-1, 2026-12-05
     'prej_none':                [('persuade', 5, None)],
 }
+# ==========================================================================================
+# CONQUERED PERKS (Stage 3 step 2, Docs/Stage3_Fears_Spec.md "Conquered perks: now / later"). When a
+# fear's count reaches its Conquered number, WAY_PlayerAlias.Conquer adds the fear's Conquered
+# ability (never the creator, so they are not in options.json). Only the "now" parts are here; the
+# "later" ones come in Stage 5. Wolves, bears and werewolves have only "later" parts: no ability yet,
+# just the notification.
+#   fear key -> (ability name, [(effect key, number[, condition])], carrier name, text,
+#                [perk entries], status of the fear option once this is in)
+# Picked (Rusted-1 to confirm): bandit camp chests hold 50% more gold and gems (the cut was 50%);
+# "summoning spells 15% cheaper" means the daedra ones; frostbite venom 3x stronger waits for the
+# venom bottles (harvesting, Stage 5).
+# ==========================================================================================
+PLAYER = 0x14                 # the player's reference (Skyrim.esm), for GetDistance
+SNEAK_FAR = 210               # 3 meters in game units (1 m is about 70)
+SUMMON_DAEDRA = any_of('SpellHasKeyword', DAEDRA_SUMMON_KEYWORDS)
+SUMMON_UNDEAD = [c('SpellHasKeyword', 'MagicSummonUndead')]   # raising and summoning (as Twin Souls)
+CONQUER_BANDIT_BONUS = 50     # % more gold and gems in bandit-camp containers (WhoAreYou.dll)
+CONQUER_UNDEAD_CAST = 100     # % faster casting of undead summoning spells: "2x as fast" (WhoAreYou.dll)
+CONQUERED = {
+    'bandits': ('Conquered: Bandits', [('boost_speed', 10, 'fight_bandits')], 'Bandits Conquered',
+        'While you fight bandits you move 10% faster and deal 10% more damage to them, and the first time '
+        'you open a chest in a bandit camp it holds 50% more gold and gems.',
+        damage_to(10, BANDITS), 'part'),
+    'falmer': ('Conquered: The Falmer', [], 'The Falmer Conquered',
+        "The Falmer can't detect you while you sneak more than 3 meters away from them. You deal 10% more "
+        'damage to them, and their poisons hurt you 10% less.',
+        damage_to(10, FALMER) + [E('incoming_spell', down(10), t1=FALMER_POISON),
+                                 E('detection', 100, func='add', t0=[c('IsSneaking')],
+                                   t1=FALMER + [c('GetDistance', PLAYER, '>', SNEAK_FAR)])], 'part'),
+    'caves': ('Conquered: Caves', [('boost_speed', 10, 'underground'), ('boost_stamina', 20, 'underground'),
+                                   ('boost_magicka', 20, 'underground')], 'Caves Conquered',
+        'In caves and dungeons you move 10% faster and have 20 more Stamina and Magicka.', [], 'all'),
+    'spiders': ('Conquered: Spiders', [], 'Spiders Conquered',
+        "Frostbite spider venom can't hurt you, and you take 10% less damage from spiders.",
+        damage_from(10, SPIDERS) + [E('incoming_spell', 0.0, t1=SPIDER_VENOM)], 'part'),
+    'daedra': ('Conquered: Daedra', [], 'Daedra Conquered',
+        'You can summon one more daedra, you deal 20% more damage to daedra, and daedra summoning spells '
+        'cost 15% less. Your summons take 10% less damage and move 5% faster.',
+        damage_to(20, DAEDRA) + [E('summon_count', 1, func='add', t1=SUMMON_DAEDRA, prio=1),
+                                 E('spell_cost', down(15), t1=SUMMON_DAEDRA)], 'part'),
+    'vampires': ('Conquered: Vampires', [], 'Vampires Conquered', 'You deal 10% more damage to vampires.',
+        damage_to(10, VAMPIRES), 'part'),
+    'magic': ('Conquered: Magic', [('boost_magicka', 20)], 'Magic Conquered',
+        'You have 20 more Magicka, and your spells are 5% stronger and cost 20% less.',
+        [E('spell_magnitude', up(5)), E('spell_cost', down(20))], 'all'),
+    'undead': ('Conquered: The Undead', [], 'The Undead Conquered',
+        'You can raise or summon one more undead, and undead summoning spells cost 15% less and cast twice '
+        'as fast. Your summons deal 10% more damage and take 10% less.',
+        [E('summon_count', 1, func='add', t1=SUMMON_UNDEAD, prio=1),
+         E('spell_cost', down(15), t1=SUMMON_UNDEAD)], 'part'),
+    'forsworn': ('Conquered: The Forsworn', [('boost_speed', 15, 'fight_forsworn')], 'The Forsworn Conquered',
+        'While you fight the Forsworn you move 15% faster. You deal 10% more damage to them, take 10% less '
+        'from them, and their armor protects them 15% less.',
+        damage_to(10, FORSWORN) + damage_from(10, FORSWORN) + [E('target_armor', down(15), t2=FORSWORN)], 'part'),
+}
+CONQUER_LATER_ONLY = {'wolves', 'bears', 'werewolves'}
+# Your summons (and raised dead) get these when the watcher cloak reaches them
+# (WAY_PlayerAlias.NoteSummon; WhoAreYou.dll says whose summon it is). A magic effect's perk works on
+# any actor, so the summon's own damage is changed. fear key -> (name, [(effect key, number)], [entries])
+SUMMON_BOOST = {
+    'daedra': ('Conquered Daedra: Your Summon', [('boost_speed', 5), ('carry_nudge', 0.1)],
+               [E('incoming_damage', down(10))]),
+    'undead': ('Conquered Undead: Your Summon', [], [E('incoming_damage', down(10))] + damage_to(10, ())),
+}
+def conquer_key(key):  return 'conquered_' + key
+def summon_key(key):   return 'summon_boost_' + key
+
 # fears: value = the fear's index in FEARS, who = its key
 for _i, _f in enumerate(FEARS):
     SCRIPTS[_f[1]] = [('fear', _i, _f[0])]
@@ -527,6 +602,16 @@ SCRIPT_CARRIERS = {
     'bad_trapped_in_a_cave': ('Fear of the Dark Below', 'In caves and underground you move 5% slower and have '
         '20 less Stamina and 10 less Magicka. Clear 10 caves or dungeons to overcome it.'),
 }
+
+# The Conquered carriers (see CONQUERED): with perk entries a perk, without them a plain carrier.
+for _k, (_n, _e, _cn, _t, _entries, _s) in CONQUERED.items():
+    if _entries:
+        PERKS[conquer_key(_k)] = (_cn, _t, _entries)
+    else:
+        SCRIPT_CARRIERS[conquer_key(_k)] = (_cn, _t)
+for _k, (_n, _e, _entries) in SUMMON_BOOST.items():
+    PERKS[summon_key(_k)] = (_n, '', _entries)
+assert set(CONQUERED) | CONQUER_LATER_ONLY == {f[0] for f in FEARS}
 
 # ==========================================================================================
 # POWERS (Docs/Stage2_Powers_Spec.md, 0.6.0): powers and spells a choice gives (added when the story
@@ -641,6 +726,10 @@ B.update({
     'bad_kidnapped_by_necromancers':  ('Fear: The Undead', [], 'part'),
     'bad_the_forsworn_ambush':        ('Fear: The Forsworn', [], 'part'),
 })
+# 0.8.0: a fear whose Conquered perk has no "later" parts is now fully built
+for _f in FEARS:
+    if _f[0] in CONQUERED:
+        B[_f[1]] = B[_f[1]][:2] + (CONQUERED[_f[0]][5],)
 # attraction / prejudice abilities (prices etc. are perks, persuasion is a script)
 for key in list(GROUPS) + list(RACE_FORMS):
     B['attr_' + key] = ('Attraction: ' + WHO[key], [], 'all')
@@ -691,6 +780,19 @@ def all_abilities():
         out.append((ability_edid(oid), name, e, oid, 'race'))
     for oid, (name, effs) in PARENT_BONUS.items():
         out.append((ability_edid(oid, '_Parent'), name, [(k, v, None) for k, v in effs], oid, 'parent'))
+    return out
+
+def conquer_abilities():
+    """Abilities the script adds, never the creator: [(editor id, name, effects, key, kind)].
+    kind 'conquer' = a fear's Conquered ability (key = fear key), 'summon' = put on your summons."""
+    out = []
+    for key, (name, effs, *_rest) in CONQUERED.items():
+        e = [(x[0], x[1] * EFFECT_SCALE.get(x[0], 1), x[2] if len(x) > 2 else None) for x in effs]
+        e.append((perk_key(conquer_key(key)), 0.0, None))
+        out.append((ability_edid(conquer_key(key)), name, e, key, 'conquer'))
+    for key, (name, effs, _) in SUMMON_BOOST.items():
+        e = [(k, v * EFFECT_SCALE.get(k, 1), None) for k, v in effs] + [(perk_key(summon_key(key)), 0.0, None)]
+        out.append((ability_edid(summon_key(key)), name, e, key, 'summon'))
     return out
 
 def status(option_id):

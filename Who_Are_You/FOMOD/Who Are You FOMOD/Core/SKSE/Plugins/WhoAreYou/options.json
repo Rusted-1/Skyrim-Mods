@@ -2164,7 +2164,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or",
      "underground, you move 5% slower and have -20 stamina, and -10 magic."
@@ -2380,7 +2380,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then",
      "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast."

@@ -193,7 +193,7 @@ sk_ids = set(sk_kind)
 COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', 'SCRL', 'NPC_', 'MISC', 'BOOK'},
               501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}}
 FORM_FUNCS = {69, 71, 72, 501, 560, 693, 713}      # condition functions whose first parameter is a form
-KNOWN_FUNCS = FORM_FUNCS | {18, 70, 286, 500, 597, 681}
+KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 286, 500, 597, 681}   # 1 = GetDistance (to the player only)
 reached = set()
 for r in full.records:
     if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
@@ -228,6 +228,8 @@ for r in full.records:
             func, p1 = struct.unpack_from('<H', d, 8)[0], struct.unpack_from('<I', d, 12)[0]
             if func not in KNOWN_FUNCS:
                 fail('%s uses an unchecked condition function %d' % (r.edid, func))
+            if func == 1 and p1 != 0x14:
+                fail('%s: GetDistance should measure to the player (0x14), not %s' % (r.edid, hex(p1)))
             if func in FORM_FUNCS and p1 not in sk_ids and p1 not in mine:
                 fail('%s: condition %d points at a missing form %s' % (r.edid, func, hex(p1)))
             elif func in FORM_FUNCS:
@@ -597,8 +599,9 @@ for i, (key, oid, name, ov, cq, fight) in enumerate(F):
     sc = [e for e in o['effects'] if e['type'] == 'script' and e.get('what') == 'fear']
     if len(sc) != 1 or sc[0]['value'] != float(i) or sc[0].get('who') != key:
         fail('fear %s: needs one "fear" script bonus with value %d and who %r' % (key, i, key))
-    if o['status'] != 'part':
-        fail('fear %s: status should be "part" until the Conquered perks are in' % key)
+    want_status = bonuses.CONQUERED[key][5] if key in bonuses.CONQUERED else 'part'
+    if o['status'] != want_status:
+        fail('fear %s: status should be %r (its Conquered perk\'s "later" parts decide it)' % (key, want_status))
     entry = bonuses.PERKS.get(oid) or bonuses.SCRIPT_CARRIERS.get(oid)
     text = entry[1] if entry else ''
     if ' %d ' % ov not in text:
@@ -617,6 +620,80 @@ for i, (key, oid, name, ov, cq, fight) in enumerate(F):
     want_global = fight and any(len(x) > 2 and x[2] == 'fight_' + key for x in bonuses.B[oid][1]) if oid in bonuses.B else False
     if want_global and not any(struct.unpack_from('<HxxI', cd, 8) == (74, glob.formid) for cd in ab.all('CTDA')):
         fail('fear %s: "while fighting them" effects are not conditioned on %s' % (key, glob.edid))
+# ---- Conquered perks (Stage 3 step 2, 0.8.0) ---------------------------------------------------------
+opt_forms = {int(e['form'].split('|')[2], 16) for o in everything for e in o['effects'] if e['type'] == 'spell'}
+for i, (key, oid, name, ov, cq, fight) in enumerate(F):
+    got = ap.get('ConquerAbility', [None] * len(F))[i]
+    if key in bonuses.CONQUER_LATER_ONLY:
+        if got != 0:
+            fail('fear %s: no Conquered ability yet (its perk is all "later")' % key)
+        continue
+    cab = by_edid.get(bonuses.ability_edid(bonuses.conquer_key(key)))
+    if not cab or cab.type != 'SPEL' or got != cab.formid:
+        fail('fear %s: ConquerAbility should be its Conquered ability' % key)
+        continue
+    if cab.formid & 0xFFFFFF in opt_forms:
+        fail('fear %s: the Conquered ability must not be given by the creator (options.json)' % key)
+    carrier = by_edid.get('WAY_FxPerk_' + bonuses.conquer_key(key))
+    if not carrier or struct.pack('<I', carrier.formid) not in cab.all('EFID'):
+        fail('fear %s: the Conquered ability lacks its carrier (Active Effects text)' % key)
+    text = (bonuses.PERKS.get(bonuses.conquer_key(key)) or bonuses.SCRIPT_CARRIERS.get(bonuses.conquer_key(key)))[1]
+    if 'dungons' in text or '  ' in text:
+        fail('fear %s: Conquered text typo' % key)
+    glob = by_edid.get(bonuses.fight_global(key))
+    for cd in cab.all('CTDA'):
+        if struct.unpack_from('<H', cd, 8)[0] == 74:
+            g = struct.unpack_from('<I', cd, 12)[0]
+            if g not in {by_edid[bonuses.UNDERGROUND_GLOBAL].formid} | ({glob.formid} if glob else set()):
+                fail('fear %s: its Conquered ability reads another fear\'s global' % key)
+    if any(len(x) > 2 and x[2] == 'fight_' + key for x in bonuses.CONQUERED[key][1]) and not fight:
+        fail('fear %s: "while fighting them" needs the fear\'s fight global' % key)
+if ap.get('SummonBoostFear') != list(bonuses.SUMMON_BOOST) or \
+   ap.get('SummonBoost') != [by_edid[bonuses.ability_edid(bonuses.summon_key(k))].formid for k in bonuses.SUMMON_BOOST]:
+    fail('WAY_PlayerAlias SummonBoostFear/SummonBoost differ from bonuses.SUMMON_BOOST')
+if sk_edid.get(ap.get('SummonUndeadKeyword')) != 'MagicSummonUndead' or \
+   ap.get('ConquerBanditBonus') != bonuses.CONQUER_BANDIT_BONUS or ap.get('ConquerUndeadCast') != bonuses.CONQUER_UNDEAD_CAST:
+    fail('WAY_PlayerAlias Conquered numbers/keyword wrong')
+# extra summons: like Twin Souls (entry point 68), added after it (priority 1)
+for k in ('daedra', 'undead'):
+    pk = by_edid.get('WAY_Perk_' + bonuses.conquer_key(k))
+    subs = pk.subs if pk else []
+    if not any(sg == 'DATA' and len(d) == 3 and d[0] == 68 and d[1] == 2 and subs[n - 1][1][2] == 1
+               for n, (sg, d) in enumerate(subs) if n > 0 and subs[n - 1][0] == 'PRKE'):
+        fail('Conquered %s: needs an "add 1" summon entry (point 68, priority 1)' % k)
+def _body(src, fn):
+    return src.split('Function ' + fn)[1].split('EndFunction')[0] if 'Function ' + fn in src else ''
+if 'Conquer(i)' not in _body(alias_src, 'AddFearProgress(int i, int n)'):
+    fail('WAY_PlayerAlias.AddFearProgress must conquer at FearConquer')
+cq = _body(alias_src, 'Conquer(int i)')
+for need in ('fearStage[i] = 3', 'AddSpell(ConquerAbility[i]', '"Fear conquered: " + FearName[i]', 'SendFearsToPlugin()',
+             'UpdateSummonBoost()', 'UpdateFoes()'):
+    if need not in cq:
+        fail('WAY_PlayerAlias.Conquer: missing %r' % need)
+if 'RemoveSpell(ConquerAbility[i])' not in _body(alias_src, 'ClearBonuses()'):
+    fail('WAY_PlayerAlias.ClearBonuses must remove the Conquered abilities')
+for need in ('SetBanditLootBonus(bonus)', 'SetSummonCastSpeed(summonCast, SummonUndeadKeyword)'):
+    if need not in _body(alias_src, 'SendFearsToPlugin()'):
+        fail('WAY_PlayerAlias.SendFearsToPlugin: missing %s' % need)
+if 'FightCounts(' not in _body(alias_src, 'NoteFoe(Actor a)') or 'FightCounts(' not in _body(alias_src, 'UpdateFoes()'):
+    fail('the fight globals must also run for conquered fears (FightCounts)')
+_watch = open(os.path.join(psc_dir, 'WAY_WatchEffect.psc'), encoding='utf-8').read()
+if 'Story.NoteSummon(target)' not in _body(_watch.replace('Event OnEffectStart', 'Function OnEffectStart').replace(
+        'EndEvent', 'EndFunction'), 'OnEffectStart'):
+    fail('WAY_WatchEffect.OnEffectStart must call Story.NoteSummon')
+_native = open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read()
+_cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+for fn in ('SetBanditLootBonus', 'SetSummonCastSpeed', 'IsPlayerSummon'):
+    if fn + '(' not in _native or '"%s"sv' % fn not in _cpp:
+        fail('WAY_Native.%s: declared in WAY_Native.psc and registered in main.cpp' % fn)
+for need in ('BoostContainer(ref, bonus)', 'g_lootBonus.store(0.0f', 'g_summonPercent.store(0.0f',
+             'HasEffectKeyword(spell, g_summonKeyword'):
+    if need not in _cpp:
+        fail('WhoAreYou.dll Conquered parts: missing %r' % need)
+_mcm = open(os.path.join(psc_dir, 'WAY_MCM.psc'), encoding='utf-8').read()
+if 'value = "Conquered "' not in _mcm or 'TestJump(' not in _mcm:
+    fail('WAY_MCM: the "Conquered " row and the jump testing tool')
+
 # soul trap block (0.7.1, Docs/Soul_Trap_Block_Plan.md): the DLL hook + GIST-style swap-back
 main_cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
 for need in ('PAPYRUS_TRAPSOUL{ 53948, 54772 }', 'ACTOR_TRAPSOUL{ 37863, 38818 }', 'JUMP_OFFSET = 0x6',

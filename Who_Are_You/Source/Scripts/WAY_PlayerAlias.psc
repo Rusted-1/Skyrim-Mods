@@ -80,6 +80,18 @@ SoulGem Property TestSoulGem Auto
 Spell Property TestAtronach Auto
 Form[] Property BearParts Auto
 Keyword[] Property DaedraSummonKeywords Auto
+; ---- Stage 3 step 2 (0.8.0): the Conquered perks
+Spell[] Property ConquerAbility Auto
+{The fear's Conquered ability, added at its Conquered number (None: its perk comes later).}
+string[] Property SummonBoostFear Auto
+{Fears whose Conquered perk makes your summons stronger...}
+Spell[] Property SummonBoost Auto
+{...and the ability each puts on them (see NoteSummon).}
+int Property ConquerBanditBonus = 50 Auto
+{Bandits conquered: % more gold and gems in bandit-camp containers (WhoAreYou.dll).}
+int Property ConquerUndeadCast = 100 Auto
+{The undead conquered: % faster casting of undead summoning spells (WhoAreYou.dll).}
+Keyword Property SummonUndeadKeyword Auto
 
 ; ============================================================ the story's script bonuses
 float persuadeAll = 0.0       ; % easier with anyone
@@ -98,12 +110,13 @@ bool drinksOn = false
 float castSpeedPct = 0.0      ; % faster spellcasting (the SKSE plugin does it)
 float talosChance = 0.0       ; % chance per shout of Talos' ghost warrior
 
-; fears: 0 = not in the story, 1 = afraid (penalty on), 2 = overcome (3 = conquered: step 2)
+; fears: 0 = not in the story, 1 = afraid (penalty on), 2 = overcome, 3 = conquered (its perk on)
 int[] fearStage
 int[] fearKills
 int cavesBase = 0        ; Skyrim's "Dungeons Cleared" when the story was written
 Form[] dlcForm           ; DlcFile/DlcId looked up on every load
 Actor[] foes             ; enemies fighting the player that a "while fighting them" fear cares about
+bool summonBoostOn = false ; a conquered fear makes the player's summons stronger (NoteSummon)
 ; Kidnapped by necromancers, script-based soul trap mods (GIST): a soul gem leaving with no destination
 ; and a filled one arriving with no source at the same moment = a soul was trapped (see FearItemCheck)
 Form gemGone
@@ -210,6 +223,7 @@ Function Setup()
 	gemGoneAt = -100.0
 	gemCameAt = -100.0
 	SendFearsToPlugin()
+	UpdateSummonBoost()
 	RegisterForModEvent("WAY_SoulTrapBlocked", "OnSoulTrapBlocked")
 	UpdateShoutWatch()
 EndFunction
@@ -338,6 +352,9 @@ Function ClearBonuses()
 	UpdateShoutWatch()
 	i = 0
 	While i < fearStage.Length
+		If fearStage[i] == 3 && i < ConquerAbility.Length && ConquerAbility[i]
+			PlayerRef.RemoveSpell(ConquerAbility[i])
+		EndIf
 		fearStage[i] = 0
 		fearKills[i] = 0
 		If i < FightGlobal.Length && FightGlobal[i]
@@ -351,6 +368,7 @@ Function ClearBonuses()
 		i += 1
 	EndWhile
 	SendFearsToPlugin()
+	UpdateSummonBoost()
 	UpdateItemFilter()
 EndFunction
 
@@ -668,6 +686,19 @@ bool Function Afraid(string which)
 	return i >= 0 && fearStage[i] == 1
 EndFunction
 
+bool Function Conquered(string which)
+	If !fearStage
+		return false
+	EndIf
+	int i = FearKey.Find(which)
+	return i >= 0 && fearStage[i] == 3
+EndFunction
+
+; "While fighting them" globals: on for a fear's penalty (afraid) and for its Conquered perk.
+bool Function FightCounts(int i)
+	return FightGlobal[i] && (fearStage[i] == 1 || fearStage[i] == 3)
+EndFunction
+
 ; for the MCM
 int Function FearCount()
 	return FearKey.Length
@@ -782,6 +813,45 @@ Function AddFearProgress(int i, int n)
 	If fearStage[i] == 1 && fearKills[i] >= FearOvercome[i]
 		Overcome(i)
 	EndIf
+	If fearStage[i] == 2 && fearKills[i] >= FearConquer[i] ; Conquered counts the total, not more after overcoming
+		Conquer(i)
+	EndIf
+EndFunction
+
+; Stage 3 step 2: the fear's Conquered perk (wolves, bears, werewolves: the notification only, for now).
+Function Conquer(int i)
+	fearStage[i] = 3
+	If i < ConquerAbility.Length && ConquerAbility[i]
+		PlayerRef.AddSpell(ConquerAbility[i], false)
+	EndIf
+	Debug.Notification("Fear conquered: " + FearName[i])
+	SendFearsToPlugin()
+	UpdateSummonBoost()
+	UpdateFoes()
+EndFunction
+
+Function UpdateSummonBoost()
+	summonBoostOn = false
+	int k = 0
+	While k < SummonBoostFear.Length && !summonBoostOn
+		summonBoostOn = Conquered(SummonBoostFear[k])
+		k += 1
+	EndWhile
+EndFunction
+
+; From WAY_WatchEffect: the watcher cloak reached someone. If it's the player's summon (or raised
+; dead), each conquered fear that makes summons stronger puts its ability on it.
+Function NoteSummon(Actor a)
+	If !summonBoostOn || !a || a == PlayerRef || !WAY_Native.Loaded() || !WAY_Native.IsPlayerSummon(a)
+		return
+	EndIf
+	int k = 0
+	While k < SummonBoostFear.Length
+		If Conquered(SummonBoostFear[k]) && !a.HasSpell(SummonBoost[k])
+			a.AddSpell(SummonBoost[k], false)
+		EndIf
+		k += 1
+	EndWhile
 EndFunction
 
 Function Overcome(int i)
@@ -833,7 +903,7 @@ Function NoteFoe(Actor a)
 	bool wanted = false
 	int i = 0
 	While i < FightGlobal.Length && !wanted
-		wanted = FightGlobal[i] && fearStage[i] == 1 && FearWeight(a, i) > 0
+		wanted = FightCounts(i) && FearWeight(a, i) > 0
 		i += 1
 	EndWhile
 	int slot = foes.Find(None)
@@ -859,7 +929,7 @@ Function UpdateFoes()
 	While f < FightGlobal.Length
 		If FightGlobal[f]
 			bool fighting = false
-			If fearStage[f] == 1
+			If FightCounts(f)
 				int k = 0
 				While k < foes.Length && !fighting
 					fighting = foes[k] && FearWeight(foes[k], f) > 0
@@ -960,6 +1030,16 @@ Function SendFearsToPlugin()
 			cut = BanditLootCut
 		EndIf
 		WAY_Native.SetBanditLootCut(cut, BanditCamp, GemKeyword)
+		float bonus = 0.0
+		If Conquered("bandits")
+			bonus = ConquerBanditBonus
+		EndIf
+		WAY_Native.SetBanditLootBonus(bonus)
+		float summonCast = 0.0
+		If Conquered("undead")
+			summonCast = ConquerUndeadCast
+		EndIf
+		WAY_Native.SetSummonCastSpeed(summonCast, SummonUndeadKeyword)
 	EndIf
 EndFunction
 
@@ -1055,11 +1135,35 @@ Function TestAddProgress(int i)
 	If !fearStage || i < 0 || i >= FearKey.Length || fearStage[i] == 0
 		return
 	EndIf
+	TestAddCount(i, TestAdd)
+EndFunction
+
+; The next number fear i is heading for: overcome, then conquer (0 once conquered).
+int Function TestNextNumber(int i)
+	If !fearStage || i < 0 || i >= FearKey.Length
+		return 0
+	ElseIf fearStage[i] == 1
+		return FearOvercome[i]
+	ElseIf fearStage[i] == 2
+		return FearConquer[i]
+	EndIf
+	return 0
+EndFunction
+
+; Sets fear i's count to its next number (overcome or conquer) at once.
+Function TestJump(int i)
+	int target = TestNextNumber(i)
+	If target > fearKills[i]
+		TestAddCount(i, target - fearKills[i])
+	EndIf
+EndFunction
+
+Function TestAddCount(int i, int n)
 	If FearKey[i] == "caves"
-		cavesBase -= TestAdd ; CheckCaves counts Dungeons Cleared - cavesBase
+		cavesBase -= n ; CheckCaves counts Dungeons Cleared - cavesBase
 		CheckCaves()
 	Else
-		AddFearProgress(i, TestAdd)
+		AddFearProgress(i, n)
 	EndIf
 EndFunction
 

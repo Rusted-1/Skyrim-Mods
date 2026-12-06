@@ -19,6 +19,7 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
 	If target.IsInCombat()
 		Story.NoteFoe(target) ; already fighting when the player came near
 	EndIf
+	Story.NoteSummon(target) ; a conquered fear may make the player's summons stronger
 EndEvent
 
 Event OnCombatStateChanged(Actor akTarget, int aeCombatState)
