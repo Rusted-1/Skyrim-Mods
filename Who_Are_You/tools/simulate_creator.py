@@ -472,6 +472,10 @@ for edid, power in (('WAY_FxSpiderCall', 1), ('WAY_FxRaiseBones', 2)):
 if 'If power == 1' not in alias_src or 'ElseIf power == 2' not in alias_src or \
    alias_src.count('Summon(SummonSpider') != 2:
     fail('WAY_PlayerAlias.UsePower: 1 = two spiders, 2 = one skeleton')
+# both powers are lesser (Austin, 2026-12-05), so each is limited to one lot of summons at a time
+if bonuses.POWERS['creature_spider_daedra'][0] != 'lesser' or bonuses.POWERS['creature_lich'][0] != 'lesser' or \
+   'If !StillOut(spiderA) && !StillOut(spiderB)' not in alias_src or 'If !StillOut(lichSkeleton)' not in alias_src:
+    fail('Spider Call and Raise Bones: lesser powers, one lot of summons at a time')
 # Drain Knowledge: Alteration Apprentice, concentration aimed, 5 Magicka manual cost, 2 Health damage
 D = bonuses.DRAIN_KNOWLEDGE
 dk, dfx = by_edid['WAY_SpellDrainKnowledge'], by_edid['WAY_FxDrainKnowledge']

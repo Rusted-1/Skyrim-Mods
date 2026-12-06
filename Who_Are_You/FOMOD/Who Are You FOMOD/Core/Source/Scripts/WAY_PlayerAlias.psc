@@ -52,7 +52,9 @@ bool drinksOn = false
 float castSpeedPct = 0.0      ; % faster spellcasting (the SKSE plugin does it)
 float talosChance = 0.0       ; % chance per shout of Talos' ghost warrior
 
-; summons: one skeleton and one ghost at a time
+; summons: one pair of spiders, one skeleton and one ghost at a time
+Actor spiderA
+Actor spiderB
 Actor lichSkeleton
 Actor talosGhostRef
 
@@ -389,11 +391,14 @@ Function GiveSkillXP(ActorValueInfo avi, float pct)
 EndFunction
 
 ; ============================================================ summons and Drain Knowledge (0.6.0)
-; power: 1 = Spider Call (two spiders), 2 = Raise Bones (one skeleton; nothing while one is out)
+; power: 1 = Spider Call (two spiders), 2 = Raise Bones (one skeleton). Both are lesser powers, so
+; using one again while its summons are still out does nothing.
 Function UsePower(int power)
 	If power == 1
-		Summon(SummonSpider, -35.0)
-		Summon(SummonSpider, 35.0)
+		If !StillOut(spiderA) && !StillOut(spiderB)
+			spiderA = Summon(SummonSpider, -35.0)
+			spiderB = Summon(SummonSpider, 35.0)
+		EndIf
 	ElseIf power == 2
 		If !StillOut(lichSkeleton)
 			lichSkeleton = Summon(SummonSkeleton, 0.0)

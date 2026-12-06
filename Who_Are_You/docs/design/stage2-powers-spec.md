@@ -6,7 +6,7 @@ bonuses are already built. This spec covers only the parts marked **L** (later) 
 Foxy, the Undead Legion and Swarm, ...) waits until Stages 3 and 4 have built the moments
 (Austin, 2026-12-05).
 
-**Built in 0.6.0, waiting for the in-game test** (`Stage2_Testing.md`, "Summons, powers and
+**Built in 0.6.0 (Spider Call made a lesser power in 0.6.1), waiting for the in-game test** (`Stage2_Testing.md`, "Summons, powers and
 Drain Knowledge"). Austin answered the questions (see **Decisions** at the bottom).
 
 ## The four parts
@@ -31,7 +31,7 @@ effect and don't count either:
 - Your own Conjuration summons are never sent away by them, and theirs never send these away.
 
 ### Spider Daedra: "Spider Call" (name picked; change it if you like)
-A greater power, **once a day** (decision 1). Using it places **two frostbite spiders** for 30 seconds. They're
+A lesser power, usable any time, **one pair out at a time** (decision 1, changed in 0.6.1). Using it places **two frostbite spiders** for 30 seconds. They're
 copies of vanilla's normal frostbite spider (the small one, not the large or giant), so they're
 weak, as the design says.
 
@@ -69,7 +69,9 @@ A new spell, given when the story is written (and taken back by Reset my story):
   templates, and stays inside the ESL's FormID range.
 
 ## Decisions (Austin, 2026-12-05)
-1. **Spider Daedra's "Spider Call":** a **greater power, once a day**, like the racial powers.
+1. **Spider Daedra's "Spider Call":** first a greater power, once a day. **Changed (Austin,
+   2026-12-05, 0.6.1): a lesser power**, because two frostbite spiders aren't strong enough to
+   deserve a once-a-day slot. Like Raise Bones, using it again while the pair is out does nothing.
 2. **Lich's "Raise Bones":** a **lesser power, usable any time**, no cost, **one skeleton out at a
    time** (using it again while one is out does nothing).
 3. **Talos:** **10%** chance per shout, one ghost at a time.

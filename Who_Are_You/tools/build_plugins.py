@@ -402,8 +402,8 @@ def power_records(me):
             ('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)), ('MDOB', struct.pack('<I', mdob)),
             ('ETYP', struct.pack('<I', etyp)), ('DESC', zstr('')), ('SPIT', sp),
             ('EFID', struct.pack('<I', P[effect])), ('EFIT', struct.pack('<fII', magnitude, 0, duration))])
-    spel = spell('WAY_PowerSpiderCall', pw['creature_spider_daedra'][1], 'greater', 'WAY_FxSpiderCall', 0.0)
-    spel += spell('WAY_PowerRaiseBones', pw['creature_lich'][1], 'lesser', 'WAY_FxRaiseBones', 0.0)
+    spel = spell('WAY_PowerSpiderCall', pw['creature_spider_daedra'][1], pw['creature_spider_daedra'][0], 'WAY_FxSpiderCall', 0.0)
+    spel += spell('WAY_PowerRaiseBones', pw['creature_lich'][1], pw['creature_lich'][0], 'WAY_FxRaiseBones', 0.0)
     spel += spell('WAY_SpellDrainKnowledge', pw['daedric_hermaeus_mora'][1], 'spell', 'WAY_FxDrainKnowledge',
                   float(D['damage']), cost=D['cost'], cast=CAST_CONCENTRATION, delivery=DELIVERY_AIMED, duration=1,
                   perk=skyrim_id('AlterationApprentice25'), etyp=EITHER_HAND, mdob=HAND_SPELL_MENU_OBJ)
