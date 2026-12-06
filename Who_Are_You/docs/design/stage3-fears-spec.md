@@ -59,7 +59,7 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
 |---|---|---|---|---|
 | The bandit raid | 10% more damage from bandits; 50% less loot in their chests and dungeons | perk; script removes half of what you take from bandit bodies and containers in bandit camps | 25 | 75 |
 | Captured by the Falmer | 10% more damage from their poisons; -20 Stamina and Magicka when fighting them | perk (Falmer poisons by ID, like Akatosh's dragon breath); ability while fighting Falmer | 20 | 60 |
-| Trapped in a cave | in caves or underground: 5% slower, -20 Stamina, -10 Magicka | ability while indoors in a dungeon, cave or mine | 10 cleared | none in the design |
+| Trapped in a cave | in caves or underground: 5% slower, -20 Stamina, -10 Magicka | ability while indoors in a dungeon, cave or mine | 10 cleared | 30 cleared |
 | The spider in your stomach | 10% more damage from spiders; their venom 15% stronger on you | perk | 30 | 90 |
 | Wolves took your sister | when fighting wolves: 10% less damage dealt, -15 Stamina | perk; ability while fighting wolves | 20 | 60 |
 | The bear attack | 15% more damage from bears; can't harvest bear pelts or claws | perk; script takes pelts and claws back when you loot a bear | 10 | 30 |
@@ -75,6 +75,7 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
 |---|---|---|
 | Bandits | when fighting bandits: 10% faster, 10% more damage; more valuables in their chests | 15% chance per kill that a bandit flees for 15 s |
 | Falmer | 10% more damage to them, 10% less poison damage; Falmer can't detect you sneaking more than 3 m away | "a much harder time tracking you down" after you attack |
+| Caves | in caves and dungeons: 10% faster, +20 Stamina, +20 Magicka (the same places as the penalty) | - |
 | Spiders | immune to frostbite venom, 10% less damage from them; frostbite venom on your weapons 3x stronger | stomping small spiders; harvesting up to five bottles of venom |
 | Wolves | - | wolves become friendly and help you; 10% faster and 5% more damage with wolves at your side |
 | Bears | - | bears become friendly and help you; 10% less damage with bears at your side; the honey and claws gift |
@@ -102,7 +103,7 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
    wizards, Forsworn briarhearts, Hagravens.
 4. **Injuries and Losses:** build them right after the fears (still Stage 3), or later?
 5. (I picked these unless you say otherwise.) Werewolves are conquered at 24, x3 like the others.
-   Trapped in a cave has no Conquered perk, as in the design. Overcoming removes the whole penalty.
+   Overcoming removes the whole penalty.
 
 ## Decisions (Rusted-1, 2026-12-06)
 1. **Only your own kills count.** Followers' and summons' kills don't.
@@ -113,8 +114,9 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
    briarhearts, Hagravens.
 4. **Injuries and Losses are built right after the fears**, still in Stage 3. Injuries stay
    permanent (no healing or upsides), as decided in Stage 1.
-5. Not objected to: werewolves conquered at 24; Trapped in a cave has no Conquered perk;
-   overcoming removes the whole penalty.
+5. Not objected to: werewolves conquered at 24; overcoming removes the whole penalty.
+6. **Trapped in a cave does have a Conquered perk** (Rusted-1; I had missed its box): after 30
+   caves/dungeons cleared, in caves and dungeons you move 10% faster and get +20 Stamina and Magicka.
 
 ## Build steps
 1. Kill tracking, the 12 fear penalties, overcoming (notifications, MCM progress).
