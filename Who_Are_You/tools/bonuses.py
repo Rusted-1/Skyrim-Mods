@@ -385,8 +385,9 @@ SUMMON_SECONDS = 30          # every summon: design text
 DRAIN_KNOWLEDGE = {'cost': 5, 'damage': 2,  # Magicka per second, Health damage per second (design)
                    'every': 5, 'xp_pct': 5} # every 5 s on a living target: 5% of a level to a random skill (Rusted-1)
 POWERS = {
-    'creature_spider_daedra': ('greater', 'Spider Call', 'WAY_PowerSpiderCall',
-        'Two frostbite spiders come to fight for you for 30 seconds. Once a day.'),
+    # lesser, not greater: Rusted-1 2026-12-05 ("they aren't very powerful"); one pair at a time, like Raise Bones
+    'creature_spider_daedra': ('lesser', 'Spider Call', 'WAY_PowerSpiderCall',
+        'Two frostbite spiders come to fight for you for 30 seconds. Only one pair at a time.'),
     'creature_lich': ('lesser', 'Raise Bones', 'WAY_PowerRaiseBones',
         'A skeleton rises to fight for you for 30 seconds. Only one at a time.'),
     'daedric_hermaeus_mora': ('spell', 'Drain Knowledge', 'WAY_SpellDrainKnowledge',

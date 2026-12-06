@@ -215,16 +215,17 @@ It has one line per spell you cast with a bonus, e.g. `Firebolt (right hand): ch
       0.5.0 package minus the DLL). Hagraven then says "Partly active: faster spellcasting needs the
       mod's SKSE plugin (WhoAreYou.dll), which isn't loaded..." and nothing else breaks
 
-# Summons, powers and Drain Knowledge testing (build 0.6.0)
+# Summons, powers and Drain Knowledge testing (build 0.6.1)
 
 ## Before you start
-- [ ] Remove the old Who Are You? in Vortex and install `Outputs\Who Are You 0.6.0.zip`.
+- [ ] Remove the old Who Are You? in Vortex and install `Outputs\Who Are You 0.6.1.zip`.
 - [ ] Start a **new game** (an existing save should also work, but the player script gained new
       properties, so a new game is the cleanest test).
 
 ## What's new
 The last four "Partly active" choices are now complete (`Docs/Stage2_Powers_Spec.md`):
-- **Spider Daedra:** greater power **Spider Call**, once a day: two frostbite spiders for 30 seconds.
+- **Spider Daedra:** lesser power **Spider Call**, any time: two frostbite spiders for 30 seconds,
+  one pair at a time.
 - **Lich:** lesser power **Raise Bones**, any time: one skeleton for 30 seconds, one at a time.
 - **Talos:** every shout has a 10% chance to call a Nord ghost warrior in iron for 30 seconds, one at a time.
 - **Hermaeus Mora:** the spell **Drain Knowledge** (Alteration, Apprentice): a beam that costs 5 Magicka
@@ -238,7 +239,8 @@ Bloodline is one step, so each of these is its own story: **Reset my story** bet
 - [ ] Use it: a summoning flash in front of you, then **two frostbite spiders**. They follow you,
       attack your enemies, and ignore you and your followers. After **30 seconds** they leave with
       the same flash
-- [ ] Use it again right away: the game says you can't use the power yet (once a day)
+- [ ] Using it again while the spiders are out does **nothing**; once both are gone (or killed) it
+      works again
 - [ ] A spider that dies early vanishes with the flash
 - [ ] With a Conjuration summon out (e.g. Conjure Familiar), use Spider Call: **your familiar stays**
 
