@@ -1651,8 +1651,13 @@
     "id": "good_the_dragon_dreams",
     "name": "The dragon dreams",
     "desc": "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against their attacks. You deal 20% more damage to dragons and receive 15% less damage in return.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E1"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against",
      "their attacks. You deal 20% more damage to dragons and receive 15% less damage in return."
@@ -1663,8 +1668,28 @@
     "id": "good_foxy",
     "name": "Foxy",
     "desc": "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% chance to aid you in combat.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E2"
+     },
+     {
+      "type": "script",
+      "what": "small_animals_calm",
+      "value": 1.0
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xA03",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got",
      "a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% chance to aid you in combat."
@@ -1675,8 +1700,13 @@
     "id": "good_the_runaway_atronach",
     "name": "The runaway atronach",
     "desc": "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E3"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist."
     ],
@@ -1686,8 +1716,13 @@
     "id": "good_a_werewolf_best_friend",
     "name": "A werewolf best friend",
     "desc": "Your best friend became a werewolf after they got bit, yet they have found out that they are rather good at controlling their new powers. With this information in mind you decided to take them for a \"ride\". Although you yourself may not have become a werewolf from this encounter you learned a lot from it. Melee attacks swing 10% faster and your stamina increases by 20 points.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E4"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Your best friend became a werewolf after they got bit, yet they have found out that they are rather good at controlling their new powers. With this information in mind you decided",
      "to take them for a \"ride\". Although you yourself may not have become a werewolf from this encounter you learned a lot from it. Melee attacks swing 10% faster and your stamina",
@@ -1699,8 +1734,13 @@
     "id": "good_heart_and_soul_healing",
     "name": "Heart and soul healing",
     "desc": "You helped save a man's life with restoration magic, putting your heart and soul into it. Something else beyond you noticed. Healing spells cost 5% less to cast and whenever you use one you send out a blast of healing every 5 seconds in a 15m radius that heals all allies for 5 hit points.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E5"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You helped save a man's life with restoration magic, putting your heart and soul into it. Something else beyond you noticed. Healing spells cost 5% less to cast and whenever you",
      "use one you send out a blast of healing every 5 seconds in a 15m radius that heals all allies for 5 hit points."
@@ -1711,8 +1751,18 @@
     "id": "good_lost_in_a_dwemer_factory",
     "name": "Lost in a Dwemer factory",
     "desc": "You got lost in a Dwemer factory when you were but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer constructs are friendly towards you and will aid you in combat.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E6"
+     },
+     {
+      "type": "script",
+      "what": "dwemer_friends",
+      "value": 1.0
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You got lost in a Dwemer factory when you were but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them.",
      "Dwemer constructs are friendly towards you and will aid you in combat."
@@ -1723,8 +1773,24 @@
     "id": "good_kinship_with_the_dead",
     "name": "Kinship with the dead",
     "desc": "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E7"
+     },
+     {
+      "type": "script",
+      "what": "summon_boost",
+      "value": 1.0,
+      "who": "good_kinship_with_the_dead"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have",
      "an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell."
@@ -1735,8 +1801,13 @@
     "id": "good_the_lonely_khajiit_ghost",
     "name": "The lonely Khajiit ghost",
     "desc": "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night's sleep. They would wail about never having children or getting married, how they were always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal 10% less damage to you.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E8"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night's sleep. They would wail about never having children or getting married,",
      "how they were always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal",
@@ -1748,8 +1819,17 @@
     "id": "good_joining_the_vigilants",
     "name": "Joining the Vigilants",
     "desc": "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do something about it. You joined up with the Vigilants of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain the \"Banish Daedra\" spell.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9E9"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|Skyrim.esm|0x6D22C"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "From a young age the daedra have terrified you, your parents would tell old family stories of the Oblivion Crisis. You would go to bed fearing the daedra. So you decided to do",
      "something about it. You joined up with the Vigilants of Stendarr. Deal 10% more damage to daedra, take 5% less damage. Gain the \"Banish Daedra\" spell."
@@ -1760,8 +1840,13 @@
     "id": "good_east_empire_sailor",
     "name": "East Empire sailor",
     "desc": "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath 5% longer.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9EA"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath",
      "5% longer."
@@ -1772,8 +1857,13 @@
     "id": "good_arrow_through_the_window",
     "name": "Arrow through the window",
     "desc": "You saw a thief trying to rob a family friend's house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage and your arrows have an 8% chance to ragdoll any enemy for 4 seconds.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9EB"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You saw a thief trying to rob a family friend's house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage",
      "and your arrows have an 8% chance to ragdoll any enemy for 4 seconds."
@@ -1784,8 +1874,13 @@
     "id": "good_the_freezing_argonian",
     "name": "The freezing Argonian",
     "desc": "When traveling in the snow, you came across a freezing Argonian, you helped them get somewhere warm and they taught you many things about potions to reward you. Poisons and potions are 15% stronger and last for 10% longer.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9EC"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When traveling in the snow, you came across a freezing Argonian, you helped them get somewhere warm and they taught you many things about potions to reward you. Poisons and potions",
      "are 15% stronger and last for 10% longer."
@@ -1796,8 +1891,13 @@
     "id": "good_watching_the_fighters",
     "name": "Watching the fighters",
     "desc": "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. Weapons are drawn 15% faster and melee weapons swing 10% faster. You also move 5% faster in combat.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9ED"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. Weapons are drawn 15% faster and melee weapons swing 10% faster. You",
      "also move 5% faster in combat."
@@ -1808,8 +1908,13 @@
     "id": "good_struck_by_lightning",
     "name": "Struck by lightning",
     "desc": "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called \"Shocking Comeback\".",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9EE"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some",
      "experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also",
@@ -1822,8 +1927,23 @@
     "id": "good_the_ingredient_hunter",
     "name": "The ingredient hunter",
     "desc": "Potions, they always need ingredients, and they can be oh so annoying to find, you however managed to master finding them. Whenever you harvest or collect ingredients for potions there is a 50% chance to collect double, and there is a 50% chance to not use an ingredient when making potions, potions are 25% stronger.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9EF"
+     },
+     {
+      "type": "script",
+      "what": "ingredients",
+      "value": 50.0
+     },
+     {
+      "type": "script",
+      "what": "harvest_double",
+      "value": 50.0
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Potions, they always need ingredients, and they can be oh so annoying to find, you however managed to master finding them. Whenever you harvest or collect ingredients for potions",
      "there is a 50% chance to collect double, and there is a 50% chance to not use an ingredient when making potions, potions are 25% stronger."
@@ -1834,8 +1954,18 @@
     "id": "good_the_shooting_star",
     "name": "The shooting star",
     "desc": "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round hole in it and that your chest was completely fine. You were far better at magic after that. Spells cast 10% faster, and cost 15% less magic.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F0"
+     },
+     {
+      "type": "script",
+      "what": "cast_speed",
+      "value": 10.0
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror",
      "the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round",
@@ -1847,8 +1977,13 @@
     "id": "good_throwing_hands",
     "name": "Throwing hands",
     "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\"",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F1"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for",
      "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\""
@@ -1859,8 +1994,13 @@
     "id": "good_rage_against_the_dead",
     "name": "Rage against the dead",
     "desc": "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5 fire damage per second for 10 seconds.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F2"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead",
      "dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5",
@@ -1872,8 +2012,24 @@
     "id": "good_one_with_the_snow",
     "name": "One with the snow",
     "desc": "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F3"
+     },
+     {
+      "type": "script",
+      "what": "summon_boost",
+      "value": 1.0,
+      "who": "good_one_with_the_snow"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also",
      "15% more powerful and take 10% less damage."
@@ -1896,8 +2052,13 @@
     "id": "good_reading_the_dragon_tongue",
     "name": "Reading the dragon tongue",
     "desc": "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more damage. You also gain speech exp from absorbing word walls.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F4"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more",
      "damage. You also gain speech exp from absorbing word walls."
@@ -1908,8 +2069,23 @@
     "id": "good_a_vampire_friend",
     "name": "A vampire friend",
     "desc": "On a dark and stormy night, you wandered into an old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire dust when slain by your hand.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F5"
+     },
+     {
+      "type": "script",
+      "what": "vampire_dust",
+      "value": 1.0
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "On a dark and stormy night, you wandered into an old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first",
      "encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire",
@@ -1921,8 +2097,13 @@
     "id": "good_pockets_and_pouches",
     "name": "Pockets and pouches",
     "desc": "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still cannot run or use fast travel.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F6"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as",
      "light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still",
@@ -1934,8 +2115,13 @@
     "id": "good_fire_and_flame",
     "name": "Fire and flame",
     "desc": "Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire heal you for 1 hit point per second.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F7"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire",
      "heal you for 1 hit point per second."
@@ -1946,8 +2132,13 @@
     "id": "good_born_to_sneak",
     "name": "Born to sneak",
     "desc": "Sneaking has always been easy and natural to you. You are 15% harder to detect and move 10% faster when sneaking.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F8"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Sneaking has always been easy and natural to you. You are 15% harder to detect and move 10% faster when sneaking."
     ],
@@ -1957,8 +2148,18 @@
     "id": "good_the_useful_lockpick",
     "name": "The useful lockpick",
     "desc": "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9F9"
+     },
+     {
+      "type": "script",
+      "what": "lockpicks",
+      "value": 50.0
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks."
     ],
@@ -1968,8 +2169,19 @@
     "id": "good_the_ice_cream_prank",
     "name": "The ice cream prank",
     "desc": "The second you found out you could make fake ice cream to prank your younger sister you learned everything you could about Illusion magic as a kid. Your Illusion spells cost 10% less and cast 5% faster.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9FA"
+     },
+     {
+      "type": "script",
+      "what": "school_cast",
+      "value": 5.0,
+      "who": "Illusion"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "The second you found out you could make fake ice cream to prank your younger sister you learned everything you could about Illusion magic as a kid. Your Illusion spells cost 10%",
      "less and cast 5% faster."
@@ -1980,8 +2192,17 @@
     "id": "good_bending_the_world",
     "name": "Bending the world",
     "desc": "Changing the world around you to benefit yourself has always come very natural to you. Alteration spells are 15% more powerful and cost 5% less. You also start with the spell mage light.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9FB"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|Skyrim.esm|0x43323"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Changing the world around you to benefit yourself has always come very natural to you. Alteration spells are 15% more powerful and cost 5% less. You also start with the spell mage",
      "light."
@@ -1992,8 +2213,13 @@
     "id": "good_scamps_for_chores",
     "name": "Scamps for chores",
     "desc": "The daedra have always interested you. When you were younger, you dabbled in conjuration magic and were able to summon and control the lesser daedra. Much to the terror of your parents when they came home to see you having a bunch of scamps help you clean and fix the house. Summoning daedra costs 15% less, you also summon one extra daedra onto the field that is Apprentice level or lower. They also last for 5% longer.",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9FC"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "The daedra have always interested you. When you were younger, you dabbled in conjuration magic and were able to summon and control the lesser daedra. Much to the terror of your",
      "parents when they came home to see you having a bunch of scamps help you clean and fix the house. Summoning daedra costs 15% less, you also summon one extra daedra onto the field",
@@ -2006,8 +2232,13 @@
     "name": "The atronach returns",
     "desc": "The atronach came back willingly. You gain an additional 5% fire resist and unlock the Friend-onach spell.",
     "requires": "good_the_runaway_atronach",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9FD"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "The atronach came back willingly. You gain an additional 5% fire resist and unlock the Friend-onach spell."
     ],
@@ -2018,8 +2249,13 @@
     "name": "Foxy's spirit",
     "desc": "By some divine intervention Foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon.",
     "requires": "bad_foxy_passes_away",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9FE"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "By some divine intervention Foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon."
     ],
@@ -2030,8 +2266,13 @@
     "name": "Mechanical defenders",
     "desc": "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full Dwemer armor gain +15 armor.",
     "requires": "bad_the_dwemer_trap",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x9FF"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of",
      "what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full Dwemer armor gain +15 armor."
@@ -2043,8 +2284,13 @@
     "name": "Banisher of daedra",
     "desc": "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all affected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or less health. This fireball can happen every 60 seconds.",
     "requires": "good_joining_the_vigilants",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xA00"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage",
      "to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all affected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or",
@@ -2057,8 +2303,13 @@
     "name": "Feared by the daedra",
     "desc": "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two Vigilants of Stendarr to help you that are at your level. This is a power that can be used once a day.",
     "requires": "good_banisher_of_daedra",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xA01"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two",
      "Vigilants of Stendarr to help you that are at your level. This is a power that can be used once a day."
@@ -2070,8 +2321,18 @@
     "name": "Around the world",
     "desc": "You have sailed all around the world and have learned all about the cultures of the world. Persuasion is 8% easier and intimidation is 5% easier.",
     "requires": "good_east_empire_sailor",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xA02"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": 8.0
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You have sailed all around the world and have learned all about the cultures of the world. Persuasion is 8% easier and intimidation is 5% easier."
     ],

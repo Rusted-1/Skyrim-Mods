@@ -23,7 +23,9 @@ int addAllId = -1
 int[] injuryAddIds
 int addAllInjuriesId = -1
 int[] momentIds            ; Testing page, injury moments: 0 chances always, 1 shop, 2 Fus, 3 raw meat, 4 fire
+int[] goodAddIds           ; Testing page, Good moments (0.10.0): one row per moment built so far
 string Property TESTING_PAGE = "Testing " AutoReadOnly
+string Property GOOD_TEST_PAGE = "Testing: Good moments " AutoReadOnly  ; its own page: SkyUI allows 128 options a page
 int soulGearId = -1
 int atronachId = -1
 int pendingSpawn = -1
@@ -39,8 +41,9 @@ EndEvent
 ; The Testing page is there only with the "Testing tools" install option (0.8.1).
 Event OnConfigOpen()
 	If JContainers.fileExistsAtPath(TESTING_PATH)
-		Pages = new string[2]
+		Pages = new string[3]
 		Pages[1] = TESTING_PAGE
+		Pages[2] = GOOD_TEST_PAGE
 	Else
 		Pages = new string[1]
 	EndIf
@@ -73,12 +76,24 @@ Event OnPageReset(string a_page)
 	addAllInjuriesId = -1
 	momentIds = new int[1]
 	momentIds[0] = -1
+	goodAddIds = new int[1]
+	goodAddIds[0] = -1
 	soulGearId = -1
 	atronachId = -1
 	spawnIds[0] = -1
 	addIds[0] = -1
 	jumpIds[0] = -1
 	fearAddIds[0] = -1
+	If a_page == GOOD_TEST_PAGE
+		questionIds = new int[1] ; the story page's options aren't on this page
+		answerIds = new int[1]
+		fearIds = new int[1]
+		questionIds[0] = -1
+		answerIds[0] = -1
+		fearIds[0] = -1
+		AddGoodTests(Creator.Story())
+		return
+	EndIf
 	questionIds = new int[32]
 	answerIds = new int[32]
 	int k = 0
@@ -195,6 +210,34 @@ Function AddInjuryTests(WAY_PlayerAlias story)
 	AddEmptyOption()
 EndFunction
 
+; The Testing page's Good moments section (0.10.0, Stage 4): each Good moment whose starting bonus is
+; built can be added, with everything the story would give (abilities, perks, spells, script parts).
+Function AddGoodTests(WAY_PlayerAlias story)
+	goodAddIds = new int[64]
+	int i = 0
+	While i < 64
+		goodAddIds[i] = -1
+		i += 1
+	EndWhile
+	AddEmptyOption()
+	AddEmptyOption()
+	AddHeaderOption("Good moments ", 0)
+	AddEmptyOption()
+	int n = story.GoodTestId.Length
+	i = 0
+	While i < n && i < 64
+		string value = "Add it "
+		If Creator.TestGoodAdded(story.GoodTestId[i])
+			value = "Added "
+		EndIf
+		goodAddIds[i] = AddTextOption(story.GoodTestTitle[i], value, 0)
+		i += 1
+	EndWhile
+	If n % 2 == 1
+		AddEmptyOption()
+	EndIf
+EndFunction
+
 Function AddTestingPage()
 	spawnIds = new int[16]
 	addIds = new int[16]
@@ -216,6 +259,8 @@ Function AddTestingPage()
 	injuryAddIds[0] = -1
 	momentIds = new int[1]
 	momentIds[0] = -1
+	goodAddIds = new int[1]
+	goodAddIds[0] = -1
 	If !Creator.Confirmed
 		AddHeaderOption("Testing tools ", 0)
 		AddEmptyOption()
@@ -331,6 +376,10 @@ Event OnOptionHighlight(int a_option)
 		SetInfoText("Gives you every injury and loss built so far, so you can test them all at once. Reset my story removes them.")
 		return
 	EndIf
+	If goodAddIds && goodAddIds.Find(a_option) >= 0
+		SetInfoText("Select to give yourself this Good moment's starting bonus, as if it were in your story (see Magic > Active Effects). Reset my story removes it.")
+		return
+	EndIf
 	If injuryAddIds && injuryAddIds.Find(a_option) >= 0
 		SetInfoText("Select to give yourself this injury or loss (see Magic > Active Effects for what it does). Reset my story removes it.")
 		return
@@ -439,6 +488,11 @@ Event OnOptionSelect(int a_option)
 	EndIf
 	If a_option == addAllInjuriesId && addAllInjuriesId >= 0
 		Creator.Story().TestAddAllInjuries()
+		ForcePageReset()
+		return
+	EndIf
+	If goodAddIds && goodAddIds.Find(a_option) >= 0
+		Creator.TestAddGood(Creator.Story().GoodTestId[goodAddIds.Find(a_option)])
 		ForcePageReset()
 		return
 	EndIf

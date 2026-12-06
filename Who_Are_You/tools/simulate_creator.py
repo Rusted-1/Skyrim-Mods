@@ -179,6 +179,8 @@ for name, lst in lists.items():
             fail('%s/%s status %r does not match its %d abilities' % (name, o['id'], st, len(spell_effects)))
         for e in spell_effects:
             plugin, fid = e['form'].split('|')[1:]
+            if plugin == 'Skyrim.esm' and o['id'].startswith('good_'):
+                continue   # a vanilla spell a Good moment gives (checked in the 0.10.0 section)
             if plugin != 'WhoAreYou.esp' or int(fid, 16) not in spells:
                 fail('%s/%s ability %s is not in WhoAreYou.esp' % (name, o['id'], e['form']))
 
@@ -193,7 +195,7 @@ sk_ids = set(sk_kind)
 COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', 'SCRL', 'NPC_', 'MISC', 'BOOK'},
               501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}}
 FORM_FUNCS = {69, 71, 72, 501, 560, 693, 713}      # condition functions whose first parameter is a form
-KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 286, 500, 597, 673, 681}   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
+KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 500, 597, 673, 681}   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
 reached = set()
 for r in full.records:
     if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
@@ -249,7 +251,8 @@ for r in hidden.records:
         fail('hidden patch: %s is not a hidden override of our effect' % r.edid)
     elif r.get('DATA')[4:] != m.get('DATA')[4:]:
         fail('hidden patch: %s differs from the main effect beyond the hide flag' % r.edid)
-HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneCloak'}  # always hidden
+HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneCloak',
+             'WAY_FxFoxyCalm', 'WAY_FxFoxyCloak'}  # always hidden
 POWER_FX = {'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge'}             # always shown (0.6.0)
 MOMENT_FX = {'WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed'}   # injuries' timed spells (0.9.2), not bonuses
 if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX | POWER_FX | MOMENT_FX):
@@ -260,7 +263,7 @@ if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.
 import re
 psc_dir = os.path.join(ROOT, 'Source', 'Scripts')
 alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8').read()
-handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore'}   # calm cloak does that one
+handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore', 'small_animals_calm'}   # calm cloaks
 SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
             types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
                    'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_'})
@@ -455,7 +458,8 @@ if script_bonus([], 'creature_hagraven', 'cast_speed') != 5 or \
     fail('casting speed: Hagraven should give 5% and Inspired by a Wizard 2%')
 speedy = sorted(o['id'] for o in everything
                 if any(e['type'] == 'script' and e['what'] == 'cast_speed' for e in o['effects']))
-if speedy != ['creature_hagraven', 'youth_inspired_by_a_wizard']:
+if speedy != ['creature_hagraven', 'good_the_shooting_star', 'youth_inspired_by_a_wizard'] or \
+   script_bonus([], 'good_the_shooting_star', 'cast_speed') != 10:
     fail('casting speed: unexpected options %r' % speedy)
 # WAY_Native's native functions are exactly the ones the plugin registers
 native_src = open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read()
@@ -802,6 +806,75 @@ for _need in ('story.TestSetAlways(', 'story.TestAlchShop()', 'story.TestFusMish
               'story.TestMagicFire()'):
     if _need not in _mcm:
         fail('WAY_MCM Testing page: missing %s' % _need)
+
+# ---- 0.10.0: the Good moments' starting bonuses (Stage 4 step 1) ----------------------------------
+_good = [o for o in everything if o['id'].startswith('good_')]
+if len(_good) != 35:
+    fail('Stage 4: 35 Good moments expected, found %d' % len(_good))
+for o in _good:
+    want = 'none' if o['id'] in bonuses.GOOD_NOT_YET else None
+    if want and o['status'] != 'none' or not want and o['status'] not in ('all', 'part'):
+        fail('%s: status %r' % (o['id'], o['status']))
+for oid in ('good_the_runaway_atronach', 'good_lost_in_a_dwemer_factory', 'good_joining_the_vigilants',
+            'good_around_the_world'):
+    if bonuses.status(oid) != 'all':
+        fail('%s has no chain or power left: should be "all"' % oid)
+_skspel = {r.edid: r.formid for r in SK.records if r.type == 'SPEL'}
+for oid, edids in bonuses.VANILLA_SPELLS.items():
+    o = find(everything, oid)
+    for e in edids:
+        if e not in _skspel or not any(x.get('form') == '__formData|Skyrim.esm|0x%X' % _skspel[e] for x in o['effects']):
+            fail('%s: the vanilla spell %s is not given' % (oid, e))
+if 'ElseIf !PlayerRef.HasSpell(s)' not in _creator:
+    fail('WAY_Creator: a spell the player already knows must not be added (or removed by Reset)')
+# melee speed: each Good weapon-speed effect checks only the vanilla boosts, the injury and EARLIER ones
+for _i, _k in enumerate(bonuses.GOOD_WEAPON_SPEED):
+    _ids = [p for _, p, *_r in bonuses.EFFECT_CONDITIONS[_k + '_full'] if isinstance(p, str) and p.startswith('WAY_')]
+    _later = {bonuses.EFFECTS[x][0] for x in bonuses.GOOD_WEAPON_SPEED[_i:]}
+    if 'WAY_FxWeaponSpeed' not in _ids or _later & set(_ids):
+        fail('%s: must check the injury and only earlier speed effects (no loops)' % _k)
+_ab = by_edid[bonuses.ability_edid('good_a_werewolf_best_friend')]
+_mags = sorted(round(struct.unpack('<fII', it)[0], 3) for it in _ab.all('EFIT'))
+if 1.1 not in _mags or 0.1 not in _mags or 20.0 not in _mags:
+    fail('A werewolf best friend: 20 Stamina + melee 1.10 (alone) / +0.10 (with other speed effects), got %r' % _mags)
+# hit spells: knockdown 4 s (vanilla paralysis), cleansing light 5/s for 10 s, resisted by fire
+_kn = by_edid.get('WAY_SpArrowKnockdown'); _cl = by_edid.get('WAY_SpCleansingLight')
+if not _kn or struct.unpack('<fII', _kn.get('EFIT'))[2] != 4:
+    fail('WAY_SpArrowKnockdown: 4 seconds')
+_clfx = by_edid.get('WAY_FxCleansingLight')
+if not _cl or struct.unpack('<fII', _cl.get('EFIT')) != (5.0, 0, 10) or not _clfx or \
+   struct.unpack_from('<i', _clfx.get('DATA'), 0x10)[0] != 41 or struct.unpack_from('<I', _clfx.get('DATA'), 0x54)[0] != 1:
+    fail('Cleansing Light: 5 per second for 10 s, Fire Resistance, contact delivery')
+# script parts
+for _need in ('"summon_boost"', '"dwemer_friends"', '"vampire_dust"', '"lockpicks"', '"school_cast"', '"harvest_double"'):
+    if 'what == %s' % _need not in _body(alias_src, 'AddBonus(string what, float value, string who, int races)'):
+        fail('WAY_PlayerAlias.AddBonus: %s' % _need)
+_cb = _body(alias_src, 'ClearBonuses()')
+for _need in ('summonGood[i] = false', 'SetEnemy(PlayerFaction, true, true)', 'vampireDustExtra = 0',
+              'lockpickPct = 0.0', 'harvestDouble = 0.0', 'schoolCast[i] = 0.0'):
+    if _need not in _cb:
+        fail('WAY_PlayerAlias.ClearBonuses: missing %s' % _need)
+if 'BoostFits(a, k)' not in _body(alias_src, 'NoteSummon(Actor a)') or 'VampireDust' not in _body(alias_src, 'OnPlayerKill(Actor victim)') \
+   or 'Lockpick' not in _body(alias_src, 'FindBonus(Form item)'):
+    fail('WAY_PlayerAlias: summon kinds, vampire dust, lockpicks')
+if len(ap.get('SummonBoostKind') or []) != len(ap.get('SummonBoostFear') or []) or \
+   list(ap.get('SummonBoostFear') or [])[-2:] != ['good_kinship_with_the_dead', 'good_one_with_the_snow']:
+    fail('WAY_PlayerAlias: SummonBoostKind must have one slot per summon boost')
+for _nat in ('SetSchoolCastSpeed(string school, float percent)', 'SetHarvestDouble(float pct)'):
+    if 'Function %s global native' % _nat not in _native:
+        fail('WAY_Native.%s must be declared' % _nat)
+for _need in ('"SetSchoolCastSpeed"sv', '"SetHarvestDouble"sv', 'SchoolPercent(spell)', 'g_harvestDouble.store(0.0f',
+              'AddObjectToContainer(item, nullptr, n, nullptr)'):
+    if _need not in _cpp:
+        fail('WhoAreYou.dll (0.10.0): missing %r' % _need)
+
+# Testing page "Testing: Good moments" (0.10.0): every built Good moment can be added; Reset forgets them
+if list(ap.get('GoodTestId') or []) != [o['id'] for o in _good if o['status'] != 'none']:
+    fail('WAY_PlayerAlias.GoodTestId: every built Good moment, in order')
+if 'Creator.TestAddGood(' not in _mcm or 'Pages[2] = GOOD_TEST_PAGE' not in _mcm or    'AddGoodTests(story)' in _body(_mcm, 'AddInjuryTests(WAY_PlayerAlias story)'):
+    fail('WAY_MCM: Good moments get their own Testing page (SkyUI: 128 options a page)')
+if 'testGoodCount = 0' not in _body(_creator, 'ResetStory()') or 'ApplyEffect(' not in _body(_creator, 'TestAddGood(string oid)'):
+    fail('WAY_Creator: TestAddGood applies the options.json effects; Reset forgets the test list')
 
 # 0.9.1: the Testing page logs each added injury with the player's stats to WhoAreYou.log
 _native = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Native.psc'), encoding='utf-8').read()

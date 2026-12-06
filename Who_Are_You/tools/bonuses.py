@@ -934,3 +934,211 @@ def status(option_id):
     if option_id in RACES:
         return RACES[option_id][2]
     return 'none'
+
+# ==========================================================================================
+# GOOD MOMENTS (Stage 4 step 1, Docs/Stage4_Good_Chains_Spec.md section 2): the starting bonus of
+# each of the 35 Good moments. The chains (goals, choices, Mastery perks), powers and the research
+# parts come in later steps, so a moment with any of those left is 'part'.
+# ==========================================================================================
+F.update({'GetRandomPercent': 77, 'IsInCombat': 289, 'WornApparelHasKeywordCount': 722})
+DRAGONS = KW('ActorTypeDragon')
+SCHOOL_SPELL = lambda kw: any_of('SpellHasKeyword', [kw])
+SHOCK, FROST, FIRE = (SCHOOL_SPELL('MagicDamageShock'), SCHOOL_SPELL('MagicDamageFrost'),
+                      SCHOOL_SPELL('MagicDamageFire'))
+HEALING = SCHOOL_SPELL('MagicRestoreHealth')
+SHOUTS = SCHOOL_SPELL('MagicShout')
+MAKING_POTION = [(500, 0, '==', 0.0, False)]          # alchemy tab 0: not making a poison (see Mephala)
+CHANCE = lambda pct: [c('GetRandomPercent', 0, '<=', pct)]
+APPRENTICE_OR_LOWER = any_of('SpellHasCastingPerk', ['ConjurationNovice00', 'ConjurationApprentice25'])
+
+# The mod's new effects. Hidden ones are described by the moment's carrier.
+EFFECTS['resist_shock'] = ('WAY_FxResistShock', 'EnchResistShocktConstantSelf', None, 'Resist Shock',
+                           'You take <mag>% less shock damage.')
+EFFECTS['fortify_carry'] = ('WAY_FxFortifyCarry', 'EnchFortifyCarryConstantSelf', None, 'Fortify Carry Weight',
+                            'You can carry <mag> more.')
+EFFECTS['good_shout_recovery'] = ('WAY_FxGoodShoutRecovery', 'EnchFortifyShoutTimerConstantSelf', None,
+                                  'Dragon Tongue', '')
+EFFECT_SCALE['good_shout_recovery'] = 0.01
+EFFECTS['good_armor'] = ('WAY_FxGoodArmor', 'EnchFortifyHealthConstantSelf', 39, 'Dwemer Fit', '')  # DamageResist
+# Faster melee swings (WeaponSpeedMult, like the injury above). Two Good moments can both add speed,
+# and "0 counts as 1.0" means only ONE effect may give the full 1.10; every other one adds 0.10. So
+# they go in a fixed order: each gives 1.10 only when no vanilla boost, no injury and no EARLIER
+# effect of this list is on (no loops: an effect never checks itself or a later one).
+GOOD_WEAPON_SPEED = ['good_weapon_speed_a', 'good_weapon_speed_b']
+for _i, _k in enumerate(GOOD_WEAPON_SPEED):
+    EFFECTS[_k] = ('WAY_FxGoodWeaponSpeed' + 'AB'[_i], 'EnchFortifyHealthConstantSelf', 85, 'Quick Hands', '')
+EFFECTS['cleansing_light'] = ('WAY_FxCleansingLight', 'AlchDamageHealthDuration', None, 'Cleansing Light',
+                              'Burning light: <mag> fire damage per second.')
+EFFECT_DATA['cleansing_light'] = {'flags_on': 0, 'flags_off': 0, 'resist': 41, 'delivery': 1}  # FireResist, contact
+ALWAYS_HIDDEN |= {'good_shout_recovery', 'good_armor'} | set(GOOD_WEAPON_SPEED)
+
+MELEE_HELD = [c('GetEquippedItemType', 1, '>=', 1), c('GetEquippedItemType', 1, '<=', 6)]  # right hand: sword..warhammer
+EFFECT_CONDITIONS.update({
+    'in_combat': [c('IsInCombat')],
+    'full_dwemer': [c('WornApparelHasKeywordCount', 'ArmorMaterialDwarven', '>=', 4)],   # like vanilla Matching Set
+})
+for _i, _k in enumerate(GOOD_WEAPON_SPEED):
+    _before = WEAPON_SPEED_BOOSTS + ['WAY_FxWeaponSpeed'] + [EFFECTS[x][0] for x in GOOD_WEAPON_SPEED[:_i]]
+    EFFECT_CONDITIONS[_k + '_full'] = [c('HasMagicEffect', x, value=0) for x in _before] + MELEE_HELD
+    EFFECT_CONDITIONS[_k + '_extra'] = any_of('HasMagicEffect', _before) + MELEE_HELD
+def melee_speed(key, pct):
+    return [(key, up(pct), key + '_full'), (key, pct / 100.0, key + '_extra')]
+
+# Hit spells: (effect, magnitude, seconds). Own effects by key, vanilla ones by editor id.
+HIT_SPELLS.update({
+    'WAY_SpArrowKnockdown': ('Knocked Down', [('ParalysisFFContact', 0, 4)]),
+    'WAY_SpCleansingLight': ('Cleansing Light', [('cleansing_light', 5, 10)]),
+})
+GOOD = {   # numbers picked where the design says "small" / "random" / "more" (flagged to Rusted-1)
+    'arrow_knockdown': 8, 'cleansing_chance': 10, 'lockpicks_pct': 50, 'ingredients_pct': 50,
+    'harvest_double': 50, 'vampire_dust': 1,
+}
+
+PERKS.update({
+    'good_the_dragon_dreams': ('Dragon Dreams', 'You deal 20% more damage to dragons and take 15% less damage '
+        'from them, including their breath.',
+        damage_to(20, DRAGONS) + damage_from(15, DRAGONS) + [E('incoming_spell', down(15), t1=DRAGON_BREATH)]),
+    'good_heart_and_soul_healing': ('Heart and Soul', 'Healing spells cost 5% less.',
+        [E('spell_cost', down(5), t1=HEALING)]),
+    'good_the_lonely_khajiit_ghost': ("The Ghost's Love", 'The undead deal 10% less damage to you.',
+        damage_from(10, UNDEAD)),
+    'good_joining_the_vigilants': ('Vigilant', 'You deal 10% more damage to daedra and take 5% less damage from them.',
+        damage_to(10, DAEDRA) + damage_from(5, DAEDRA)),
+    'good_east_empire_sailor': ("Sailor's Bargains", 'You buy 10% cheaper and sell 5% higher.',
+        [E('buy_price', down(10)), E('sell_price', up(5))]),
+    'good_arrow_through_the_window': ('Through the Window', 'Bows deal 10% more damage, and each arrow that hits '
+        'has an 8% chance to knock the enemy down for 4 seconds.',
+        [E('attack_damage', up(10), t1=BOW),
+         E('hit_spell', 'WAY_SpArrowKnockdown', func='spell', t0=CHANCE(GOOD['arrow_knockdown']), t1=BOW)]),
+    'good_the_freezing_argonian': ("The Argonian's Lessons", 'Potions and poisons you make are 15% stronger.',
+        [E('alchemy', up(15))]),
+    'good_watching_the_fighters': ("The Fighters' Speed", 'Melee weapons swing 10% faster, and you move 5% faster '
+        'in combat.', []),
+    'good_struck_by_lightning': ('Lightning-Touched', 'Shock spells are 20% stronger.',
+        [E('spell_magnitude', up(20), t1=SHOCK)]),
+    'good_the_ingredient_hunter': ('Ingredient Hunter', 'Potions you make are 25% stronger. A plant you harvest, '
+        'or ingredients you take from a container or body, have a 50% chance to give you double.',
+        [E('alchemy', up(25), t0=MAKING_POTION)]),
+    'good_the_shooting_star': ('Starstruck', 'Spells cost 15% less and cast 10% faster.',
+        [E('spell_cost', down(15))]),
+    'good_throwing_hands': ('Throwing Hands', 'Unarmed attacks deal 15% more damage.',
+        [E('attack_damage', up(15), t0=UNARMED)]),
+    'good_rage_against_the_dead': ('Rage against the Dead', 'You deal 15% more damage to the undead, and your weapon '
+        'hits have a 10% chance to make them burst into cleansing light (5 fire damage per second for 10 seconds).',
+        damage_to(15, UNDEAD) +
+        [E('hit_spell', 'WAY_SpCleansingLight', func='spell', t0=CHANCE(GOOD['cleansing_chance']), t2=UNDEAD)]),
+    'good_one_with_the_snow': ('One with the Snow', 'Frost spells are 20% stronger (their damage and Stamina drain), '
+        'and your frost atronachs deal 15% more damage and take 10% less.',
+        [E('spell_magnitude', up(20), t1=FROST)]),
+    'good_reading_the_dragon_tongue': ('Dragon Tongue', 'Shouts recharge 25% faster and are 15% stronger.',
+        [E('spell_magnitude', up(15), t1=SHOUTS)]),
+    'good_a_vampire_friend': ("A Vampire's Friend", 'You deal 15% more damage to vampires and take 10% less damage '
+        'from them, and vampires you kill drop an extra pile of vampire dust.',
+        damage_to(15, VAMPIRES) + damage_from(10, VAMPIRES)),
+    'good_fire_and_flame': ('Fire and Flame', 'Fire spells are 50% stronger.',
+        [E('spell_magnitude', up(50), t1=FIRE)]),
+    'good_born_to_sneak': ('Born to Sneak', 'You are 15% harder to detect.', [E('detection', 15, func='add')]),
+    'good_the_useful_lockpick': ('The Useful Lockpick', 'Locks are 10% easier to pick, and you find 50% more '
+        'lockpicks in containers and on bodies.', [E('lockpick', up(10))]),
+    'good_the_ice_cream_prank': ('Ice Cream Prank', 'Illusion spells cost 10% less and cast 5% faster.',
+        [E('spell_cost', down(10), t1=SCHOOL('Illusion'))]),
+    'good_bending_the_world': ('Bending the World', 'Alteration spells are 15% stronger and cost 5% less.',
+        [E('spell_magnitude', up(15), t1=SCHOOL('Alteration')), E('spell_cost', down(5), t1=SCHOOL('Alteration'))]),
+    'good_scamps_for_chores': ('Scamps for Chores', 'Daedra summoning spells cost 15% less and last 5% longer, and '
+        'you can summon one more daedra if that summoning spell is Apprentice or lower.',
+        [E('spell_cost', down(15), t1=SUMMON_DAEDRA), E('spell_duration', up(5), t1=SUMMON_DAEDRA),
+         E('summon_count', 1, func='add', t1=SUMMON_DAEDRA + APPRENTICE_OR_LOWER, prio=1)]),
+    'good_mechanical_defenders': ('Dwemer Know-How', 'You improve weapons and armor 5% better, heavy armor gives 5% '
+        'more protection, and in a full set of Dwemer armor you have 15 more armor.',
+        [E('smithing', up(5)),
+         E('armor_rating', up(5), t1=KW('ArmorHeavy') + [c('HasKeyword', 'ArmorShield', value=0)])]),
+    'good_banisher_of_daedra': ('Banisher', 'Daedra deal 5% less damage to you.', damage_from(5, DAEDRA)),
+    'good_feared_by_the_daedra': ('Feared by Daedra', 'You deal 25% more damage to daedra and take 10% less damage '
+        'from them.', damage_to(25, DAEDRA) + damage_from(10, DAEDRA)),
+    'good_around_the_world': ('Worldly', 'Persuasion is 8% easier, and intimidation is 5% easier.',
+        [E('intimidation', up(5))]),
+    'good_kinship_with_the_dead': ('Kinship with the Dead', 'Your undead summons and raised dead have 10 more '
+        'Health and deal 10 more damage.', []),
+})
+# perk entries are not allowed to be empty: these carriers are script carriers instead
+for _oid in [o for o, v in PERKS.items() if o.startswith('good_') and not v[2]]:
+    SCRIPT_CARRIERS[_oid] = PERKS.pop(_oid)[:2]
+SCRIPT_CARRIERS.update({
+    'good_foxy': ('Foxy', 'Foxes, rabbits, chickens and goats no longer run from you.'),
+    'good_lost_in_a_dwemer_factory': ('Dwemer Friend', 'Dwemer constructs are friendly toward you and fight beside '
+        'you.'),
+    'good_a_werewolf_best_friend': ('Werewolf Rides', 'Melee weapons swing 10% faster.'),
+})
+
+SCRIPTS.update({
+    'good_foxy':                     [('small_animals_calm', 1, None)],
+    'good_lost_in_a_dwemer_factory': [('dwemer_friends', 1, None)],
+    'good_kinship_with_the_dead':    [('summon_boost', 1, 'good_kinship_with_the_dead')],
+    'good_one_with_the_snow':        [('summon_boost', 1, 'good_one_with_the_snow')],
+    'good_the_ingredient_hunter':    [('ingredients', GOOD['ingredients_pct'], None),
+                                      ('harvest_double', GOOD['harvest_double'], None)],
+    'good_the_shooting_star':        [('cast_speed', 10, None)],
+    'good_a_vampire_friend':         [('vampire_dust', GOOD['vampire_dust'], None)],
+    'good_the_useful_lockpick':      [('lockpicks', GOOD['lockpicks_pct'], None)],
+    'good_the_ice_cream_prank':      [('school_cast', 5, 'Illusion')],
+    'good_around_the_world':         [('persuade', 8, None)],
+})
+WATCHER_NEEDED |= {'vampire_dust', 'small_animals_calm', 'summon_boost'}
+# Foxy: Kynareth's calm, but only for the small animals that run away (Rusted-1's "no longer flee")
+FOXY_ANIMALS = ['FoxRace', 'HareRace', 'ChickenRace', 'GoatRace', 'GoatDomesticsRace']
+
+# Your summons (the watcher puts these on them, like the Conquered ones). Only summons of this kind:
+SUMMON_BOOST.update({
+    'good_kinship_with_the_dead': ('Kinship with the Dead: Your Undead', [('fortify_health', 10)],
+                                   [E('attack_damage', 10, func='add')]),
+    'good_one_with_the_snow':     ('One with the Snow: Your Atronach', [],
+                                   damage_to(15, ()) + [E('incoming_damage', down(10))]),
+})
+SUMMON_BOOST_KIND = {'good_kinship_with_the_dead': 'ActorTypeUndead',   # + raised dead (script)
+                     'good_one_with_the_snow': 'AtronachFrostRace'}
+for _k in ('good_kinship_with_the_dead', 'good_one_with_the_snow'):
+    PERKS[summon_key(_k)] = (SUMMON_BOOST[_k][0], '', SUMMON_BOOST[_k][2])
+
+# Vanilla spells a moment gives (added only if you don't know them; Reset removes only those it added)
+VANILLA_SPELLS = {'good_joining_the_vigilants': ['BanishDaedra'], 'good_bending_the_world': ['Magelight']}
+
+B.update({
+    'good_the_dragon_dreams':          ('Good: The Dragon Dreams', [], 'part'),
+    'good_foxy':                       ('Good: Foxy', [], 'part'),
+    'good_the_runaway_atronach':       ('Good: The Runaway Atronach', [('resist_fire', 5)], 'all'),
+    'good_a_werewolf_best_friend':     ('Good: A Werewolf Best Friend', [('fortify_stamina', 20)] +
+                                        melee_speed('good_weapon_speed_a', 10), 'part'),
+    'good_heart_and_soul_healing':     ('Good: Heart and Soul Healing', [], 'part'),
+    'good_lost_in_a_dwemer_factory':   ('Good: Lost in a Dwemer Factory', [], 'all'),
+    'good_kinship_with_the_dead':      ('Good: Kinship with the Dead', [], 'part'),
+    'good_the_lonely_khajiit_ghost':   ('Good: The Lonely Khajiit Ghost', [('resist_frost', 10)], 'part'),
+    'good_joining_the_vigilants':      ('Good: Joining the Vigilants', [], 'all'),
+    'good_east_empire_sailor':         ('Good: East Empire Sailor', [('speed', 10, 'swimming')], 'part'),
+    'good_arrow_through_the_window':   ('Good: Arrow through the Window', [], 'part'),
+    'good_the_freezing_argonian':      ('Good: The Freezing Argonian', [], 'part'),
+    'good_watching_the_fighters':      ('Good: Watching the Fighters', melee_speed('good_weapon_speed_b', 10) +
+                                        [('speed', 5, 'in_combat')], 'part'),
+    'good_struck_by_lightning':        ('Good: Struck by Lightning', [('resist_shock', 25)], 'part'),
+    'good_the_ingredient_hunter':      ('Good: The Ingredient Hunter', [], 'part'),
+    'good_the_shooting_star':          ('Good: The Shooting Star', [], 'part'),
+    'good_throwing_hands':             ('Good: Throwing Hands', [], 'part'),
+    'good_rage_against_the_dead':      ('Good: Rage against the Dead', [], 'part'),
+    'good_one_with_the_snow':          ('Good: One with the Snow', [('resist_frost', 25)], 'part'),
+    'good_reading_the_dragon_tongue':  ('Good: Reading the Dragon Tongue', [('good_shout_recovery', 25)], 'part'),
+    'good_a_vampire_friend':           ('Good: A Vampire Friend', [], 'part'),
+    'good_pockets_and_pouches':        ('Good: Pockets and Pouches', [('fortify_carry', 50)], 'part'),
+    'good_fire_and_flame':             ('Good: Fire and Flame', [('resist_fire', 20)], 'part'),
+    'good_born_to_sneak':              ('Good: Born to Sneak', [('speed', 10, 'sneaking')], 'part'),
+    'good_the_useful_lockpick':        ('Good: The Useful Lockpick', [], 'part'),
+    'good_the_ice_cream_prank':        ('Good: The Ice Cream Prank', [], 'part'),
+    'good_bending_the_world':          ('Good: Bending the World', [], 'part'),
+    'good_scamps_for_chores':          ('Good: Scamps for Chores', [], 'part'),
+    'good_the_atronach_returns':       ('Good: The Atronach Returns', [('resist_fire', 5)], 'part'),
+    'good_foxy_s_spirit':              ("Good: Foxy's Spirit", [('fortify_magicka', 5)], 'part'),
+    'good_mechanical_defenders':       ('Good: Mechanical Defenders', [('good_armor', 15, 'full_dwemer')], 'part'),
+    'good_banisher_of_daedra':         ('Good: Banisher of Daedra', [], 'part'),
+    'good_feared_by_the_daedra':       ('Good: Feared by the Daedra', [], 'part'),
+    'good_around_the_world':           ('Good: Around the World', [], 'all'),
+})
+# Born to smith: its starting bonus (half materials, refunds) is DLL research (step 5): nothing yet.
+GOOD_NOT_YET = ['good_born_to_smith']

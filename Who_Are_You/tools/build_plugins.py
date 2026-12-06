@@ -83,7 +83,9 @@ HIT_SPELL_ID = {edid: formids.get(IDS, edid) for edid in bonuses.HIT_SPELLS}
 # wild animals with Kyne's Peace's calm effect. Cloaks work like vanilla Flame Cloak: a Cloak
 # effect on the player applies a concentration spell to everyone within <magnitude> feet.
 HELPER_EDIDS = ['WAY_ProvokedFaction', 'WAY_FxWatch', 'WAY_SpWatch', 'WAY_FxWatchCloak', 'WAY_AbWatcher',
-                'WAY_FxKyneCalm', 'WAY_SpKyneCalm', 'WAY_FxKyneCloak', 'WAY_AbKyneCalm']
+                'WAY_FxKyneCalm', 'WAY_SpKyneCalm', 'WAY_FxKyneCloak', 'WAY_AbKyneCalm',
+                # Stage 4: Foxy's calm, the same as Kynareth's for foxes, rabbits, chickens and goats only
+                'WAY_FxFoxyCalm', 'WAY_SpFoxyCalm', 'WAY_FxFoxyCloak', 'WAY_AbFoxyCalm']
 HELPER_ID = {edid: formids.get(IDS, edid) for edid in HELPER_EDIDS}
 # Stage 2 leftovers (Docs/Stage2_Powers_Spec.md): summoned actors, the powers and Drain Knowledge.
 POWER_EDIDS = ['WAY_SummonFaction', 'WAY_SummonSpider', 'WAY_SummonSkeleton', 'WAY_TalosGhost',
@@ -144,6 +146,8 @@ def own_effects(me, hidden):
                 if over:                     # e.g. the sun burn: detrimental, no Recover, Fire Resistance
                     fl = (struct.unpack_from('<I', d, 0)[0] | over['flags_on']) & ~over['flags_off']
                     d = struct.pack('<I', fl) + d[4:0x10] + struct.pack('<i', over['resist']) + d[0x14:]
+                    if 'delivery' in over:   # e.g. Cleansing Light: a hit spell needs Contact
+                        d = d[:0x54] + struct.pack('<I', over['delivery']) + d[0x58:]
                 if av_override is not None:  # e.g. Fortify Health copied as a SpeedMult effect
                     d = d[:0x44] + struct.pack('<i', av_override) + d[0x48:]
                 if perk_oid:                 # carrier: Script archetype, no actor value, applies our perk
@@ -567,6 +571,18 @@ def fear_alias_props(me):
         prop_int('ConquerBanditBonus', bonuses.CONQUER_BANDIT_BONUS),
         prop_int('ConquerUndeadCast', bonuses.CONQUER_UNDEAD_CAST),
         prop_object('SummonUndeadKeyword', skyrim_id('MagicSummonUndead')),
+        # Good moments (Stage 4 step 1)
+        prop_object_array('SummonBoostKind', [skyrim_id(bonuses.SUMMON_BOOST_KIND[k]) if k in bonuses.SUMMON_BOOST_KIND
+                                              else 0 for k in bonuses.SUMMON_BOOST]),
+        prop_object('ActorTypeUndead', skyrim_id('ActorTypeUndead')),
+        prop_object('DwarvenAutomatonFaction', skyrim_id('DwarvenAutomatonFaction')),
+        prop_object('PlayerFaction', skyrim_id('PlayerFaction')),
+        prop_object('VampireKeyword', skyrim_id('Vampire')),
+        prop_object('VampireFaction', skyrim_id('VampireFaction')),
+        prop_object('VampireDust', skyrim_id('vampireDust')),
+        prop_object('Lockpick', skyrim_id('Lockpick')),
+        prop_string_array('GoodTestId', [o for o in bonuses.B if o.startswith('good_')]),
+        prop_string_array('GoodTestTitle', [bonuses.B[o][0] + ' ' for o in bonuses.B if o.startswith('good_')]),
         # MCM Testing page (0.8.1)
         prop_string_array('FearTitle', [bonuses.B[f[1]][0] + ' ' for f in F]),
         prop_object('WatcherAbility', me | HELPER_ID['WAY_AbWatcher']),
@@ -648,8 +664,10 @@ def main_plugin():
         # Fire-and-forget contact spell cast on the target by a perk (like vanilla's falmer poison).
         sp = struct.pack('<IIIfIIffI', 0, 1, 0, 0.0, 1, 1, 0.0, 0.0, 0)
         subs = [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)), ('SPIT', sp)]
-        for mgef_edid, magnitude in effects:
-            subs += [('EFID', struct.pack('<I', skyrim_id(mgef_edid))), ('EFIT', struct.pack('<fII', magnitude, 0, 0))]
+        for mgef, magnitude, *seconds in effects:   # (effect, magnitude[, seconds]); own effects by key
+            fid = me | EFFECT_ID[mgef] if mgef in EFFECT_ID else skyrim_id(mgef)
+            subs += [('EFID', struct.pack('<I', fid)),
+                     ('EFIT', struct.pack('<fII', magnitude, 0, seconds[0] if seconds else 0))]
         return record('SPEL', formid, subs)
     mgef = own_effects(me, hidden=False)
     # ---- step 3 helpers (see HELPER_EDIDS)
@@ -669,6 +687,11 @@ def main_plugin():
                           ['hide', 'recover'], conds=calm_conds)
     mgef += helper_effect(H['WAY_FxKyneCloak'], 'WAY_FxKyneCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
                           ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=H['WAY_SpKyneCalm'])
+    foxy_conds = calm_conds + [ctda(cd) for cd in bonuses.any_of('GetIsRace', bonuses.FOXY_ANIMALS)]
+    mgef += helper_effect(H['WAY_FxFoxyCalm'], 'WAY_FxFoxyCalm', ARCHETYPE_CALM, 0, CAST_CONCENTRATION, DELIVERY_AIMED,
+                          ['hide', 'recover'], conds=foxy_conds)
+    mgef += helper_effect(H['WAY_FxFoxyCloak'], 'WAY_FxFoxyCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
+                          ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=H['WAY_SpFoxyCalm'])
     spel = b''.join(ability(me | fid, edid, name, effs) for fid, edid, name, effs, _, _ in ABILITIES)
     spel += b''.join(hit_spell(me | HIT_SPELL_ID[edid], edid, name, effs) for edid, (name, effs) in bonuses.HIT_SPELLS.items())
     def cloak_spell(formid, edid, effect, magnitude):
@@ -687,6 +710,8 @@ def main_plugin():
     spel += helper_ability(H['WAY_AbWatcher'], 'WAY_AbWatcher', 'Who Are You? watcher', H['WAY_FxWatchCloak'], WATCH_RADIUS)
     spel += cloak_spell(H['WAY_SpKyneCalm'], 'WAY_SpKyneCalm', H['WAY_FxKyneCalm'], float(KYNE_MAX_LEVEL))
     spel += helper_ability(H['WAY_AbKyneCalm'], 'WAY_AbKyneCalm', "Kynareth's Calm", H['WAY_FxKyneCloak'], KYNE_RADIUS)
+    spel += cloak_spell(H['WAY_SpFoxyCalm'], 'WAY_SpFoxyCalm', H['WAY_FxFoxyCalm'], float(KYNE_MAX_LEVEL))
+    spel += helper_ability(H['WAY_AbFoxyCalm'], 'WAY_AbFoxyCalm', 'Foxy', H['WAY_FxFoxyCloak'], KYNE_RADIUS)
     perks = b''.join(perk_record(me | PERK_ID[oid], 'WAY_Perk_' + oid, name, entries, me)
                      for oid, (name, desc, entries) in bonuses.PERKS.items())
     # ---- Stage 2 leftovers: summons, powers, Drain Knowledge (see power_records)
@@ -772,6 +797,7 @@ def main_plugin():
             group('MESG', 0, messages) + group('OTFT', 0, p_outfit))
     count = (1 + 2 + len(OWN_EFFECTS) + 4 + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 4 + 1 + 1 + 2
              + len(bonuses.PERKS) + 3   # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG
+             + 4                        # Foxy's calm: 2 MGEF, 2 SPEL (Stage 4)
              + len(POWER_EDIDS)         # summons: FACT, 3 NPC_, OTFT, 3 MGEF, 3 SPEL
              + len(FEAR_GLOBALS)        # Stage 3 globals
              + m_count)                 # injuries' moment parts: 3 MGEF, the spells

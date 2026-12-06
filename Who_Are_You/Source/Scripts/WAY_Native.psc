@@ -41,6 +41,12 @@ Function SetCraftWatch(bool forge, bool alchemy) global native
 ; pct% chance that harvesting a plant gives nothing (Alchemy disaster; 0 = off).
 Function SetHarvestLoss(float pct) global native
 
+; Good moments (Stage 4). Spells of `school` ("Alteration", "Conjuration", "Destruction", "Illusion",
+; "Restoration") charge `percent` faster when the player casts them from a hand (0 = off).
+Function SetSchoolCastSpeed(string school, float percent) global native
+; pct% chance that harvesting a plant gives double (The ingredient hunter; 0 = off).
+Function SetHarvestDouble(float pct) global native
+
 ; Is WhoAreYou.dll loaded? (SKSE says -1 for a plugin it didn't load.)
 bool Function Loaded() global
 	return SKSE.GetPluginVersion("WhoAreYou") != -1

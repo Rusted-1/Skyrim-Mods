@@ -33,6 +33,8 @@ bool Property JournalGiven = false Auto Hidden
 
 bool busy = false
 int data = 0 ; JContainers handle for options.json
+string[] testGood       ; Good moments the Testing page added (0.10.0)
+int testGoodCount = 0
 
 ; Undo log of what ApplyStory() did, so ResetStory() can take it back while testing.
 Form[] appliedForms
@@ -749,6 +751,45 @@ Function ClearChoices()
 	EndWhile
 EndFunction
 
+; ============================================================ Testing page: Good moments (0.10.0)
+; Gives a Good moment's whole starting bonus as the story would (its effects in options.json), logged
+; like the story's own, so Reset my story removes it.
+bool Function TestGoodAdded(string oid)
+	return testGood && testGood.Find(oid) >= 0
+EndFunction
+
+Function TestAddGood(string oid)
+	If TestGoodAdded(oid)
+		return
+	ElseIf Choices && Choices.Find(oid) >= 0
+		Debug.Notification("That moment is already in your story.")
+		return
+	ElseIf !data && !LoadData()
+		return
+	EndIf
+	int list = JMap.getObj(JMap.getObj(data, "lists"), "good")
+	int idx = FindOption(list, oid)
+	If idx < 0
+		return
+	EndIf
+	If !testGood
+		testGood = new string[64]
+	EndIf
+	If testGoodCount < testGood.Length
+		testGood[testGoodCount] = oid
+		testGoodCount += 1
+	EndIf
+	int effects = JMap.getObj(JArray.getObj(list, idx), "effects")
+	int k = 0
+	int ec = JArray.count(effects)
+	While k < ec
+		ApplyEffect(JArray.getObj(effects, k), 0)
+		k += 1
+	EndWhile
+	RefreshSpeed()
+	Debug.Notification("Added for testing: " + JMap.getStr(JArray.getObj(list, idx), "name"))
+EndFunction
+
 ; ============================================================ applying the story
 Function ApplyStory()
 	int n = StepCount()
@@ -895,6 +936,12 @@ Function ResetStory()
 		i += 1
 	EndWhile
 	scaledCount = 0
+	i = 0
+	While testGood && i < testGood.Length
+		testGood[i] = "" ; Good moments the Testing page added (undone above with the rest)
+		i += 1
+	EndWhile
+	testGoodCount = 0
 	Story().ClearBonuses()
 	RefreshSpeed()
 	ClearChoices()

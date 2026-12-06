@@ -90,13 +90,14 @@ for edid, name, effs, oid, kind in bonuses.all_abilities():
 # Step 3: script bonuses (bonuses.SCRIPTS) -> "type": "script" entries the creator hands to
 # WAY_PlayerAlias, plus the hidden helper abilities some of them need ("hidden": not listed in the MCM).
 DATA = r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data'
-_RACE_IDS = None
-def skyrim_race(edid):
-    global _RACE_IDS
-    if _RACE_IDS is None:
+_SK_IDS = None
+def skyrim_form(edid):
+    global _SK_IDS
+    if _SK_IDS is None:
         from esp import Plugin
-        _RACE_IDS = {r.edid: r.formid for r in Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'RACE'}).records}
-    return '__formData|Skyrim.esm|0x%X' % _RACE_IDS[edid]
+        _SK_IDS = {r.edid: r.formid for r in Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'RACE', 'SPEL'}).records}
+    return '__formData|Skyrim.esm|0x%X' % _SK_IDS[edid]
+skyrim_race = skyrim_form
 for oid, items in bonuses.SCRIPTS.items():
     effs = ABILITY_EFFECTS.setdefault(oid, [])
     for what, value, who in items:
@@ -113,9 +114,15 @@ for oid, items in bonuses.SCRIPTS.items():
         effs.append({'type': 'spell', 'form': form('WAY_AbWatcher'), 'hidden': 1})
     if 'animals_ignore' in whats:
         effs.append({'type': 'spell', 'form': form('WAY_AbKyneCalm'), 'hidden': 1})
+    if 'small_animals_calm' in whats:
+        effs.append({'type': 'spell', 'form': form('WAY_AbFoxyCalm'), 'hidden': 1})
 # Powers and spells a choice gives (bonuses.POWERS): listed in the MCM like the abilities.
 for oid, (kind, name, edid, desc) in bonuses.POWERS.items():
     ABILITY_EFFECTS.setdefault(oid, []).append({'type': 'spell', 'form': form(edid)})
+# Vanilla spells a Good moment gives (Stage 4): the creator adds one only if you don't know it yet,
+# so Reset never takes away a spell you learned yourself.
+for oid, edids in bonuses.VANILLA_SPELLS.items():
+    ABILITY_EFFECTS.setdefault(oid, []).extend({'type': 'spell', 'form': skyrim_form(e)} for e in edids)
 
 bloodline = []
 for n, name in [(34, 'Dragon'), (35, 'Frost Dragon'), (36, 'Dragon Priest'), (29, 'Daedroth'), (26, 'Xivilai'),

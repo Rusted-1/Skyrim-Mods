@@ -2,6 +2,8 @@
 // the soul-trap block of the fear Kidnapped by necromancers (0.7.1), and the bandit-camp chest cut of
 // the fear The bandit raid (0.7.2), and parts of the Conquered perks (0.8.0): more gold and gems in
 // bandit-camp chests, faster undead summoning, and telling Papyrus which actors are the player's summons.
+// Good moments (0.10.0): casting speed per magic school (The ice cream prank) and double harvests
+// (The ingredient hunter).
 // Injuries (0.9.2): slower spell charging (Magic makes you sick), telling Papyrus what was made at a forge
 // or an alchemy lab (Melted the forge, Alchemy disaster), and harvests that give nothing (Alchemy disaster).
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -17,6 +19,7 @@
 //   story is written, on every save load and on "Reset my story". It's reset to 0 before any save
 //   loads or a new game starts, so one save's bonus never leaks into another.
 
+#include <array>
 #include <atomic>
 #include <mutex>
 #include <random>
@@ -34,11 +37,29 @@ namespace
 	std::atomic<RE::BGSKeyword*> g_summonKeyword{ nullptr };
 	// Magic makes you sick (0.9.2): the charge time is multiplied by this (2 = twice as long).
 	std::atomic<float> g_castSlow{ 1.0f };
+	// Good moments (Stage 4): per-school bonus, % faster (Alteration, Conjuration, Destruction,
+	// Illusion, Restoration: the order of their actor values, kAlteration..kRestoration).
+	std::array<std::atomic<float>, 5> g_schoolPercent{};
+	float SchoolPercent(RE::MagicItem* a_spell)
+	{
+		const auto skill = static_cast<int>(a_spell->GetAssociatedSkill()) - static_cast<int>(RE::ActorValue::kAlteration);
+		return skill >= 0 && skill < 5 ? g_schoolPercent[skill].load(std::memory_order_relaxed) : 0.0f;
+	}
+	bool AnySchoolPercent()
+	{
+		for (const auto& p : g_schoolPercent) {
+			if (p.load(std::memory_order_relaxed) > 0.0f) {
+				return true;
+			}
+		}
+		return false;
+	}
 	// Melted the forge / Alchemy disaster (0.9.2): which crafting WAY_PlayerAlias wants to hear about,
 	// and the % chance that a harvested plant gives nothing.
 	std::atomic<bool>  g_watchForge{ false };
 	std::atomic<bool>  g_watchAlchemy{ false };
 	std::atomic<float> g_harvestLoss{ 0.0f };
+	std::atomic<float> g_harvestDouble{ 0.0f };  // The ingredient hunter: % chance a plant gives double
 
 	bool HasEffectKeyword(RE::MagicItem* a_spell, RE::BGSKeyword* a_keyword)
 	{
@@ -63,7 +84,7 @@ namespace
 			const float general = g_percent.load(std::memory_order_relaxed);
 			const float summon = g_summonPercent.load(std::memory_order_relaxed);
 			const float slow = g_castSlow.load(std::memory_order_relaxed);
-			if ((general <= 0.0f && summon <= 0.0f && slow == 1.0f) || !a_caster) {
+			if ((general <= 0.0f && summon <= 0.0f && slow == 1.0f && !AnySchoolPercent()) || !a_caster) {
 				return;
 			}
 			const auto player = RE::PlayerCharacter::GetSingleton();
@@ -82,6 +103,7 @@ namespace
 			if (summon > 0.0f && HasEffectKeyword(spell, g_summonKeyword.load(std::memory_order_relaxed))) {
 				speed *= 1.0f + summon / 100.0f;
 			}
+			speed *= 1.0f + SchoolPercent(spell) / 100.0f;  // e.g. The ice cream prank: Illusion
 			speed /= slow;  // Magic makes you sick: 2 = half as fast, so twice as long
 			if (a_caster->castingTimer > 0.0f && speed != 1.0f) {
 				const float before = a_caster->castingTimer;
@@ -320,6 +342,7 @@ namespace
 
 	// The player harvested a plant: a g_harvestLoss% chance it gave nothing. The item is taken back on
 	// the next frame (after the game has added it): one, or two with the Green Thumb perk.
+	// Otherwise a g_harvestDouble% chance it gives double: the same number again.
 	class HarvestSink final : public RE::BSTEventSink<RE::TESHarvestedEvent::ItemHarvested>
 	{
 	public:
@@ -327,16 +350,30 @@ namespace
 			RE::BSTEventSource<RE::TESHarvestedEvent::ItemHarvested>*) override
 		{
 			const float loss = g_harvestLoss.load(std::memory_order_relaxed);
+			const float twice = g_harvestDouble.load(std::memory_order_relaxed);
 			const auto  player = RE::PlayerCharacter::GetSingleton();
-			if (loss <= 0.0f || !a_event || !a_event->produceItem || !player || a_event->harvester != player) {
+			if ((loss <= 0.0f && twice <= 0.0f) || !a_event || !a_event->produceItem || !player ||
+				a_event->harvester != player) {
 				return RE::BSEventNotifyControl::kContinue;
 			}
 			static std::mt19937 rng{ std::random_device{}() };
 			std::uniform_real_distribution<float> roll(0.0f, 100.0f);
-			if (roll(rng) >= loss) {
+			const auto item = a_event->produceItem;
+			if (loss <= 0.0f || roll(rng) >= loss) {
+				if (twice > 0.0f && roll(rng) < twice) {
+					SKSE::GetTaskInterface()->AddTask([item]() {
+						const auto pc = RE::PlayerCharacter::GetSingleton();
+						if (!pc) {
+							return;
+						}
+						const auto perk = RE::TESForm::LookupByID<RE::BGSPerk>(GREEN_THUMB);
+						const std::int32_t n = perk && pc->HasPerk(perk) ? 2 : 1;
+						pc->AddObjectToContainer(item, nullptr, n, nullptr);
+						SKSE::log::info("Harvest doubled: {} ({:08X}), +{}", item->GetName(), item->GetFormID(), n);
+					});
+				}
 				return RE::BSEventNotifyControl::kContinue;
 			}
-			const auto item = a_event->produceItem;
 			SKSE::GetTaskInterface()->AddTask([item]() {
 				const auto pc = RE::PlayerCharacter::GetSingleton();
 				if (!pc) {
@@ -502,6 +539,28 @@ namespace
 		SKSE::log::info("Harvest loss {}%", a_percent);
 	}
 
+	void SetSchoolCastSpeed(RE::StaticFunctionTag*, RE::BSFixedString a_school, float a_percent)
+	{
+		static constexpr std::array<std::string_view, 5> names{ "Alteration", "Conjuration", "Destruction", "Illusion",
+			"Restoration" };
+		for (std::size_t i = 0; i < names.size(); ++i) {
+			if (_stricmp(a_school.c_str(), names[i].data()) == 0) {
+				const float clamped = std::clamp(a_percent, 0.0f, MAX_PERCENT);
+				if (g_schoolPercent[i].exchange(clamped, std::memory_order_relaxed) != clamped) {
+					SKSE::log::info("{} casting speed bonus set to {}%", names[i], clamped);
+				}
+				return;
+			}
+		}
+		SKSE::log::warn("Unknown school '{}'", a_school.c_str());
+	}
+
+	void SetHarvestDouble(RE::StaticFunctionTag*, float a_percent)
+	{
+		g_harvestDouble.store(std::clamp(a_percent, 0.0f, 100.0f), std::memory_order_relaxed);
+		SKSE::log::info("Harvest double {}%", a_percent);
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
@@ -516,6 +575,8 @@ namespace
 		a_vm->RegisterFunction("SetCastSlow"sv, "WAY_Native"sv, SetCastSlow);
 		a_vm->RegisterFunction("SetCraftWatch"sv, "WAY_Native"sv, SetCraftWatch);
 		a_vm->RegisterFunction("SetHarvestLoss"sv, "WAY_Native"sv, SetHarvestLoss);
+		a_vm->RegisterFunction("SetSchoolCastSpeed"sv, "WAY_Native"sv, SetSchoolCastSpeed);
+		a_vm->RegisterFunction("SetHarvestDouble"sv, "WAY_Native"sv, SetHarvestDouble);
 		return true;
 	}
 
@@ -534,6 +595,10 @@ namespace
 			g_watchForge.store(false, std::memory_order_relaxed);
 			g_watchAlchemy.store(false, std::memory_order_relaxed);
 			g_harvestLoss.store(0.0f, std::memory_order_relaxed);
+			g_harvestDouble.store(0.0f, std::memory_order_relaxed);
+			for (auto& p : g_schoolPercent) {
+				p.store(0.0f, std::memory_order_relaxed);
+			}
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESActivateEvent>(&g_activateSink);
@@ -555,7 +620,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.9.2", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.10.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

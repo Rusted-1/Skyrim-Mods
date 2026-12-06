@@ -133,6 +133,20 @@ float Property HarvestLoss Auto
 int Property AlchemyMishapChance Auto
 Spell Property AlchemyMishapSpell Auto
 Form Property TestRawFood Auto
+; ---- Stage 4 step 1: the Good moments' starting bonuses
+Form[] Property SummonBoostKind Auto
+{Per SummonBoostFear slot: only summons of this kind (a keyword or race) get the boost; None = all.}
+Keyword Property ActorTypeUndead Auto
+Faction Property DwarvenAutomatonFaction Auto
+Faction Property PlayerFaction Auto
+Keyword Property VampireKeyword Auto
+Faction Property VampireFaction Auto
+Ingredient Property VampireDust Auto
+MiscObject Property Lockpick Auto
+string[] Property GoodTestId Auto
+{Testing page (0.10.0): the Good moments whose starting bonus is built (option ids)...}
+string[] Property GoodTestTitle Auto
+{...and their names ("Good: Foxy ").}
 
 ; ============================================================ the story's script bonuses
 float persuadeAll = 0.0       ; % easier with anyone
@@ -150,6 +164,13 @@ bool soulTrapOn = false
 bool drinksOn = false
 float castSpeedPct = 0.0      ; % faster spellcasting (the SKSE plugin does it)
 float talosChance = 0.0       ; % chance per shout of Talos' ghost warrior
+; Good moments (Stage 4)
+bool[] summonGood             ; per SummonBoostFear slot: a Good moment gives this summon boost
+bool dwemerFriends = false    ; Lost in a Dwemer factory: the constructs are allies
+int vampireDustExtra = 0      ; A vampire friend: extra vampire dust on each vampire you kill
+float lockpickPct = 0.0       ; The useful lockpick: % more lockpicks found
+float[] schoolCast            ; % faster casting per school (Alteration, Conjuration, Destruction, Illusion, Restoration)
+float harvestDouble = 0.0     ; The ingredient hunter: % chance a harvested plant gives double
 
 ; fears: 0 = not in the story, 1 = afraid (penalty on), 2 = overcome, 3 = conquered (its perk on)
 int[] fearStage
@@ -254,6 +275,10 @@ Function Setup()
 		fearKills = new int[16]
 		foes = new Actor[16]
 	EndIf
+	If !summonGood
+		summonGood = new bool[16]
+		schoolCast = new float[5]
+	EndIf
 	dlcForm = new Form[8]
 	int d = 0
 	While d < DlcId.Length && d < dlcForm.Length
@@ -295,25 +320,68 @@ EndFunction
 Function SendCastSpeed()
 	If WAY_Native.Loaded()
 		WAY_Native.SetCastSpeed(castSpeedPct)
+		If schoolCast
+			int i = 0
+			While i < 5
+				WAY_Native.SetSchoolCastSpeed(SchoolName(i), schoolCast[i])
+				i += 1
+			EndWhile
+		EndIf
+		WAY_Native.SetHarvestDouble(harvestDouble)
 	EndIf
+EndFunction
+
+string Function SchoolName(int i)
+	If i == 0
+		return "Alteration"
+	ElseIf i == 1
+		return "Conjuration"
+	ElseIf i == 2
+		return "Destruction"
+	ElseIf i == 3
+		return "Illusion"
+	EndIf
+	return "Restoration"
+EndFunction
+
+int Function SchoolIndex(string school)
+	int i = 0
+	While i < 5
+		If SchoolName(i) == school
+			return i
+		EndIf
+		i += 1
+	EndWhile
+	return -1
 EndFunction
 
 ; True when the story has a casting-speed bonus but WhoAreYou.dll isn't loaded (MCM).
 bool Function CastSpeedMissing()
-	return castSpeedPct > 0.0 && !WAY_Native.Loaded()
+	If WAY_Native.Loaded()
+		return false
+	EndIf
+	bool any = castSpeedPct > 0.0 || harvestDouble > 0.0
+	int i = 0
+	While schoolCast && i < 5 && !any
+		any = schoolCast[i] > 0.0
+		i += 1
+	EndWhile
+	return any
 EndFunction
 
 ; Item events only matter with a gold/ingredient/scroll bonus; otherwise only (rare) gold events come in.
 Function UpdateItemFilter()
 	RemoveAllInventoryEventFilters()
-	If goldPct <= 0.0 && ingredientPct <= 0.0 && scrollPct <= 0.0 && !Afraid("bears") && !Afraid("undead")
+	If goldPct <= 0.0 && ingredientPct <= 0.0 && scrollPct <= 0.0 && lockpickPct <= 0.0 && !Afraid("bears") && !Afraid("undead")
 		AddInventoryEventFilter(Gold001)
 	EndIf
 EndFunction
 
 ; ============================================================ bonuses (from WAY_Creator)
 ; what: persuade, gold, ingredients, scrolls, books, kill_xp, recharge, soul_trap, drinks, cast_speed, talos_ghost,
-; animals_ignore (nothing to do here: Kynareth's calm cloak does it). who: "" or "opposite_sex".
+; animals_ignore / small_animals_calm (nothing to do here: the calm cloaks do it). who: "" or "opposite_sex".
+; Good moments (Stage 4): summon_boost (who = its key), dwemer_friends, vampire_dust, lockpicks,
+; school_cast (who = the school), harvest_double.
 ; races: JArray of races (attraction / prejudice) or 0.
 Function AddBonus(string what, float value, string who, int races)
 	Setup()
@@ -352,6 +420,28 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "talos_ghost"
 		talosChance += value
 		UpdateShoutWatch()
+	ElseIf what == "summon_boost" ; Good moments: who = the SummonBoostFear slot's key
+		int k = SummonBoostFear.Find(who)
+		If k >= 0
+			summonGood[k] = true
+			UpdateSummonBoost()
+		EndIf
+	ElseIf what == "dwemer_friends"
+		dwemerFriends = true
+		DwarvenAutomatonFaction.SetAlly(PlayerFaction) ; allies fight beside you
+	ElseIf what == "vampire_dust"
+		vampireDustExtra += value as int
+	ElseIf what == "lockpicks"
+		lockpickPct += value
+	ElseIf what == "school_cast"
+		int schoolIdx = SchoolIndex(who)
+		If schoolIdx >= 0
+			schoolCast[schoolIdx] = schoolCast[schoolIdx] + value
+			SendCastSpeed()
+		EndIf
+	ElseIf what == "harvest_double"
+		harvestDouble += value
+		SendCastSpeed()
 	ElseIf what == "fear"
 		int f = value as int
 		If f >= 0 && f < FearKey.Length && fearStage[f] == 0
@@ -403,6 +493,24 @@ Function ClearBonuses()
 	SendCastSpeed()
 	talosChance = 0.0
 	UpdateShoutWatch()
+	i = 0
+	While summonGood && i < summonGood.Length
+		summonGood[i] = false
+		i += 1
+	EndWhile
+	If dwemerFriends
+		dwemerFriends = false
+		DwarvenAutomatonFaction.SetEnemy(PlayerFaction, true, true) ; back to neutral (they attack you again)
+	EndIf
+	vampireDustExtra = 0
+	lockpickPct = 0.0
+	harvestDouble = 0.0
+	i = 0
+	While schoolCast && i < 5
+		schoolCast[i] = 0.0
+		i += 1
+	EndWhile
+	SendCastSpeed()
 	i = 0
 	While i < fearStage.Length
 		If fearStage[i] == 3 && i < ConquerAbility.Length && ConquerAbility[i]
@@ -563,6 +671,8 @@ float Function FindBonus(Form item)
 		return ingredientPct
 	ElseIf item as Scroll
 		return scrollPct
+	ElseIf item == Lockpick
+		return lockpickPct
 	EndIf
 	return 0.0
 EndFunction
@@ -711,6 +821,9 @@ Function OnPlayerKill(Actor victim)
 	EndIf
 	If soulTrapOn && !Afraid("undead") ; the necromancers' fear: no soul gems get filled
 		TrapSoulOf(victim)
+	EndIf
+	If vampireDustExtra > 0 && (victim.HasKeyword(VampireKeyword) || victim.IsInFaction(VampireFaction))
+		victim.AddItem(VampireDust, vampireDustExtra, true) ; A vampire friend: more dust on the body
 	EndIf
 	CountFearKill(victim)
 EndFunction
@@ -919,9 +1032,29 @@ Function UpdateSummonBoost()
 	summonBoostOn = false
 	int k = 0
 	While k < SummonBoostFear.Length && !summonBoostOn
-		summonBoostOn = Conquered(SummonBoostFear[k])
+		summonBoostOn = BoostOn(k)
 		k += 1
 	EndWhile
+EndFunction
+
+; A summon boost is on when its fear is conquered or a Good moment gives it.
+bool Function BoostOn(int k)
+	return Conquered(SummonBoostFear[k]) || (summonGood && k < summonGood.Length && summonGood[k])
+EndFunction
+
+; Is `a` the kind this boost is for? Kinship with the dead: undead, and raised dead (they keep their
+; race, but carry the raising spell's effect); One with the snow: frost atronachs.
+bool Function BoostFits(Actor a, int k)
+	Form kind = None
+	If k < SummonBoostKind.Length
+		kind = SummonBoostKind[k]
+	EndIf
+	If !kind
+		return true
+	ElseIf kind == ActorTypeUndead && a.HasMagicEffectWithKeyword(SummonUndeadKeyword)
+		return true
+	EndIf
+	return Matches(a, kind)
 EndFunction
 
 ; From WAY_WatchEffect: the watcher cloak reached someone. If it's the player's summon (or raised
@@ -932,7 +1065,7 @@ Function NoteSummon(Actor a)
 	EndIf
 	int k = 0
 	While k < SummonBoostFear.Length
-		If Conquered(SummonBoostFear[k]) && !a.HasSpell(SummonBoost[k])
+		If BoostOn(k) && !a.HasSpell(SummonBoost[k]) && BoostFits(a, k)
 			a.AddSpell(SummonBoost[k], false)
 		EndIf
 		k += 1
