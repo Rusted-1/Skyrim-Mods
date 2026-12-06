@@ -328,7 +328,7 @@ shown anywhere yet; these fixes go in when each one is built:
   for a public mod page)
 
 ## Build steps (after the answers)
-1. **The starting bonuses** of all 35 Good moments (perks and abilities; their script parts where
+1. **(PASSED 2026-12-06, 0.10.0; Born to smith waits for step 5)** **The starting bonuses** of all 35 Good moments (perks and abilities; their script parts where
    they're simple), so every Good moment shows "Active" or "Partly active".
 2. **The goals and the choice:** counting, notifications, the choice pop-up, the Testing page's
    "Good chains" section.

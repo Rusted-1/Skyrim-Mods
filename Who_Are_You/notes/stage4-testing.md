@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
+
 ## Step 1: the Good moments' starting bonuses (build 0.10.0)
 
 34 of the 35 Good moments now give their starting bonus. In Your story, four show **Active** (nothing
