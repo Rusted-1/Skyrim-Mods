@@ -26,7 +26,7 @@ Rusted-1 (2026-12-06): "Alright start step 2 then." The "now" parts of the 12 Co
   later); the others stay "Partly active".
 - MCM: a conquered fear's row says **Conquered**; Active bonuses says "Fear: X (conquered)". New
   testing tool per fear: **Jump to N** (sets the count to the next number).
-- Picked, for Rusted-1 to confirm: 50% more gold and gems; "summoning spells 15% cheaper" means the
+- Confirmed by Rusted-1 (2026-12-06): 50% more gold and gems; "summoning spells 15% cheaper" means the
   daedra ones; spiders' "venom three times more powerful" moves to Stage 5 with the venom bottles.
 - `tools/simulate_creator.py` checks all of it.
 

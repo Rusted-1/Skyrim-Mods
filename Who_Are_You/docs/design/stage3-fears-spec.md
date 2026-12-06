@@ -127,7 +127,7 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
    summons use Twin Souls' entry point ("add 1", after Twin Souls' "set 2"); your summons get their
    bonuses from an ability the watcher cloak puts on them (WhoAreYou.dll says whose summon it is);
    the bandit-chest gold and gems and the faster undead summoning are WhoAreYou.dll.
-   **Picked, for Rusted-1 to confirm:** bandit-camp chests hold 50% more gold and gems (the fear cut
+   **Confirmed by Rusted-1 (2026-12-06, "originally intended"):** bandit-camp chests hold 50% more gold and gems (the fear cut
    50%); "summoning spells 15% cheaper" (daedra) means daedra summoning spells; the spiders' "venom
    three times more powerful" moves to Stage 5 with the venom bottles it needs; the Falmer's
    detection uses vanilla's sneak-detection entry point (+100, like Stealth's +25) and needs testing.

@@ -518,7 +518,7 @@ SCRIPTS = {
 # just the notification.
 #   fear key -> (ability name, [(effect key, number[, condition])], carrier name, text,
 #                [perk entries], status of the fear option once this is in)
-# Picked (Rusted-1 to confirm): bandit camp chests hold 50% more gold and gems (the cut was 50%);
+# Confirmed by Rusted-1 (2026-12-06): bandit camp chests hold 50% more gold and gems (the cut was 50%);
 # "summoning spells 15% cheaper" means the daedra ones; frostbite venom 3x stronger waits for the
 # venom bottles (harvesting, Stage 5).
 # ==========================================================================================
