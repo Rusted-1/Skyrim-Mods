@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4: the Good moments and their chains (spec)
 
-**Status: draft, waiting for Rusted-1's answers (2026-12-06).** See "Questions".
+**Status: answered by Rusted-1 (2026-12-06) except 5, 6 and 14 (more information asked).** See "Decisions" at the end.
 
 The 35 Good moments are the last big part of the design. Right now none of them does anything yet
 (they show "Not active yet" in the creator). This stage builds:
@@ -339,3 +339,79 @@ shown anywhere yet; these fixes go in when each one is built:
    draw speed, lockpicking parts, spell range. I'll report what I find before building each.
 
 Each step gets its own build and test list, like Stage 3.
+
+## Decisions (Rusted-1, 2026-12-06)
+1. **Choosing a perk:** an MCM setting. Default **on**: the choice pop-up opens by itself (next time
+   you're out of combat). Off: you choose from the MCM. The pick can't be changed later.
+2. **Counting starts when the story is written.** Exceptions: word walls, and base Health, Magicka
+   and Stamina, which count everything you have. (Sneak level is a level too, so it counts as it is.)
+3. **Kills "with" something:** as suggested (the killing hit; bows include crossbows; fists and
+   claws are unarmed; spells by damage type; summons' and followers' kills don't count).
+4. **Word walls:** count words learned (30 / 50).
+5. **Born to smith:** Rusted-1 wants more information first (see below).
+6. **Pockets and pouches, item weights:** Rusted-1 wants more information first (see below).
+7. **Heart and soul healing:** as suggested (each healing spell counts the Health its description
+   says; the pulse every 5 s while casting and for 5 s after).
+8. **Extra arrows:** as suggested (slight spread, no ammo used, can't be picked up).
+9. **Return to Rest:** once a day. Non-essential undead within 15 m die. **Bosses don't die: they
+   burn instead, 10 sun damage per second for 30 seconds.** Essential/quest undead are left alone.
+10. **Numbers:** the boxes win (one-handed Mastery 250, poisons 220).
+11. **Bone Ship** is a Conjuration spell you start with (Kinship with the dead). **Banish Daedra**
+    is a spell you start with (Joining the Vigilants), Adept, as suggested.
+12. **Friend-onach:** Health = half your maximum Stamina; damage grows **1 per 5 Stamina**; 60 s.
+13. **Kinship A:** undead last **1.5x** as long.
+14. **Poisons 5x:** to be looked at for balance (options below).
+15. **Vampire flirting:** they stop fighting, say a line like "Don't be a stranger," and leave.
+16. **Breach of Oblivion:** an MCM setting for the maximum (default 30).
+
+## More information for 5, 6 and 14 (2026-12-06)
+
+**How Skyrim stores items.** Every kind of item (Steel Sword, Iron Helmet, Salt Pile) is one
+record that holds its weight, damage or armor rating and value. Every steel sword in the world,
+in your pack, a shop or an enemy's hand, reads that one record. A single item can only carry a
+few extras of its own: its improvement level (Fine ... Legendary), an enchantment and a custom
+name. It **can't** have its own weight or its own base damage.
+
+**5. Born to smith.** Options for "gear you smith weighs half / a third":
+- (a) **Change the record:** every copy of that item (bought, looted, worn by NPCs) gets lighter too.
+  Harmless for NPCs (they don't use weight), but not only "your" gear.
+- (b) **Worn armor weighs less**, using vanilla's own perk effect (the Heavy Armor perk
+  Conditioning does this). It works for *all* armor you wear, not just armor you made, and not
+  for weapons or carried items.
+- (c) **Materials back** instead of lighter gear (the chain already has "refund" parts).
+- (d) **A new record for each item you smith** (the DLL makes "Steel Sword" copies with their own
+  weight and damage). Closest to the text, but the most work and risk: the copies must be saved
+  and restored with your save, and a bug could break saves. Research first.
+
+Options for "gear you smith is 1.5x / 3x as strong":
+- (a) **Change the record:** every enemy using that item hits harder too. Not recommended.
+- (b) **Comes out already improved** to a set level (e.g. Epic for 1.5x, Legendary for 3x). Safe and
+  only your items, but it's a fixed bonus, not exactly 1.5x or 3x.
+- (d) **New records** as above.
+
+"Improve gear 10% / 30% stronger" is easy either way: the same value Fortify Smithing potions raise.
+
+*My suggestion:* strength (b), weight (b) for armor and (c) for the rest. If you want it exactly
+as written, (d) for both, after research.
+
+**6. Pockets and pouches.** Here (a) is the only way: while you have the perk, the DLL lowers the
+weight on the records of every item under 10 lb (or halves everything, for the Mastery) when the
+game loads, and puts it back if the perk is gone. What that means:
+- Every copy is lighter: yours, in shops, in chests, and what your followers carry for you.
+- Values and prices don't change; NPCs don't care about weight.
+- Mods that use item weight (backpacks, survival mods) see the new weights.
+- Running and fast travel while over-encumbered need research (the DLL would have to change the
+  game's over-encumbered check).
+
+**14. Poisons 5x.** A strong poison you make at high Alchemy already takes a big chunk of an
+enemy's Health; 5x on every hit would kill almost anything, dragons included, in one or two hits,
+and it spreads to everyone within 10 m. Options:
+- (a) 5x as written.
+- (b) 2x or 3x, spreading as written.
+- (c) 5x on the first poisoned hit, then once every 30 seconds.
+- (d) 5x, but the extra damage is capped (e.g. at most 200 more per hit).
+*My suggestion:* (c): it keeps the big "plague" moment without one-shotting every fight.
+
+**Open: Bone Ship as a spell.** Its box says "once a day". As a spell you start with, should it keep
+the once-a-day limit? *Suggestion:* yes, Apprentice Conjuration, and the skeletons don't count
+toward your summon limit (like Raise Bones).
