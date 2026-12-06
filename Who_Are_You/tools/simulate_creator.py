@@ -869,12 +869,54 @@ for _need in ('"SetSchoolCastSpeed"sv', '"SetHarvestDouble"sv', 'SchoolPercent(s
         fail('WhoAreYou.dll (0.10.0): missing %r' % _need)
 
 # Testing page "Testing: Good moments" (0.10.0): every built Good moment can be added; Reset forgets them
-if list(ap.get('GoodTestId') or []) != [o['id'] for o in _good if o['status'] != 'none']:
-    fail('WAY_PlayerAlias.GoodTestId: every built Good moment, in order')
-if 'Creator.TestAddGood(' not in _mcm or 'Pages[2] = GOOD_TEST_PAGE' not in _mcm or    'AddGoodTests(story)' in _body(_mcm, 'AddInjuryTests(WAY_PlayerAlias story)'):
+_gt = list(ap.get('GoodTestId') or [])
+if len(_gt) != len(set(_gt)) or set(_gt) != {o['id'] for o in _good if o['status'] != 'none'}:
+    fail('WAY_PlayerAlias.GoodTestId: every built Good moment, once')
+if 'Creator.TestAddGood(' not in _mcm or 'Pages[3] = GOOD_TEST_PAGE' not in _mcm or    'AddGoodTests(story)' in _body(_mcm, 'AddInjuryTests(WAY_PlayerAlias story)'):
     fail('WAY_MCM: Good moments get their own Testing page (SkyUI: 128 options a page)')
 if 'testGoodCount = 0' not in _body(_creator, 'ResetStory()') or 'ApplyEffect(' not in _body(_creator, 'TestAddGood(string oid)'):
     fail('WAY_Creator: TestAddGood applies the options.json effects; Reset forgets the test list')
+
+# ---- 0.11.0: the Good chains' goals and the choice (Stage 4 step 2) -------------------------------
+gc = props_of(by_edid['WAY_CreatorQuest'], 'WAY_GoodChains') or {}
+G = bonuses.GOOD_CHAINS
+if gc.get('ChainKey') != [c[0] for c in G] or gc.get('CounterKey') != [k[0] for k in bonuses.COUNTERS]:
+    fail('WAY_GoodChains: chain or counter keys differ from bonuses (or the script is not on the player alias)')
+for col, pos in (('ChainCounter', 1), ('ChainCounterA', 3), ('ChainCounterB', 5)):
+    if gc.get(col) != [bonuses.COUNTER_INDEX[c[pos]] if len(c) > pos else -1 for c in G]:
+        fail('WAY_GoodChains.%s differs from bonuses.GOOD_CHAINS' % col)
+for col, pos in (('ChainGoal', 2), ('ChainGoalA', 4), ('ChainGoalB', 6)):
+    if gc.get(col) != [c[pos] if len(c) > pos else 0 for c in G]:
+        fail('WAY_GoodChains.%s differs from bonuses.GOOD_CHAINS' % col)
+_kinds = {'event', 'stat', 'all_stat', 'av', 'days'}
+for k in bonuses.COUNTERS:
+    if k[2] not in _kinds or (k[2] in ('stat', 'all_stat')) != bool(k[3]) or (k[2] == 'av') != bool(k[5]) \
+       or not k[1].endswith(' '):
+        fail('counter %s: kind/stat/actor value/row text do not fit' % k[0])
+for i, c in enumerate(G):
+    o = find(everything, c[0])
+    if not o or not any(e['type'] == 'script' and e['what'] == 'good_chain' and int(e['value']) == i for e in o['effects']):
+        fail('%s: does not start chain %d' % (c[0], i))
+        continue
+    if any(k.startswith('kill_') for k in c[1::2]) and not any(e.get('hidden') and e['type'] == 'spell' for e in o['effects']):
+        fail('%s: kill goals need the kill watcher' % c[0])
+    if len(c) > 3 and (c[4] <= c[2] and c[3] == c[1] or c[6] <= c[2] and c[5] == c[1]):
+        fail('%s: a Mastery goal on the same count must be above goal 1' % c[0])
+    msg = by_edid.get('WAY_ChainChoice_' + c[0][5:])
+    if (len(c) > 3) != (c[0] in bonuses.CHAIN_CHOICES) or (len(c) > 3) != bool(msg):
+        fail('%s: choice chains need both perk texts and a pop-up; one-goal chains neither' % c[0])
+    elif msg and [x.rstrip(b'\x00').decode() for x in msg.all('ITXT')] != ['First perk', 'Second perk', 'Later']:
+        fail('%s: the pop-up needs First perk / Second perk / Later' % c[0])
+if any(not t.endswith(' ') for t in gc.get('ChainTitle', [])):
+    fail('WAY_GoodChains.ChainTitle: displayed literals end in a space')
+_alias = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_PlayerAlias.psc'), encoding='utf-8').read()
+if 'Chains().CountKill(victim, source)' not in _body(_alias, 'OnPlayerKill(Actor victim)') \
+   or 'Chains().ClearAll()' not in _body(_alias, 'ClearBonuses()') or '"good_chain"' not in _body(_alias, 'AddBonus('):
+    fail('WAY_PlayerAlias: kills, Reset and AddBonus("good_chain") must reach WAY_GoodChains')
+for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
+              'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
+    if _need not in _mcm:
+        fail('WAY_MCM (0.11.0): missing %s' % _need)
 
 # 0.9.1: the Testing page logs each added injury with the player's stats to WhoAreYou.log
 _native = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Native.psc'), encoding='utf-8').read()
@@ -963,7 +1005,7 @@ if '"Data/SKSE/Plugins/WhoAreYou/testing.json"' not in mcm_src or 'JContainers.f
    or "TESTING = 'TestingTools/SKSE/Plugins/WhoAreYou/testing.json'" not in pack:
     fail('testing tools: the FOMOD option, the packaged testing.json and the MCM check must match')
 # 0.8.1: the tools have their own MCM page, shown only with the option; any fear can be added there
-if 'Pages[1] = TESTING_PAGE' not in mcm_src or 'If a_page == TESTING_PAGE' not in mcm_src    or 'AddTestingPage()' not in mcm_src.split('Event OnPageReset')[1].split('EndEvent')[0]:
+if 'Pages[2] = TESTING_PAGE' not in mcm_src or 'If a_page == TESTING_PAGE' not in mcm_src    or 'AddTestingPage()' not in mcm_src.split('Event OnPageReset')[1].split('EndEvent')[0]:
     fail('WAY_MCM: the Testing page (added in OnConfigOpen when testing.json exists)')
 if 'Creator.Story().TestAddAllFears()' not in mcm_src or 'Creator.Story().TestAddFear(' not in mcm_src:
     fail('WAY_MCM: the "Add all fears" and per-fear add buttons')

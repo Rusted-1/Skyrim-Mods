@@ -2,6 +2,57 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
+## Step 2: goals and the choice (build 0.11.0)
+
+The 24 Good moments with a chain now count toward their goals. Reaching the first goal of a one-goal
+moment says "Perk earned"; the others let you choose the first or second perk, then count toward that
+perk's Mastery. **The perks themselves don't do anything yet** (step 3): this step is only the
+counting, the messages and the choice.
+
+New MCM page **Good moments** (always there): the "Choice pop-up" setting and one row per moment in
+your story with its count ("37 / 100"). New Testing page **Testing: Good chains**: the same rows plus
+"Add 10 to the count" and "Jump to ...".
+
+### Before you start
+- [ ] Install `Outputs\Who Are You 0.11.0.zip`, **new game** (or Reset my story), write any story.
+- [ ] Testing: Good moments now has 35 rows (Born to smith is there too: its smithing bonus is still to
+      come, but its goals count).
+- [ ] Add a few moments there, then open **Good moments**: each shows its count, e.g. "0 / 20".
+
+### Counting (do a few of each kind)
+- [ ] **Kills** (Arrow through the window, Watching the fighters, Throwing hands, Struck by lightning,
+      One with the snow, Fire and flame, The lonely Khajiit ghost, Rage against the dead, A vampire
+      friend, The dragon dreams): only your killing hit counts. Bows include crossbows; Watching the
+      fighters' first goal counts any melee kill.
+- [ ] **Spells cast** (The ice cream prank: Illusion, Bending the world: Alteration) and **summons**
+      (Scamps for chores: daedra; Kinship with the dead: undead, only while in combat).
+- [ ] **Heart and soul healing**: healing spells add the Health they say they heal; Healing Hands adds
+      its number every second you hold it.
+- [ ] **The ingredient hunter**: harvesting, picking up, and taking from containers and bodies count.
+      Buying doesn't, and neither does taking back ingredients you put in a chest yourself.
+- [ ] **Skyrim's own statistics** (count from when you wrote your story): The freezing Argonian
+      (potions and poisons made), Born to smith (weapons and armor made), The useful lockpick (locks
+      picked). They update when you close the menu (alchemy, forge, lock).
+- [ ] **Everything you ever did**: Reading the dragon tongue (Words of Power learned), The shooting star
+      (base Magicka), Pockets and pouches (base Stamina), Born to sneak (Sneak level). They may already
+      be partly done.
+- [ ] **A werewolf best friend**: days since your story began (wait or sleep 24 hours: +1).
+
+### Goals and the choice
+- [ ] A one-goal moment (Dragon dreams, Werewolf, Heart and soul, Khajiit ghost): "Perk earned: ..."
+      and its row says "Perk earned".
+- [ ] Any other: "You can choose a perk: ...". Out of combat and out of menus, a pop-up shows both perk
+      texts with **First perk / Second perk / Later**.
+- [ ] In combat the pop-up waits until the fight is over.
+- [ ] **Later**: no more pop-ups for that one; Good moments shows "Choose a perk" and two rows "Take the
+      first perk" / "Take the second perk" (highlight to read each; selecting asks once more).
+- [ ] After choosing, the row says "First perk, 120 / 250" (counting toward Mastery), and the pick can't
+      be changed. At the Mastery goal: "Mastery earned: ...".
+- [ ] Turn **Choice pop-up** Off: the next reached goal only says "You can choose a perk in the MCM
+      (Good moments)" and no pop-up comes. Turn it back On: a waiting choice pops up.
+- [ ] Testing: Good chains, "Add 10" and "Jump to" move the count right away (jump twice for Mastery).
+- [ ] Reset my story: the Good moments page says "None in your story".
+
 ## Step 1: the Good moments' starting bonuses (build 0.10.0)
 
 34 of the 35 Good moments now give their starting bonus. In Your story, four show **Active** (nothing

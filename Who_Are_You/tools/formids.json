@@ -1,5 +1,5 @@
 {
- "next": "0xA4E",
+ "next": "0xA64",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -577,7 +577,29 @@
   "WAY_SpFoxyCalm": "0xA4A",
   "WAY_FxFoxyCloak": "0xA4B",
   "WAY_Ab_summon_boost_good_kinship_with_the_dead": "0xA4C",
-  "WAY_Ab_summon_boost_good_one_with_the_snow": "0xA4D"
+  "WAY_Ab_summon_boost_good_one_with_the_snow": "0xA4D",
+  "WAY_FxPerk_good_born_to_smith": "0xA4E",
+  "WAY_Ab_good_born_to_smith": "0xA4F",
+  "WAY_ChainChoice_kinship_with_the_dead": "0xA50",
+  "WAY_ChainChoice_arrow_through_the_window": "0xA51",
+  "WAY_ChainChoice_the_freezing_argonian": "0xA52",
+  "WAY_ChainChoice_watching_the_fighters": "0xA53",
+  "WAY_ChainChoice_struck_by_lightning": "0xA54",
+  "WAY_ChainChoice_the_ingredient_hunter": "0xA55",
+  "WAY_ChainChoice_the_shooting_star": "0xA56",
+  "WAY_ChainChoice_throwing_hands": "0xA57",
+  "WAY_ChainChoice_rage_against_the_dead": "0xA58",
+  "WAY_ChainChoice_one_with_the_snow": "0xA59",
+  "WAY_ChainChoice_born_to_smith": "0xA5A",
+  "WAY_ChainChoice_reading_the_dragon_tongue": "0xA5B",
+  "WAY_ChainChoice_a_vampire_friend": "0xA5C",
+  "WAY_ChainChoice_pockets_and_pouches": "0xA5D",
+  "WAY_ChainChoice_fire_and_flame": "0xA5E",
+  "WAY_ChainChoice_born_to_sneak": "0xA5F",
+  "WAY_ChainChoice_the_useful_lockpick": "0xA60",
+  "WAY_ChainChoice_the_ice_cream_prank": "0xA61",
+  "WAY_ChainChoice_bending_the_world": "0xA62",
+  "WAY_ChainChoice_scamps_for_chores": "0xA63"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

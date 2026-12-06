@@ -26,6 +26,14 @@ int[] momentIds            ; Testing page, injury moments: 0 chances always, 1 s
 int[] goodAddIds           ; Testing page, Good moments (0.10.0): one row per moment built so far
 string Property TESTING_PAGE = "Testing " AutoReadOnly
 string Property GOOD_TEST_PAGE = "Testing: Good moments " AutoReadOnly  ; its own page: SkyUI allows 128 options a page
+string Property GOOD_PAGE = "Good moments " AutoReadOnly          ; Stage 4 step 2: the chains' goals and choices
+string Property CHAIN_TEST_PAGE = "Testing: Good chains " AutoReadOnly
+int[] chainRowIds          ; Good moments pages (0.11.0), one slot per chain: its title row
+int[] chainAIds            ; "Take the first perk"
+int[] chainBIds            ; "Take the second perk"
+int[] chainAddIds          ; Testing: add to the count
+int[] chainJumpIds         ; Testing: jump to the goal
+int popupId = -1
 int soulGearId = -1
 int atronachId = -1
 int pendingSpawn = -1
@@ -34,20 +42,23 @@ bool pendingAtronach = false
 
 Event OnConfigInit()
 	ModName = "Who Are You?"
-	Pages = new string[1]
+	Pages = new string[2]
 	Pages[0] = "Your Story"
+	Pages[1] = GOOD_PAGE
 EndEvent
 
 ; The Testing page is there only with the "Testing tools" install option (0.8.1).
 Event OnConfigOpen()
 	If JContainers.fileExistsAtPath(TESTING_PATH)
-		Pages = new string[3]
-		Pages[1] = TESTING_PAGE
-		Pages[2] = GOOD_TEST_PAGE
+		Pages = new string[5]
+		Pages[2] = TESTING_PAGE
+		Pages[3] = GOOD_TEST_PAGE
+		Pages[4] = CHAIN_TEST_PAGE
 	Else
-		Pages = new string[1]
+		Pages = new string[2]
 	EndIf
 	Pages[0] = "Your Story"
+	Pages[1] = GOOD_PAGE
 EndEvent
 
 ; Displayed literals end in a space so they never pick up another mod's capitals (Papyrus keeps
@@ -56,6 +67,12 @@ EndEvent
 ; (One option per row with the answer as its value made long questions and answers overlap.)
 Event OnPageReset(string a_page)
 	SetCursorFillMode(LEFT_TO_RIGHT)
+	ClearChainIds()
+	If a_page == GOOD_PAGE || a_page == CHAIN_TEST_PAGE
+		ClearStoryIds()
+		AddGoodPage(a_page == CHAIN_TEST_PAGE)
+		return
+	EndIf
 	If a_page == TESTING_PAGE
 		questionIds = new int[1] ; the story page's options aren't on this page
 		answerIds = new int[1]
@@ -161,6 +178,101 @@ Event OnPageReset(string a_page)
 		AddTextOptionST("OpenCreator", "Open the creator ", "", 0)
 	EndIf
 EndEvent
+
+; Every option id list of the other pages: nothing on this page may match them (0.11.0).
+Function ClearStoryIds()
+	questionIds = new int[1]
+	answerIds = new int[1]
+	fearIds = new int[1]
+	spawnIds = new int[1]
+	addIds = new int[1]
+	jumpIds = new int[1]
+	fearAddIds = new int[1]
+	injuryAddIds = new int[1]
+	momentIds = new int[1]
+	goodAddIds = new int[1]
+	questionIds[0] = -1
+	answerIds[0] = -1
+	fearIds[0] = -1
+	spawnIds[0] = -1
+	addIds[0] = -1
+	jumpIds[0] = -1
+	fearAddIds[0] = -1
+	injuryAddIds[0] = -1
+	momentIds[0] = -1
+	goodAddIds[0] = -1
+	addAllId = -1
+	addAllInjuriesId = -1
+	soulGearId = -1
+	atronachId = -1
+EndFunction
+
+Function ClearChainIds()
+	chainRowIds = new int[32]
+	chainAIds = new int[32]
+	chainBIds = new int[32]
+	chainAddIds = new int[32]
+	chainJumpIds = new int[32]
+	int i = 0
+	While i < 32
+		chainRowIds[i] = -1
+		chainAIds[i] = -1
+		chainBIds[i] = -1
+		chainAddIds[i] = -1
+		chainJumpIds[i] = -1
+		i += 1
+	EndWhile
+	popupId = -1
+EndFunction
+
+; Stage 4 step 2 (0.11.0): the Good moments page - each chain in the story with its goal, and the
+; choice of perk once its first goal is reached. testing = the "Testing: Good chains" page, which adds
+; "Add 10 to the count" and "Jump to" instead of the setting.
+Function AddGoodPage(bool testing)
+	WAY_GoodChains chains = Creator.Story().Chains()
+	If !testing
+		AddHeaderOption("Settings ", 0)
+		AddEmptyOption()
+		string onOff = "Off "
+		If chains.ChoicePopup
+			onOff = "On "
+		EndIf
+		popupId = AddTextOption("Choice pop-up ", onOff, 0)
+		AddEmptyOption()
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("Your Good moments ", 0)
+	Else
+		AddHeaderOption("Good chains ", 0)
+	EndIf
+	AddEmptyOption()
+	int shown = 0
+	int i = 0
+	While i < chains.ChainCount() && i < 32
+		int s = chains.StageOf(i)
+		If s > 0
+			shown += 1
+			chainRowIds[i] = AddTextOption(chains.ChainTitle[i], chains.RowValue(i), 0)
+			AddEmptyOption()
+			If s == 2
+				chainAIds[i] = AddTextOption("Take the first perk ", "", 0)
+				chainBIds[i] = AddTextOption("Take the second perk ", "", 0)
+			ElseIf testing && chains.CurrentCounter(i) >= 0
+				chainAddIds[i] = AddTextOption("Add " + chains.TestAddCount + " to the count ", "", 0)
+				chainJumpIds[i] = AddTextOption("Jump to " + chains.CurrentGoal(i) + " ", "", 0)
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+	If shown == 0
+		If testing
+			AddTextOption("Add a Good moment on the Testing: Good moments page first ", "", 0)
+		Else
+			AddTextOption("None in your story ", "", 0)
+		EndIf
+		AddEmptyOption()
+	EndIf
+EndFunction
 
 ; The Testing page (0.8.1; only with the "Testing tools" install option). Every fear has a row,
 ; whether or not it's in your story: select its name to add it (or "Add all fears"). A fear that's on
@@ -349,6 +461,9 @@ int Function StepOfOption(int a_option)
 EndFunction
 
 Event OnOptionHighlight(int a_option)
+	If ChainHighlight(a_option)
+		return
+	EndIf
 	If spawnIds && spawnIds.Find(a_option) >= 0
 		SetInfoText("Spawns them a few steps in front of you when you close the menu. Kill them yourself: only your kills count.")
 		return
@@ -454,6 +569,9 @@ Function FearInfo(int f)
 EndFunction
 
 Event OnOptionSelect(int a_option)
+	If ChainSelect(a_option)
+		return
+	EndIf
 	If spawnIds && spawnIds.Find(a_option) >= 0
 		pendingSpawn = spawnIds.Find(a_option)
 		ShowMessage("Done when you close the menu.", false, "OK", "")
@@ -527,6 +645,61 @@ Event OnOptionSelect(int a_option)
 	EndIf
 	ShowMessage(Creator.ChoiceName(i) + "\n\n" + Creator.ChoiceDesc(i), false, "OK", "")
 EndEvent
+
+; The Good moments pages (0.11.0). True when a_option was one of theirs.
+bool Function ChainHighlight(int a_option)
+	If a_option < 0 || !chainRowIds
+		return false
+	EndIf
+	WAY_GoodChains chains = Creator.Story().Chains()
+	If a_option == popupId
+		SetInfoText("On: when a Good moment lets you choose a perk, a pop-up asks you the next time you're out of combat. Off: choose on this page. Either way your pick can't be changed later.")
+	ElseIf chainRowIds.Find(a_option) >= 0
+		SetInfoText(chains.RowInfo(chainRowIds.Find(a_option)))
+	ElseIf chainAIds.Find(a_option) >= 0
+		SetInfoText("First perk: " + chains.ChainTextA[chainAIds.Find(a_option)])
+	ElseIf chainBIds.Find(a_option) >= 0
+		SetInfoText("Second perk: " + chains.ChainTextB[chainBIds.Find(a_option)])
+	ElseIf chainAddIds.Find(a_option) >= 0
+		SetInfoText("Adds to the count of this moment's current goal right away, as if you had done it that many more times.")
+	ElseIf chainJumpIds.Find(a_option) >= 0
+		SetInfoText("Sets the count to this moment's current goal right away: first the goal that lets you choose a perk, then its Mastery.")
+	Else
+		return false
+	EndIf
+	return true
+EndFunction
+
+bool Function ChainSelect(int a_option)
+	If a_option < 0 || !chainRowIds
+		return false
+	EndIf
+	WAY_GoodChains chains = Creator.Story().Chains()
+	int i
+	If a_option == popupId
+		chains.SetChoicePopup(!chains.ChoicePopup)
+	ElseIf chainAIds.Find(a_option) >= 0
+		i = chainAIds.Find(a_option)
+		If ShowMessage("Take the first perk of " + chains.ChainTitle[i] + "?\n\n" + chains.ChainTextA[i] + "\n\nYour pick can't be changed later.", true, "$Accept", "$Cancel")
+			chains.Choose(i, 1)
+		EndIf
+	ElseIf chainBIds.Find(a_option) >= 0
+		i = chainBIds.Find(a_option)
+		If ShowMessage("Take the second perk of " + chains.ChainTitle[i] + "?\n\n" + chains.ChainTextB[i] + "\n\nYour pick can't be changed later.", true, "$Accept", "$Cancel")
+			chains.Choose(i, 2)
+		EndIf
+	ElseIf chainAddIds.Find(a_option) >= 0
+		chains.TestAddToCount(chainAddIds.Find(a_option))
+	ElseIf chainJumpIds.Find(a_option) >= 0
+		chains.TestJump(chainJumpIds.Find(a_option))
+	ElseIf chainRowIds.Find(a_option) >= 0
+		return true ; the info text says it all
+	Else
+		return false
+	EndIf
+	ForcePageReset()
+	return true
+EndFunction
 
 State ResetStory
 	Event OnSelectST()

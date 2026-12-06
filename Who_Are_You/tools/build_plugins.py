@@ -753,6 +753,51 @@ def main_plugin():
                       ['Yes', 'No']) +
                 popup(me | ID_START_OVER_MSG, 'WAY_StartOverMsg', 'Clear every choice and start over?', ['Yes', 'No']))
 
+    # Stage 4 step 2: the Good moments' chains. One choice pop-up per chain with two perks.
+    G = bonuses.GOOD_CHAINS
+    C = bonuses.COUNTERS
+    chain_msg = {}
+    for c in G:
+        if c[0] in bonuses.CHAIN_CHOICES:
+            a, b = bonuses.CHAIN_CHOICES[c[0]]
+            chain_msg[c[0]] = me | formids.get(IDS, 'WAY_ChainChoice_' + c[0][5:])
+            messages += popup(chain_msg[c[0]], 'WAY_ChainChoice_' + c[0][5:],
+                              bonuses.chain_title(c[0]) + ': you can choose a perk.' + '\n\nFirst perk: ' + a +
+                              '\n\nSecond perk: ' + b + "\n\nYour pick can't be changed later.",
+                              ['First perk', 'Second perk', 'Later'])
+    def chain_col(pos, missing):
+        return [bonuses.COUNTER_INDEX[c[pos]] if len(c) > pos else missing for c in G]
+    def goal_col(pos):
+        return [c[pos] if len(c) > pos else 0 for c in G]
+    chain_props = [
+        prop_object('PlayerRef', PLAYER_REF),
+        prop_string_array('ChainKey', [c[0] for c in G]),
+        prop_string_array('ChainTitle', [bonuses.chain_title(c[0]) + ' ' for c in G]),
+        prop_int_array('ChainCounter', chain_col(1, -1)), prop_int_array('ChainGoal', goal_col(2)),
+        prop_int_array('ChainCounterA', chain_col(3, -1)), prop_int_array('ChainGoalA', goal_col(4)),
+        prop_int_array('ChainCounterB', chain_col(5, -1)), prop_int_array('ChainGoalB', goal_col(6)),
+        prop_object_array('ChainChoice', [chain_msg.get(c[0], 0) for c in G]),
+        prop_string_array('ChainTextA', [bonuses.CHAIN_CHOICES[c[0]][0] if c[0] in bonuses.CHAIN_CHOICES else '' for c in G]),
+        prop_string_array('ChainTextB', [bonuses.CHAIN_CHOICES[c[0]][1] if c[0] in bonuses.CHAIN_CHOICES else '' for c in G]),
+        prop_string_array('CounterKey', [k[0] for k in C]),
+        prop_string_array('CounterRow', [k[1] for k in C]),
+        prop_string_array('CounterKind', [k[2] for k in C]),
+        prop_string_array('CounterStat', [k[3] for k in C]),
+        prop_string_array('CounterStat2', [k[4] for k in C]),
+        prop_string_array('CounterAV', [k[5] for k in C]),
+        prop_int('TestAddCount', bonuses.CHAIN_TEST_ADD),
+        prop_object('ActorTypeDragon', skyrim_id('ActorTypeDragon')),
+        prop_object('ActorTypeUndead', skyrim_id('ActorTypeUndead')),
+        prop_object('VampireKeyword', skyrim_id('Vampire')),
+        prop_object('VampireFaction', skyrim_id('VampireFaction')),
+        prop_object('MagicDamageFire', skyrim_id('MagicDamageFire')),
+        prop_object('MagicDamageFrost', skyrim_id('MagicDamageFrost')),
+        prop_object('MagicDamageShock', skyrim_id('MagicDamageShock')),
+        prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth')),
+        prop_object('SummonUndeadKeyword', skyrim_id('MagicSummonUndead')),
+        prop_object_array('DaedraSummonKeywords', [skyrim_id(x) for x in bonuses.DAEDRA_SUMMON_KEYWORDS]),
+        prop_object('Gold001', skyrim_id('Gold001'))]
+
     creator_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('WAY_JournalBook', bid),
                      prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', me | ID_DETAILS_MSG),
                      prop_object('WAY_ConfirmMsg', me | ID_CONFIRM_MSG),
@@ -778,7 +823,8 @@ def main_plugin():
     creator = record('QUST', cid, [
         ('EDID', zstr('WAY_CreatorQuest')),
         ('VMAD', vmad([script('WAY_Creator', creator_props)],
-                      quest_aliases=[(cid, 0, [script('WAY_PlayerAlias', alias_props)])])),
+                      quest_aliases=[(cid, 0, [script('WAY_PlayerAlias', alias_props),
+                                                script('WAY_GoodChains', chain_props)])])),
         ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''), ('ANAM', struct.pack('<I', 1)),
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('Player')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
@@ -798,6 +844,7 @@ def main_plugin():
     count = (1 + 2 + len(OWN_EFFECTS) + 4 + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 4 + 1 + 1 + 2
              + len(bonuses.PERKS) + 3   # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG
              + 4                        # Foxy's calm: 2 MGEF, 2 SPEL (Stage 4)
+             + len(chain_msg)           # the chains' choice pop-ups (Stage 4 step 2)
              + len(POWER_EDIDS)         # summons: FACT, 3 NPC_, OTFT, 3 MGEF, 3 SPEL
              + len(FEAR_GLOBALS)        # Stage 3 globals
              + m_count)                 # injuries' moment parts: 3 MGEF, the spells

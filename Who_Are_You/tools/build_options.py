@@ -110,7 +110,7 @@ for oid, items in bonuses.SCRIPTS.items():
             e['races'] = [skyrim_race(r) for r in who]
         effs.append(e)
     whats = {w for w, _, _ in items}
-    if whats & bonuses.WATCHER_NEEDED:
+    if whats & bonuses.WATCHER_NEEDED or oid in bonuses.CHAIN_NEEDS_WATCHER:
         effs.append({'type': 'spell', 'form': form('WAY_AbWatcher'), 'hidden': 1})
     if 'animals_ignore' in whats:
         effs.append({'type': 'spell', 'form': form('WAY_AbKyneCalm'), 'hidden': 1})

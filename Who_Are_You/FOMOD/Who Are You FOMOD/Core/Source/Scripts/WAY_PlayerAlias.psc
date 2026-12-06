@@ -381,7 +381,7 @@ EndFunction
 ; what: persuade, gold, ingredients, scrolls, books, kill_xp, recharge, soul_trap, drinks, cast_speed, talos_ghost,
 ; animals_ignore / small_animals_calm (nothing to do here: the calm cloaks do it). who: "" or "opposite_sex".
 ; Good moments (Stage 4): summon_boost (who = its key), dwemer_friends, vampire_dust, lockpicks,
-; school_cast (who = the school), harvest_double.
+; school_cast (who = the school), harvest_double, good_chain (value = the chain's index).
 ; races: JArray of races (attraction / prejudice) or 0.
 Function AddBonus(string what, float value, string who, int races)
 	Setup()
@@ -442,6 +442,8 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "harvest_double"
 		harvestDouble += value
 		SendCastSpeed()
+	ElseIf what == "good_chain" ; Stage 4 step 2: value = the chain (WAY_GoodChains counts its goals)
+		Chains().Start(value as int)
 	ElseIf what == "fear"
 		int f = value as int
 		If f >= 0 && f < FearKey.Length && fearStage[f] == 0
@@ -505,6 +507,7 @@ Function ClearBonuses()
 	vampireDustExtra = 0
 	lockpickPct = 0.0
 	harvestDouble = 0.0
+	Chains().ClearAll()
 	i = 0
 	While schoolCast && i < 5
 		schoolCast[i] = 0.0
@@ -826,6 +829,12 @@ Function OnPlayerKill(Actor victim)
 		victim.AddItem(VampireDust, vampireDustExtra, true) ; A vampire friend: more dust on the body
 	EndIf
 	CountFearKill(victim)
+	Chains().CountKill(victim, source)
+EndFunction
+
+; The Good moments' chains (Stage 4 step 2): the second script on this alias.
+WAY_GoodChains Function Chains()
+	return (self as ReferenceAlias) as WAY_GoodChains
 EndFunction
 
 ; The skill a weapon or spell trains ("" for fists and unknown sources).

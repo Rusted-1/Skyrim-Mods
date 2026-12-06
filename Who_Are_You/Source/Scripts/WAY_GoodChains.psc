@@ -1,0 +1,600 @@
+Scriptname WAY_GoodChains extends ReferenceAlias
+{Who Are You? - Stage 4 step 2: the Good moments' chains (a second script on the player alias, so it
+has its own events and timers). It counts toward each chain's goals - kills (WAY_PlayerAlias passes them
+on), spells cast, summons, healing, ingredients gathered, and Skyrim's own statistics (potions,
+poisons, smithing, locks, Words of Power), base stats and days - announces a reached goal, and lets the
+player pick the first or second perk: a pop-up the next time they're out of combat (MCM setting,
+decision 1) or from the MCM. The perks themselves arrive in step 3.
+WAY_PlayerAlias starts a chain (AddBonus "good_chain") and clears them all on a reset.}
+
+Actor Property PlayerRef Auto
+string[] Property ChainKey Auto
+{Option id per chain (bonuses.GOOD_CHAINS order).}
+string[] Property ChainTitle Auto
+{"The dragon dreams " (ends in a space, like every displayed literal).}
+int[] Property ChainCounter Auto
+{Goal 1's counter (index into the Counter arrays).}
+int[] Property ChainGoal Auto
+int[] Property ChainCounterA Auto
+{The first perk's Mastery goal counter; -1 = a one-goal chain (one perk, no choice).}
+int[] Property ChainGoalA Auto
+int[] Property ChainCounterB Auto
+int[] Property ChainGoalB Auto
+Message[] Property ChainChoice Auto
+{The choice pop-up: Rusted-1's two perk texts, buttons First perk / Second perk / Later.}
+string[] Property ChainTextA Auto
+string[] Property ChainTextB Auto
+string[] Property CounterKey Auto
+string[] Property CounterRow Auto
+string[] Property CounterKind Auto
+{event = counted here; stat = Skyrim's statistic(s) since counting started; all_stat = the statistic as
+it is; av = the base actor value; days = in-game days since counting started.}
+string[] Property CounterStat Auto
+string[] Property CounterStat2 Auto
+string[] Property CounterAV Auto
+int Property TestAddCount = 10 Auto
+Keyword Property ActorTypeDragon Auto
+Keyword Property ActorTypeUndead Auto
+Keyword Property VampireKeyword Auto
+Faction Property VampireFaction Auto
+Keyword Property MagicDamageFire Auto
+Keyword Property MagicDamageFrost Auto
+Keyword Property MagicDamageShock Auto
+Keyword Property MagicRestoreHealth Auto
+Keyword Property SummonUndeadKeyword Auto
+Keyword[] Property DaedraSummonKeywords Auto
+MiscObject Property Gold001 Auto
+{The inventory filter while nothing is gathered (so ingredient events don't come in for nothing).}
+bool Property ChoicePopup = true Auto Hidden
+{MCM setting (decision 1): the choice pop-up opens by itself the next time you're out of combat.}
+
+; 0 not in the story, 1 counting toward goal 1, 2 goal 1 reached: choose a perk, 3 first perk (counting
+; toward its Mastery), 4 second perk, 5 first perk's Mastery, 6 second perk's Mastery, 7 a one-goal
+; chain's perk earned
+int[] stage
+bool[] askedLater    ; "Later" in the pop-up: choose from the MCM, no more pop-ups for this one
+float[] counts       ; event counters
+float[] base         ; stat counters: the statistic when counting started; days: the game time then
+float[] testExtra    ; Testing page: added to a counter's value
+bool[] counterOn     ; some chain in the story uses this counter
+ObjectReference[] storedIn ; containers the player put ingredients into (taking them back isn't gathering)
+int storedNext = 0
+bool healLoop = false
+
+; ============================================================ start, reset, events
+Function Init()
+	If !stage
+		stage = new int[32]
+		askedLater = new bool[32]
+		counts = new float[32]
+		base = new float[32]
+		testExtra = new float[32]
+		counterOn = new bool[32]
+		storedIn = new ObjectReference[64]
+	EndIf
+EndFunction
+
+Event OnInit()
+	Init()
+	Register() ; the Gold filter, so ingredient events don't come in before any chain needs them
+EndEvent
+
+Event OnPlayerLoadGame()
+	Init()
+	Register()
+	CheckAll()
+EndEvent
+
+; WAY_PlayerAlias.AddBonus("good_chain", i): the story (or the Testing page) has this Good moment.
+Function Start(int i)
+	Init()
+	If i < 0 || i >= ChainKey.Length || stage[i] != 0
+		return
+	EndIf
+	StartCounter(ChainCounter[i])
+	If ChainCounterA[i] >= 0
+		StartCounter(ChainCounterA[i])
+		StartCounter(ChainCounterB[i])
+	EndIf
+	stage[i] = 1
+	askedLater[i] = false
+	Register()
+	CheckChain(i) ; word walls and base stats may already be there
+EndFunction
+
+Function StartCounter(int c)
+	If c < 0 || counterOn[c]
+		return
+	EndIf
+	counterOn[c] = true
+	counts[c] = 0.0
+	testExtra[c] = 0.0
+	If CounterKind[c] == "stat"
+		base[c] = StatNow(c)
+	ElseIf CounterKind[c] == "days"
+		base[c] = Utility.GetCurrentGameTime()
+	EndIf
+EndFunction
+
+; Reset my story (WAY_PlayerAlias.ClearBonuses).
+Function ClearAll()
+	Init()
+	int i = 0
+	While i < stage.Length
+		stage[i] = 0
+		askedLater[i] = false
+		counts[i] = 0.0
+		base[i] = 0.0
+		testExtra[i] = 0.0
+		counterOn[i] = false
+		i += 1
+	EndWhile
+	Register()
+EndFunction
+
+; Only what the story's chains need: spells (cast, summon, heal), ingredients, statistics.
+Function Register()
+	Init()
+	bool any = stage.Find(1) >= 0 || stage.Find(2) >= 0 || stage.Find(3) >= 0 || stage.Find(4) >= 0
+	If any
+		RegisterForActorAction(2) ; a spell fired from a hand
+		RegisterForTrackedStatsEvent()
+		RegisterForMenu("Lockpicking Menu")
+		RegisterForMenu("Crafting Menu")
+		RegisterForSleep()
+	Else
+		UnregisterForActorAction(2)
+		UnregisterForTrackedStatsEvent()
+		UnregisterForAllMenus()
+		UnregisterForSleep()
+	EndIf
+	RemoveAllInventoryEventFilters()
+	If !any || !IsOn("gather")
+		AddInventoryEventFilter(Gold001)
+	EndIf
+	If ChoicePopup && WaitingChoice() >= 0
+		RegisterForSingleUpdate(3.0)
+	EndIf
+EndFunction
+
+Event OnTrackedStatsEvent(string arStatName, int aiStatValue)
+	CheckAll() ; locks, potions, smithing, Words of Power, levels, skill increases, days
+EndEvent
+
+Event OnMenuClose(string menuName)
+	CheckAll()
+EndEvent
+
+Event OnSleepStop(bool abInterrupted)
+	CheckAll()
+EndEvent
+
+Event OnLocationChange(Location akOldLoc, Location akNewLoc)
+	CheckAll()
+EndEvent
+
+; ============================================================ counters
+int Function Counter(string ckey)
+	return CounterKey.Find(ckey)
+EndFunction
+
+bool Function IsOn(string ckey)
+	int c = Counter(ckey)
+	return c >= 0 && counterOn && counterOn[c]
+EndFunction
+
+float Function StatNow(int c)
+	float v = Game.QueryStat(CounterStat[c]) as float
+	If CounterStat2[c] != ""
+		v += Game.QueryStat(CounterStat2[c]) as float
+	EndIf
+	return v
+EndFunction
+
+float Function Value(int c)
+	If c < 0
+		return 0.0
+	EndIf
+	string kind = CounterKind[c]
+	float v = counts[c]
+	If kind == "stat"
+		v = StatNow(c) - base[c]
+	ElseIf kind == "all_stat"
+		v = StatNow(c)
+	ElseIf kind == "av"
+		v = PlayerRef.GetBaseActorValue(CounterAV[c])
+	ElseIf kind == "days"
+		v = Utility.GetCurrentGameTime() - base[c]
+	EndIf
+	return v + testExtra[c]
+EndFunction
+
+Function Add(string ckey, float n)
+	int c = Counter(ckey)
+	If c < 0 || !counterOn || !counterOn[c]
+		return
+	EndIf
+	counts[c] = counts[c] + n
+	CheckCounter(c)
+EndFunction
+
+Function CheckCounter(int c)
+	int i = 0
+	While i < ChainKey.Length
+		If ChainCounter[i] == c || ChainCounterA[i] == c || ChainCounterB[i] == c
+			CheckChain(i)
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+Function CheckAll()
+	If !stage
+		return
+	EndIf
+	int i = 0
+	While i < ChainKey.Length
+		CheckChain(i)
+		i += 1
+	EndWhile
+EndFunction
+
+; A goal reached: one-goal chains earn their perk, the others offer the choice, then their Mastery.
+Function CheckChain(int i)
+	int s = stage[i]
+	If s == 1 && Value(ChainCounter[i]) >= ChainGoal[i]
+		If ChainCounterA[i] < 0
+			stage[i] = 7
+			Debug.Notification("Perk earned: " + ChainTitle[i])
+		Else
+			stage[i] = 2
+			If ChoicePopup
+				Debug.Notification("You can choose a perk: " + ChainTitle[i])
+				RegisterForSingleUpdate(2.0)
+			Else
+				Debug.Notification("You can choose a perk in the MCM (Good moments): " + ChainTitle[i])
+			EndIf
+		EndIf
+	ElseIf s == 3 && Value(ChainCounterA[i]) >= ChainGoalA[i]
+		stage[i] = 5
+		Debug.Notification("Mastery earned: " + ChainTitle[i])
+	ElseIf s == 4 && Value(ChainCounterB[i]) >= ChainGoalB[i]
+		stage[i] = 6
+		Debug.Notification("Mastery earned: " + ChainTitle[i])
+	EndIf
+EndFunction
+
+; ============================================================ what counts
+; From WAY_PlayerAlias.OnPlayerKill: the player's killing hit (decision 3). source = what the player
+; last hit them with (a weapon, spell or scroll), None for fists and unknown sources.
+Function CountKill(Actor victim, Form source)
+	If !stage || !victim
+		return
+	EndIf
+	If victim.HasKeyword(ActorTypeDragon)
+		Add("kill_dragon", 1.0)
+	EndIf
+	If victim.HasKeyword(ActorTypeUndead)
+		Add("kill_undead", 1.0)
+	EndIf
+	If victim.HasKeyword(VampireKeyword) || victim.IsInFaction(VampireFaction)
+		Add("kill_vampire", 1.0)
+	EndIf
+	Weapon w = source as Weapon
+	If w
+		int t = w.GetWeaponType() ; 0 fists, 1-4 one-handed, 5-6 two-handed, 7 bow, 8 staff, 9 crossbow
+		If t == 0
+			Add("kill_unarmed", 1.0)
+		ElseIf t <= 4
+			Add("kill_melee", 1.0)
+			Add("kill_one_handed", 1.0)
+		ElseIf t <= 6
+			Add("kill_melee", 1.0)
+			Add("kill_two_handed", 1.0)
+		ElseIf t == 7 || t == 9
+			Add("kill_bow", 1.0)
+		EndIf
+	ElseIf source
+		If HasEffectKeyword(source, MagicDamageShock)
+			Add("kill_shock", 1.0)
+		EndIf
+		If HasEffectKeyword(source, MagicDamageFrost)
+			Add("kill_frost", 1.0)
+		EndIf
+		If HasEffectKeyword(source, MagicDamageFire)
+			Add("kill_fire", 1.0)
+		EndIf
+	ElseIf PlayerRef.GetEquippedItemType(0) == 0 && PlayerRef.GetEquippedItemType(1) == 0
+		Add("kill_unarmed", 1.0) ; fists (Khajiit claws too)
+	EndIf
+EndFunction
+
+bool Function HasEffectKeyword(Form f, Keyword kw)
+	Spell sp = f as Spell
+	Scroll sc = f as Scroll
+	int n = 0
+	If sp
+		n = sp.GetNumEffects()
+	ElseIf sc
+		n = sc.GetNumEffects()
+	EndIf
+	int i = 0
+	While i < n
+		MagicEffect fx
+		If sp
+			fx = sp.GetNthEffectMagicEffect(i)
+		Else
+			fx = sc.GetNthEffectMagicEffect(i)
+		EndIf
+		If fx && fx.HasKeyword(kw)
+			return true
+		EndIf
+		i += 1
+	EndWhile
+	return false
+EndFunction
+
+; Spells cast from a hand: Illusion / Alteration, undead (in combat) and daedra summons, healing.
+Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
+	Spell s = source as Spell
+	If actionType != 2 || akActor != PlayerRef || !s
+		return
+	EndIf
+	MagicEffect main = s.GetNthEffectMagicEffect(s.GetCostliestEffectIndex())
+	If main
+		string school = main.GetAssociatedSkill()
+		If school == "Illusion"
+			Add("cast_illusion", 1.0)
+		ElseIf school == "Alteration"
+			Add("cast_alteration", 1.0)
+		EndIf
+	EndIf
+	If HasEffectKeyword(s, SummonUndeadKeyword)
+		If PlayerRef.IsInCombat()
+			Add("summon_undead", 1.0)
+		EndIf
+	Else
+		int k = 0
+		While k < DaedraSummonKeywords.Length
+			If HasEffectKeyword(s, DaedraSummonKeywords[k])
+				Add("summon_daedra", 1.0)
+				k = DaedraSummonKeywords.Length
+			EndIf
+			k += 1
+		EndWhile
+	EndIf
+	If IsOn("heal")
+		CountHealing(s)
+	EndIf
+EndEvent
+
+; Heart and soul healing (decision 7): the Health the spell's description says. A heal over time counts
+; all of it; a concentration spell (Healing Hands...) counts its number for every second you hold it.
+Function CountHealing(Spell s)
+	float amount = 0.0
+	bool held = false
+	int n = s.GetNumEffects()
+	int i = 0
+	While i < n
+		MagicEffect fx = s.GetNthEffectMagicEffect(i)
+		If fx && fx.HasKeyword(MagicRestoreHealth)
+			float m = s.GetNthEffectMagnitude(i)
+			int d = s.GetNthEffectDuration(i)
+			If fx.GetCastingType() == 2
+				held = true
+				amount += m
+			ElseIf d > 1
+				amount += m * d
+			Else
+				amount += m
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+	If amount <= 0.0
+		return
+	EndIf
+	If !held
+		Add("heal", amount)
+		return
+	EndIf
+	If healLoop
+		return ; already counting this hold (the other hand's spell fires too)
+	EndIf
+	healLoop = true
+	int seconds = 0
+	Add("heal", amount)
+	Utility.Wait(1.0)
+	While StillHolding(s) && seconds < 600
+		Add("heal", amount)
+		Utility.Wait(1.0)
+		seconds += 1
+	EndWhile
+	healLoop = false
+EndFunction
+
+; Is a hand that has spell s still casting? (Skyrim's own animation variables.)
+bool Function StillHolding(Spell s)
+	If PlayerRef.GetEquippedSpell(1) == s && PlayerRef.GetAnimationVariableBool("IsCastingRight")
+		return true
+	EndIf
+	return PlayerRef.GetEquippedSpell(0) == s && PlayerRef.GetAnimationVariableBool("IsCastingLeft")
+EndFunction
+
+; The ingredient hunter: every ingredient that comes into your pack - harvested, picked up, taken from
+; a container or a body - except bought ones, ones from living people, and your own stored ones.
+Event OnItemAdded(Form akBaseItem, int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
+	If aiItemCount <= 0 || !(akBaseItem as Ingredient) || !IsOn("gather")
+		return
+	EndIf
+	Actor body = akSourceContainer as Actor
+	If (body && !body.IsDead()) || UI.IsMenuOpen("BarterMenu")
+		return
+	EndIf
+	If akSourceContainer && storedIn.Find(akSourceContainer) >= 0
+		return
+	EndIf
+	Add("gather", aiItemCount as float)
+EndEvent
+
+Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemReference, ObjectReference akDestContainer)
+	If akDestContainer && akBaseItem as Ingredient && storedIn.Find(akDestContainer) < 0
+		storedIn[storedNext] = akDestContainer
+		storedNext = (storedNext + 1) % storedIn.Length
+	EndIf
+EndEvent
+
+; ============================================================ the choice
+int Function WaitingChoice()
+	int i = 0
+	While stage && i < ChainKey.Length
+		If stage[i] == 2 && !askedLater[i]
+			return i
+		EndIf
+		i += 1
+	EndWhile
+	return -1
+EndFunction
+
+; The pop-up waits until you're out of combat and out of menus and conversations.
+Event OnUpdate()
+	int i = WaitingChoice()
+	If !ChoicePopup || i < 0
+		return
+	EndIf
+	If PlayerRef.IsInCombat() || Utility.IsInMenuMode() || UI.IsMenuOpen("Dialogue Menu")
+		RegisterForSingleUpdate(5.0)
+		return
+	EndIf
+	int b = ChainChoice[i].Show()
+	If b == 0
+		Choose(i, 1)
+	ElseIf b == 1
+		Choose(i, 2)
+	Else
+		askedLater[i] = true
+		Debug.Notification("You can choose it later in the MCM (Good moments).")
+	EndIf
+	If WaitingChoice() >= 0
+		RegisterForSingleUpdate(5.0)
+	EndIf
+EndEvent
+
+; which: 1 = the first perk, 2 = the second. Can't be changed afterwards (decision 1).
+Function Choose(int i, int which)
+	If i < 0 || i >= ChainKey.Length || stage[i] != 2
+		return
+	EndIf
+	If which == 1
+		stage[i] = 3
+		Debug.Notification("First perk chosen: " + ChainTitle[i])
+	Else
+		stage[i] = 4
+		Debug.Notification("Second perk chosen: " + ChainTitle[i])
+	EndIf
+	CheckChain(i) ; a base stat may already be past the Mastery goal
+EndFunction
+
+; ============================================================ MCM
+Function SetChoicePopup(bool on)
+	ChoicePopup = on
+	If on && WaitingChoice() >= 0
+		RegisterForSingleUpdate(3.0)
+	EndIf
+EndFunction
+
+int Function ChainCount()
+	return ChainKey.Length
+EndFunction
+
+int Function StageOf(int i)
+	If !stage || i < 0 || i >= ChainKey.Length
+		return 0
+	EndIf
+	return stage[i]
+EndFunction
+
+; The counter that matters now (-1 when there is no goal left).
+int Function CurrentCounter(int i)
+	int s = StageOf(i)
+	If s == 1
+		return ChainCounter[i]
+	ElseIf s == 3
+		return ChainCounterA[i]
+	ElseIf s == 4
+		return ChainCounterB[i]
+	EndIf
+	return -1
+EndFunction
+
+int Function CurrentGoal(int i)
+	int s = StageOf(i)
+	If s == 1
+		return ChainGoal[i]
+	ElseIf s == 3
+		return ChainGoalA[i]
+	ElseIf s == 4
+		return ChainGoalB[i]
+	EndIf
+	return 0
+EndFunction
+
+string Function RowValue(int i)
+	int s = StageOf(i)
+	int c = CurrentCounter(i)
+	string progress = ""
+	If c >= 0
+		progress = (Value(c) as int) + " / " + CurrentGoal(i)
+	EndIf
+	If s == 1
+		return progress
+	ElseIf s == 2
+		return "Choose a perk "
+	ElseIf s == 3
+		return "First perk, " + progress
+	ElseIf s == 4
+		return "Second perk, " + progress
+	ElseIf s == 5
+		return "First perk, Mastery "
+	ElseIf s == 6
+		return "Second perk, Mastery "
+	ElseIf s == 7
+		return "Perk earned "
+	EndIf
+	return ""
+EndFunction
+
+string Function RowInfo(int i)
+	int c = CurrentCounter(i)
+	string what = ""
+	If c >= 0
+		what = CounterRow[c] + "toward " + CurrentGoal(i) + ". "
+	EndIf
+	int s = StageOf(i)
+	If s == 2
+		return "Select the first or second perk below. Your pick can't be changed later."
+	ElseIf s >= 5
+		return "Every goal of this moment is reached. Its perks arrive in a later version of the mod."
+	EndIf
+	return what + "The perks themselves arrive in a later version of the mod."
+EndFunction
+
+; ============================================================ Testing page
+Function TestAddToCount(int i)
+	int c = CurrentCounter(i)
+	If c >= 0
+		testExtra[c] = testExtra[c] + TestAddCount
+		CheckChain(i)
+	EndIf
+EndFunction
+
+Function TestJump(int i)
+	int c = CurrentCounter(i)
+	If c >= 0
+		float missing = CurrentGoal(i) - Value(c)
+		If missing > 0.0
+			testExtra[c] = testExtra[c] + missing
+		EndIf
+		CheckChain(i)
+	EndIf
+EndFunction

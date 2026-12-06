@@ -1140,5 +1140,189 @@ B.update({
     'good_feared_by_the_daedra':       ('Good: Feared by the Daedra', [], 'part'),
     'good_around_the_world':           ('Good: Around the World', [], 'all'),
 })
-# Born to smith: its starting bonus (half materials, refunds) is DLL research (step 5): nothing yet.
-GOOD_NOT_YET = ['good_born_to_smith']
+# Born to smith: its starting bonus (half materials, refunds) is DLL research (step 5); since step 2
+# its goals are counted, so it is 'part' like the others.
+B['good_born_to_smith'] = ('Good: Born to Smith', [], 'part')
+SCRIPT_CARRIERS['good_born_to_smith'] = ('Born to Smith', "Weapons and armor you make count toward this "
+    "moment's goals. Its smithing bonus arrives in a later version.")
+GOOD_NOT_YET = []
+
+# ==========================================================================================
+# GOOD CHAINS: goals and the choice (Stage 4 step 2). WAY_GoodChains (a second script on the player
+# alias) counts, announces goals and shows the choice. The perks themselves are step 3.
+# Counting starts when the story is written (decision 2), except word walls and base stats.
+#   counter key -> (MCM row, kind, stat, second stat, actor value)
+#   kind: event = counted by the script; stat = Skyrim's statistic(s) since the story was written;
+#         all_stat = the statistic as it is; av = the base actor value; days = in-game days since
+# ==========================================================================================
+COUNTERS = [
+    ('kill_dragon',     'Dragons killed ',               'event', '', '', ''),
+    ('kill_undead',     'Undead killed ',                'event', '', '', ''),
+    ('kill_vampire',    'Vampires killed ',              'event', '', '', ''),
+    ('kill_bow',        'Kills with a bow ',             'event', '', '', ''),
+    ('kill_melee',      'Kills with melee weapons ',     'event', '', '', ''),
+    ('kill_two_handed', 'Kills with two-handed weapons ', 'event', '', '', ''),
+    ('kill_one_handed', 'Kills with one-handed weapons ', 'event', '', '', ''),
+    ('kill_unarmed',    'Unarmed kills ',                'event', '', '', ''),
+    ('kill_shock',      'Kills with shock spells ',      'event', '', '', ''),
+    ('kill_frost',      'Kills with frost spells ',      'event', '', '', ''),
+    ('kill_fire',       'Kills with fire spells ',       'event', '', '', ''),
+    ('summon_undead',   'Undead summoned in combat ',    'event', '', '', ''),
+    ('summon_daedra',   'Daedra summoned ',              'event', '', '', ''),
+    ('cast_illusion',   'Illusion spells cast ',         'event', '', '', ''),
+    ('cast_alteration', 'Alteration spells cast ',       'event', '', '', ''),
+    ('gather',          'Ingredients gathered ',         'event', '', '', ''),
+    ('heal',            'Health healed ',                'event', '', '', ''),
+    ('brew_any',        'Potions and poisons brewed ',   'stat', 'Potions Mixed', 'Poisons Mixed', ''),
+    ('brew_potion',     'Potions brewed ',               'stat', 'Potions Mixed', '', ''),
+    ('brew_poison',     'Poisons brewed ',               'stat', 'Poisons Mixed', '', ''),
+    ('smith',           'Weapons and armor made ',       'stat', 'Weapons Made', 'Armor Made', ''),
+    ('locks',           'Locks picked ',                 'stat', 'Locks Picked', '', ''),
+    ('words',           'Words of Power learned ',       'all_stat', 'Words Of Power Learned', '', ''),
+    ('base_magicka',    'Base Magicka ',                 'av', '', '', 'Magicka'),
+    ('base_stamina',    'Base Stamina ',                 'av', '', '', 'Stamina'),
+    ('sneak',           'Sneak level ',                  'av', '', '', 'Sneak'),
+    ('days',            'Days since your story began ',  'days', '', '', ''),
+]
+COUNTER_INDEX = {c[0]: i for i, c in enumerate(COUNTERS)}
+
+# (option id, goal 1 counter, goal 1, A's counter, A's goal, B's counter, B's goal); no A/B = one goal, one perk.
+# Numbers: the diagram's boxes (decision 10). Kinship's 250 counts the same way as its 100 (in combat).
+GOOD_CHAINS = [
+    ('good_the_dragon_dreams',         'kill_dragon', 20),
+    ('good_a_werewolf_best_friend',    'days', 12),
+    ('good_heart_and_soul_healing',    'heal', 20000),
+    ('good_the_lonely_khajiit_ghost',  'kill_undead', 100),
+    ('good_kinship_with_the_dead',     'summon_undead', 100, 'summon_undead', 250, 'summon_undead', 250),
+    ('good_arrow_through_the_window',  'kill_bow', 100, 'kill_bow', 250, 'kill_bow', 250),
+    ('good_the_freezing_argonian',     'brew_any', 110, 'brew_potion', 220, 'brew_poison', 220),
+    ('good_watching_the_fighters',     'kill_melee', 100, 'kill_two_handed', 250, 'kill_one_handed', 250),
+    ('good_struck_by_lightning',       'kill_shock', 100, 'kill_shock', 250, 'kill_shock', 250),
+    ('good_the_ingredient_hunter',     'gather', 100, 'gather', 200, 'gather', 200),
+    ('good_the_shooting_star',         'base_magicka', 300, 'base_magicka', 500, 'base_magicka', 500),
+    ('good_throwing_hands',            'kill_unarmed', 100, 'kill_unarmed', 200, 'kill_unarmed', 200),
+    ('good_rage_against_the_dead',     'kill_undead', 100, 'kill_undead', 200, 'kill_undead', 200),
+    ('good_one_with_the_snow',         'kill_frost', 100, 'kill_frost', 250, 'kill_frost', 250),
+    ('good_born_to_smith',             'smith', 100, 'smith', 200, 'smith', 200),
+    ('good_reading_the_dragon_tongue', 'words', 30, 'words', 50, 'words', 50),
+    ('good_a_vampire_friend',          'kill_vampire', 50, 'kill_vampire', 100, 'kill_vampire', 100),
+    ('good_pockets_and_pouches',       'base_stamina', 300, 'base_stamina', 500, 'base_stamina', 500),
+    ('good_fire_and_flame',            'kill_fire', 100, 'kill_fire', 250, 'kill_fire', 250),
+    ('good_born_to_sneak',             'sneak', 50, 'sneak', 100, 'sneak', 100),
+    ('good_the_useful_lockpick',       'locks', 50, 'locks', 100, 'locks', 100),
+    ('good_the_ice_cream_prank',       'cast_illusion', 100, 'cast_illusion', 200, 'cast_illusion', 200),
+    ('good_bending_the_world',         'cast_alteration', 100, 'cast_alteration', 200, 'cast_alteration', 200),
+    ('good_scamps_for_chores',         'summon_daedra', 100, 'summon_daedra', 200, 'summon_daedra', 200),
+]
+CHAIN_INDEX = {c[0]: i for i, c in enumerate(GOOD_CHAINS)}
+CHAIN_TEST_ADD = 10       # Testing page: "Add 10 to the count"
+# The choice pop-up: Rusted-1's perk texts from the diagram (typos fixed; Kinship's "150% longer" is
+# 1.5 times as long, decision 13). option id -> (first perk, second perk)
+CHAIN_CHOICES = {
+    'good_kinship_with_the_dead': (
+        'You have learned that preserving your undead can lead to the best outcomes, build them up, make them '
+        'better. Make them more. Summoned and raised undead last 1.5 times as long, have 30% more health and armor, '
+        'and deal 10% more damage. You also gain +20 Magic.',
+        'You have learned that throwing as many bodies at a problem is a great solution. You gain +2 to your summon '
+        'limit, summon double of any novice to apprentice undead summon, magic regenerates 10% faster for any allied '
+        'undead in combat. When in combat, 10% chance every 10 seconds a weak skeleton archer or melee unit will '
+        'spawn in for 30 seconds.'),
+    'good_arrow_through_the_window': (
+        'You have figured out that shooting someone a lot usually works at killing them quickly. You shoot bows 25% '
+        'faster, deal 10% more damage, when you shoot you fire two arrows at once, but it only costs one to fire.',
+        'Each shot is like a ballista shot, nailing the target exactly where you want it. Gain 15% more armor '
+        'penetration, deal 5% more damage with both bows and arrows.'),
+    'good_the_freezing_argonian': (
+        'Your potions are prized above others. All brewed potions are 20% more powerful and always restore 5 '
+        'stamina, health, and magic to you.',
+        'What better way to stop a target than by making them sicker than Peryite? Poisons deal 30% more damage, '
+        'last for 15% longer. Enemies that die to your poisons vomit poison upon death, affecting all other enemies '
+        'in a 5 meter radius with that poison.'),
+    'good_watching_the_fighters': (
+        'Two-handed weapons are the stuff. The big swings never cease to make you smile. Deal 30% more damage with '
+        'two-handed weapons, 15% chance to paralyze an enemy for 10 seconds when you hit them. You also have a 5% '
+        'chance to send them flying when you hit them.',
+        'One-handed weapons are easier to swing and handle. Deal 25% more damage with one-handed weapons, when using '
+        'a shield gain 15% more armor, when dual wielding deal an additional 15% more damage, if you have a spell in '
+        'one hand, that spell charges 15% faster and you swing 10% faster.'),
+    'good_struck_by_lightning': (
+        'You find that shock spells can do funny things to the human body. Hitting an enemy with a shock spell can '
+        'paralyze them for 5 seconds. 10% chance of this happening.',
+        'Your ability to maximize the output of your spells is shocking. Shock spells cost 10% less, cast 5% faster, '
+        'when dual wielding the cost is reduced by an additional 10%.'),
+    'good_the_ingredient_hunter': (
+        'Making the most amount of potions and preserving materials is a solid strategy. Potions are 50% stronger, '
+        'and you now brew 3x more.',
+        'Your ability to find more ingredients never ceases to amaze. You always pick 2X more ingredients with a 10% '
+        'chance of picking 3X.'),
+    'good_the_shooting_star': (
+        'That rock inside you has started to get warm. Spells cost 10% less to cast, and gain +10 magic.',
+        'The rock inside of you feels heavy. Spells deal 10% more damage and last for 10% longer.'),
+    'good_throwing_hands': (
+        'Your punches hit far faster than they used to, unarmed attacks swing 15% faster and cost 5% less stamina.',
+        'Hit them hard. Unarmed attacks deal 15% more damage and swing 5% faster.'),
+    'good_rage_against_the_dead': (
+        'The undead make for great practice. Deal 10% more damage to them and attack them 5% faster.',
+        'The undead are wary of your presence. They move and attack 5% slower in your presence and deal 10% less '
+        'damage to you.'),
+    'good_one_with_the_snow': (
+        'You find that annoying your enemies with frost spells is really funny. Frost spells now slow the enemy by '
+        '15% in both movement and attack.',
+        'You like the snow a lot more now. When entering combat a friendly frost atronach spawns next to you and '
+        'helps you in combat. Frost spells cost 15% less to cast.'),
+    'good_born_to_smith': (
+        'You figured out a way to make your gear lighter and save materials. Armor you smith weighs half of what it '
+        'usually does, and you have a 25% chance to refund a material.',
+        'Your blades and armor are valued above most others. Any gear you smith is 1.5 times as strong and you can '
+        'improve gear 10% stronger.'),
+    'good_reading_the_dragon_tongue': (
+        "Your Thu'ums recharge 25% faster, and you gain 5x the Speech experience from the word walls. You also deal "
+        '5% more damage with them.',
+        "Your Thu'ums deal 25% more damage and throw all targets off their feet for 5 seconds. They also recharge 5% "
+        'faster.'),
+    'good_a_vampire_friend': (
+        "You've figured out vamps ain't so tough. You deal 15% more damage to them and harvest 2X the amount of "
+        'vampire dust.',
+        'Your good looks put vampires to shame, when fighting them you take 10% less damage and they move 5% slower.'),
+    'good_pockets_and_pouches': (
+        'You gain +50 carry weight and can now run and fast travel when over-encumbered, running costs 5x as much '
+        'stamina as before.',
+        'All items under 10 pounds now weigh only 1 pound. You can fast travel when over-encumbered.'),
+    'good_fire_and_flame': (
+        'You find that the faster something is on fire the faster it goes away. Fire spells cast 10% faster and when '
+        'dual wielding fire spells you move 10% faster and they cost 10% less when dual wielding.',
+        'You like setting things on fire. Fire spells cost 15% less and you heal 5 health for every enemy that is on '
+        'fire.'),
+    'good_born_to_sneak': (
+        'Getting in and getting out fast you find is the best way to get something done. Move 25% faster when '
+        'sneaking and are an additional 5% harder to detect.',
+        'Slow and steady wins the race. You move 5% faster when sneaking, but are 20% harder to see.'),
+    'good_the_useful_lockpick': (
+        'Lock-picking is an art, a way to express yourself. Locks are 20% easier to break, and you are harder to '
+        'detect when lock-picking.',
+        'Open damn you. Breaking a lockpick has a 5% chance to automatically break the lock.'),
+    'good_the_ice_cream_prank': (
+        'Making someone believe something for longer is the best way to go about things. Illusion spells last for '
+        '25% longer, and take 5% less time to cast.',
+        'A quick and thoughtful distraction usually wins the day. Illusion spells cost 20% less to cast, can be cast '
+        '10% farther.'),
+    'good_bending_the_world': (
+        'Drawing out the spells and making them last is your preference. Alteration spells last for 25% longer and '
+        'cost 10% less, Magelight lasts an additional 20% longer.',
+        'Engagements are shockingly short in practice, so having more powerful spells is far more helpful. '
+        'Alteration spells are 20% stronger, any spell that affects you also applies thorns, any enemy that hits you '
+        'takes 15 points of damage.'),
+    'good_scamps_for_chores': (
+        'Your control and understanding of the daedra has made you and whatever you summon a force to be respected. '
+        'Daedra summons have 25% more health, stamina, and deal 15% more damage.',
+        'Chaos and unpredictability rule the battle. Unlock the spell Minor Oblivion Gate, also summoning Daedra '
+        'costs 15% less and they cast 10% faster. Max of one on the battlefield.'),
+}
+assert set(CHAIN_CHOICES) == {c[0] for c in GOOD_CHAINS if len(c) > 3}
+for _i, _c in enumerate(GOOD_CHAINS):
+    SCRIPTS.setdefault(_c[0], []).append(('good_chain', _i, None))
+    assert all(k in COUNTER_INDEX for k in _c[1::2])
+def chain_title(oid):
+    return B[oid][0].replace('Good: ', '') if oid in B else oid.replace('good_', '').replace('_', ' ').capitalize()
+# Kill goals need the kill watcher (the hidden cloak); the rest count without it.
+CHAIN_NEEDS_WATCHER = {c[0] for c in GOOD_CHAINS if any(k.startswith('kill_') for k in c[1::2])}
