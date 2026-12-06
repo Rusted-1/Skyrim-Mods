@@ -193,7 +193,7 @@ sk_ids = set(sk_kind)
 COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', 'SCRL', 'NPC_', 'MISC', 'BOOK'},
               501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}}
 FORM_FUNCS = {69, 71, 72, 501, 560, 693, 713}      # condition functions whose first parameter is a form
-KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 286, 500, 597, 681}   # 1 = GetDistance (to the player only)
+KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 286, 500, 597, 673, 681}   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
 reached = set()
 for r in full.records:
     if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
@@ -693,6 +693,50 @@ for need in ('BoostContainer(ref, bonus)', 'g_lootBonus.store(0.0f', 'g_summonPe
 _mcm = open(os.path.join(psc_dir, 'WAY_MCM.psc'), encoding='utf-8').read()
 if 'value = "Conquered "' not in _mcm or 'TestJump(' not in _mcm:
     fail('WAY_MCM: the "Conquered " row and the jump testing tool')
+
+# ---- Injuries and Losses (Stage 3 step 3, Docs/Stage3_Injuries_Spec.md) ----------------------------
+if bonuses.SNEAK_FAR != 105 or '1.5 meters' not in bonuses.PERKS[bonuses.conquer_key('falmer')][1]:
+    fail('Falmer conquered: 1.5 m (Rusted-1, 2026-12-06)')
+_built = [o for o in bonuses.INJURIES if o in bonuses.B]
+sk_id = {r.edid: r.formid for r in Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm', types={'GLOB'}).records}
+for oid in bonuses.INJURIES:
+    o = find(everything, oid)
+    if not o:
+        fail('injury %s: no such option in options.json' % oid)
+        continue
+    if o['status'] != bonuses.status(oid):
+        fail('injury %s: status %r, bonuses.py says %r' % (oid, o['status'], bonuses.status(oid)))
+    if oid not in bonuses.B:
+        if o['status'] != 'none':
+            fail('injury %s: nothing built, so "none"' % oid)
+        continue
+    ab = by_edid.get(bonuses.ability_edid(oid))
+    if not ab or not any(e['type'] == 'spell' and int(e['form'].split('|')[2], 16) == ab.formid & 0xFFFFFF for e in o['effects']):
+        fail('injury %s: the option does not give its ability' % oid)
+    carrier = by_edid.get('WAY_FxPerk_' + oid)
+    if not carrier or struct.pack('<I', carrier.formid) not in ab.all('EFID'):
+        fail('injury %s: no Active Effects text (carrier)' % oid)
+    for cd in ab.all('CTDA'):
+        if struct.unpack_from('<H', cd, 8)[0] == 74:
+            g = struct.unpack_from('<I', cd, 12)[0]
+            if g not in {by_edid[bonuses.DWEMER_GLOBAL].formid, sk_id.get('GameHour'), sk_id.get('PlayerFollowerCount'),
+                         sk_id.get('PlayerAnimalCount')}:
+                fail('injury %s: reads an unexpected global %s' % (oid, hex(g)))
+if ap.get('InjuryAbility') != [by_edid[bonuses.ability_edid(o)].formid for o in _built] or    ap.get('InjuryTitle') != [bonuses.B[o][0] + ' ' for o in _built] or len(ap.get('InjuryScript', [])) != len(_built)    or len(ap.get('InjuryScriptValue', [])) != len(_built):
+    fail('WAY_PlayerAlias Injury* arrays differ from the built injuries')
+_hb = find(everything, 'bad_headbutting_rocks')
+if not _hb or not any(e['type'] == 'script' and e.get('what') == 'persuade' and e['value'] == -25.0 for e in _hb['effects']):
+    fail('Headbutting rocks: persuasion 25% harder (script)')
+_ws = by_edid.get('WAY_FxWeaponSpeed')
+if not _ws or struct.unpack_from('<i', _ws.get('DATA'), 0x44)[0] != 85:
+    fail('WAY_FxWeaponSpeed must change WeaponSpeedMult (85)')
+if ap.get('DwemerGlobal') != by_edid[bonuses.DWEMER_GLOBAL].formid or sk_edid.get(ap.get('DwemerRuin')) != bonuses.DWEMER_RUIN    or 'DwemerGlobal.SetValue(' not in _body(alias_src, 'UpdateUnderground()'):
+    fail('the Dwemer trap: WAY_InDwemerRuin must be set on location change')
+_clr2 = _body(alias_src, 'ClearBonuses()')
+if 'RemoveSpell(InjuryAbility[i])' not in _clr2:
+    fail('WAY_PlayerAlias.ClearBonuses must remove test-added injuries')
+if 'Creator.Story().TestAddAllInjuries()' not in _mcm or 'Creator.Story().TestAddInjury(' not in _mcm:
+    fail('WAY_MCM: the Testing page Injuries section')
 
 # soul trap block (0.7.1, Docs/Soul_Trap_Block_Plan.md): the DLL hook + GIST-style swap-back
 main_cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()

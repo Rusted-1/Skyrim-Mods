@@ -1,6 +1,6 @@
 # Who Are You? – Stage 3 step 3: Injuries and Losses (spec)
 
-**Status: draft, waiting for Rusted-1's answers (2026-12-06).** Nothing is built yet.
+**Status: answered by Rusted-1 (2026-12-06); build step 1 done in 0.9.0 (to test), step 2 next.** See "Decisions" at the end.
 
 The last Bad moments: 13 **Injuries** and 2 **Losses**. Like every other choice, each one is an
 ability you get when your story is written, listed under Active Effects with its own text, and
@@ -109,3 +109,23 @@ Each has my suggestion; "yes to all suggestions" is a fine answer.
 1. The ability and perk parts of every injury and loss, and the Testing page's Injuries section.
 2. The script and DLL parts (the alchemist's shop, the forge, the sun damage, swimming, raw meat,
    the Fus mishap, jumping, catching fire, the alchemy disaster, the Dwemer trap).
+
+## Decisions (Rusted-1, 2026-12-06)
+1. **Ate the alchemist's shop:** all ingredient effects **except Frenzy** (Paralysis stays), at the
+   weakest strength, 5 seconds, once a minute.
+2. **Melted the forge:** only things made **at a forge**. Not tanning racks, smelters, grindstones
+   or workbenches.
+3. **Allergic to the sun:** direct sunlight as suggested (outdoors, daytime, clear or cloudy).
+4. **Can't swim:** no sinking. Instead you are **greatly slowed while swimming** (picked: 50%
+   slower), plus the 15% in rain.
+5. **The Fus mishap:** **every shout**, 10% chance, 5 mixed mudcrabs and small spiders at your level.
+6. **A weak stomach:** the raw meats listed, **plus salmon meat and clam meat** (anything uncooked).
+7. **Alchemy disaster:** as suggested: 25% chance of no ingredient when harvesting, 10% chance per
+   potion of paralysis + shock (when you leave the table), only potions you make are 25% weaker.
+8. **Headbutting rocks:** as suggested ("what I had originally intended"): persuasion 25% harder and
+   prices 25% worse; the head damage becomes 5% more damage from sneak attacks and power attacks.
+9. **Foxy passes away:** the small animals as suggested.
+10. **The Dwemer trap:** any follower counts (people and animal companions, not horses).
+
+Also: the Falmer's Conquered perk changes from 3 m to **1.5 m** ("3 meters was a little larger
+than what I had intended").

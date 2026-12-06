@@ -20,6 +20,8 @@ int[] addIds
 int[] jumpIds
 int[] fearAddIds
 int addAllId = -1
+int[] injuryAddIds
+int addAllInjuriesId = -1
 string Property TESTING_PAGE = "Testing " AutoReadOnly
 int soulGearId = -1
 int atronachId = -1
@@ -65,6 +67,9 @@ Event OnPageReset(string a_page)
 	jumpIds = new int[1]
 	fearAddIds = new int[1]
 	addAllId = -1
+	injuryAddIds = new int[1]
+	injuryAddIds[0] = -1
+	addAllInjuriesId = -1
 	soulGearId = -1
 	atronachId = -1
 	spawnIds[0] = -1
@@ -142,6 +147,35 @@ EndEvent
 ; The Testing page (0.8.1; only with the "Testing tools" install option). Every fear has a row,
 ; whether or not it's in your story: select its name to add it (or "Add all fears"). A fear that's on
 ; gets a second row: add to its count | jump to its next number (overcome, then conquer).
+; The Testing page's Injuries section (0.9.0): the injuries and losses built so far, each can be added.
+Function AddInjuryTests(WAY_PlayerAlias story)
+	injuryAddIds = new int[32]
+	int i = 0
+	While i < 32
+		injuryAddIds[i] = -1
+		i += 1
+	EndWhile
+	AddEmptyOption()
+	AddEmptyOption()
+	AddHeaderOption("Injuries and losses ", 0)
+	AddEmptyOption()
+	addAllInjuriesId = AddTextOption("Add all injuries and losses ", "", 0)
+	AddEmptyOption()
+	int n = story.InjuryAbility.Length
+	i = 0
+	While i < n && i < 32
+		string value = "Add it "
+		If story.InjuryOn(i)
+			value = "Added "
+		EndIf
+		injuryAddIds[i] = AddTextOption(story.InjuryTitle[i], value, 0)
+		i += 1
+	EndWhile
+	If n % 2 == 1
+		AddEmptyOption()
+	EndIf
+EndFunction
+
 Function AddTestingPage()
 	spawnIds = new int[16]
 	addIds = new int[16]
@@ -158,6 +192,9 @@ Function AddTestingPage()
 		i += 1
 	EndWhile
 	addAllId = -1
+	addAllInjuriesId = -1
+	injuryAddIds = new int[1]
+	injuryAddIds[0] = -1
 	If !Creator.Confirmed
 		AddHeaderOption("Testing tools ", 0)
 		AddEmptyOption()
@@ -193,6 +230,7 @@ Function AddTestingPage()
 		EndIf
 		i += 1
 	EndWhile
+	AddInjuryTests(story)
 	AddEmptyOption()
 	AddEmptyOption()
 	AddHeaderOption("Gear ", 0)
@@ -251,6 +289,14 @@ Event OnOptionHighlight(int a_option)
 	EndIf
 	If addIds && addIds.Find(a_option) >= 0
 		SetInfoText("Adds to this fear's count right away, as if you had killed (or cleared) that many.")
+		return
+	EndIf
+	If a_option == addAllInjuriesId && addAllInjuriesId >= 0
+		SetInfoText("Gives you every injury and loss built so far, so you can test them all at once. Reset my story removes them.")
+		return
+	EndIf
+	If injuryAddIds && injuryAddIds.Find(a_option) >= 0
+		SetInfoText("Select to give yourself this injury or loss (see Magic > Active Effects for what it does). Reset my story removes it.")
 		return
 	EndIf
 	If a_option == addAllId && addAllId >= 0
@@ -335,6 +381,16 @@ Event OnOptionSelect(int a_option)
 	EndIf
 	If jumpIds && jumpIds.Find(a_option) >= 0
 		Creator.Story().TestJump(jumpIds.Find(a_option))
+		ForcePageReset()
+		return
+	EndIf
+	If a_option == addAllInjuriesId && addAllInjuriesId >= 0
+		Creator.Story().TestAddAllInjuries()
+		ForcePageReset()
+		return
+	EndIf
+	If injuryAddIds && injuryAddIds.Find(a_option) >= 0
+		Creator.Story().TestAddInjury(injuryAddIds.Find(a_option))
 		ForcePageReset()
 		return
 	EndIf

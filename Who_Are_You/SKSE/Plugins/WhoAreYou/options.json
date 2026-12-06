@@ -2456,8 +2456,13 @@
     "desc": "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged your lungs. Start with -25 stamina, regain stamina 20% slower, run 10% slower.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x990"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged",
      "your lungs. Start with -25 stamina, regain stamina 20% slower, run 10% slower."
@@ -2486,8 +2491,13 @@
     "desc": "You wanted to see how high it would be to do a belly-flop. You don't remember as you broke all of your ribs. You lose 20 carry weight and stamina regenerates 15% slower.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x991"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You wanted to see how high it would be to do a belly-flop. You don't remember as you broke all of your ribs. You lose 20 carry weight and stamina regenerates 15% slower."
     ],
@@ -2500,8 +2510,13 @@
     "desc": "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become an iron dagger. 10% chance when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x992"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Your mother tried to show you how to smith some basic tools. You melted the forge. Smithing increases 25% slower. 25% chance when you make something for it to become an iron",
      "dagger. 10% chance when smithing something for you to burst into flames. Take 1 fire damage for 10 seconds."
@@ -2515,8 +2530,13 @@
     "desc": "When traveling in the sun you found out that one day you had become allergic to it. Even though you are not a vampire. When in direct sunlight take 1 fire damage every second, move 15% slower, and you regenerate stamina 20% slower.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x993"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When traveling in the sun you found out that one day you had become allergic to it. Even though you are not a vampire. When in direct sunlight take 1 fire damage every second, move",
      "15% slower, and you regenerate stamina 20% slower."
@@ -2530,8 +2550,13 @@
     "desc": "Water, you hate water. You don't know why but you simply cannot swim. When in water or raining, move 15% slower, sink if you are not actively moving around in water.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x994"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Water, you hate water. You don't know why but you simply cannot swim. When in water or raining, move 15% slower, sink if you are not actively moving around in water."
     ],
@@ -2574,8 +2599,13 @@
     "desc": "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 more stamina.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x995"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 more stamina."
     ],
@@ -2588,8 +2618,13 @@
     "desc": "When your mother was showing you how to make a bow the string snapped and sliced your hand and fingers. They never worked quite as well after that. Bows and melee weapons swing/draw 15% slower and deal 5% less damage.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x996"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "When your mother was showing you how to make a bow the string snapped and sliced your hand and fingers. They never worked quite as well after that. Bows and melee weapons",
      "swing/draw 15% slower and deal 5% less damage."
@@ -2603,8 +2638,13 @@
     "desc": "The school you were sent to had a week where you learned how to practice magic, it turns out you can't use magic, really at all. You nearly vomit whenever you try. You start with -50 magic, spells cost 50% more to use, and take twice as long to charge up/fire. You also have a 10% chance to burst into flames when using magic that deals 3 damage per second for 5 seconds.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x997"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "The school you were sent to had a week where you learned how to practice magic, it turns out you can't use magic, really at all. You nearly vomit whenever you try. You start with",
      "-50 magic, spells cost 50% more to use, and take twice as long to charge up/fire. You also have a 10% chance to burst into flames when using magic that deals 3 damage per second",
@@ -2619,8 +2659,13 @@
     "desc": "A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions are 25% weaker, you may not get any ingredients when harvesting, and may randomly be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x998"
+     }
+    ],
+    "status": "part",
     "chunks": [
      "A family friend tried to introduce you to alchemy, you turned the floor to poison, made the walls invisible, and made them grow a third eye. You are very bad at alchemy. Potions",
      "are 25% weaker, you may not get any ingredients when harvesting, and may randomly be paralyzed when making a potion while taking 2 points of shock damage for 5 seconds."
@@ -2634,8 +2679,18 @@
     "desc": "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slow and your speech is always reduced by 25%. Take 5% more damage to the head.",
     "group": "Injuries",
     "kind": "injury",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x999"
+     },
+     {
+      "type": "script",
+      "what": "persuade",
+      "value": -25.0
+     }
+    ],
+    "status": "all",
     "chunks": [
      "While trying to impress a friend by headbutting rocks, you broke your skull and suffered brain damage. Your skills level up 1.5 times as slow and your speech is always reduced by",
      "25%. Take 5% more damage to the head."
@@ -2650,8 +2705,13 @@
     "group": "Losses",
     "requires": "good_foxy",
     "kind": "loss",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x99A"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "The fox you loved so dearly passed away, leaving you devastated. You deal 5% less damage to small animals."
     ],
@@ -2665,8 +2725,13 @@
     "group": "Losses",
     "requires": "good_lost_in_a_dwemer_factory",
     "kind": "loss",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x99B"
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Finding such a cool dwemer place you had to bring your friend. However the automatons only respected you, not anyone else. A trap killed them before you could do anything. This",
      "event traumatized you greatly. When traveling with a companion in a dwemer ruin, you become stressed, losing 10 stamina, stamina regen is reduced by 12%."

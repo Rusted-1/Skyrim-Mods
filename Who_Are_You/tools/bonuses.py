@@ -61,6 +61,15 @@ EFFECTS['boost_magicka'] = ('WAY_FxBoostMagicka', 'EnchFortifyMagickaConstantSel
 EFFECTS['boost_speed'] = ('WAY_FxBoostSpeed', 'EnchFortifyHealthConstantSelf', 30, 'Steeled Pace', '')
 ALWAYS_HIDDEN = {'carry_nudge', 'fear_stamina', 'fear_magicka', 'fear_speed',
                  'boost_stamina', 'boost_magicka', 'boost_speed'}
+# Injuries (Stage 3 step 3): Stamina regeneration and carry weight down, weapon speed. Hidden too;
+# the injury's carrier describes them.
+EFFECTS['hurt_stamina_rate'] = ('WAY_FxHurtStaminaRate', 'EnchFortifyStaminaRateConstantSelf', None, 'Short Breath', '')
+EFFECTS['hurt_carry'] = ('WAY_FxHurtCarry', 'EnchFortifyCarryConstantSelf', None, 'Weak Back', '')
+# WeaponSpeedMult (85), as vanilla Quick Shot (bows) and Dual Flurry (melee) change it: 0 counts as
+# 1.0, and a Value Modifier of 0.85 makes it 0.85 = 15% slower. Magnitudes are given as is.
+EFFECTS['weapon_speed'] = ('WAY_FxWeaponSpeed', 'EnchFortifyHealthConstantSelf', 85, 'Stiff Fingers', '')
+EFFECT_SCALE.update({'hurt_stamina_rate': -1, 'hurt_carry': -1})
+ALWAYS_HIDDEN |= {'hurt_stamina_rate', 'hurt_carry', 'weapon_speed'}
 SPEED_KEYS = {'speed', 'fear_speed', 'boost_speed'}   # a conditioned speed effect gets the carry nudge
 
 # ==========================================================================================
@@ -78,7 +87,10 @@ F = {'GetCurrentTime': 18, 'GetIsRace': 69, 'GetIsSex': 70, 'GetInFaction': 71, 
      'IsSneaking': 286, 'HasKeyword': 560, 'GetEquippedItemType': 597, 'IsAdvanceSkill': 681,
      'SpellHasKeyword': 693, 'SpellHasCastingPerk': 713,
      'GetGlobalValue': 74, 'IsInInterior': 300,   # both checked in vanilla MGEF/SPEL conditions
-     'GetDistance': 1}                            # parameter: a reference (the player)
+     'GetDistance': 1,                            # parameter: a reference (the player)
+     # injuries (indices from CommonLibSSE-NG's TESCondition.h; the weather ones as vanilla uses them)
+     'IsSwimming': 185, 'IsRaining': 62, 'IsPleasant': 266, 'IsCloudy': 267, 'GetInWorldspace': 310,
+     'HasMagicEffect': 214, 'IsPowerAttacking': 673}
 # entry point: (index, number of condition tabs). Tab 0 is always the perk owner (you).
 EP = {'buy_price': (8, 2),            # tab 1 merchant
       'skill_use': (22, 1),
@@ -523,7 +535,7 @@ SCRIPTS = {
 # venom bottles (harvesting, Stage 5).
 # ==========================================================================================
 PLAYER = 0x14                 # the player's reference (Skyrim.esm), for GetDistance
-SNEAK_FAR = 210               # 3 meters in game units (1 m is about 70)
+SNEAK_FAR = 105               # 1.5 meters in game units (1 m is about 70); was 3 m (Rusted-1, 2026-12-06)
 SUMMON_DAEDRA = any_of('SpellHasKeyword', DAEDRA_SUMMON_KEYWORDS)
 SUMMON_UNDEAD = [c('SpellHasKeyword', 'MagicSummonUndead')]   # raising and summoning (as Twin Souls)
 CONQUER_BANDIT_BONUS = 50     # % more gold and gems in bandit-camp containers (WhoAreYou.dll)
@@ -534,7 +546,7 @@ CONQUERED = {
         'you open a chest in a bandit camp it holds 50% more gold and gems.',
         damage_to(10, BANDITS), 'part'),
     'falmer': ('Conquered: The Falmer', [], 'The Falmer Conquered',
-        "The Falmer can't detect you while you sneak more than 3 meters away from them. You deal 10% more "
+        "The Falmer can't detect you while you sneak more than 1.5 meters away from them. You deal 10% more "
         'damage to them, and their poisons hurt you 10% less.',
         damage_to(10, FALMER) + [E('incoming_spell', down(10), t1=FALMER_POISON),
                                  E('detection', 100, func='add', t0=[c('IsSneaking')],
@@ -730,6 +742,91 @@ B.update({
 for _f in FEARS:
     if _f[0] in CONQUERED:
         B[_f[1]] = B[_f[1]][:2] + (CONQUERED[_f[0]][5],)
+# ==========================================================================================
+# INJURIES AND LOSSES (Stage 3 step 3, Docs/Stage3_Injuries_Spec.md). Permanent: no healing, no
+# upsides (Stage 1 decision). Step 1 (0.9.0) = the ability and perk parts; the moment parts
+# (eating, crafting, shouting, casting, harvesting, jumping, sun damage) are step 2.
+# Order = the design's; the MCM Testing page lists them in this order.
+# ==========================================================================================
+INJURIES = ['bad_trying_to_breathe_water', 'bad_ate_the_alchemist_s_shop', 'bad_the_belly_flop',
+            'bad_melted_the_forge', 'bad_allergic_to_the_sun', 'bad_can_t_swim', 'bad_a_weak_stomach',
+            'bad_the_fus_mishap', 'bad_down_the_stairs', 'bad_the_snapped_bowstring',
+            'bad_magic_makes_you_sick', 'bad_alchemy_disaster', 'bad_headbutting_rocks',
+            'bad_foxy_passes_away', 'bad_the_dwemer_trap']
+DWEMER_GLOBAL = 'WAY_InDwemerRuin'     # 1 while the player's location is a Dwemer ruin (WAY_PlayerAlias)
+DWEMER_RUIN = 'LocTypeDwarvenAutomatons'
+EFFECT_CONDITIONS.update({
+    'swimming': [c('IsSwimming')],
+    'rain': [c('IsSwimming', value=0), c('IsInInterior', value=0), c('IsRaining')],
+    # direct sunlight: vanilla vampires' sun check (daytime 5-19, outdoors, not Sovngarde) + clear or
+    # cloudy weather (Rusted-1, 2026-12-06)
+    'sunlight': [c('IsPleasant', OR=True), c('IsCloudy'), c('IsInInterior', value=0),
+                 c('GetGlobalValue', 'GameHour', '>=', 5), c('GetGlobalValue', 'GameHour', '<=', 19),
+                 c('GetInWorldspace', 'Sovngarde', value=0)],
+    'dwemer_companion': [c('IsInInterior'), c('GetGlobalValue', DWEMER_GLOBAL),
+                         c('GetGlobalValue', 'PlayerFollowerCount', '>=', 1, OR=True),
+                         c('GetGlobalValue', 'PlayerAnimalCount', '>=', 1)],
+})
+# Quick Shot, Dual Flurry and Elemental Fury also add to WeaponSpeedMult. With one of them on, "0.85"
+# would ADD speed, so then the injury takes 0.15 off instead.
+WEAPON_SPEED_BOOSTS = ['PerkQuickShot', 'PerkDualFlurryWeaponSpeed', 'VoiceElementalFury']
+EFFECT_CONDITIONS['no_weapon_speed_boost'] = [c('HasMagicEffect', x, value=0) for x in WEAPON_SPEED_BOOSTS]
+EFFECT_CONDITIONS['weapon_speed_boost'] = any_of('HasMagicEffect', WEAPON_SPEED_BOOSTS)
+SMITHING = 10
+SMALL_ANIMALS = any_of('GetIsRace', ['FoxRace', 'SkeeverRace', 'SkeeverWhiteRace', 'HareRace', 'MudcrabRace',
+                                     'ChickenRace', 'DogRace', 'DogCompanionRace', 'GoatRace', 'GoatDomesticsRace'])
+WEAPONS_AND_BOWS = KW('WeapTypeSword', 'WeapTypeWarAxe', 'WeapTypeMace', 'WeapTypeDagger', 'WeapTypeGreatsword',
+                      'WeapTypeBattleaxe', 'WeapTypeWarhammer', 'WeapTypeBow')
+PERKS.update({
+    'bad_melted_the_forge': ('Forge Burns', 'Smithing improves 25% slower.',
+        [E('skill_use', down(25), t0=[c('IsAdvanceSkill', SMITHING)])]),
+    'bad_the_snapped_bowstring': ('Cut Fingers', 'Bows draw and melee weapons swing 15% slower, and they deal '
+        '5% less damage.', [E('attack_damage', down(5), t1=WEAPONS_AND_BOWS)]),
+    'bad_magic_makes_you_sick': ('Magic Sickness', 'You have 50 less Magicka, and spells cost 50% more.',
+        [E('spell_cost', up(50))]),
+    'bad_alchemy_disaster': ('Botched Alchemy', 'Potions you make are 25% weaker.', [E('alchemy', down(25))]),
+    'bad_headbutting_rocks': ('Brain Damage', 'Your skills improve 1.5 times as slowly, persuasion is 25% '
+        'harder, prices are 25% worse, and sneak attacks and power attacks hurt you 5% more.',
+        [E('skill_use', round(1 / 1.5, 4))] + prices(-25) +
+        [E('incoming_damage', up(5), t1=[c('IsSneaking', OR=True), c('IsPowerAttacking')])]),
+    'bad_foxy_passes_away': ("Foxy's Memory", 'You deal 5% less damage to small animals: foxes, skeevers, '
+        'rabbits, mudcrabs, chickens, dogs and goats.', deal_less(5, SMALL_ANIMALS)),
+})
+SCRIPT_CARRIERS.update({
+    'bad_trying_to_breathe_water': ('Damaged Lungs', 'You have 25 less Stamina, it regenerates 20% slower, '
+        'and you move 10% slower.'),
+    'bad_the_belly_flop': ('Broken Ribs', 'You can carry 20 less, and your Stamina regenerates 15% slower.'),
+    'bad_allergic_to_the_sun': ('Sun Allergy', 'In direct sunlight you move 15% slower, and your Stamina '
+        'regenerates 20% slower.'),
+    'bad_can_t_swim': ("Can't Swim", 'You swim 50% slower, and in the rain you move 15% slower.'),
+    'bad_down_the_stairs': ('Bad Legs', 'You move 15% slower.'),
+    'bad_the_dwemer_trap': ('Dwemer Dread', 'In a Dwemer ruin with a companion you have 10 less Stamina, and '
+        'it regenerates 12% slower.'),
+})
+SCRIPTS['bad_headbutting_rocks'] = [('persuade', -25, None)]
+# status: 'all' = everything the design says is in; 'part' = the moment parts come in step 2.
+# Not built yet (only moment parts): the alchemist's shop, a weak stomach, the Fus mishap.
+B.update({
+    'bad_trying_to_breathe_water': ('Injury: Damaged Lungs', [('fear_stamina', 25), ('hurt_stamina_rate', 20),
+                                                             ('fear_speed', 10)], 'all'),
+    'bad_the_belly_flop':          ('Injury: Broken Ribs', [('hurt_carry', 20), ('hurt_stamina_rate', 15)], 'all'),
+    'bad_melted_the_forge':        ('Injury: Forge Burns', [], 'part'),
+    'bad_allergic_to_the_sun':     ('Injury: Sun Allergy', [('fear_speed', 15, 'sunlight'),
+                                                            ('hurt_stamina_rate', 20, 'sunlight')], 'part'),
+    'bad_can_t_swim':              ("Injury: Can't Swim", [('fear_speed', 50, 'swimming'), ('fear_speed', 15, 'rain')],
+                                    'all'),
+    'bad_down_the_stairs':         ('Injury: Bad Legs', [('fear_speed', 15)], 'part'),
+    'bad_the_snapped_bowstring':   ('Injury: Cut Fingers', [('weapon_speed', 0.85, 'no_weapon_speed_boost'),
+                                                            ('weapon_speed', -0.15, 'weapon_speed_boost')], 'all'),
+    'bad_magic_makes_you_sick':    ('Injury: Magic Sickness', [('fear_magicka', 50)], 'part'),
+    'bad_alchemy_disaster':        ('Injury: Botched Alchemy', [], 'part'),
+    'bad_headbutting_rocks':       ('Injury: Brain Damage', [], 'all'),
+    'bad_foxy_passes_away':        ("Loss: Foxy's Memory", [], 'all'),
+    'bad_the_dwemer_trap':         ('Loss: Dwemer Dread', [('fear_stamina', 10, 'dwemer_companion'),
+                                                           ('hurt_stamina_rate', 12, 'dwemer_companion')], 'all'),
+})
+assert all(k in INJURIES for k in B if k in INJURIES)
+
 # attraction / prejudice abilities (prices etc. are perks, persuasion is a script)
 for key in list(GROUPS) + list(RACE_FORMS):
     B['attr_' + key] = ('Attraction: ' + WHO[key], [], 'all')

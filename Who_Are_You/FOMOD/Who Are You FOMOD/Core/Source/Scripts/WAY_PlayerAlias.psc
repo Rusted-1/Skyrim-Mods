@@ -97,6 +97,16 @@ string[] Property FearTitle Auto
 {Each fear's name on the Testing page ("Fear: Bandits ").}
 Spell Property WatcherAbility Auto
 {WAY_AbWatcher (counts kills): a fear added for testing needs it even if the story didn't give it.}
+; ---- Stage 3 step 3 (0.9.0): injuries and losses
+GlobalVariable Property DwemerGlobal Auto
+{WAY_InDwemerRuin: 1 while the player's location is a Dwemer ruin (the Dwemer trap's conditions read it).}
+Keyword Property DwemerRuin Auto
+Spell[] Property InjuryAbility Auto
+{Testing page: each injury or loss that has an ability so far (Tools/bonuses.py INJURIES order)...}
+string[] Property InjuryTitle Auto
+string[] Property InjuryScript Auto
+{...and its script bonus, if any ("" = none), with InjuryScriptValue.}
+int[] Property InjuryScriptValue Auto
 
 ; ============================================================ the story's script bonuses
 float persuadeAll = 0.0       ; % easier with anyone
@@ -123,6 +133,7 @@ Form[] dlcForm           ; DlcFile/DlcId looked up on every load
 Actor[] foes             ; enemies fighting the player that a "while fighting them" fear cares about
 bool summonBoostOn = false ; a conquered fear makes the player's summons stronger (NoteSummon)
 bool testWatcher = false   ; the Testing page added the kill watcher (Reset removes it)
+bool[] testInjury          ; injuries the Testing page added (Reset removes them)
 ; Kidnapped by necromancers, script-based soul trap mods (GIST): a soul gem leaving with no destination
 ; and a filled one arriving with no source at the same moment = a soul was trapped (see FearItemCheck)
 Form gemGone
@@ -378,6 +389,16 @@ Function ClearBonuses()
 	If testWatcher
 		testWatcher = false
 		PlayerRef.RemoveSpell(WatcherAbility)
+	EndIf
+	If testInjury
+		i = 0
+		While i < testInjury.Length && i < InjuryAbility.Length
+			If testInjury[i]
+				testInjury[i] = false
+				PlayerRef.RemoveSpell(InjuryAbility[i])
+			EndIf
+			i += 1
+		EndWhile
 	EndIf
 	SendFearsToPlugin()
 	UpdateSummonBoost()
@@ -904,6 +925,7 @@ Function UpdateUnderground()
 		EndWhile
 	EndIf
 	UndergroundGlobal.SetValue(under as float)
+	DwemerGlobal.SetValue((here && here.HasKeyword(DwemerRuin)) as float) ; the Dwemer trap (indoors is checked by its conditions)
 EndFunction
 
 ; From WAY_WatchEffect: someone near the player started fighting. Kept only if a "while fighting
@@ -1164,6 +1186,34 @@ Function TestAddFear(int i)
 		PlayerRef.AddSpell(WatcherAbility, false)
 		testWatcher = true
 	EndIf
+EndFunction
+
+; Testing page: gives the player injury i (its ability and script bonus) as if it were in the story.
+Function TestAddInjury(int i)
+	If i < 0 || i >= InjuryAbility.Length || PlayerRef.HasSpell(InjuryAbility[i])
+		return
+	EndIf
+	If !testInjury
+		testInjury = new bool[32]
+	EndIf
+	PlayerRef.AddSpell(InjuryAbility[i], false)
+	If InjuryScript[i] != ""
+		AddBonus(InjuryScript[i], InjuryScriptValue[i] as float, "", 0)
+	EndIf
+	testInjury[i] = true
+EndFunction
+
+Function TestAddAllInjuries()
+	int i = 0
+	While i < InjuryAbility.Length
+		TestAddInjury(i)
+		i += 1
+	EndWhile
+EndFunction
+
+; 1 = from your story or the Testing page (the MCM shows it as added), 0 = not on.
+int Function InjuryOn(int i)
+	return PlayerRef.HasSpell(InjuryAbility[i]) as int
 EndFunction
 
 Function TestAddAllFears()

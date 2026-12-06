@@ -157,7 +157,7 @@ def skyrim_id(edid):
     """FormID of a Skyrim.esm record by editor id (index 0, so usable as-is in our plugins)."""
     global _SK
     if _SK is None:
-        sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB',
+        sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB', 'WRLD',
                                                              'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
                                                              'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM', 'NPC_'})
         _SK = {}
@@ -418,7 +418,10 @@ def power_records(me):
     return mgef, spel, npcs, outfit, fact
 
 # ---- Stage 3: fears (Docs/Stage3_Fears_Spec.md) ------------------------------------------------
-FEAR_GLOBALS = [bonuses.UNDERGROUND_GLOBAL] + [bonuses.fight_global(f[0]) for f in bonuses.FEARS if f[5]]
+FEAR_GLOBALS = [bonuses.UNDERGROUND_GLOBAL] + [bonuses.fight_global(f[0]) for f in bonuses.FEARS if f[5]] + \
+               [bonuses.DWEMER_GLOBAL]   # injuries (0.9.0): the Dwemer trap
+
+INJURIES_BUILT = [o for o in bonuses.INJURIES if o in bonuses.B]   # the ones with an ability so far
 
 def fear_alias_props(me):
     """WAY_PlayerAlias's fear data, one array slot per bonuses.FEARS entry (same order)."""
@@ -471,6 +474,14 @@ def fear_alias_props(me):
         # MCM Testing page (0.8.1)
         prop_string_array('FearTitle', [bonuses.B[f[1]][0] + ' ' for f in F]),
         prop_object('WatcherAbility', me | HELPER_ID['WAY_AbWatcher']),
+        # injuries and losses (0.9.0): the Dwemer ruin global + the Testing page's Injuries section
+        prop_object('DwemerGlobal', me | formids.get(IDS, bonuses.DWEMER_GLOBAL)),
+        prop_object('DwemerRuin', skyrim_id(bonuses.DWEMER_RUIN)),
+        prop_object_array('InjuryAbility', [me | formids.get(IDS, bonuses.ability_edid(o)) for o in INJURIES_BUILT]),
+        prop_string_array('InjuryTitle', [bonuses.B[o][0] + ' ' for o in INJURIES_BUILT]),
+        prop_string_array('InjuryScript', [bonuses.SCRIPTS[o][0][0] if o in bonuses.SCRIPTS else '' for o in INJURIES_BUILT]),
+        prop_int_array('InjuryScriptValue', [int(bonuses.SCRIPTS[o][0][1]) if o in bonuses.SCRIPTS else 0
+                                               for o in INJURIES_BUILT]),
     ]
 
 _SK_KIND = None
