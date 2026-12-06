@@ -49,9 +49,14 @@ EFFECT_SCALE = {'shout_recovery': 0.01}  # game magnitude = our number x this (5
 # A helper effect that is never shown: a tiny carry-weight change in the same conditioned ability
 # makes Skyrim recalculate move speed the moment you start or stop sneaking.
 EFFECTS['carry_nudge'] = ('WAY_FxCarryNudge', 'EnchFortifyCarryConstantSelf', None, 'Movement Refresh', '')
-ALWAYS_HIDDEN = {'carry_nudge'}
-# Conditions an ability effect can carry (third item of an effect).
-EFFECT_CONDITIONS = {'sneaking': 'IsSneaking'}
+# Fear penalties (Stage 3): hidden copies used with NEGATIVE magnitudes (EFFECT_SCALE). The fear's
+# carrier effect describes the whole penalty in Active Effects, so these never show on their own.
+EFFECTS['fear_stamina'] = ('WAY_FxFearStamina', 'EnchFortifyStaminaConstantSelf', None, 'Shaken Stamina', '')
+EFFECTS['fear_magicka'] = ('WAY_FxFearMagicka', 'EnchFortifyMagickaConstantSelf', None, 'Shaken Magicka', '')
+EFFECTS['fear_speed'] = ('WAY_FxFearSpeed', 'EnchFortifyHealthConstantSelf', 30, 'Shaken Pace', '')
+EFFECT_SCALE.update({'fear_stamina': -1, 'fear_magicka': -1, 'fear_speed': -1})
+ALWAYS_HIDDEN = {'carry_nudge', 'fear_stamina', 'fear_magicka', 'fear_speed'}
+SPEED_KEYS = {'speed', 'fear_speed'}   # a conditioned speed effect gets the carry nudge
 
 # ==========================================================================================
 # PERKS (step 2). A choice's perk rides on a "carrier" effect inside the choice's ability, so it
@@ -66,7 +71,8 @@ EFFECT_CONDITIONS = {'sneaking': 'IsSneaking'}
 # condition functions (indices as Skyrim.esm uses them; checked with Tools/perk_dump.py)
 F = {'GetCurrentTime': 18, 'GetIsRace': 69, 'GetIsSex': 70, 'GetInFaction': 71, 'GetIsID': 72,
      'IsSneaking': 286, 'HasKeyword': 560, 'GetEquippedItemType': 597, 'IsAdvanceSkill': 681,
-     'SpellHasKeyword': 693, 'SpellHasCastingPerk': 713}
+     'SpellHasKeyword': 693, 'SpellHasCastingPerk': 713,
+     'GetGlobalValue': 74, 'IsInInterior': 300}   # both checked in vanilla MGEF/SPEL conditions
 # entry point: (index, number of condition tabs). Tab 0 is always the perk owner (you).
 EP = {'buy_price': (8, 2),            # tab 1 merchant
       'skill_use': (22, 1),
@@ -96,6 +102,9 @@ FUNC = {'set': 1, 'add': 2, 'mul': 3, 'spell': 10}
 def c(func, p1=0, op='==', value=1.0, OR=False):
     """One condition. p1 may be an editor id from Skyrim.esm (resolved by build_plugins)."""
     return (F[func], p1, op, float(value), OR)
+
+# Conditions an ability effect can carry (third item of an effect): all must be true.
+EFFECT_CONDITIONS = {'sneaking': [c('IsSneaking')]}
 
 def any_of(func, items):
     """Either of these. Skyrim reads OR as "or the NEXT condition", so the last one is AND: that
@@ -316,6 +325,128 @@ for key in list(GROUPS) + list(RACE_FORMS):
          E('buy_price', up(n['trade']), t1=them), E('sell_price', down(n['trade']), t1=them)])
 
 # ==========================================================================================
+# FEARS (Stage 3, Docs/Stage3_Fears_Spec.md). The penalty is the choice's ability + perk; it goes
+# away when you overcome the fear (WAY_PlayerAlias removes the ability). Counting starts when the
+# story is written; only the player's own kills count (decision 1). The order is the index the
+# scripts use (WAY_PlayerAlias.Fear* arrays): never reorder, only append.
+#   (key, option id, name in messages, overcome at, conquered at, needs "while fighting them")
+# ==========================================================================================
+FEARS = [
+    ('bandits',    'bad_the_bandit_raid',            'bandits',      25,  75, True),
+    ('falmer',     'bad_captured_by_the_falmer',     'the Falmer',   20,  60, True),
+    ('caves',      'bad_trapped_in_a_cave',          'caves',        10,  30, False),  # caves/dungeons CLEARED
+    ('spiders',    'bad_the_spider_in_your_stomach', 'spiders',      30,  90, False),
+    ('wolves',     'bad_wolves_took_your_sister',    'wolves',       20,  60, True),
+    ('bears',      'bad_the_bear_attack',            'bears',        10,  30, False),
+    ('daedra',     'bad_the_haunted_house',          'daedra',       10,  30, False),
+    ('vampires',   'bad_the_vampire_in_the_nursery', 'vampires',      8,  24, False),
+    ('werewolves', 'bad_the_werewolf_rampage',       'werewolves',    8,  24, False),  # 24: x3 rule (decision 5)
+    ('magic',      'bad_the_melted_magician',        'magic users',  15,  45, False),
+    ('undead',     'bad_kidnapped_by_necromancers',  'the undead',   40, 120, False),  # necromancers count 2
+    ('forsworn',   'bad_the_forsworn_ambush',        'the Forsworn', 25,  75, True),
+]
+FEAR_INDEX = {f[0]: i for i, f in enumerate(FEARS)}
+# MCM "Your fears" rows (end in a space: Papyrus pools strings case-insensitively).
+FEAR_ROW = {
+    'bandits': 'Bandits killed ', 'falmer': 'Falmer killed ', 'caves': 'Caves and dungeons cleared ',
+    'spiders': 'Spiders killed ', 'wolves': 'Wolves killed ', 'bears': 'Bears killed ',
+    'daedra': 'Daedra killed ', 'vampires': 'Vampires killed ', 'werewolves': 'Werewolves killed ',
+    'magic': 'Magic users killed ', 'undead': 'Undead killed ', 'forsworn': 'Forsworn killed ',
+}
+assert set(FEAR_ROW) == set(FEAR_INDEX)
+def fight_global(key): return 'WAY_Fight_' + key
+UNDERGROUND_GLOBAL = 'WAY_FearUnderground'
+# What a kill counts as: (form type, Skyrim.esm editor id, how many kills it is). A Faction means
+# "in it", a Race "is it", a Keyword "has it". 'caves' (Dungeons Cleared) and 'magic' (see
+# WAY_PlayerAlias.IsMagicUser: a person who casts Destruction or Conjuration, or a Hagraven) are
+# checked by the script itself.
+FEAR_MATCH = {
+    'bandits':    [('FACT', 'BanditFaction', 1)],
+    'falmer':     [('RACE', 'FalmerRace', 1), ('FACT', 'FalmerFaction', 1)],
+    'spiders':    [('RACE', r, 1) for r in ('FrostbiteSpiderRace', 'FrostbiteSpiderRaceLarge', 'FrostbiteSpiderRaceGiant')],
+    'wolves':     [('RACE', 'WolfRace', 1)],
+    'bears':      [('RACE', r, 1) for r in ('BearBrownRace', 'BearBlackRace', 'BearSnowRace')],
+    'daedra':     [('KYWD', 'ActorTypeDaedra', 1)],
+    'vampires':   [('KYWD', 'Vampire', 1), ('FACT', 'VampireFaction', 1)],   # the keyword covers Vampire Lords
+    'werewolves': [('RACE', 'WerewolfBeastRace', 1)],
+    'undead':     [('KYWD', 'ActorTypeUndead', 1), ('FACT', 'NecromancerFaction', 2)],
+    'forsworn':   [('FACT', 'ForswornFaction', 1)],
+}
+# DLC races (always loaded in Skyrim SE, but not masters of the plugin): looked up by the script.
+FEAR_DLC = [('falmer', 'Dawnguard.esm', 0x01AACC, 1),        # FalmerFrozenVampRace
+            ('werewolves', 'Dragonborn.esm', 0x01E17B, 1)]   # DLC2WerebearBeastRace
+MAGIC_SCHOOLS = ['Destruction', 'Conjuration']                # necromancy is Conjuration
+# "In caves or underground": indoors, in a location with one of these keywords.
+UNDERGROUND = ['LocTypeDungeon', 'LocTypeMine', 'LocTypeDraugrCrypt', 'LocTypeFalmerHive',
+               'LocTypeDwarvenAutomatons', 'LocTypeAnimalDen', 'LocTypeWarlockLair']
+BANDIT_CAMP = 'LocTypeBanditCamp'
+BANDIT_LOOT_CUT = 50     # % of what you take from bandit bodies and bandit-camp containers
+# Only these kinds of loot are cut, so a quest item (a note, a key, a named weapon) is never taken.
+# Gems are MiscObjects with this keyword.
+GEM_KEYWORD = 'VendorItemGem'
+BEAR_PARTS = ['BearClaws', 'BearPelt', 'BearCavePelt', 'BearSnowPelt']
+DAEDRA_SUMMON_KEYWORDS = ['MagicSummonFire', 'MagicSummonFrost', 'MagicSummonShock']  # atronachs, Dremora Lord
+SOUL_GEMS = [('SoulGemPetty', 'SoulGemPettyFilled'), ('SoulGemLesser', 'SoulGemLesserFilled'),
+             ('SoulGemCommon', 'SoulGemCommonFilled'), ('SoulGemGreater', 'SoulGemGreaterFilled'),
+             ('SoulGemGrand', 'SoulGemGrandFilled'), ('SoulGemBlack', 'SoulGemBlackFilled')]
+EFFECT_CONDITIONS['underground'] = [c('IsInInterior'), c('GetGlobalValue', UNDERGROUND_GLOBAL)]
+for _f in FEARS:
+    if _f[5]:
+        EFFECT_CONDITIONS['fight_' + _f[0]] = [c('GetGlobalValue', fight_global(_f[0]))]
+
+BANDITS = [c('GetInFaction', 'BanditFaction')]
+FALMER = [c('GetIsRace', 'FalmerRace')]
+SPIDERS = any_of('GetIsRace', ['FrostbiteSpiderRace', 'FrostbiteSpiderRaceLarge', 'FrostbiteSpiderRaceGiant'])
+WOLVES = [c('GetIsRace', 'WolfRace')]
+BEARS = any_of('GetIsRace', ['BearBrownRace', 'BearBlackRace', 'BearSnowRace'])
+DAEDRA = KW('ActorTypeDaedra')
+VAMPIRES = [c('HasKeyword', 'Vampire', OR=True), c('GetInFaction', 'VampireFaction')]
+WEREWOLVES = [c('GetIsRace', 'WerewolfBeastRace')]
+UNDEAD = KW('ActorTypeUndead')
+FORSWORN = [c('GetInFaction', 'ForswornFaction')]
+# "incoming spell": the second tab is the SPELL (see DRAGON_BREATH)
+FALMER_POISON = any_of('GetIsID', ['crFalmerPoisonedWeapon%02d' % i for i in range(1, 6)])
+SPIDER_VENOM = any_of('GetIsID', ['crSpider%02dPoison%s' % (i, k) for i in range(1, 4) for k in ('Bite', 'Spit')])
+
+def hurt_more(pct, attacker):
+    # pct% more weapon damage from attackers matching `attacker`
+    return [E('incoming_damage', up(pct), t1=attacker)]
+
+def deal_less(pct, target):
+    # pct% less weapon, unarmed and damage-spell damage against targets matching `target`
+    return [E('attack_damage', down(pct), t2=target),
+            E('spell_magnitude', down(pct), t1=DAMAGE_SPELL, t2=target)]
+
+PERKS.update({
+    'bad_the_bandit_raid': ('Fear of Bandits', 'You take 10% more damage from bandits, and you take only half '
+        'of the gold, gems, potions, ingredients and arrows you find on their bodies and in their camps. '
+        'Kill 25 bandits to overcome it.', hurt_more(10, BANDITS)),
+    'bad_captured_by_the_falmer': ('Fear of the Falmer', 'Falmer poisons hurt you 10% more, and while you '
+        'fight the Falmer you have 20 less Stamina and Magicka. Kill 20 Falmer to overcome it.',
+        [E('incoming_spell', up(10), t1=FALMER_POISON)]),
+    'bad_the_spider_in_your_stomach': ('Fear of Spiders', 'You take 10% more damage from spiders, and their '
+        'venom is 15% stronger on you. Kill 30 spiders to overcome it.',
+        hurt_more(10, SPIDERS) + [E('incoming_spell', up(15), t1=SPIDER_VENOM)]),
+    'bad_wolves_took_your_sister': ('Fear of Wolves', 'You deal 10% less damage to wolves, and while you fight '
+        'them you have 15 less Stamina. Kill 20 wolves to overcome it.', deal_less(10, WOLVES)),
+    'bad_the_bear_attack': ('Fear of Bears', "You take 15% more damage from bears, and you can't bring "
+        'yourself to take their pelts or claws. Kill 10 bears to overcome it.', hurt_more(15, BEARS)),
+    'bad_the_haunted_house': ('Fear of Daedra', "You deal 10% less damage to daedra, and you can't bring "
+        'yourself to summon them. Kill 10 daedra to overcome it.', deal_less(10, DAEDRA)),
+    'bad_the_vampire_in_the_nursery': ('Fear of Vampires', 'You deal 10% less damage to vampires and take 5% '
+        'more from them. Kill 8 vampires to overcome it.', deal_less(10, VAMPIRES) + hurt_more(5, VAMPIRES)),
+    'bad_the_werewolf_rampage': ('Fear of Werewolves', 'You deal 10% less damage to werewolves and take 15% '
+        'more from them. Kill 8 werewolves to overcome it.', deal_less(10, WEREWOLVES) + hurt_more(15, WEREWOLVES)),
+    'bad_the_melted_magician': ('Fear of Magic', 'You have 10 less Magicka, and spells cost you 15% more. '
+        'Kill 15 people who fight with magic to overcome it.', [E('spell_cost', up(15))]),
+    'bad_kidnapped_by_necromancers': ('Fear of the Undead', "You deal 10% less damage to the undead, and you "
+        "can't bring yourself to fill soul gems. Kill 40 undead to overcome it (necromancers count twice).",
+        deal_less(10, UNDEAD)),
+    'bad_the_forsworn_ambush': ('Fear of the Forsworn', 'You take 15% more damage from the Forsworn and deal 5% '
+        'less to them. Kill 25 Forsworn to overcome it.', hurt_more(15, FORSWORN) + deal_less(5, FORSWORN)),
+})
+
+# ==========================================================================================
 # SCRIPTS (step 3): bonuses Skyrim can't do with a perk. WAY_PlayerAlias runs them; the creator
 # hands it these numbers when the story is written (options.json "type": "script").
 #   persuade     the four speech-check difficulties (SpeechEasy..VeryHard, the globals vanilla's
@@ -354,13 +485,16 @@ SCRIPTS = {
     'divine_talos':             [('talos_ghost', 10, None)],                          # 10%: Rusted-1, 2026-12-05
     'prej_none':                [('persuade', 5, None)],
 }
+# fears: value = the fear's index in FEARS, who = its key
+for _i, _f in enumerate(FEARS):
+    SCRIPTS[_f[1]] = [('fear', _i, _f[0])]
 for key in list(GROUPS) + list(RACE_FORMS):
     k = 1 if key in GROUPS else 2
     races = [f for r in GROUPS.get(key, [key]) for f in RACE_FORMS[r]]
     SCRIPTS['attr_' + key] = [('persuade', ATTR_BASE['persuade'] * k, races)]
     SCRIPTS['prej_' + key] = [('persuade', -PREJ_BASE['trade'] * k, races)]
 # Script bonuses that need the kill/hit watcher (a hidden cloak on the player).
-WATCHER_NEEDED = {'animals_ignore', 'recharge', 'kill_xp', 'soul_trap'}
+WATCHER_NEEDED = {'animals_ignore', 'recharge', 'kill_xp', 'soul_trap', 'fear'}
 
 # Choices whose script bonuses no perk text describes (most have only scripts; Hagraven also has an
 # ability) get an effect under Active Effects (a carrier like the perk ones, without a perk), so
@@ -373,6 +507,8 @@ SCRIPT_CARRIERS = {
                           'scrolls in containers.'),
     'race_imperial': ('Imperial Fortune', 'You find <mag>% more gold in containers.'),
     'creature_hagraven': ("Hagraven's Quickness", 'You cast spells 5% faster.'),
+    'bad_trapped_in_a_cave': ('Fear of the Dark Below', 'In caves and underground you move 5% slower and have '
+        '20 less Stamina and 10 less Magicka. Clear 10 caves or dungeons to overcome it.'),
 }
 
 # ==========================================================================================
@@ -471,6 +607,23 @@ B = {
     'youth_saved_by_a_healer':  ('Youth: Saved by a Healer', [], 'all'),
     'youth_student_of_the_dwemer': ('Youth: Student of the Dwemer', [], 'all'),
 }
+# fears (Stage 3): 'part' until their Conquered perks are built (step 2)
+B.update({
+    'bad_the_bandit_raid':            ('Fear: Bandits', [], 'part'),
+    'bad_captured_by_the_falmer':     ('Fear: The Falmer', [('fear_stamina', 20, 'fight_falmer'),
+                                                            ('fear_magicka', 20, 'fight_falmer')], 'part'),
+    'bad_trapped_in_a_cave':          ('Fear: Caves', [('fear_speed', 5, 'underground'), ('fear_stamina', 20, 'underground'),
+                                                       ('fear_magicka', 10, 'underground')], 'part'),
+    'bad_the_spider_in_your_stomach': ('Fear: Spiders', [], 'part'),
+    'bad_wolves_took_your_sister':    ('Fear: Wolves', [('fear_stamina', 15, 'fight_wolves')], 'part'),
+    'bad_the_bear_attack':            ('Fear: Bears', [], 'part'),
+    'bad_the_haunted_house':          ('Fear: Daedra', [], 'part'),
+    'bad_the_vampire_in_the_nursery': ('Fear: Vampires', [], 'part'),
+    'bad_the_werewolf_rampage':       ('Fear: Werewolves', [], 'part'),
+    'bad_the_melted_magician':        ('Fear: Magic', [('fear_magicka', 10)], 'part'),
+    'bad_kidnapped_by_necromancers':  ('Fear: The Undead', [], 'part'),
+    'bad_the_forsworn_ambush':        ('Fear: The Forsworn', [], 'part'),
+})
 # attraction / prejudice abilities (prices etc. are perks, persuasion is a script)
 for key in list(GROUPS) + list(RACE_FORMS):
     B['attr_' + key] = ('Attraction: ' + WHO[key], [], 'all')

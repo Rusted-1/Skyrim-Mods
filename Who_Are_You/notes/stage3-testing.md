@@ -1,0 +1,74 @@
+# Who Are You? – Stage 3 testing
+
+## Fears and kill tracking (build 0.7.0, Stage 3 step 1)
+
+### Before you start
+- [ ] In Vortex, remove the old Who Are You? and install `Outputs\Who Are You 0.7.0.zip`.
+      Choose **Show** for Active Effects.
+- [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
+- [ ] Start a **new game**. 0.7.0 gives the player alias many new properties, which an old save
+      may not pick up.
+
+### What's new
+Each of the 12 fears now has its penalty, counts your kills, and is overcome when you reach the
+number. Overcoming removes the whole penalty. Only **your own** kills count (not a follower's).
+The count starts when you confirm your story. The Conquered perks are not in yet (step 2), so the
+fears still say "Partly active" in the MCM.
+
+| Fear | Overcome at | Penalty |
+|---|---|---|
+| The bandit raid | 25 bandits | 10% more damage from bandits; half the gold, gems, potions, ingredients and arrows from bandit bodies and bandit-camp containers |
+| Captured by the Falmer | 20 Falmer | Falmer poisons 10% stronger; -20 Stamina and Magicka while fighting Falmer |
+| Trapped in a cave | 10 caves or dungeons **cleared** | indoors in caves, dungeons, mines and crypts: 5% slower, -20 Stamina, -10 Magicka |
+| The spider in your stomach | 30 frostbite spiders | 10% more damage from spiders, their venom 15% stronger |
+| Wolves took your sister | 20 wolves | 10% less damage to wolves; -15 Stamina while fighting them |
+| The bear attack | 10 bears | 15% more damage from bears; you can't take their pelts or claws |
+| The haunted house | 10 daedra | 10% less damage to daedra; you can't summon atronachs or Dremora |
+| The vampire in the nursery | 8 vampires | 10% less damage to vampires, 5% more from them |
+| The werewolf rampage | 8 werewolves | 10% less damage to werewolves, 15% more from them |
+| The melted magician | 15 people who fight with magic | -10 Magicka, spells cost 15% more |
+| Kidnapped by necromancers | 40 undead (necromancers count 2) | 10% less damage to the undead; soul gems don't fill |
+| The Forsworn ambush | 25 Forsworn | 15% more damage from the Forsworn, 5% less to them |
+
+**Testing tips.** `tgm` (god mode) makes the long fights quick. To spawn enemies, find their
+form id with the console's `help` (for example `help LvlBandit 4`), then `player.placeatme <id> 5`.
+Kill them **yourself**: `kill` and `killall` give no killer, so they don't count. "Reset my story"
+in the MCM clears the fears, so you can write a new story to try other fears in the same save.
+
+### 1. The MCM
+- [ ] With a fear in your story, a new **Your fears** section lists it, e.g. "Bandits killed 0 / 25".
+- [ ] Highlight the row: it says what counts and the number that overcomes it.
+- [ ] Highlight the fear in "Your story": "Partly active…".
+- [ ] Without any fear in your story, the section isn't there.
+
+### 2. Counting and overcoming (try one or two fears all the way)
+- [ ] Each kill of "them" raises the count in the MCM (close and reopen the MCM to refresh).
+- [ ] A follower's kill doesn't count.
+- [ ] At the number: the notification "You have overcome your fear of bandits." (or the fear's name).
+- [ ] The fear's ability disappears from Active Effects and its penalty is gone.
+- [ ] MCM: the row now says "Overcome, 25 / 75", and Active bonuses says "Fear: Bandits (overcome)".
+- [ ] Save, load: still overcome, the penalty doesn't come back.
+- [ ] Necromancers count 2 for Kidnapped by necromancers.
+
+### 3. The penalties
+- [ ] **Bandits:** loot gold, potions or arrows from a dead bandit or a chest in a bandit camp: about
+      half disappears, with "The raid comes back to you. You leave part of it behind." Weapons,
+      armor, notes and keys are never cut. Loot outside a bandit camp is not cut.
+- [ ] **Falmer:** Stamina and Magicka drop by 20 when a Falmer starts fighting you, and come back a
+      few seconds after the fight (or after you kill them).
+- [ ] **Caves:** inside a cave or dungeon you walk slower and lose 20 Stamina and 10 Magicka; outside
+      it's back to normal. Clear a dungeon (the "cleared" message) and the count goes up.
+- [ ] **Wolves:** Stamina drops by 15 while wolves fight you.
+- [ ] **Bears:** taking a pelt or claws from a dead bear puts it back, with "You can't bring yourself
+      to touch it."
+- [ ] **Daedra:** equipping Conjure Flame Atronach (or any atronach/Dremora spell) unequips it, with
+      "You can't bring yourself to summon a daedra." Familiar and Raise Zombie still work.
+- [ ] **Undead:** soul trap something with a soul gem: the gem stays empty, with "You can't bring
+      yourself to keep the soul." Molag Bal's soul trap (if in the story) doesn't fill gems either.
+- [ ] **Magic:** -10 Magicka, and a spell's cost is 15% higher than without the fear.
+- [ ] The damage fears (spiders, vampires, werewolves, Forsworn): the numbers are hard to see in
+      game; just check nothing seems far off.
+
+### 4. Nothing else broke
+- [ ] Stage 2 bonuses still work (gold/ingredient finding, kill XP, the powers).
+- [ ] "Reset my story" removes the fear abilities and clears the counts.

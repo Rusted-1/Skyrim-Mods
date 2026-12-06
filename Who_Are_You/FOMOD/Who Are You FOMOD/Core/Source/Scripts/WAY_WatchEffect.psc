@@ -1,7 +1,7 @@
 Scriptname WAY_WatchEffect extends ActiveMagicEffect
 {Who Are You? - the hidden effect the watcher cloak (WAY_AbWatcher) puts on everyone near the
 player. It tells WAY_PlayerAlias what the player hits people with and whom the player kills
-(Azura, Boethiah, Molag Bal), and puts animals the player attacked - and the player's own animal
+(Azura, Boethiah, Molag Bal, the fears), who starts fighting (fears "while fighting them"), and puts animals the player attacked - and the player's own animal
 companions - into WAY_ProvokedFaction, which Kynareth's calm leaves alone.}
 
 Actor Property PlayerRef Auto
@@ -15,6 +15,15 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
 	target = akTarget
 	If target.IsPlayerTeammate() && target.HasKeyword(ActorTypeAnimal)
 		Provoke() ; a companion dog must keep fighting for the player
+	EndIf
+	If target.IsInCombat()
+		Story.NoteFoe(target) ; already fighting when the player came near
+	EndIf
+EndEvent
+
+Event OnCombatStateChanged(Actor akTarget, int aeCombatState)
+	If aeCombatState == 1 && target
+		Story.NoteFoe(target) ; the alias keeps only enemies a fear cares about
 	EndIf
 EndEvent
 

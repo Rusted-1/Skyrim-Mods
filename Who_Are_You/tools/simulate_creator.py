@@ -260,7 +260,7 @@ alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8')
 handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore'}   # calm cloak does that one
 SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
             types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
-                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS'})
+                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR'})
 sk_type = {r.formid: r.type for r in SK.records}
 for name, lst in lists.items():
     for o in lst:
@@ -301,7 +301,8 @@ for cloak, spell, applied in (('WAY_FxWatchCloak', 'WAY_SpWatch', 'WAY_FxWatch')
 PROP_TYPES = {'Actor': {'REFR', 'ACHR', 'PLAYER'}, 'Faction': {'FACT'}, 'Keyword': {'KYWD'},
               'GlobalVariable': {'GLOB'}, 'MiscObject': {'MISC'}, 'SoundDescriptor': {'SNDR'}, 'Sound': {'SOUN'},
               'Spell': {'SPEL'}, 'Message': {'MESG'}, 'Book': {'BOOK'}, 'ActorBase': {'NPC_'},
-              'Activator': {'ACTI'}, 'EffectShader': {'EFSH'}, 'int': {'int'}, 'float': {'float'}}
+              'Activator': {'ACTI'}, 'EffectShader': {'EFSH'}, 'int': {'int'}, 'float': {'float'},
+              'Race': {'RACE'}, 'SoulGem': {'SLGM'}}
 VANILLA_PSC = r'C:\My very own mods\Skyrim_Mods\Tools\Papyrus\vanilla-source\Source\Scripts'
 def rd_wstr(b, o):
     n = struct.unpack_from('<H', b, o)[0]
@@ -324,6 +325,17 @@ def parse_vmad(b, is_quest):
                 elif ptype in (3, 4):                # int, float
                     val = struct.unpack_from('<i' if ptype == 3 else '<f', b, o)[0]; o += 4
                     props.append((pn, -2, ('int' if ptype == 3 else 'float', val)))
+                elif ptype in (11, 12, 13):          # object / string / int arrays
+                    cnt = struct.unpack_from('<I', b, o)[0]; o += 4
+                    vals = []
+                    for _ in range(cnt):
+                        if ptype == 11:
+                            vals.append(struct.unpack_from('<HhI', b, o)[2]); o += 8
+                        elif ptype == 12:
+                            v, o = rd_wstr(b, o); vals.append(v)
+                        else:
+                            vals.append(struct.unpack_from('<i', b, o)[0]); o += 4
+                    props.append((pn, -3, ({11: 'object[]', 12: 'string[]', 13: 'int[]'}[ptype], vals)))
                 else:
                     raise AssertionError('property type %d is not used' % ptype)
             scripts.append((name, props))
@@ -351,11 +363,25 @@ for r in full.records:
         if not os.path.exists(os.path.join(ROOT, 'Scripts', sname + '.pex')):
             fail('%s: script %s is not compiled' % (r.edid, sname))
         for pn, alias, fid in props:
-            m = re.search(r'^\s*(\w+)\s+Property\s+%s\b' % re.escape(pn), src, re.M | re.I)
+            m = re.search(r'^\s*(\w+(?:\[\])?)\s+Property\s+%s\b' % re.escape(pn), src, re.M | re.I)
             if not m:
                 fail('%s: %s has no property %s' % (r.edid, sname, pn))
                 continue
             ptype = m.group(1)
+            if alias == -3:                          # array
+                kind_, vals = fid
+                if not ptype.endswith('[]') or (kind_ != 'object[]' and ptype.lower() != kind_):
+                    fail('%s: %s.%s is %s but the plugin fills a %s' % (r.edid, sname, pn, ptype, kind_))
+                    continue
+                el = ptype[:-2]
+                if kind_ == 'object[]' and el in PROP_TYPES:
+                    for f in vals:
+                        if f == 0:
+                            continue                 # None slot
+                        k_ = sk_type.get(f) if f >> 24 == 0 else (mine[f].type if f in mine else None)
+                        if k_ not in PROP_TYPES[el]:
+                            fail('%s: %s.%s (%s) has a %s (%s)' % (r.edid, sname, pn, ptype, k_, hex(f)))
+                continue
             if alias == -2:                          # int / float value
                 if ptype.lower() != fid[0]:
                     fail('%s: %s.%s is %s but the plugin fills a %s' % (r.edid, sname, pn, ptype, fid[0]))
@@ -444,7 +470,7 @@ if not os.path.exists(os.path.join(ROOT, 'Plugin', 'build', 'Release', 'WhoAreYo
 def props_of(rec, sname):
     for n, props in parse_vmad(rec.get('VMAD') or b'', rec.type == 'QUST'):
         if n == sname:
-            return {pn: (fid[1] if alias == -2 else fid) for pn, alias, fid in props}
+            return {pn: (fid[1] if alias in (-2, -3) else fid) for pn, alias, fid in props}
     return None
 SPELL_KIND = {'spell': 0, 'greater': 2, 'lesser': 3}
 for oid, (kind, pname, edid, desc) in bonuses.POWERS.items():
@@ -542,6 +568,75 @@ for pn, edid in (('SummonSpider', 'WAY_SummonSpider'), ('SummonSkeleton', 'WAY_S
                  ('TalosGhost', 'WAY_TalosGhost')):
     if not alias_props or alias_props.get(pn) != by_edid[edid].formid:
         fail('WAY_PlayerAlias.%s should be %s' % (pn, edid))
+
+# ---- fears (Stage 3 step 1, Docs/Stage3_Fears_Spec.md) ----------------------------------------------
+F = bonuses.FEARS
+ap = alias_props or {}
+if ap.get('FearKey') != [f[0] for f in F] or ap.get('FearOvercome') != [f[3] for f in F] or \
+   ap.get('FearConquer') != [f[4] for f in F]:
+    fail('WAY_PlayerAlias fear arrays differ from bonuses.FEARS')
+if any(not n.endswith('.') for n in ap.get('FearName', [])) or any(not n.endswith(' ') for n in ap.get('FearRow', [])) \
+   or len(ap.get('FearRow', [])) != len(F):
+    fail('Fear names must end in "." and MCM rows in a space (Papyrus string pooling)')
+decisions = {'werewolves': (8, 24), 'caves': (10, 30), 'undead': (40, 120)}
+for k, (ov, cq) in decisions.items():
+    f = F[bonuses.FEAR_INDEX[k]]
+    if (f[3], f[4]) != (ov, cq):
+        fail('fear %s: overcome %d / conquer %d expected' % (k, ov, cq))
+for i, (key, oid, name, ov, cq, fight) in enumerate(F):
+    o = find(everything, oid)
+    ab = by_edid.get(bonuses.ability_edid(oid))
+    if not o or not ab or ab.type != 'SPEL':
+        fail('fear %s: option or ability missing' % key)
+        continue
+    if ap.get('FearAbility', [None] * len(F))[i] != ab.formid:
+        fail('fear %s: FearAbility should be %s' % (key, ab.edid))
+    if not any(e['type'] == 'spell' and not e.get('hidden') and int(e['form'].split('|')[2], 16) == ab.formid & 0xFFFFFF
+               for e in o['effects']):
+        fail('fear %s: the option does not give its ability' % key)
+    sc = [e for e in o['effects'] if e['type'] == 'script' and e.get('what') == 'fear']
+    if len(sc) != 1 or sc[0]['value'] != float(i) or sc[0].get('who') != key:
+        fail('fear %s: needs one "fear" script bonus with value %d and who %r' % (key, i, key))
+    if o['status'] != 'part':
+        fail('fear %s: status should be "part" until the Conquered perks are in' % key)
+    entry = bonuses.PERKS.get(oid) or bonuses.SCRIPT_CARRIERS.get(oid)
+    text = entry[1] if entry else ''
+    if ' %d ' % ov not in text:
+        fail('fear %s: its text does not say %d' % (key, ov))
+    glob = by_edid.get(bonuses.fight_global(key))
+    fg = ap.get('FightGlobal', [0] * len(F))[i]
+    if fight != bool(fg) or (fight and (not glob or glob.formid != fg)):
+        fail('fear %s: FightGlobal wrong' % key)
+    # every condition on the ability that reads a global reads this fear's (or the underground one)
+    for cd in ab.all('CTDA'):
+        if struct.unpack_from('<H', cd, 8)[0] == 74:
+            g = struct.unpack_from('<I', cd, 12)[0]
+            ok = {by_edid[bonuses.UNDERGROUND_GLOBAL].formid} | ({glob.formid} if glob else set())
+            if g not in ok:
+                fail('fear %s: its ability reads another fear\'s global %s' % (key, hex(g)))
+    want_global = fight and any(len(x) > 2 and x[2] == 'fight_' + key for x in bonuses.B[oid][1]) if oid in bonuses.B else False
+    if want_global and not any(struct.unpack_from('<HxxI', cd, 8) == (74, glob.formid) for cd in ab.all('CTDA')):
+        fail('fear %s: "while fighting them" effects are not conditioned on %s' % (key, glob.edid))
+if len(ap.get('SoulGemEmpty', [])) != len(ap.get('SoulGemFilled', [])) or not ap.get('SoulGemEmpty'):
+    fail('soul gem pairs: empty and filled lists differ')
+if len(ap.get('MatchForm', [])) != len(ap.get('MatchFear', [])) or len(ap.get('MatchForm', [])) != len(ap.get('MatchWeight', [])):
+    fail('fear match arrays differ in length')
+if [w for f_, w in zip(ap.get('MatchForm', []), ap.get('MatchWeight', [])) if sk_edid.get(f_) == 'NecromancerFaction'] != [2]:
+    fail('necromancers should count twice')
+watch_src = open(os.path.join(psc_dir, 'WAY_WatchEffect.psc'), encoding='utf-8').read()
+if watch_src.count('Story.NoteFoe(target)') != 2 or 'Event OnCombatStateChanged' not in watch_src:
+    fail('WAY_WatchEffect must tell the alias about foes (on start and when combat starts)')
+for need in ('CountFearKill(victim)', 'If soulTrapOn && !Afraid("undead")', 'FearItemCheck(akBaseItem',
+             'Afraid("daedra") && SummonsDaedra(sp)', 'Function Overcome(int i)', 'PlayerRef.RemoveSpell(FearAbility[i])'):
+    if need not in alias_src:
+        fail('WAY_PlayerAlias: missing %r' % need)
+setup = alias_src.split('Function Setup()')[1].split('EndFunction')[0]
+if 'UpdateUnderground()' not in setup or 'CheckCaves()' not in setup or 'GetFormFromFile(DlcId[d]' not in setup:
+    fail('WAY_PlayerAlias.Setup: must look up the DLC forms and check underground / caves on load')
+filt = alias_src.split('Function UpdateItemFilter()')[1].split('EndFunction')[0]
+for k in ('bandits', 'bears', 'undead'):
+    if 'Afraid("%s")' % k not in filt:
+        fail('UpdateItemFilter: the %s fear needs all item events' % k)
 
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000

@@ -2085,8 +2085,24 @@
     "desc": "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your head. You take 10% more damage from bandits and find 50% less loot in their chests and dungeons.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x947"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 0.0,
+      "who": "bandits"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your",
      "head. You take 10% more damage from bandits and find 50% less loot in their chests and dungeons."
@@ -2100,8 +2116,24 @@
     "desc": "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more damage from their poisons and have -20 stamina and magic when fighting them.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x948"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 1.0,
+      "who": "falmer"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more",
      "damage from their poisons and have -20 stamina and magic when fighting them."
@@ -2115,8 +2147,24 @@
     "desc": "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or underground, you move 5% slower and have -20 stamina, and -10 magic.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x949"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 2.0,
+      "who": "caves"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When you were little you were trapped in a cave for a week when it collapsed on you. You barely survived and have been mentally scarred by that experience. When in caves or",
      "underground, you move 5% slower and have -20 stamina, and -10 magic."
@@ -2130,8 +2178,24 @@
     "desc": "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10% more damage from them and their venom deals 15% more damage to you.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x94A"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 3.0,
+      "who": "spiders"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10%",
      "more damage from them and their venom deals 15% more damage to you."
@@ -2145,8 +2209,24 @@
     "desc": "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x94B"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 4.0,
+      "who": "wolves"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina."
     ],
@@ -2159,8 +2239,24 @@
     "desc": "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard enough. You take 15% more damage from them and are unable to harvest their furs or claws.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x94C"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 5.0,
+      "who": "bears"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard",
      "enough. You take 15% more damage from them and are unable to harvest their furs or claws."
@@ -2174,8 +2270,24 @@
     "desc": "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x94D"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 6.0,
+      "who": "daedra"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric",
      "blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra."
@@ -2189,8 +2301,24 @@
     "desc": "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting vampires deal 10% less damage to them and take 5% more damage as well.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x94E"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 7.0,
+      "who": "vampires"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting",
      "vampires deal 10% less damage to them and take 5% more damage as well."
@@ -2204,8 +2332,24 @@
     "desc": "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x94F"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 8.0,
+      "who": "werewolves"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of",
      "them. When fighting a werewolf you deal 10% less damage and take 15% more."
@@ -2219,8 +2363,24 @@
     "desc": "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x950"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 9.0,
+      "who": "magic"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then",
      "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast."
@@ -2234,8 +2394,24 @@
     "desc": "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x951"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 10.0,
+      "who": "undead"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You",
      "survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems."
@@ -2249,8 +2425,24 @@
     "desc": "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less.",
     "group": "Fears",
     "kind": "fear",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x952"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 11.0,
+      "who": "forsworn"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "part",
     "chunks": [
      "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the",
      "forsworn and deal 5% less."

@@ -15,7 +15,8 @@ Pedestal positions live in PEDESTAL_* - change them and re-run.
 """
 import os, sys, struct, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from esp import Plugin, record, group, header, zstr, vmad, script, prop_object, prop_int, prop_float
+from esp import (Plugin, record, group, header, zstr, vmad, script, prop_object, prop_int, prop_float,
+                 prop_object_array, prop_string_array, prop_int_array)
 import bonuses, formids
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -156,7 +157,7 @@ def skyrim_id(edid):
     if _SK is None:
         sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB',
                                                              'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
-                                                             'EFSH', 'LVLI', 'ARMO', 'WEAP'})
+                                                             'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -414,6 +415,53 @@ def power_records(me):
                   perk=skyrim_id('AlterationApprentice25'), etyp=EITHER_HAND, mdob=HAND_SPELL_MENU_OBJ)
     return mgef, spel, npcs, outfit, fact
 
+# ---- Stage 3: fears (Docs/Stage3_Fears_Spec.md) ------------------------------------------------
+FEAR_GLOBALS = [bonuses.UNDERGROUND_GLOBAL] + [bonuses.fight_global(f[0]) for f in bonuses.FEARS if f[5]]
+
+def fear_alias_props(me):
+    """WAY_PlayerAlias's fear data, one array slot per bonuses.FEARS entry (same order)."""
+    F = bonuses.FEARS
+    match = [(bonuses.FEAR_INDEX[k], edid, w) for k, items in bonuses.FEAR_MATCH.items() for _, edid, w in items]
+    for k, items in bonuses.FEAR_MATCH.items():      # the form types the script tests for
+        for t, edid, _ in items:
+            assert _sk_kind(edid) == t, (k, edid, _sk_kind(edid))
+    dlc = bonuses.FEAR_DLC
+    return [
+        prop_object_array('FearAbility', [me | formids.get(IDS, bonuses.ability_edid(f[1])) for f in F]),
+        prop_string_array('FearKey', [f[0] for f in F]),
+        prop_string_array('FearName', [f[2] + '.' for f in F]),   # the notification's end
+        prop_string_array('FearRow', [bonuses.FEAR_ROW[f[0]] for f in F]),
+        prop_int_array('FearOvercome', [f[3] for f in F]),
+        prop_int_array('FearConquer', [f[4] for f in F]),
+        prop_object_array('FightGlobal', [me | formids.get(IDS, bonuses.fight_global(f[0])) if f[5] else 0 for f in F]),
+        prop_object('UndergroundGlobal', me | formids.get(IDS, bonuses.UNDERGROUND_GLOBAL)),
+        prop_object_array('UndergroundTypes', [skyrim_id(k) for k in bonuses.UNDERGROUND]),
+        prop_object('BanditCamp', skyrim_id(bonuses.BANDIT_CAMP)),
+        prop_object('GemKeyword', skyrim_id(bonuses.GEM_KEYWORD)),
+        prop_object_array('MatchForm', [skyrim_id(e) for _, e, _ in match]),
+        prop_int_array('MatchFear', [i for i, _, _ in match]),
+        prop_int_array('MatchWeight', [w for _, _, w in match]),
+        prop_string_array('DlcFile', [d[1] for d in dlc]),
+        prop_int_array('DlcId', [d[2] for d in dlc]),
+        prop_int_array('DlcFear', [bonuses.FEAR_INDEX[d[0]] for d in dlc]),
+        prop_int_array('DlcWeight', [d[3] for d in dlc]),
+        prop_string_array('MagicSchools', bonuses.MAGIC_SCHOOLS),
+        prop_object('HagravenRace', skyrim_id('HagravenRace')),
+        prop_object_array('BearParts', [skyrim_id(x) for x in bonuses.BEAR_PARTS]),
+        prop_object_array('DaedraSummonKeywords', [skyrim_id(x) for x in bonuses.DAEDRA_SUMMON_KEYWORDS]),
+        prop_object_array('SoulGemEmpty', [skyrim_id(e) for e, _ in bonuses.SOUL_GEMS]),
+        prop_object_array('SoulGemFilled', [skyrim_id(f) for _, f in bonuses.SOUL_GEMS]),
+    ]
+
+_SK_KIND = None
+def _sk_kind(edid):
+    """Record type of a Skyrim.esm editor id (for the fear match table)."""
+    global _SK_KIND
+    if _SK_KIND is None:
+        _SK_KIND = {r.edid.lower(): r.type for r in Plugin(os.path.join(DATA, 'Skyrim.esm'),
+                                                            types={'FACT', 'RACE', 'KYWD'}).records}
+    return _SK_KIND.get(edid.lower())
+
 def hidden_bonuses_patch():
     """Optional FOMOD choice: overrides every own effect with Hide in UI, so bonuses don't appear under
     Active Effects (they stay listed in the MCM)."""
@@ -429,6 +477,11 @@ def main_plugin():
     obnd_pedestal = struct.pack('<6h', -36, -35, 1, 36, 35, 102)  # from vanilla NorBookPedestal
 
     glob = record('GLOB', gid, [('EDID', zstr('WAY_StoryWritten')), ('FNAM', b's'), ('FLTV', struct.pack('<f', 0.0))])
+    # Stage 3: 1 while the player is in a dungeon/cave location, and per fear while one of "them" is
+    # fighting the player (WAY_PlayerAlias sets them; the fear abilities' conditions read them).
+    for g in FEAR_GLOBALS:
+        glob += record('GLOB', me | formids.get(IDS, g), [('EDID', zstr(g)), ('FNAM', b's'),
+                                                          ('FLTV', struct.pack('<f', 0.0))])
     # Marker faction for the targets of the Jarls' bounty quests (Jyggalag's perk checks it). No
     # relations, so joining it changes nothing else. Layout as vanilla MarriageWitnessFaction.
     fact_id = me | formids.get(IDS, 'WAY_BountyTargetFaction')
@@ -451,12 +504,13 @@ def main_plugin():
         for key, magnitude, cond in effects:
             subs += [('EFID', struct.pack('<I', me | EFFECT_ID[key])), ('EFIT', struct.pack('<fII', magnitude, 0, 0))]
             if cond:
-                subs.append(('CTDA', ctda(bonuses.c(bonuses.EFFECT_CONDITIONS[cond]))))
-                if key == 'speed':
+                subs += [('CTDA', ctda(cd)) for cd in bonuses.EFFECT_CONDITIONS[cond]]   # all must be true
+                if key in bonuses.SPEED_KEYS:
                     nudge.add(cond)
         for cond in sorted(nudge):  # speed that switches on/off needs a carry-weight change to apply
             subs += [('EFID', struct.pack('<I', me | EFFECT_ID['carry_nudge'])),
-                     ('EFIT', struct.pack('<fII', 0.1, 0, 0)), ('CTDA', ctda(bonuses.c(bonuses.EFFECT_CONDITIONS[cond])))]
+                     ('EFIT', struct.pack('<fII', 0.1, 0, 0))]
+            subs += [('CTDA', ctda(cd)) for cd in bonuses.EFFECT_CONDITIONS[cond]]
         return record('SPEL', formid, subs)
     def hit_spell(formid, edid, name, effects):
         # Fire-and-forget contact spell cast on the target by a perk (like vanilla's falmer poison).
@@ -558,7 +612,7 @@ def main_plugin():
                    prop_object('SummonSpider', me | POWER_ID['WAY_SummonSpider']),
                    prop_object('SummonSkeleton', me | POWER_ID['WAY_SummonSkeleton']),
                    prop_object('TalosGhost', me | POWER_ID['WAY_TalosGhost']),
-                   prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))]
+                   prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))] + fear_alias_props(me)
     # Alias 0 = the player, running WAY_PlayerAlias: on every save load it re-applies the family-tree
     # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
     creator = record('QUST', cid, [
@@ -583,7 +637,8 @@ def main_plugin():
             group('MESG', 0, messages) + group('OTFT', 0, p_outfit))
     count = (1 + 2 + len(OWN_EFFECTS) + 4 + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 4 + 1 + 1 + 2
              + len(bonuses.PERKS) + 3   # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG
-             + len(POWER_EDIDS))        # summons: FACT, 3 NPC_, OTFT, 3 MGEF, 3 SPEL
+             + len(POWER_EDIDS)         # summons: FACT, 3 NPC_, OTFT, 3 MGEF, 3 SPEL
+             + len(FEAR_GLOBALS))       # Stage 3 globals
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

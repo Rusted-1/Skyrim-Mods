@@ -128,6 +128,20 @@ def prop_float(name, value):
     """Float property (type 4)."""
     return wstr(name) + struct.pack('<BBf', 4, 1, value)
 
+def prop_object_array(name, formids):
+    """Object array property (type 11): count u32, then each object (unused u16, alias s16, formid u32).
+    A formid of 0 is an empty (None) slot."""
+    return wstr(name) + struct.pack('<BBI', 11, 1, len(formids)) + \
+        b''.join(struct.pack('<HhI', 0, -1, f) for f in formids)
+
+def prop_string_array(name, values):
+    """String array property (type 12)."""
+    return wstr(name) + struct.pack('<BBI', 12, 1, len(values)) + b''.join(wstr(v) for v in values)
+
+def prop_int_array(name, values):
+    """Int array property (type 13)."""
+    return wstr(name) + struct.pack('<BBI', 13, 1, len(values)) + b''.join(struct.pack('<i', v) for v in values)
+
 def script(name, props=()):
     return wstr(name) + struct.pack('<BH', 0, len(props)) + b''.join(props)
 

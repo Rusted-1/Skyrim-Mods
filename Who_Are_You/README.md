@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status: 0.5.0 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05. 0.5.0 adds the mod's own SKSE plugin for faster spellcasting (Hagraven, Inspired by a wizard): passed in game 2026-12-05. 0.6.1 completes Stage 2: Spider Call, Raise Bones, Talos' ghost warrior and Drain Knowledge (summons that don't count toward the summon limit): passed in game 2026-12-06. 0.6.2 gives the ghost Ancient Nord gear and Drain Knowledge 7 damage per second: passed 2026-12-06. STAGE 2 COMPLETE.** Next: Stage 3 (fears and kill tracking), spec in docs/design/stage3-fears-spec.md.
+**Status: 0.5.0 – Stage 2 steps 1 (abilities), 2 (perks) and 3 (scripts) COMPLETE: passed in-game testing and SSEEdit with no errors, 2026-12-05. 0.5.0 adds the mod's own SKSE plugin for faster spellcasting (Hagraven, Inspired by a wizard): passed in game 2026-12-05. 0.6.1 completes Stage 2: Spider Call, Raise Bones, Talos' ghost warrior and Drain Knowledge (summons that don't count toward the summon limit): passed in game 2026-12-06. 0.6.2 gives the ghost Ancient Nord gear and Drain Knowledge 7 damage per second: passed 2026-12-06. STAGE 2 COMPLETE.** **0.7.0 (Stage 3 step 1, being tested):** the 12 fears have their penalties, your kills are counted, and reaching the number overcomes a fear (testing: notes/stage3-testing.md). Next: the Conquered perks (Stage 3 step 2). Spec: docs/design/stage3-fears-spec.md.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate
@@ -63,7 +63,7 @@ it refers to Reborn's low FormIDs (see `docs/patch/v2-reborn-file-version.md`).
 | `Plugin/` | the SKSE plugin `WhoAreYou.dll` (C++, faster spellcasting). **GPL-3.0-or-later** (`Plugin/LICENSE.txt`), because it's built with CommonLibSSE-NG; the license covers only this folder |
 | `tools/` | the build tools (below); `tools/bonuses.py` is the bonus table, `tools/formids.json` the permanent FormIDs |
 | `docs/` | design file, analysis, per-version design notes |
-| `notes/stage1-testing.md`, `notes/stage2-testing.md` | what to test in game for each stage |
+| `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md` | what to test in game for each stage |
 | `FOMOD/Who Are You FOMOD/` | the Vortex installer, unzipped |
 
 ## Install
