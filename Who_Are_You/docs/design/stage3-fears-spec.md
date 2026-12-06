@@ -1,6 +1,6 @@
 # Who Are You? – Stage 3: fears and kill tracking
 
-Status: **spec only, nothing built yet** (2026-12-06). The open questions are at the bottom.
+Status: **spec agreed, nothing built yet** (2026-12-06). Austin's answers are in **Decisions** at the bottom.
 
 ## What Stage 3 covers
 - The **12 Fear** choices among the Bad defining moments. Today they're "Not active yet": their
@@ -10,7 +10,8 @@ Status: **spec only, nothing built yet** (2026-12-06). The open questions are at
 - **Overcoming** a fear: at the design's count ("kill 25 bandits") the fear's penalty goes away.
 - **Conquering** a fear: at a higher count ("kill 75 bandits") you get the fear's "Conquered" perk.
 
-Not in Stage 3 (see question 4): the 13 Injuries and 2 Losses, which are the other Bad moments.
+After the fears, Stage 3 also builds the 13 **Injuries** and 2 **Losses** (decision 4), so every Bad
+moment works by the end of it.
 
 ## How it works
 
@@ -102,3 +103,20 @@ script come now; the big features (allies, summons, fleeing enemies, gifts) come
 4. **Injuries and Losses:** build them right after the fears (still Stage 3), or later?
 5. (I picked these unless you say otherwise.) Werewolves are conquered at 24, x3 like the others.
    Trapped in a cave has no Conquered perk, as in the design. Overcoming removes the whole penalty.
+
+## Decisions (Austin, 2026-12-06)
+1. **Only your own kills count.** Followers' and summons' kills don't.
+2. **Conquered perks: the "now" parts in Stage 3**, the "later" parts afterwards. The MCM says
+   "Partly active" until then, as in Stage 2.
+3. **Magic users = people who fight with magic:** any person (not a creature) who casts
+   Destruction, Conjuration or necromancy: mages, warlocks, necromancers, Thalmor wizards, Forsworn
+   briarhearts, Hagravens.
+4. **Injuries and Losses are built right after the fears**, still in Stage 3. Injuries stay
+   permanent (no healing or upsides), as decided in Stage 1.
+5. Not objected to: werewolves conquered at 24; Trapped in a cave has no Conquered perk;
+   overcoming removes the whole penalty.
+
+## Build steps
+1. Kill tracking, the 12 fear penalties, overcoming (notifications, MCM progress).
+2. The Conquered perks' "now" parts.
+3. The Injuries and Losses (their own spec first, since several need decisions).
