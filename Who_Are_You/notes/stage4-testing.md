@@ -1,8 +1,10 @@
 # Who Are You? – Stage 4 testing
 
+**Step 2 (goals and the choice): PASSED 2026-12-06 with 0.11.3** (Rusted-1: "everything works as intended"; raised dead count for Kinship).
+
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 2: goals and the choice (build 0.11.3) - TEST NOW
+## Step 2: goals and the choice (build 0.11.3) - PASSED 2026-12-06
 
 **Rusted-1, 2026-12-06:** "most of it is working". Kinship with the dead didn't count **raised**
 undead (raising someone from the dead). 0.11.2 counted by what appears: still missed (also without
