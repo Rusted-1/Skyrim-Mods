@@ -2,7 +2,8 @@
 
 **Step 1 (fears and kill tracking): PASSED 2026-12-06 with 0.7.3.**
 **Step 2 (the Conquered perks' "now" parts): PASSED 2026-12-06 with 0.8.1.**
-**Step 3, part 1 (Injuries and Losses: abilities and perks): 0.9.0 didn't work for Rusted-1; retest with 0.9.1 (below).**
+**Step 3, part 1 (Injuries and Losses: abilities and perks): PASSED 2026-12-06 with 0.9.1** (0.9.0's always-on speed didn't apply; Rusted-1: "It all worked").
+**Step 3, part 2 (the moment parts): next.**
 
 ## 0.9.1 – retest of the injuries (after "they don't seem to work")
 
@@ -14,11 +15,11 @@ New: each injury the Testing page adds writes a line to
 weight, speed, Stamina regeneration and weapon speed **before and after**, so we can see which
 part doesn't change.
 
-- [ ] Install `Outputs\Who Are You 0.9.1.zip`, **new game**, write any story.
-- [ ] MCM > Testing > add the injuries **one at a time**, then send me `WhoAreYou.log` (or tell me
+- [x] Install `Outputs\Who Are You 0.9.1.zip`, **new game**, write any story.
+- [x] MCM > Testing > add the injuries **one at a time**, then send me `WhoAreYou.log` (or tell me
       which ones did nothing and what you looked at: Active Effects, the stats screen, walking speed).
-- [ ] The rest of the 0.9.0 list below.
-- [ ] Descriptions in the creator now match what is built (e.g. Can't swim, Headbutting rocks), and
+- [x] The rest of the 0.9.0 list below.
+- [x] Descriptions in the creator now match what is built (e.g. Can't swim, Headbutting rocks), and
       every fear says how many kills overcome and conquer it.
 
 ## Injuries and Losses, part 1 (build 0.9.0, Stage 3 step 3)
@@ -29,35 +30,35 @@ crafting, shouting, casting, harvesting, jumping, catching fire, sun damage) com
 "Ate the alchemist's shop", "A weak stomach" and "The Fus mishap" aren't in yet.
 
 ### Before you start
-- [ ] Install `Outputs\Who Are You 0.9.1.zip` (Testing tools, Show), SSEEdit *Check for Errors*,
+- [x] Install `Outputs\Who Are You 0.9.1.zip` (Testing tools, Show), SSEEdit *Check for Errors*,
       **new game**.
-- [ ] Write any story, then MCM > Testing > **Add all injuries and losses** (12 rows, all say
+- [x] Write any story, then MCM > Testing > **Add all injuries and losses** (12 rows, all say
       "Added" afterwards). Magic > Active Effects lists each one with its text.
 
 ### What to check
-- [ ] **Damaged Lungs** (Trying to breathe water): 25 less Stamina; it refills slower; you walk and
+- [x] **Damaged Lungs** (Trying to breathe water): 25 less Stamina; it refills slower; you walk and
       run slower.
-- [ ] **Broken Ribs** (The belly flop): carry weight 20 lower (Inventory).
-- [ ] **Forge Burns** (Melted the forge): Smithing levels up slower than before (rough check).
-- [ ] **Sun Allergy**: outdoors on a clear or cloudy day you're slower; indoors, at night, or in rain
+- [x] **Broken Ribs** (The belly flop): carry weight 20 lower (Inventory).
+- [x] **Forge Burns** (Melted the forge): Smithing levels up slower than before (rough check).
+- [x] **Sun Allergy**: outdoors on a clear or cloudy day you're slower; indoors, at night, or in rain
       or snow you're back to normal. (`set gamehour to 12` / `fw 81a` for clear weather, `fw 10a241`
       for rain.)
-- [ ] **Can't Swim**: swimming is about half speed; out of the water in the rain you're 15% slower.
-- [ ] **Bad Legs** (Down the stairs): slower (the jump cost is part 2).
-- [ ] **Cut Fingers** (The snapped bowstring): swings and bow draws are slower.
+- [x] **Can't Swim**: swimming is about half speed; out of the water in the rain you're 15% slower.
+- [x] **Bad Legs** (Down the stairs): slower (the jump cost is part 2).
+- [x] **Cut Fingers** (The snapped bowstring): swings and bow draws are slower.
       `player.getav weaponspeedmult` says **0.85**. If you have Quick Shot, it should say 1.15.
-- [ ] **Magic Sickness**: 50 less Magicka; spells cost 50% more (the slower charging and catching
+- [x] **Magic Sickness**: 50 less Magicka; spells cost 50% more (the slower charging and catching
       fire are part 2).
-- [ ] **Botched Alchemy**: a potion you make is weaker than the same potion before (rough check).
-- [ ] **Brain Damage** (Headbutting rocks): prices in shops are worse; persuasion is harder.
-- [ ] **Foxy's Memory**: you still kill skeevers, just slightly slower (hard to see; check nothing
+- [x] **Botched Alchemy**: a potion you make is weaker than the same potion before (rough check).
+- [x] **Brain Damage** (Headbutting rocks): prices in shops are worse; persuasion is harder.
+- [x] **Foxy's Memory**: you still kill skeevers, just slightly slower (hard to see; check nothing
       seems off).
-- [ ] **Dwemer Dread**: in a Dwemer ruin (`coc Mzinchaleft01`) with a follower (or a dog): 10 less
+- [x] **Dwemer Dread**: in a Dwemer ruin (`coc Mzinchaleft01`) with a follower (or a dog): 10 less
       Stamina; without a follower, or outside the ruin: normal.
-- [ ] **Falmer conquered**: now 1.5 m instead of 3 m (Testing > Add the Falmer fear, Jump to 60, then
+- [x] **Falmer conquered**: now 1.5 m instead of 3 m (Testing > Add the Falmer fear, Jump to 60, then
       sneak near spawned Falmer).
-- [ ] "Reset my story" removes the injuries you added.
-- [ ] With an injury chosen in the creator itself, it shows "Active" or "Partly active" in Your story,
+- [x] "Reset my story" removes the injuries you added.
+- [x] With an injury chosen in the creator itself, it shows "Active" or "Partly active" in Your story,
       and its ability is there.
 
 
