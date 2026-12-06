@@ -2,10 +2,11 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 2: goals and the choice (build 0.11.2) - TEST NOW
+## Step 2: goals and the choice (build 0.11.3) - TEST NOW
 
 **Rusted-1, 2026-12-06:** "most of it is working". Kinship with the dead didn't count **raised**
-undead (raising someone from the dead): 0.11.2 counts summons by what appears instead (see B). Recognizing other mods' summons and undead is planned for
+undead (raising someone from the dead). 0.11.2 counted by what appears: still missed (also without
+Practical Necromancy). 0.11.3: a second after every cast, the DLL lists the actors you command (see B). Recognizing other mods' summons and undead is planned for
 after the main mod (`Docs/Ideas_For_Later.md`).
 
 The 24 Good moments with a chain now count toward their goals. Reaching the first goal of a one-goal
@@ -19,7 +20,7 @@ per moment in your story with its count, e.g. "37 / 100"), and with the "Testing
 the count" and "Jump to ...").
 
 ### A. Before you start
-- [ ] Install `Outputs\Who Are You 0.11.2.zip` (not 0.11.0 or 0.11.1), **new game** (or Reset my story), write any story.
+- [ ] Install `Outputs\Who Are You 0.11.2.zip` (not an earlier 0.11), **new game** (or Reset my story), write any story.
 - [ ] The MCM has the new **Good moments** page; Testing: Good moments has **35** rows (Born to smith is
       there now).
 - [ ] Add a few moments on Testing: Good moments, then open **Good moments**: each shows its count,
@@ -35,8 +36,10 @@ the count" and "Jump to ...").
         friend); dragon kills (The dragon dreams).
   - [ ] A kill by a follower or summon does **not** count.
 - [ ] **Spells cast**: Illusion (The ice cream prank), Alteration (Bending the world): +1 each cast.
-- [ ] **Kinship with the dead** (0.11.2: counted by what appears, not by the spell): every undead you
-      summon or **raise** adds 1, once it shows up.
+- [ ] **Kinship with the dead** (0.11.3): every undead you summon or **raise** adds 1, about a second
+      after you cast. Each one also writes a line to `WhoAreYou.log` (Documents\My Games\Skyrim
+      Special Edition\SKSE): "Summon seen: Bandit (undead)". If the count doesn't move, send me those
+      lines (or say there are none).
   - [ ] **Raising a corpse counts** (Raise Zombie, Reanimate Corpse, Revenant, Dead Thrall).
   - [ ] Summoned undead count (Dawnguard's Conjure Boneman, Mistman, Wrathman).
   - [ ] **Out of combat counts too** (summon ahead of a fight).

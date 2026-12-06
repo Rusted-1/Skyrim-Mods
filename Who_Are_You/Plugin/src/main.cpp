@@ -513,6 +513,24 @@ namespace
 		return commander && commander.get() == RE::PlayerCharacter::GetSingleton();
 	}
 
+	// Good chains (0.11.3): every actor the player commands right now - summons and raised dead alike,
+	// from any mod that uses Skyrim's summoning (the player's process keeps the list). Read only.
+	std::vector<RE::Actor*> GetPlayerSummons(RE::StaticFunctionTag*)
+	{
+		std::vector<RE::Actor*> out;
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const auto process = player ? player->GetActorRuntimeData().currentProcess : nullptr;
+		if (!process || !process->middleHigh) {
+			return out;
+		}
+		for (const auto& data : process->middleHigh->commandedActors) {
+			if (const auto actor = data.commandedActor.get(); actor) {
+				out.push_back(actor.get());
+			}
+		}
+		return out;
+	}
+
 	// Testing (0.9.1): Papyrus writes a line to WhoAreYou.log, so in-game tests can be checked
 	// without Papyrus logging.
 	void Log(RE::StaticFunctionTag*, RE::BSFixedString a_line)
@@ -571,6 +589,7 @@ namespace
 		a_vm->RegisterFunction("SetBanditLootBonus"sv, "WAY_Native"sv, SetBanditLootBonus);
 		a_vm->RegisterFunction("SetSummonCastSpeed"sv, "WAY_Native"sv, SetSummonCastSpeed);
 		a_vm->RegisterFunction("IsPlayerSummon"sv, "WAY_Native"sv, IsPlayerSummon);
+		a_vm->RegisterFunction("GetPlayerSummons"sv, "WAY_Native"sv, GetPlayerSummons);
 		a_vm->RegisterFunction("Log"sv, "WAY_Native"sv, Log);
 		a_vm->RegisterFunction("SetCastSlow"sv, "WAY_Native"sv, SetCastSlow);
 		a_vm->RegisterFunction("SetCraftWatch"sv, "WAY_Native"sv, SetCraftWatch);
@@ -620,7 +639,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.10.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.11.3", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

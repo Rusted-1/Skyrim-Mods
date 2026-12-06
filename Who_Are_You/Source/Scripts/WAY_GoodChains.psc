@@ -345,8 +345,12 @@ EndFunction
 
 ; Spells cast from a hand: Illusion / Alteration, undead and daedra summons, healing. A dual cast counts once.
 Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
+	If actionType != 2 || akActor != PlayerRef
+		return
+	EndIf
 	Spell s = source as Spell
-	If actionType != 2 || akActor != PlayerRef || !s
+	If !s
+		CheckSummonsSoon() ; a staff or scroll may have summoned or raised something
 		return
 	EndIf
 	float now = Utility.GetCurrentRealTime()
@@ -382,7 +386,23 @@ Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
 	If IsOn("heal")
 		CountHealing(s)
 	EndIf
+	CheckSummonsSoon()
 EndEvent
+
+; 0.11.3: a second after anything is cast, ask the game which actors the player commands. A raised
+; corpse was already known to the watcher cloak while it was alive, so the cloak alone missed it.
+Function CheckSummonsSoon()
+	If !WantsSummons() || !WAY_Native.Loaded()
+		return
+	EndIf
+	Utility.Wait(1.0)
+	Actor[] list = WAY_Native.GetPlayerSummons()
+	int i = 0
+	While i < list.Length
+		NoteSummon(list[i])
+		i += 1
+	EndWhile
+EndFunction
 
 ; Kinship with the dead / Scamps for chores (0.11.2): counted by WHAT APPEARS, so raised dead and other
 ; mods' summons count too. WAY_PlayerAlias.NoteSummon calls this when the watcher cloak reaches an actor
@@ -397,11 +417,15 @@ Function NoteSummon(Actor a)
 	EndIf
 	summoned[summonedNext] = a
 	summonedNext = (summonedNext + 1) % summoned.Length
-	If a.HasKeyword(ActorTypeUndead) || a.HasMagicEffectWithKeyword(SummonUndeadKeyword)
+	string kind = "neither undead nor daedra"
+	If a.HasKeyword(ActorTypeUndead) || a.HasMagicEffectWithKeyword(SummonUndeadKeyword) || a.IsDead()
+		kind = "undead"
 		Add("summon_undead", 1.0) ; undead, or a corpse you raised (it carries the raising spell's effect)
 	ElseIf a.HasKeyword(ActorTypeDaedra)
+		kind = "daedra"
 		Add("summon_daedra", 1.0)
 	EndIf
+	WAY_Native.Log("Summon seen: " + a.GetDisplayName() + " (" + kind + ")")
 EndFunction
 
 ; Heart and soul healing (decision 7): the Health the spell's description says. A heal over time counts

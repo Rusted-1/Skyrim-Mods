@@ -30,6 +30,10 @@ Function SetSummonCastSpeed(float percent, Keyword kw) global native
 ; Is `a` summoned (or raised) by the player? (Its commanding actor is the player.)
 bool Function IsPlayerSummon(Actor a) global native
 
+; Good chains (0.11.3): every actor the player commands right now (summons and raised dead, from any
+; mod that uses Skyrim's summoning).
+Actor[] Function GetPlayerSummons() global native
+
 ; Testing (0.9.1): writes `line` to Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log.
 Function Log(string line) global native
 

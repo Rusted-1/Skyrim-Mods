@@ -463,7 +463,7 @@ if speedy != ['creature_hagraven', 'good_the_shooting_star', 'youth_inspired_by_
     fail('casting speed: unexpected options %r' % speedy)
 # WAY_Native's native functions are exactly the ones the plugin registers
 native_src = open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read()
-natives = set(re.findall(r'(?im)^\s*(?:\w+\s+)?Function\s+(\w+)\([^)]*\)\s+global\s+native', native_src))
+natives = set(re.findall(r'(?im)^\s*(?:\w+(?:\[\])?\s+)?Function\s+(\w+)\([^)]*\)\s+global\s+native', native_src))
 cpp_src = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
 registered = set(re.findall(r'RegisterFunction\("(\w+)"sv,\s*"WAY_Native"sv', cpp_src))
 if not natives or natives != registered:
@@ -917,6 +917,9 @@ if 'Chains().CountKill(victim, source)' not in _body(_alias, 'OnPlayerKill(Actor
 _gcsrc = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_GoodChains.psc'), encoding='utf-8').read()
 if 'Chains().NoteSummon(a)' not in _body(_alias, 'NoteSummon(Actor a)')    or 'HasMagicEffectWithKeyword(SummonUndeadKeyword)' not in _body(_gcsrc, 'NoteSummon(Actor a)')    or 'HasKeyword(ActorTypeDaedra)' not in _body(_gcsrc, 'NoteSummon(Actor a)') or not gc.get('ActorTypeDaedra'):
     fail('WAY_GoodChains: summons (undead, raised dead, daedra) must be counted from the watcher')
+# 0.11.3: raised corpses were missed by the cloak: after every cast, the DLL's list of commanded actors
+if '"GetPlayerSummons"sv' not in _cpp or 'commandedActors' not in _cpp    or 'WAY_Native.GetPlayerSummons()' not in _body(_gcsrc, 'CheckSummonsSoon()')    or 'CheckSummonsSoon()' not in _gcsrc.split('Event OnActorAction')[1].split('EndEvent')[0]:
+    fail('WAY_GoodChains: summons and raised dead must be read from the DLL after a cast (0.11.3)')
 for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
               'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
     if _need not in _mcm:
