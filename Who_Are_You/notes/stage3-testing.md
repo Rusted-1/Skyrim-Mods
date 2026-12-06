@@ -2,11 +2,13 @@
 
 ## Fears and kill tracking (build 0.7.3, Stage 3 step 1)
 
-0.7.3 = 0.7.2 with the testing tools as an install option (Rusted-1, 2026-12-06).
+**Status (2026-12-06):** 0.7.1 PASSED in game: all 12 fears, counting, overcoming, the MCM and soul
+trapping work (sections 1-4 ticked). Rusted-1: losing bandit loot as you pick it up is "super
+annoying", and testing should be quicker. 0.7.2 cuts the bandit loot before you see it and adds
+testing tools; 0.7.3 makes the tools an install option.
 
-**0.7.1 tested 2026-12-06:** all the fears work. Rusted-1: losing bandit loot as you pick it up is
-"super annoying", and testing should be quicker. 0.7.2 cuts the bandit loot before you see it and
-adds testing tools to the MCM. Only sections 0 and 3 (Bandits) need testing again.
+**Still to test with 0.7.3:** "Before you start", section 0 (testing tools) and the Bandits part of
+section 3. Everything ticked passed in 0.7.1.
 
 0.7.1 replaces 0.7.0 (not tested): Kidnapped by necromancers now blocks **filling** soul gems,
 while filled gems you find, buy or are given still work (Rusted-1, 2026-12-06). How:
@@ -17,8 +19,8 @@ docs/design/soul-trap-block-plan.md.
       On the installer's last page, **Testing tools**, pick **Testing tools**.
       Choose **Show** for Active Effects.
 - [ ] Run SSEEdit *Check for Errors* on `WhoAreYou.esp`.
-- [ ] Start a **new game**. 0.7.0 gives the player alias many new properties, which an old save
-      may not pick up.
+- [ ] Start a **new game**. 0.7.2 gives the player alias new properties (the testing tools), which
+      an old save may not pick up.
 
 ### What's new
 Each of the 12 fears now has its penalty, counts your kills, and is overcome when you reach the
@@ -56,19 +58,19 @@ in the MCM clears the fears, so you can write a new story to try other fears in 
 - [ ] Reinstall with **No testing tools**: the rows are gone, Reset my story is still there.
 
 ### 1. The MCM
-- [ ] With a fear in your story, a new **Your fears** section lists it, e.g. "Bandits killed 0 / 25".
-- [ ] Highlight the row: it says what counts and the number that overcomes it.
-- [ ] Highlight the fear in "Your story": "Partly active…".
-- [ ] Without any fear in your story, the section isn't there.
+- [x] With a fear in your story, a new **Your fears** section lists it, e.g. "Bandits killed 0 / 25".
+- [x] Highlight the row: it says what counts and the number that overcomes it.
+- [x] Highlight the fear in "Your story": "Partly active…".
+- [x] Without any fear in your story, the section isn't there.
 
 ### 2. Counting and overcoming (try one or two fears all the way)
-- [ ] Each kill of "them" raises the count in the MCM (close and reopen the MCM to refresh).
-- [ ] A follower's kill doesn't count.
-- [ ] At the number: the notification "You have overcome your fear of bandits." (or the fear's name).
-- [ ] The fear's ability disappears from Active Effects and its penalty is gone.
-- [ ] MCM: the row now says "Overcome, 25 / 75", and Active bonuses says "Fear: Bandits (overcome)".
-- [ ] Save, load: still overcome, the penalty doesn't come back.
-- [ ] Necromancers count 2 for Kidnapped by necromancers.
+- [x] Each kill of "them" raises the count in the MCM (close and reopen the MCM to refresh).
+- [x] A follower's kill doesn't count.
+- [x] At the number: the notification "You have overcome your fear of bandits." (or the fear's name).
+- [x] The fear's ability disappears from Active Effects and its penalty is gone.
+- [x] MCM: the row now says "Overcome, 25 / 75", and Active bonuses says "Fear: Bandits (overcome)".
+- [x] Save, load: still overcome, the penalty doesn't come back.
+- [x] Necromancers count 2 for Kidnapped by necromancers.
 
 ### 3. The penalties
 - [ ] **Bandits (changed in 0.7.2):** nothing disappears while you loot any more.
@@ -81,29 +83,29 @@ in the MCM clears the fears, so you can write a new story to try other fears in 
   - [ ] Chests outside bandit camps, and weapons, armor, notes and keys anywhere, are never cut.
   - [ ] Save in the camp, load: the chests you opened aren't cut again.
   - [ ] `WhoAreYou.log`: "Bandit camp container ...: took N item(s)" for each chest you opened.
-- [ ] **Falmer:** Stamina and Magicka drop by 20 when a Falmer starts fighting you, and come back a
+- [x] **Falmer:** Stamina and Magicka drop by 20 when a Falmer starts fighting you, and come back a
       few seconds after the fight (or after you kill them).
-- [ ] **Caves:** inside a cave or dungeon you walk slower and lose 20 Stamina and 10 Magicka; outside
+- [x] **Caves:** inside a cave or dungeon you walk slower and lose 20 Stamina and 10 Magicka; outside
       it's back to normal. Clear a dungeon (the "cleared" message) and the count goes up.
-- [ ] **Wolves:** Stamina drops by 15 while wolves fight you.
-- [ ] **Bears:** taking a pelt or claws from a dead bear puts it back, with "You can't bring yourself
+- [x] **Wolves:** Stamina drops by 15 while wolves fight you.
+- [x] **Bears:** taking a pelt or claws from a dead bear puts it back, with "You can't bring yourself
       to touch it."
-- [ ] **Daedra:** equipping Conjure Flame Atronach (or any atronach/Dremora spell) unequips it, with
+- [x] **Daedra:** equipping Conjure Flame Atronach (or any atronach/Dremora spell) unequips it, with
       "You can't bring yourself to summon a daedra." Familiar and Raise Zombie still work.
-- [ ] **Undead, soul trapping** (you have GIST, so this tests both ways a gem gets filled):
-  - [ ] Soul trap a creature and kill it with empty gems in your inventory: no gem gets filled,
+- [x] **Undead, soul trapping** (0.7.1; you have GIST, so this tests both ways a gem gets filled):
+  - [x] Soul trap a creature and kill it with empty gems in your inventory: no gem gets filled,
         and you see "You can't bring yourself to keep the soul." once.
-  - [ ] With Azura's Star (empty) and a Grand-soul creature: the star stays empty too.
-  - [ ] Filled soul gems you loot, buy or add with the console (`player.additem 2e4e3 1`, a filled
+  - [x] With Azura's Star (empty) and a Grand-soul creature: the star stays empty too.
+  - [x] Filled soul gems you loot, buy or add with the console (`player.additem 2e4e3 1`, a filled
         Petty gem) **stay filled**, and you can use them to enchant or recharge a weapon.
-  - [ ] Molag Bal's soul trap (if in the story) doesn't fill gems either.
-  - [ ] After overcoming the fear: soul trapping fills gems again.
-  - [ ] `Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log` says "Hooked the jump to
+  - [x] Molag Bal's soul trap (if in the story) doesn't fill gems either.
+  - [x] After overcoming the fear: soul trapping fills gems again.
+  - [x] `Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log` says "Hooked the jump to
         Actor::TrapSoul", "Soul-trap block on", and "Soul trap blocked" when Azura's Star was tried.
-- [ ] **Magic:** -10 Magicka, and a spell's cost is 15% higher than without the fear.
-- [ ] The damage fears (spiders, vampires, werewolves, Forsworn): the numbers are hard to see in
+- [x] **Magic:** -10 Magicka, and a spell's cost is 15% higher than without the fear.
+- [x] The damage fears (spiders, vampires, werewolves, Forsworn): the numbers are hard to see in
       game; just check nothing seems far off.
 
 ### 4. Nothing else broke
-- [ ] Stage 2 bonuses still work (gold/ingredient finding, kill XP, the powers).
-- [ ] "Reset my story" removes the fear abilities and clears the counts.
+- [x] Stage 2 bonuses still work (gold/ingredient finding, kill XP, the powers).
+- [x] "Reset my story" removes the fear abilities and clears the counts.
