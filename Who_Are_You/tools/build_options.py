@@ -323,7 +323,11 @@ TEXT_FIXES = {
     'youth_street_thief': [('you Find', 'you find')],
     'good_the_dragon_dreams': [('15% Less', '15% less')],
     'good_foxy': [('have a 10% to aid', 'have a 10% chance to aid')],
-    'good_lost_in_a_dwemer_factory': [('when you but a child', 'when you were but a child')],
+    'good_lost_in_a_dwemer_factory': [('when you but a child', 'when you were but a child'),
+                                      ('a dwemer factory', 'a Dwemer factory')],
+    'good_foxy_s_spirit': [('foxy has come back', 'Foxy has come back')],
+    'good_banisher_of_daedra': [('all effected enemies', 'all affected enemies')],
+    'good_feared_by_the_daedra': [('two vigilant of Stendarr', 'two Vigilants of Stendarr')],
     'good_the_lonely_khajiit_ghost': [('a good night sleep', "a good night's sleep"),
                                       ('how they was always', 'how they were always')],
     'good_joining_the_vigilants': [('the Vigilant of Stendarr', 'the Vigilants of Stendarr'),
@@ -338,7 +342,7 @@ TEXT_FIXES = {
     'good_one_with_the_snow': [('snow and Ice', 'snow and ice')],
     'good_a_vampire_friend': [('a old mansion', 'an old mansion')],
     'good_mechanical_defenders': [('the power. "Mechanical defenders",', 'the power "Mechanical defenders",'),
-                                  ('smithing , heavy', 'smithing, heavy')],
+                                  ('smithing , heavy', 'smithing, heavy'), ('full dwemer armor', 'full Dwemer armor')],
     'bad_the_werewolf_rampage': [('went the a rampage', 'went on a rampage'), ('to Finally kill', 'to finally kill')],
     'bad_the_melted_magician': [('said thats not', "said that's not")],
     'bad_melted_the_forge': [('a iron dagger', 'an iron dagger'), ('10% when smithing', '10% chance when smithing')],
@@ -406,8 +410,8 @@ def fix_text(o):
         assert old in d, '%s: description update no longer matches (%r) - check build_options.DESC_UPDATES' % (o['id'], old)
         d = d.replace(old, new)
     d = d.rstrip()
-    if d and d[-1] not in '.!?':
-        d += '.'   # a few diagram texts end without a full stop
+    if d and d.rstrip('"\'')[-1:] not in ('.', '!', '?'):
+        d += '.'   # a few diagram texts end without a full stop (a quote that ends in one is fine)
     return d + fear_line(o['id'])
 
 def shown(text):

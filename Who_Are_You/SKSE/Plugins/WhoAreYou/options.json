@@ -1710,11 +1710,11 @@
    {
     "id": "good_lost_in_a_dwemer_factory",
     "name": "Lost in a Dwemer factory",
-    "desc": "You got lost in a dwemer factory when you were but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer constructs are friendly towards you and will aid you in combat.",
+    "desc": "You got lost in a Dwemer factory when you were but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them. Dwemer constructs are friendly towards you and will aid you in combat.",
     "effects": [],
     "status": "none",
     "chunks": [
-     "You got lost in a dwemer factory when you were but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them.",
+     "You got lost in a Dwemer factory when you were but a child. However for some reason you felt right at home. The automatons did not attack you and you felt no fear towards them.",
      "Dwemer constructs are friendly towards you and will aid you in combat."
     ],
     "label": "Lost in a Dwemer factory "
@@ -1846,12 +1846,12 @@
    {
     "id": "good_throwing_hands",
     "name": "Throwing hands",
-    "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\".",
+    "desc": "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\"",
     "effects": [],
     "status": "none",
     "chunks": [
      "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for",
-     "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\"."
+     "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\""
     ],
     "label": "Throwing hands "
    },
@@ -2016,38 +2016,38 @@
    {
     "id": "good_foxy_s_spirit",
     "name": "Foxy's spirit",
-    "desc": "By some divine intervention foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon.",
+    "desc": "By some divine intervention Foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon.",
     "requires": "bad_foxy_passes_away",
     "effects": [],
     "status": "none",
     "chunks": [
-     "By some divine intervention foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon."
+     "By some divine intervention Foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon."
     ],
     "label": "Foxy's spirit "
    },
    {
     "id": "good_mechanical_defenders",
     "name": "Mechanical defenders",
-    "desc": "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full dwemer armor gain +15 armor.",
+    "desc": "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full Dwemer armor gain +15 armor.",
     "requires": "bad_the_dwemer_trap",
     "effects": [],
     "status": "none",
     "chunks": [
      "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of",
-     "what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full dwemer armor gain +15 armor."
+     "what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full Dwemer armor gain +15 armor."
     ],
     "label": "Mechanical defenders "
    },
    {
     "id": "good_banisher_of_daedra",
     "name": "Banisher of daedra",
-    "desc": "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all effected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or less health. This fireball can happen every 60 seconds.",
+    "desc": "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all affected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or less health. This fireball can happen every 60 seconds.",
     "requires": "good_joining_the_vigilants",
     "effects": [],
     "status": "none",
     "chunks": [
      "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage",
-     "to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all effected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or",
+     "to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all affected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or",
      "less health. This fireball can happen every 60 seconds."
     ],
     "label": "Banisher of daedra "
@@ -2055,13 +2055,13 @@
    {
     "id": "good_feared_by_the_daedra",
     "name": "Feared by the daedra",
-    "desc": "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two vigilant of Stendarr to help you that are at your level. This is a power that can be used once a day.",
+    "desc": "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two Vigilants of Stendarr to help you that are at your level. This is a power that can be used once a day.",
     "requires": "good_banisher_of_daedra",
     "effects": [],
     "status": "none",
     "chunks": [
      "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two",
-     "vigilant of Stendarr to help you that are at your level. This is a power that can be used once a day."
+     "Vigilants of Stendarr to help you that are at your level. This is a power that can be used once a day."
     ],
     "label": "Feared by the daedra "
    },

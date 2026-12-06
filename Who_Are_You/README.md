@@ -39,7 +39,7 @@ Conquered perks, and all 15 Injuries and Losses). Next: Stage 4, the Good chains
         descriptions (0.9.1)
   - [x] Part 2: the moment parts (the alchemist's shop, the forge, sun damage, raw meat, the Fus
         mishap, the jump cost, slower spell charging and catching fire, the alchemy disaster) (0.9.2)
-- [ ] **Stage 4** – the 35 Good chains (milestones, perk choices, Mastery perks, about 13 custom
+- [ ] **Stage 4** – the 35 Good chains (spec: `docs/design/stage4-good-chains-spec.md`, waiting for answers) (milestones, perk choices, Mastery perks, about 13 custom
       powers and spells such as Breach of Oblivion and Summon the Legion)
 - [ ] **Stage 5** – the Conquered perks' "later" parts (friendly wolves and bears, fleeing enemies,
       the Dremora spawn, Burning sun, the exploding vampires, Call Pack, stomping spiders and the
