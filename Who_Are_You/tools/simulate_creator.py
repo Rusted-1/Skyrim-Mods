@@ -527,9 +527,16 @@ for edid, ghost in (('WAY_SummonSpider', False), ('WAY_SummonSkeleton', False), 
 g = by_edid['WAY_TalosGhost']
 if not struct.unpack_from('<I', g.get('ACBS'), 0)[0] & 0x80 or \
    struct.unpack('<I', g.get('DOFT'))[0] != by_edid['WAY_TalosGhostOutfit'].formid:
-    fail("Talos' ghost: level should follow the player's, in the iron outfit")
-if sorted(sk_type.get(f) for f in struct.unpack('<II', by_edid['WAY_TalosGhostOutfit'].get('INAM'))) != ['ARMO', 'LVLI']:
-    fail("Talos' ghost outfit: should be the iron set (leveled list) + an iron shield")
+    fail("Talos' ghost: level should follow the player's, in his own outfit")
+outfit = by_edid['WAY_TalosGhostOutfit'].get('INAM')
+sk_edid = {r.formid: r.edid for r in SK.records}
+if sorted(sk_edid.get(f) for f in struct.unpack('<%dI' % (len(outfit) // 4), outfit)) != \
+   ['ArmorDraugrBoots', 'ArmorDraugrCuirass', 'ArmorDraugrGauntlets', 'ArmorDraugrHelmet', 'ArmorIronBandedShield']:
+    fail("Talos' ghost outfit: should be the Ancient Nord set + the Banded Iron Shield")
+if [sk_edid.get(struct.unpack_from('<I', d)[0]) for d in g.all('CNTO')] != ['DraugrSword']:
+    fail("Talos' ghost: should carry only an Ancient Nord sword")
+if bonuses.DRAIN_KNOWLEDGE['damage'] != 7:
+    fail('Drain Knowledge: 7 damage per second (Rusted-1, 2026-12-06)')
 alias_props = props_of(by_edid['WAY_CreatorQuest'], 'WAY_PlayerAlias')
 for pn, edid in (('SummonSpider', 'WAY_SummonSpider'), ('SummonSkeleton', 'WAY_SummonSkeleton'),
                  ('TalosGhost', 'WAY_TalosGhost')):

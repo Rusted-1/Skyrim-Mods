@@ -207,7 +207,7 @@ PERKS = {
     'divine_stendarr': ("Stendarr's Shield", 'You block 5% more damage and deal 5% more damage to daedra.',
         [E('block', up(5))] + damage_to(5, KW('ActorTypeDaedra'))),
     'divine_talos': ("Talos' Voice", 'Your shouts are 5% stronger, and each shout has a 10% chance to call a Nord '
-        'ghost warrior in iron armor to fight beside you for 30 seconds.',
+        'ghost warrior in Ancient Nord armor to fight beside you for 30 seconds.',
         [E('spell_magnitude', up(5), t1=any_of('SpellHasKeyword', ['MagicShout']))]),
     'divine_zenithar': ("Zenithar's Trade", 'You buy 5% cheaper and sell 5% higher.', prices(5)),
     'daedric_azura': ("Azura's Twilight", 'You deal 10% more damage from 5 to 7 am and 6 to 8 pm, and killing '
@@ -382,7 +382,7 @@ SCRIPT_CARRIERS = {
 #   option id -> (kind, name, spell editor id, description)
 # ==========================================================================================
 SUMMON_SECONDS = 30          # every summon: design text
-DRAIN_KNOWLEDGE = {'cost': 5, 'damage': 2,  # Magicka per second, Health damage per second (design)
+DRAIN_KNOWLEDGE = {'cost': 5, 'damage': 7,  # Magicka per second, Health damage per second (7: Rusted-1, 2026-12-06; was 2)
                    'every': 5, 'xp_pct': 5} # every 5 s on a living target: 5% of a level to a random skill (Rusted-1)
 POWERS = {
     # lesser, not greater: Rusted-1 2026-12-05 ("they aren't very powerful"); one pair at a time, like Raise Bones
