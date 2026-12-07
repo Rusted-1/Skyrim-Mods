@@ -273,7 +273,7 @@ alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8')
 handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore', 'small_animals_calm'}   # calm cloaks
 SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
             types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
-                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_', 'LCRT', 'EXPL', 'EFSH'})
+                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_', 'LCRT', 'EXPL', 'EFSH', 'MSTT'})
 sk_type = {r.formid: r.type for r in SK.records}
 sk_id_all = {r.edid: r.formid for r in SK.records}   # editor id -> form id (0.16.0)
 for name, lst in lists.items():
@@ -1430,7 +1430,8 @@ for _rn, (_pw, _kind, _name, _edid, _level, _cost, _look, _desc) in bonuses.CHAI
     _pr = props_of(_fx, 'WAY_PowerEffect') if _fx else None
     if not _sp or not _pr or _pr.get('Power') != _pw or struct.unpack('<IIIfIIffI', _sp.get('SPIT'))[2] != SPELL_KIND[_kind]:
         fail('%s: a %s power running WAY_PowerEffect with Power %d' % (_edid, _kind, _pw))
-    if ('power == %d' % _pw) not in _up or 'DailyReady(power)' not in _up.split('power == %d' % _pw)[1].split('ElseIf power ==')[0]:
+    if ('power == %d' % _pw) not in _up or (_kind != 'spell'   # 0.20.0: the gate is a spell, no daily limit
+                                            and 'DailyReady(power)' not in _up.split('power == %d' % _pw)[1].split('ElseIf power ==')[0]):
         fail('UsePower %d (%s): a branch through DailyReady' % (_pw, _name))
     if _rn not in bonuses.CHAIN_REACTS:
         fail('%s: its part (%s) must be a reaction' % (_name, _rn))
@@ -1571,6 +1572,58 @@ if ap.get('TestWeakDaedra') != sk_id_all.get(bonuses.TEST_WEAK_DAEDRA) or ap.get
    or not ap.get('TestWeakDaedra') or not ap.get('TestFox'):
     fail('WAY_PlayerAlias: TestWeakDaedra / TestFox properties')
 for _id in ('comebackTestId = AddTextOption(', 'spawnDaedraId = AddTextOption(', 'spawnFoxId = AddTextOption(', 'story.TestComeback()'):
+    if _id not in mcm_src:
+        fail('the Testing page: missing %s' % _id)
+
+# ---- 0.20.0: Minor Oblivion Gate (Stage 4 step 4 build 4d) ---------------------------------------
+_g = by_edid.get('WAY_SpellMinorOblivionGate')
+_gsp = struct.unpack('<IIIfIIffI', _g.get('SPIT')) if _g else None
+if not _gsp or _gsp[0] != 120 or _gsp[2] != SPELL_KIND['spell'] or _gsp[8] != sk_id_all.get('ConjurationExpert75'):
+    fail('Minor Oblivion Gate: an Expert Conjuration spell costing 120 Magicka')
+_gfx = by_edid.get('WAY_FxSpellMinorOblivionGate')
+_gkw = struct.unpack('<%dI' % (len(_gfx.get('KWDA')) // 4), _gfx.get('KWDA')) if _gfx and _gfx.get('KWDA') else ()
+if not _gfx or sk_id_all.get('MagicSummonFire') not in _gkw or struct.unpack_from('<i', _gfx.get('DATA'), 0xC)[0] != 19 \
+   or struct.unpack_from('<I', _gfx.get('DATA'), 0x28)[0] != 75:
+    fail('Minor Oblivion Gate: a Conjuration (skill 75) daedra summon effect, so Scamps B makes it cheaper and faster')
+_ca5 = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+if 'power == 10' not in _up or 'OpenGate()' not in _up.split('power == 10')[1].split('EndIf')[0]:
+    fail('UsePower 10: opens the gate (WAY_ChainAuras.OpenGate)')
+_rf5 = _body(_ca5, 'Refresh()')
+if 'story.GivePower(GateSpell, scampsB)' not in _rf5 or 'CloseGate(0)' not in _rf5 or 'CloseGate(1)' not in _rf5:
+    fail('WAY_ChainAuras.Refresh: gives the gate spell with Scamps B, closes the gates when the parts go')
+for _need in ('GateOpen()) && !ticking', 'GateOpen())\n\t\tticking = false', 'GateTick()'):
+    if _need not in _ca5.replace('\r\n', '\n'):
+        fail('WAY_ChainAuras: the timer keeps the gates going (%s)' % _need)
+_og = _body(_ca5, 'OpenGate()')
+for _need in ('If scampsBM', 'CloseGate(k)', 'GetPerkSpellDuration(GateSpell', 'GateSpawn(k)', 'RegisterForSingleUpdate'):
+    if _need not in _og:
+        fail('OpenGate: missing %s' % _need)
+_gs = _body(_ca5, 'GateSpawn(int k)')
+for _need in ('i < GateMax && i < 5', 'GateKind()', 'w.SetLifetime(gateLeft[k] as float)', 'BoostSummon(s)'):
+    if _need not in _gs:
+        fail('GateSpawn: missing %s' % _need)
+if 'gateLeft[k] % GateEvery == 0' not in _body(_ca5, 'GateTick()') or 'w.Banish()' not in _body(_ca5, 'CloseGate(int k)'):
+    fail('the gate: a daedra every GateEvery s; closing sends them back')
+if bonuses.GATE['Max'] > 5:
+    fail('GATE Max: the script keeps room for 5 per gate')
+if au.get('GateSpell') != _g.formid or au.get('GateLook') != [sk_id_all.get(e) for e in bonuses.GATE_LOOK] \
+   or None in au.get('GateLook', [None]) or au.get('SummonFX') != sk_id_all.get('SummonTargetFXActivator'):
+    fail('WAY_ChainAuras: GateSpell, GateLook and SummonFX properties')
+for _pn, _list, _pre in (('GateDremora', bonuses.GATE_DREMORA, 'WAY_GateDremora'), ('GateAtronach', bonuses.GATE_ATRONACH, 'WAY_GateAtronach')):
+    _want = [by_edid['%s%d' % (_pre, i + 1)].formid for i in range(len(_list))]
+    _lv = au.get(_pn + 'Level') or []
+    if au.get(_pn) != _want or len(_lv) != len(_list) or _lv != sorted(_lv) or 0 in _lv:
+        fail('WAY_ChainAuras.%s: the copies, by rising level' % _pn)
+    for i, t in enumerate(_list):
+        _r = by_edid['%s%d' % (_pre, i + 1)]
+        if props_of(_r, 'WAY_SummonedActor') is None:
+            fail('%s%d: an allied copy with WAY_SummonedActor' % (_pre, i + 1))
+for _k, _v in bonuses.GATE.items():
+    if au.get('Gate' + _k) != _v:
+        fail('WAY_ChainAuras.Gate%s must be %s' % (_k, _v))
+if ('good_scamps_for_chores', 'b') in bonuses.CHAIN_LATER or bonuses.CHAIN_LATER.get(('good_scamps_for_chores', 'bm')) != 'the Breach of Oblivion power':
+    fail('Scamps for chores: B is whole now; B Mastery waits only for the Breach of Oblivion power')
+for _id in ('gateTestId = AddTextOption(', 'story.TestGate()'):
     if _id not in mcm_src:
         fail('the Testing page: missing %s' % _id)
 

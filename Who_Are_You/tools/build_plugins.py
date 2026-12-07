@@ -174,7 +174,7 @@ def skyrim_id(edid):
         sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB', 'WRLD',
                                                              'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
                                                              'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM', 'NPC_',
-                                                             'ALCH', 'LVLN', 'LCRT', 'EXPL'})
+                                                             'ALCH', 'LVLN', 'LCRT', 'EXPL', 'MSTT'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -262,6 +262,10 @@ TALOS_GHOST_WEAPON = 'DraugrSword'   # Ancient Nord Sword
 SUMMON_FOLLOW_PACKAGE = 'HowlSummonedWolfFollowPlayer'   # vanilla: Howl of the Pack's wolves follow the player
 
 TPL_SPELLS = 0x8
+
+def _sk_level(edid):
+    """A vanilla actor's fixed level (ACBS, 0.20.0)."""
+    return struct.unpack_from('<h', _sk_record(edid, 'NPC_').get('ACBS'), 8)[0]
 
 def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, pc_level=False,
                outfit=None, items=(), spells=()):
@@ -729,7 +733,15 @@ def chain_aura_records(me):
               prop_object('HelperFaction', me | POWER_ID['WAY_SummonFaction']),
               prop_object('ProvokedFaction', me | HELPER_ID['WAY_ProvokedFaction']),
               prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth')),
-              prop_object('HealShader', skyrim_id(bonuses.PULSE_SHADER))]                                # 0.19.1
+              prop_object('HealShader', skyrim_id(bonuses.PULSE_SHADER)),                                # 0.19.1
+              prop_object('GateSpell', fid('WAY_SpellMinorOblivionGate')),                                # 0.20.0
+              prop_object_array('GateLook', [skyrim_id(e) for e in bonuses.GATE_LOOK]),
+              prop_object_array('GateDremora', [fid('WAY_GateDremora%d' % (i + 1)) for i in range(len(bonuses.GATE_DREMORA))]),
+              prop_int_array('GateDremoraLevel', [_sk_level(e) for e in bonuses.GATE_DREMORA]),
+              prop_object_array('GateAtronach', [fid('WAY_GateAtronach%d' % (i + 1)) for i in range(len(bonuses.GATE_ATRONACH))]),
+              prop_int_array('GateAtronachLevel', [_sk_level(e) for e in bonuses.GATE_ATRONACH]),
+              prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))]
+    props += [prop_int('Gate' + k, v) for k, v in bonuses.GATE.items()]
     return mgef, spel, len(AURA_IDS), props
 
 def fear_alias_props(me):

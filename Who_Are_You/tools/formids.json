@@ -1,5 +1,5 @@
 {
- "next": "0xBA3",
+ "next": "0xBAE",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -918,7 +918,18 @@
   "WAY_SpBanisherFire": "0xB9F",
   "WAY_SpBanisherFireDaedra": "0xBA0",
   "WAY_SpChainStun15": "0xBA1",
-  "WAY_SpComeback": "0xBA2"
+  "WAY_SpComeback": "0xBA2",
+  "WAY_FxPerk_chain_scamps_for_chores_bm": "0xBA3",
+  "WAY_Ab_chain_scamps_for_chores_bm": "0xBA4",
+  "WAY_SpellMinorOblivionGate": "0xBA5",
+  "WAY_GateDremora1": "0xBA6",
+  "WAY_GateDremora2": "0xBA7",
+  "WAY_GateDremora3": "0xBA8",
+  "WAY_GateDremora4": "0xBA9",
+  "WAY_GateDremora5": "0xBAA",
+  "WAY_GateAtronach1": "0xBAB",
+  "WAY_GateAtronach2": "0xBAC",
+  "WAY_FxSpellMinorOblivionGate": "0xBAD"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

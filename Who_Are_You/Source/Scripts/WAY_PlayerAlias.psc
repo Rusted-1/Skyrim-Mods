@@ -1018,6 +1018,8 @@ Function UsePower(int power)
 		If DailyReady(power)
 			CallOfWinter()
 		EndIf
+	ElseIf power == 10 ; Minor Oblivion Gate (Scamps for chores B): a spell, no daily limit (0.20.0)
+		((self as ReferenceAlias) as WAY_ChainAuras).OpenGate()
 	EndIf
 EndFunction
 
@@ -2194,6 +2196,10 @@ EndFunction
 ; Testing page: Health down to 20%, then Shocking Comeback checks at once.
 Function TestComeback()
 	((self as ReferenceAlias) as WAY_ChainAuras).TestComeback()
+EndFunction
+
+Function TestGate()
+	((self as ReferenceAlias) as WAY_ChainAuras).TestGate()
 EndFunction
 
 Function TestSoulGear()

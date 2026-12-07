@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 4 build 4d (the Minor Oblivion Gate spell): TEST NOW with 0.20.0.**
+
 **Step 4 build 4c (the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left): PASSED 2026-12-07 with 0.19.1** (Rusted-1: "It works!"; 0.19.1 made the healing pulse start on the cast itself).
 
 **Step 4 build 4b (the chain perks' powers: Return to Rest, Call of Winter, the dragon priest, Second Heart): PASSED 2026-12-07 with 0.18.0** (Rusted-1: "It works great.").
@@ -34,12 +36,52 @@
         (Foxy's small animals helping you fight, Heart and soul healing's pulse, the shock spells'
         paralysis and Magicka drain, fire's 15-second burn and healing) - PASSED with 0.19.1
         (list below)
-  - [ ] 4d: the Minor Oblivion Gate spell
+  - [ ] 4d: the Minor Oblivion Gate spell - built in 0.20.0, testing (list below)
   - [ ] 4e: Summon the Legion and Summon the Swarm
   - [ ] 4f: Breach of Oblivion, with the optional gate model (last)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
+
+## Step 4 build 4d: the Minor Oblivion Gate (build 0.20.0) - TEST NOW
+
+Scamps for chores B gives the spell; its B Mastery lets two gates stay open at once. The Breach of
+Oblivion power (B Mastery's other half) comes in build 4f.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.20.0.zip`. A save from 0.19.x is fine.
+- [ ] Testing: Good chains: give **Scamps for chores B**. "Minor Oblivion Gate" is now in your Magic
+      menu (Conjuration). The part's description tells the whole spell; B Mastery's says only the
+      Breach of Oblivion power is still to come.
+- [ ] Testing: Good chains, Speed and powers: **"Open a Minor Oblivion Gate"** opens one when you close
+      the menu, without the Magicka (handy before you have 120).
+
+### B. The gate
+- [ ] Cast it (or use the button): a pillar of fire with burning flames appears about 3 meters in front
+      of you. The log says "Minor Oblivion Gate: open for 120 s".
+- [ ] Right away, and then every 5 seconds, a Dremora or a flame atronach steps out with the summoning
+      flash, about half of each. They fight for you and follow you, and don't count toward your summon
+      limit.
+- [ ] Never more than 5 from one gate at a time: when one dies, the next one comes through 5 seconds
+      later at most.
+- [ ] After 2 minutes the fire goes out and everything that came through leaves with the summoning
+      flash ("Minor Oblivion Gate: closed").
+- [ ] Their strength follows your level: at level 10 the weakest Dremora (level 6) and flame
+      atronachs; at level 50 the level-27 Dremora and the stronger (Potent) flame atronachs. Never a
+      Dremora Lord.
+- [ ] Scamps A / A Mastery's daedra boosts reach them (more Health and damage, in their Active Effects).
+
+### C. Cost and casting
+- [ ] The spell costs 120 Magicka before perks. Scamps B makes it 15% cheaper and 10% faster to cast;
+      your Conjuration cost perks (vanilla's Expert Conjuration, or Ordinator's) lower it too.
+- [ ] Scamps A Mastery (daedra summons last 25% longer) keeps the gate open longer: 150 seconds.
+- [ ] There is no daily limit: it's a spell.
+
+### D. One gate at a time (two with B Mastery)
+- [ ] With only Scamps B, casting again closes the first gate (its daedra leave) and opens a new one.
+- [ ] Give **Scamps for chores B Mastery**: two gates can be open at once; a third cast closes the one
+      with the least time left.
+- [ ] Testing: Reset my story (or taking the part away) takes the spell and closes any open gate.
 
 ## Step 4 build 4c: the passives (build 0.19.1) - PASSED
 
