@@ -374,6 +374,13 @@ Each step gets its own build and test list, like Stage 3.
     would need it, or fall back to something else without it), a mod's gate needs its author's
     permission. Collision: Rusted-1 removes it from the model (decided 2026-12-07), so the made-small
     gate has none.
+    **The gate is optional but recommended (Rusted-1, 2026-12-07).** The FOMOD gets a page "Oblivion
+    gate" listing the gate mods it supports; it shows the ones the player has installed and lets them
+    pick one, or none. None (or no gate mod) still works: the power runs without the gate model. Rusted-1
+    has a few gate mods installed to use as references. The mod would only point at the chosen mod's
+    model (its file path), never ship it; each choice installs a small file that tells the mod which
+    model to use. To do when we build it: list Rusted-1's gate mods (reading Vortex's staging folder
+    only), check each one's model and permissions, and decide what shows when no gate is chosen.
 
 ## More information for 5, 6 and 14 (2026-12-06)
 
