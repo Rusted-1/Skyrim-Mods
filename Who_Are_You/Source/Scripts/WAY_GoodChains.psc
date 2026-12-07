@@ -74,6 +74,8 @@ Spell Property ChainFrostBlast Auto
 Spell Property ChainPureBurn Auto
 Spell Property ChainRaise Auto
 {Vanilla Dread Zombie's raise for 30 s, on a body.}
+Spell Property ChainSunlight Auto
+{Build 4b (0.18.0): Return to Rest burns bosses with it (WAY_PlayerAlias.ReturnToRest).}
 Spell Property ChainCourage Auto
 {Build 2a, The ice cream prank Mastery: Confidence +1 for 30 s on an ally.}
 Spell Property ChainDread Auto

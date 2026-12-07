@@ -45,6 +45,20 @@ Spell Property FoxySpell Auto
 {Summon Foxy: Foxy gets the player's Conjuration perks too (0.17.2).}
 Spell Property FriendOnachSpell Auto
 {Friend-onach: the atronach gets the player's Conjuration perks too (0.17.2).}
+Spell Property ReturnToRestPower Auto
+{Build 4b (0.18.0): The lonely Khajiit ghost A's power (power 8). WAY_ChainAuras gives and takes it.}
+Spell Property WinterPower Auto
+{One with the snow B Mastery's Call of Winter (power 9).}
+ActorBase Property WinterAtronach Auto
+ActorBase Property WinterWraith Auto
+ActorBase Property DragonPriestActor Auto
+{Reading the dragon tongue B Mastery: comes when you shout (one at a time).}
+LocationRefType Property BossRefType Auto
+{Vanilla's Boss: a dungeon's boss. Return to Rest burns bosses instead of killing them.}
+Race Property DragonPriestRace Auto
+int Property RestMeters = 15 Auto
+int[] Property GoodPowerHours Auto
+{How many in-game hours each power (3, 4, 5...) waits before it works again.}
 ActorBase Property FoxyActor Auto
 ActorBase Property FriendOnachActor Auto
 ActorBase Property VigilantActor Auto
@@ -198,6 +212,8 @@ float rechargePct = 0.0       ; % of a full charge per animal killed
 bool soulTrapOn = false
 bool drinksOn = false
 float castSpeedPct = 0.0      ; % faster spellcasting (the SKSE plugin does it)
+Actor dragonPriestRef         ; Reading the dragon tongue B Mastery's priest (0.18.0)
+bool priestOn = false         ; ...while the player has that part
 float talosChance = 0.0       ; % chance per shout of Talos' ghost warrior
 ; Good moments (Stage 4)
 bool[] summonGood             ; per SummonBoostFear slot: a Good moment gives this summon boost
@@ -367,7 +383,7 @@ EndFunction
 
 ; Talos: SKSE reports every shout (actor action 4, "voice fire") only while the story has the ghost.
 Function UpdateShoutWatch()
-	If talosChance > 0.0 || Hurt("bad_the_fus_mishap")
+	If talosChance > 0.0 || Hurt("bad_the_fus_mishap") || priestOn
 		RegisterForActorAction(4)
 	Else
 		UnregisterForActorAction(4)
@@ -984,6 +1000,14 @@ Function UsePower(int power)
 			Summon(VigilantActor, 35.0)
 			PowerLog(power, "two Vigilants")
 		EndIf
+	ElseIf power == 8 ; Return to Rest (The lonely Khajiit ghost A): once a day
+		If WAY_Native.Loaded() && DailyReady(power)
+			ReturnToRest()
+		EndIf
+	ElseIf power == 9 ; Call of Winter (One with the snow B Mastery): every 12 hours
+		If DailyReady(power)
+			CallOfWinter()
+		EndIf
 	EndIf
 EndFunction
 
@@ -1033,18 +1057,95 @@ float Function PerkSummon(Actor s, Spell sp)
 	return life
 EndFunction
 
+; Return to Rest (0.18.0): every hostile undead within RestMeters dies, unless it's essential (quests
+; need those). Bosses (a dungeon's boss, a unique undead, a dragon priest) burn in sunlight instead.
+Function ReturnToRest()
+	Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, RestMeters * 70.0) ; 70 units = 1 m
+	Spell sun = Chains().ChainSunlight
+	int rested = 0
+	int burning = 0
+	int i = 0
+	While i < near.Length
+		Actor a = near[i]
+		If a && !a.IsDead() && Matches(a, ActorTypeUndead) && !a.IsEssential()
+			If IsBoss(a)
+				sun.Cast(PlayerRef, a)
+				burning += 1
+			Else
+				a.Kill(PlayerRef)
+				rested += 1
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+	PowerLog(8, rested + " undead laid to rest, " + burning + " bosses burning")
+EndFunction
+
+bool Function IsBoss(Actor a)
+	ActorBase b = a.GetLeveledActorBase()
+	return a.HasRefType(BossRefType) || (b && b.IsUnique()) || a.GetRace() == DragonPriestRace
+EndFunction
+
+; Call of Winter (0.18.0): three frost atronachs and six ice wraiths (60 s, outside the summon limit),
+; with this mod's summon boosts that fit them (One with the snow's, for the atronachs).
+Function CallOfWinter()
+	int k = 0
+	While k < 3
+		BoostSummon(Summon(WinterAtronach, -40.0 + 40.0 * k))
+		k += 1
+	EndWhile
+	k = 0
+	While k < 6
+		BoostSummon(Summon(WinterWraith, -75.0 + 30.0 * k))
+		k += 1
+	EndWhile
+	PowerLog(9, "three frost atronachs and six ice wraiths")
+EndFunction
+
+; WAY_ChainAuras.Refresh (0.18.0): the chain perks' powers come and go with their parts.
+Function SetChainPowers(bool returnToRest, bool winter, bool priest)
+	GivePower(ReturnToRestPower, returnToRest)
+	GivePower(WinterPower, winter)
+	priestOn = priest
+	UpdateShoutWatch() ; Reading the dragon tongue B Mastery's dragon priest needs the shouts
+EndFunction
+
+Function GivePower(Spell p, bool on)
+	If !p
+		return
+	EndIf
+	If on && !PlayerRef.HasSpell(p)
+		PlayerRef.AddSpell(p)
+	ElseIf !on && PlayerRef.HasSpell(p)
+		PlayerRef.RemoveSpell(p)
+	EndIf
+EndFunction
+
+; Testing page: Health down to 9%, then Second Heart checks at once.
+Function TestSecondHeart()
+	((self as ReferenceAlias) as WAY_ChainAuras).TestSecondHeart()
+EndFunction
+
 ; Once a day (24 in-game hours since the last use). Too soon: a note, and a spell's Magicka back.
 bool Function DailyReady(int power)
-	If !powerUsedAt
-		powerUsedAt = new float[8]
+	If !powerUsedAt || powerUsedAt.Length < 16 ; 0.18.0: room for the chain perks' powers (a 0.17 save had 8)
+		float[] old = powerUsedAt
+		powerUsedAt = new float[16]
 		int i = 0
-		While i < 8
+		While i < 16
 			powerUsedAt[i] = -10.0
+			If old && i < old.Length
+				powerUsedAt[i] = old[i]
+			EndIf
 			i += 1
 		EndWhile
 	EndIf
 	float now = Utility.GetCurrentGameTime()
-	float wait = powerUsedAt[power] + 1.0 - now
+	float days = 1.0
+	If GoodPowerHours && power - 3 < GoodPowerHours.Length
+		days = GoodPowerHours[power - 3] / 24.0
+	EndIf
+	float wait = powerUsedAt[power] + days - now
 	If wait > 0.0 && !testNoDaily
 		int hours = Math.Ceiling(wait * 24.0)
 		Debug.Notification(GoodPowerName[power - 3] + "can be used again in " + hours + " hours.")
@@ -1117,6 +1218,13 @@ Event OnActorAction(int actionType, Actor akActor, Form source, int slot)
 		EndIf
 		If Hurt("bad_the_fus_mishap") && Roll(FusChance)
 			FusMishap()
+		EndIf
+		If priestOn && !StillOut(dragonPriestRef) ; Reading the dragon tongue B Mastery (0.18.0)
+			dragonPriestRef = Summon(DragonPriestActor, 0.0)
+			BoostSummon(dragonPriestRef)
+			If WAY_Native.Loaded()
+				WAY_Native.Log("Reading the dragon tongue: a dragon priest answers your shout")
+			EndIf
 		EndIf
 	ElseIf actionType == 2 && slot < 2 && (source as Spell) ; a spell from either hand (not scrolls or staffs)
 		If Hurt("bad_magic_makes_you_sick") && Roll(MagicFireChance)

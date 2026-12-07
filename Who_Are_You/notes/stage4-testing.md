@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 4 build 4b (the chain perks' powers: Return to Rest, Call of Winter, the dragon priest, Second Heart): TEST NOW with 0.18.0.**
+
 **Step 4 build 4a (summoning spells and once-a-day powers): PASSED 2026-12-07 with 0.17.2** (Rusted-1: "They all work!"; 0.17.1 gave Bone Ship your Conjuration perks, 0.17.2 Summon Foxy and Friend-onach too).
 
 **Step 3b build 3 (the chain perks: swing, draw and casting speed): PASSED 2026-12-07 with 0.16.0** (Rusted-1: "They seem to work from my end."; new names Arrow Mastery: Rapid Fire and Flame: Quick Fire approved).
@@ -24,8 +26,8 @@
 - [ ] Step 4: powers and spells, in builds:
   - [x] 4a: Bone Ship, Summon Foxy, Friend-onach, Mechanical Defenders, Vigilants of Stendarr (with your
         Conjuration perks since 0.17.1/0.17.2) - PASSED with 0.17.2 (list below)
-  - [ ] 4b: the chain perks' powers: Return to Rest, the frost atronachs and ice wraiths, the dragon
-        priest, Second Heart
+  - [ ] 4b: the chain perks' powers: Return to Rest, the frost atronachs and ice wraiths (Call of
+        Winter), the dragon priest, Second Heart - built in 0.18.0, testing (list below)
   - [ ] 4c: the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left
         (Foxy's small animals helping you fight, Heart and soul healing's pulse, the shock spells'
         paralysis and Magicka drain, fire's 15-second burn and healing)
@@ -35,6 +37,52 @@
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
+
+## Step 4 build 4b: the chain perks' powers (build 0.18.0) - TEST NOW
+
+Four chain perk parts that were waiting for step 4. The two powers appear in your Magic menu as soon as
+you have their part and go away with it (Reset my story takes them).
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.18.0.zip`. A save from 0.17.x is fine.
+- [ ] Testing: Good chains: give **The lonely Khajiit ghost A**, **One with the snow B Mastery**,
+      **Reading the dragon tongue B Mastery** and **The shooting star A Mastery** (or B Mastery).
+- [ ] Testing: Good chains, Speed and powers: **Once-a-day limit: Off** lets you use the powers and the
+      Second Heart again right away.
+- [ ] Each part's description (the MCM's Your story page) now tells what it does; none of these four
+      says "still to come" any more, except the Shooting star B Mastery's dual-wielding aura.
+
+### B. Return to Rest (The lonely Khajiit ghost A; power, once a day)
+- [ ] The power is in your Magic menu as soon as you have the part.
+- [ ] Use it near hostile undead (Testing: "Spawn 3 weak undead"): every one within 15 meters dies.
+      The log says "Return to Rest: 3 undead laid to rest, 0 bosses burning".
+- [ ] A boss doesn't die: a dungeon's boss, a unique undead (Potema, Harkon) or a dragon priest burns
+      instead ("Sunlight" in its Active Effects, 10 damage a second for 30 seconds).
+- [ ] Undead that are essential (quests need them) are left alone, and so are your own summons.
+- [ ] With the limit On, a second use the same day does nothing but a note with the hours left.
+- [ ] Note: hostile vampires are undead in Skyrim, so they die too (or burn, if they're bosses).
+
+### C. Call of Winter (One with the snow B Mastery; power, every 12 hours)
+- [ ] Three frost atronachs and six ice wraiths appear in front of you, fight for you for 60 seconds,
+      then leave with the summoning flash. They don't count toward your summon limit.
+- [ ] One with the snow's own boost for your atronachs reaches the three atronachs (Active Effects).
+- [ ] With the limit On, using it again within 12 in-game hours gives a note with the hours left.
+
+### D. The dragon priest (Reading the dragon tongue B Mastery)
+- [ ] Shout: a dragon priest appears and fights for you for 30 seconds, then leaves. The log says
+      "a dragon priest answers your shout".
+- [ ] Shouting again while he's still there brings no second one.
+- [ ] Your undead summon boosts (Kinship with the dead) reach him: he's undead.
+
+### E. Second Heart (The shooting star A or B Mastery; once a day)
+- [ ] Testing: Good chains, Speed and powers: **"Second Heart: drop to 9% Health"**, then close the
+      menu: your Health drops and the Second Heart beats at once ("Your second heart beats.").
+- [ ] In a fight: when a hit (or burning, poison...) leaves you at 10% Health or less, it beats:
+      enemies within 10 meters take 500 damage (the log counts them), nothing can hit you for 5 seconds
+      (attacks and arrows pass through you), and "Second Heart" in your Active Effects makes your
+      Magicka regenerate 200% faster for 10 seconds.
+- [ ] After the 5 seconds you can be hit again (also after saving and loading in between).
+- [ ] With the limit On it beats only once a day.
 
 ## Step 4 build 4a: summoning spells and once-a-day powers (build 0.17.2) - PASSED 2026-12-07
 

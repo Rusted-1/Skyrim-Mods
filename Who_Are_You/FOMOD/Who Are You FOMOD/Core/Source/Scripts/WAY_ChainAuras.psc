@@ -26,6 +26,12 @@ Spell Property ChainQuickShadow Auto
 {20% faster for 5 s (Self).}
 Spell Property ChainVanish Auto
 {Invisible for 5 s (Self).}
+Spell Property ChainHeartBlast Auto
+{Build 4b (0.18.0): Second Heart's 500 damage (Target Actor).}
+Spell Property ChainHeartSafe Auto
+{Second Heart on the player: 5 s a ghost, Magicka regenerating 200% faster for 10 s.}
+int Property AuraHeartPct = 10 Auto
+int Property AuraHeartMeters = 10 Auto
 GlobalVariable Property LockpickingGlobal Auto
 {1 while picking a lock and a few seconds after: the lockpick perk's detection entry checks it.}
 Keyword Property MagicArmorSpell Auto
@@ -82,6 +88,8 @@ bool vampAM = false   ; the same against vampires (WAY_VampireNearGlobal)
 bool argA = false
 bool argAM = false
 bool argPoison = false   ; The freezing Argonian B or its Mastery (poisons spread)
+bool starHeart = false   ; 0.18.0: The shooting star A or B Mastery (Second Heart)
+float heartAt = -10.0    ; when the Second Heart last beat (game days)
 Potion[] armed           ; the poison on the left (0) / right (1) weapon, as last seen (0.15.2)
 bool ticking = false
 bool wasFighting = false
@@ -121,6 +129,11 @@ Function Refresh()
 	argA = chains.Reacts("argA")
 	argAM = chains.Reacts("argAM")
 	argPoison = chains.Reacts("argB") || chains.Reacts("argBM")
+	starHeart = chains.Reacts("starAM") || chains.Reacts("starBM")
+	If !starHeart
+		heartAt = -10.0 ; a Reset (or no part) starts the day fresh
+	EndIf
+	((self as ReferenceAlias) as WAY_PlayerAlias).SetChainPowers(chains.Reacts("ghostA"), chains.Reacts("snowBM"), chains.Reacts("tongueBM"))
 	If !WatchUndead()
 		UndeadNearGlobal.SetValue(0.0)
 		WAY_Native.SetFoeNear("undead", false)
@@ -148,7 +161,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -157,7 +170,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart)
 		ticking = false
 		return
 	EndIf
@@ -208,6 +221,9 @@ Event OnUpdate()
 		Else
 			PlayerRef.RestoreActorValue("Magicka", AuraSoulRestore as float)
 		EndIf
+	EndIf
+	If starHeart
+		CheckHeart() ; damage over time doesn't send a hit
 	EndIf
 	RegisterForSingleUpdate(1.0)
 EndEvent
@@ -471,7 +487,53 @@ Event OnHit(ObjectReference akAggressor, Form akSource, Projectile akProjectile,
 	If bendB
 		Thorns(akAggressor as Actor)
 	EndIf
+	If starHeart
+		CheckHeart()
+	EndIf
 EndEvent
+
+; ============================================================ Second Heart (0.18.0)
+; The shooting star's Masteries: at AuraHeartPct % Health or less, once a day (the Testing page's
+; once-a-day switch counts here too): ChainHeartBlast on every enemy within AuraHeartMeters, and
+; ChainHeartSafe on the player (WAY_SecondHeartEffect: a ghost for 5 s; Magicka regenerating faster).
+Function CheckHeart()
+	If PlayerRef.IsDead() || PlayerRef.GetActorValuePercentage("Health") > AuraHeartPct / 100.0
+		return
+	EndIf
+	float now = Utility.GetCurrentGameTime()
+	If now - heartAt < 1.0 && !((self as ReferenceAlias) as WAY_PlayerAlias).TestNoDaily()
+		return
+	EndIf
+	heartAt = now
+	ChainHeartSafe.Cast(PlayerRef, PlayerRef)
+	int hit = 0
+	If WAY_Native.Loaded()
+		Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, AuraHeartMeters * 70.0)
+		int i = 0
+		While i < near.Length
+			If near[i] && !near[i].IsDead()
+				ChainHeartBlast.Cast(PlayerRef, near[i])
+				hit += 1
+			EndIf
+			i += 1
+		EndWhile
+		WAY_Native.Log("Second Heart: " + hit + " enemies hit")
+	EndIf
+	Debug.Notification("Your second heart beats.")
+EndFunction
+
+Function TestSecondHeart()
+	float target = PlayerRef.GetActorValue("Health") / PlayerRef.GetActorValuePercentage("Health") * 0.09
+	float now = PlayerRef.GetActorValue("Health")
+	If now > target
+		PlayerRef.DamageActorValue("Health", now - target)
+	EndIf
+	If starHeart
+		CheckHeart()
+	Else
+		Debug.Notification("Second Heart needs The shooting star's A or B Mastery.")
+	EndIf
+EndFunction
 
 ; From WAY_GoodChains.AllyHit (the watcher saw someone hit the player's follower or summon).
 Function AllyHit(Actor ally, Actor attacker)

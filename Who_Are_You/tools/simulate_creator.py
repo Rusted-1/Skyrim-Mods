@@ -258,7 +258,7 @@ for r in hidden.records:
 HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneCloak',
              'WAY_FxFoxyCalm', 'WAY_FxFoxyCloak'}  # always hidden
 POWER_FX = {'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge'}             # always shown (0.6.0)
-POWER_FX |= {'WAY_Fx' + v[3][4:] for v in bonuses.GOOD_POWERS.values()}   # step 4a's spells and powers (0.17.0)
+POWER_FX |= {'WAY_Fx' + v[3][4:] for v in bonuses.ALL_POWERS}   # step 4a's spells and powers (0.17.0), 4b's (0.18.0)
 MOMENT_FX = {'WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed'}   # injuries' timed spells (0.9.2), not bonuses
 CHAIN_HIT_FX = set(bonuses.CHAIN_HIT_EFFECTS)   # on enemies (0.13.0), not the player's bonuses
 CHAIN_HIT_FX |= set(bonuses.AURA_EFFECTS) | {v[0] for v in bonuses.AURAS.values()}   # auras' cloaks (0.14.0)
@@ -273,7 +273,7 @@ alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8')
 handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore', 'small_animals_calm'}   # calm cloaks
 SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
             types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
-                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_'})
+                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_', 'LCRT'})
 sk_type = {r.formid: r.type for r in SK.records}
 sk_id_all = {r.edid: r.formid for r in SK.records}   # editor id -> form id (0.16.0)
 for name, lst in lists.items():
@@ -1376,8 +1376,8 @@ if not _fo_ok:
     fail('Friend-onach: two perk entries (attacks, spells) adding Variable09 (76) x 1')
 if 'friendOnachRef.SetActorValue("Variable09"' not in _body(alias_src, 'SummonFriendOnach()')    or 'PlayerRef.DamageActorValue("Stamina", FriendOnachStamina' not in _body(alias_src, 'SummonFriendOnach()'):
     fail('Friend-onach: costs Stamina, sets its Health and Variable09')
-if ap.get('DefenderBandLevel') != [x for x, _ in bonuses.DEFENDER_BANDS] or len(ap.get('DefenderActor', [])) != len(bonuses.DEFENDERS)    or ap.get('GoodPowerName') != [v[2] + ' ' for v in sorted(bonuses.GOOD_POWERS.values())]    or [v[0] for v in sorted(bonuses.GOOD_POWERS.values())] != list(range(3, 3 + len(bonuses.GOOD_POWERS))):
-    fail('WAY_PlayerAlias: the Mechanical Defenders bands and the power names must match bonuses (powers 3, 4, 5...)')
+if ap.get('DefenderBandLevel') != [x for x, _ in bonuses.DEFENDER_BANDS] or len(ap.get('DefenderActor', [])) != len(bonuses.DEFENDERS)    or ap.get('GoodPowerName') != [v[2] + ' ' for v in bonuses.ALL_POWERS]    or [v[0] for v in bonuses.ALL_POWERS] != list(range(3, 3 + len(bonuses.ALL_POWERS)))    or ap.get('GoodPowerHours') != [bonuses.POWER_HOURS.get(v[0], 24) for v in bonuses.ALL_POWERS]:
+    fail('WAY_PlayerAlias: the Mechanical Defenders bands and the power names / waits must match bonuses (powers 3, 4, 5...)')
 if 'dailyId = AddTextOption(' not in mcm_src or 'SetTestNoDaily(' not in mcm_src or 'powerUsedAt = None' not in _body(alias_src, 'ClearBonuses()'):
     fail('the once-a-day limit: Testing switch, and Reset starts it fresh')
 
@@ -1421,6 +1421,64 @@ _fo_body = _body(alias_src, 'SummonFriendOnach()')
 if 'PerkSummon(friendOnachRef, FriendOnachSpell)' not in _fo_body \
    or _fo_body.index('PerkSummon(') < _fo_body.index('friendOnachRef.SetActorValue("Health"'):
     fail('SummonFriendOnach: PerkSummon after its Health is set (boosts add a % of it)')
+
+# ---- 0.18.0: the chain perks' powers (Stage 4 step 4 build 4b) ------------------------------------
+_up = _body(alias_src, 'UsePower(int power)')
+for _rn, (_pw, _kind, _name, _edid, _level, _cost, _look, _desc) in bonuses.CHAIN_POWERS.items():
+    _sp = by_edid.get(_edid)
+    _fx = by_edid.get('WAY_Fx' + _edid[4:])
+    _pr = props_of(_fx, 'WAY_PowerEffect') if _fx else None
+    if not _sp or not _pr or _pr.get('Power') != _pw or struct.unpack('<IIIfIIffI', _sp.get('SPIT'))[2] != SPELL_KIND[_kind]:
+        fail('%s: a %s power running WAY_PowerEffect with Power %d' % (_edid, _kind, _pw))
+    if ('power == %d' % _pw) not in _up or 'DailyReady(power)' not in _up.split('power == %d' % _pw)[1].split('ElseIf power ==')[0]:
+        fail('UsePower %d (%s): a branch through DailyReady' % (_pw, _name))
+    if _rn not in bonuses.CHAIN_REACTS:
+        fail('%s: its part (%s) must be a reaction' % (_name, _rn))
+_cr = _body(open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read(), 'Refresh()')
+if 'SetChainPowers(chains.Reacts("ghostA"), chains.Reacts("snowBM"), chains.Reacts("tongueBM"))' not in _cr:
+    fail('WAY_ChainAuras.Refresh: gives the chain powers and the dragon priest (SetChainPowers)')
+if ap.get('ReturnToRestPower') != by_edid['WAY_PowerReturnToRest'].formid or ap.get('WinterPower') != by_edid['WAY_PowerCallOfWinter'].formid \
+   or ap.get('BossRefType') != sk_id_all.get('Boss') or sk_type.get(ap.get('BossRefType')) != 'LCRT' or ap.get('DragonPriestRace') != sk_id_all.get('DragonPriestRace') \
+   or ap.get('RestMeters') != bonuses.RETURN_TO_REST_METERS:
+    fail('WAY_PlayerAlias: the chain powers, Boss, DragonPriestRace and RestMeters properties')
+for _pn, _e in (('WinterAtronach', 'WAY_WinterAtronach'), ('WinterWraith', 'WAY_WinterWraith'), ('DragonPriestActor', 'WAY_SummonDragonPriest')):
+    if ap.get(_pn) != by_edid[_e].formid:
+        fail('WAY_PlayerAlias.%s must be %s' % (_pn, _e))
+_rr = _body(alias_src, 'ReturnToRest()')
+for _need in ('Matches(a, ActorTypeUndead)', '!a.IsEssential()', 'IsBoss(a)', 'sun.Cast(PlayerRef, a)', 'a.Kill(PlayerRef)'):
+    if _need not in _rr:
+        fail('ReturnToRest: missing %s' % _need)
+if _body(alias_src, 'CallOfWinter()').count('BoostSummon(Summon(') != 2:
+    fail('CallOfWinter: three atronachs and six wraiths, each boosted')
+if 'priestOn && !StillOut(dragonPriestRef)' not in alias_src or 'BoostSummon(dragonPriestRef)' not in alias_src \
+   or '|| priestOn' not in _body(alias_src, 'UpdateShoutWatch()'):
+    fail('the dragon priest: answers a shout while the part is on, one at a time, boosted')
+_ca = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+_ch = _body(_ca, 'CheckHeart()')
+for _need in ('AuraHeartPct / 100.0', 'now - heartAt < 1.0', 'TestNoDaily()', 'ChainHeartSafe.Cast(PlayerRef, PlayerRef)',
+              'ChainHeartBlast.Cast(PlayerRef, near[i])'):
+    if _need not in _ch:
+        fail('WAY_ChainAuras.CheckHeart: missing %s' % _need)
+if _ca.count('CheckHeart()') < 4:   # the function, OnHit, the timer, the test
+    fail('Second Heart: checked on every hit and every second')
+_safe = by_edid.get('WAY_SpChainHeartSafe')
+_safe_fx = [struct.unpack('<I', d)[0] for s2, d in _safe.subs if s2 == 'EFID'] if _safe else []
+if not _safe or by_edid['WAY_FxChainHeartSafe'].formid not in _safe_fx \
+   or not props_of(by_edid['WAY_FxChainHeartSafe'], 'WAY_SecondHeartEffect') is not None:
+    fail('Second Heart: its Self spell carries the ghost effect (WAY_SecondHeartEffect)')
+_she = open(os.path.join(psc_dir, 'WAY_SecondHeartEffect.psc'), encoding='utf-8').read()
+if 'SetGhost(true)' not in _she or 'SetGhost(false)' not in _she:
+    fail('WAY_SecondHeartEffect: ghost on start, solid again on finish')
+for _e in ('WAY_FxChainSunlight', 'WAY_FxChainHeartBlast'):
+    _d = by_edid[_e].get('DATA')
+    if struct.unpack_from('<i', _d, 0x10)[0] != -1 or by_edid[_e].get('KWDA'):
+        fail('%s: no keywords and no resistance (not a fire spell)' % _e)
+if 'heartTestId = AddTextOption(' not in mcm_src or 'story.TestSecondHeart()' not in mcm_src:
+    fail('the Testing page: the Second Heart test')
+for _k in (('good_the_lonely_khajiit_ghost', 'a'), ('good_one_with_the_snow', 'bm'), ('good_reading_the_dragon_tongue', 'bm'),
+           ('good_the_shooting_star', 'am')):
+    if _k in bonuses.CHAIN_LATER:
+        fail('%s %s: built in 0.18.0, must leave CHAIN_LATER' % _k)
 
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]

@@ -1,5 +1,5 @@
 {
- "next": "0xB8E",
+ "next": "0xB9B",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -897,7 +897,20 @@
   "WAY_DefenderSphere": "0xB8A",
   "WAY_DefenderSphereGuardian": "0xB8B",
   "WAY_DefenderSphereMaster": "0xB8C",
-  "WAY_SummonVigilant": "0xB8D"
+  "WAY_SummonVigilant": "0xB8D",
+  "WAY_FxChainSunlight": "0xB8E",
+  "WAY_FxChainHeartBlast": "0xB8F",
+  "WAY_FxChainHeartSafe": "0xB90",
+  "WAY_SpChainSunlight": "0xB91",
+  "WAY_SpChainHeartBlast": "0xB92",
+  "WAY_SpChainHeartSafe": "0xB93",
+  "WAY_PowerReturnToRest": "0xB94",
+  "WAY_PowerCallOfWinter": "0xB95",
+  "WAY_FxPowerReturnToRest": "0xB96",
+  "WAY_FxPowerCallOfWinter": "0xB97",
+  "WAY_WinterAtronach": "0xB98",
+  "WAY_WinterWraith": "0xB99",
+  "WAY_SummonDragonPriest": "0xB9A"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

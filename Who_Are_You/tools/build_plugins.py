@@ -174,7 +174,7 @@ def skyrim_id(edid):
         sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB', 'WRLD',
                                                              'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
                                                              'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM', 'NPC_',
-                                                             'ALCH', 'LVLN'})
+                                                             'ALCH', 'LVLN', 'LCRT'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -341,7 +341,7 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
 
 def named_effect(formid, template, edid, name, desc, archetype=None, av=None, skill=None, min_skill=None,
                  flags_on=(), flags_off=(), cast=None, delivery=None, scripts=(), keep_vmad=True, drop=(),
-                 keywords=None):
+                 keywords=None, resist=None):
     """A visible magic effect copied from a vanilla one, with our name, text and (optionally) changed
     archetype, actor value, magic skill, minimum skill level, flags and attached scripts. Our scripts
     are added after the template's own (e.g. vanilla's absorb visuals script)."""
@@ -384,6 +384,8 @@ def named_effect(formid, template, edid, name, desc, archetype=None, av=None, sk
             struct.pack_into('<I', d, 0, fl)
             if skill is not None:
                 struct.pack_into('<i', d, 0xC, skill)
+            if resist is not None:
+                struct.pack_into('<i', d, 0x10, resist)
             if min_skill is not None:
                 struct.pack_into('<I', d, 0x28, min_skill)
             if archetype is not None:
@@ -578,7 +580,9 @@ def chain_hit_records(me):
     for edid, (template, name, opt) in bonuses.CHAIN_HIT_EFFECTS.items():
         mgef += named_effect(ids[edid], template, edid, name, '', archetype=opt.get('archetype'), av=opt.get('av'),
                              flags_on=opt.get('flags_on', ()), flags_off=opt.get('flags_off', ()), cast=1,
-                             delivery=opt.get('delivery', DELIVERY_TARGET_ACTOR), keep_vmad=False, drop=opt.get('drop', ()))
+                             delivery=opt.get('delivery', DELIVERY_TARGET_ACTOR), keep_vmad=False, drop=opt.get('drop', ()),
+                             resist=opt.get('resist'),
+                             scripts=[script(opt['script'], [])] if opt.get('script') else ())
     spel = b''
     for edid, (_prop, name, effects) in bonuses.SCRIPT_SPELLS.items():
         sp = struct.pack('<IIIfIIffI', 0, 1, SPELL_TYPE['spell'], 0.0, 1, DELIVERY_TARGET_ACTOR, 0.0, 0.0, 0)
@@ -607,7 +611,7 @@ def chain_hit_records(me):
     return mgef, spel, npcs, len(CHAIN_HIT_IDS), props
 
 # ---- Stage 4 step 4a (0.17.0): the Good moments' summoning spells and once-a-day powers --------
-GOOD_POWER_IDS = ([v[3] for v in bonuses.GOOD_POWERS.values()] + ['WAY_Fx' + v[3][4:] for v in bonuses.GOOD_POWERS.values()]
+GOOD_POWER_IDS = ([v[3] for v in bonuses.ALL_POWERS] + ['WAY_Fx' + v[3][4:] for v in bonuses.ALL_POWERS]
                   + list(bonuses.GOOD_SUMMONS))
 AV_CONJURATION = 19
 
@@ -618,7 +622,7 @@ def good_power_records(me):
     fx = skyrim_id('SummonTargetFXActivator')
     hand_mdob = struct.unpack('<I', _sk_record('ConjureFamiliar', 'SPEL').get('MDOB'))[0]
     mgef = spel = npcs = b''
-    for oid, (power, kind, name, edid, level, cost, look, desc) in bonuses.GOOD_POWERS.items():
+    for oid, (power, kind, name, edid, level, cost, look, desc) in list(bonuses.GOOD_POWERS.items()) + list(bonuses.CHAIN_POWERS.items()):
         fxid = 'WAY_Fx' + edid[4:]
         run = [script('WAY_PowerEffect', [story, prop_int('Power', power)])]
         if kind == 'spell':
@@ -657,8 +661,14 @@ def good_power_records(me):
              prop_int_array('DefenderBandA', [x[0] for _, x in bonuses.DEFENDER_BANDS]),
              prop_int_array('DefenderBandB', [x[1] for _, x in bonuses.DEFENDER_BANDS]),
              prop_int_array('DefenderBandC', [x[2] for _, x in bonuses.DEFENDER_BANDS]),
-             prop_string_array('GoodPowerName', [v[2] + ' ' for v in sorted(bonuses.GOOD_POWERS.values())]),
-             prop_int_array('GoodPowerCost', [v[5] for v in sorted(bonuses.GOOD_POWERS.values())]),
+             prop_string_array('GoodPowerName', [v[2] + ' ' for v in bonuses.ALL_POWERS]),
+             prop_int_array('GoodPowerCost', [v[5] for v in bonuses.ALL_POWERS]),
+             prop_int_array('GoodPowerHours', [bonuses.POWER_HOURS.get(v[0], 24) for v in bonuses.ALL_POWERS]),
+             prop_object('ReturnToRestPower', ids['WAY_PowerReturnToRest']), prop_object('WinterPower', ids['WAY_PowerCallOfWinter']),
+             prop_object('WinterAtronach', ids['WAY_WinterAtronach']), prop_object('WinterWraith', ids['WAY_WinterWraith']),
+             prop_object('DragonPriestActor', ids['WAY_SummonDragonPriest']),
+             prop_object('BossRefType', skyrim_id('Boss')), prop_object('DragonPriestRace', skyrim_id('DragonPriestRace')),
+             prop_int('RestMeters', bonuses.RETURN_TO_REST_METERS),
              prop_int('FriendOnachStamina', bonuses.FRIEND_ONACH['stamina']),
              prop_int('FriendOnachPerDamage', bonuses.FRIEND_ONACH['per_damage']),
              prop_int('FoxyHealth', bonuses.FOXY_HEALTH)]

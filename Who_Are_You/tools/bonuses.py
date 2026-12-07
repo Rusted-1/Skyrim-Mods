@@ -2210,3 +2210,70 @@ for _oid in GOOD_POWERS:
 # Ordinator, Kinship A's +50% duration) see it as one. The effect copies Conjure Familiar's look, whose
 # own keyword (MagicSummonFamiliar) is replaced.
 GOOD_POWER_KEYWORDS = {'WAY_SpellBoneShip': ['MagicSummonUndead']}
+
+# ==========================================================================================
+# Stage 4 step 4 build 4b (0.18.0): the chain perks' powers. WAY_ChainAuras.Refresh gives and takes the
+# two powers as the parts come and go; WAY_PlayerAlias.UsePower runs them (8, 9) like build 4a's.
+# ==========================================================================================
+# react name -> the same fields as GOOD_POWERS: (power number, kind, name, spell edid, school level,
+# cost, look, text)
+CHAIN_POWERS = {
+    'ghostA': (8, 'lesser', 'Return to Rest', 'WAY_PowerReturnToRest', None, 0, 'NN01PerkEffect',
+               'Every hostile undead within 15 meters dies, unless it is essential. Bosses burn in sunlight '
+               'instead: 10 damage per second for 30 seconds. Once a day.'),
+    'snowBM': (9, 'lesser', 'Call of Winter', 'WAY_PowerCallOfWinter', None, 0, 'NN01PerkEffect',
+               'Three frost atronachs and six ice wraiths fight for you for 60 seconds. Every 12 hours.'),
+}
+ALL_POWERS = sorted(list(GOOD_POWERS.values()) + list(CHAIN_POWERS.values()))
+POWER_HOURS = {9: 12}           # how long a power waits before it works again (default 24 hours)
+CHAIN_REACTS.update({'ghostA': ('good_the_lonely_khajiit_ghost', 'a'),
+                     'tongueBM': ('good_reading_the_dragon_tongue', 'bm'),
+                     'starAM': ('good_the_shooting_star', 'am')})
+AURA_REACTS += ['ghostA', 'snowBM', 'tongueBM', 'starAM', 'starBM']
+RETURN_TO_REST_METERS = 15
+GOOD_SUMMONS.update({
+    'WAY_WinterAtronach': ('SummonAtronachFrost', 'Frost Atronach', 60, False),
+    'WAY_WinterWraith': ('EncIceWraith', 'Ice Wraith', 60, False),
+    'WAY_SummonDragonPriest': ('SummonEncDragonPriest', 'Dragon Priest', 30, False),   # vanilla's summoned one
+})
+# Return to Rest's burn and Second Heart's blast: fire's look with its keywords and resistance removed,
+# so it is neither a fire spell nor resisted as one. With a duration the magnitude is per second.
+CHAIN_HIT_EFFECTS.update({
+    'WAY_FxChainSunlight': ('FireDamageFFAimed', 'Sunlight', {'drop': ('KSIZ', 'KWDA'), 'resist': -1}),
+    'WAY_FxChainHeartBlast': ('FireDamageFFAimed', 'Second Heart', {'drop': ('KSIZ', 'KWDA'), 'resist': -1}),
+    # 5 s untouchable: its script makes the player a ghost while it lasts (and undoes it when it ends)
+    'WAY_FxChainHeartSafe': ('NN01PerkEffect', 'Second Heart', {'archetype': 1, 'av': -1, 'flags_off': ('no_duration', 'hide'), 'delivery': 0,
+                                                                 'script': 'WAY_SecondHeartEffect'}),
+})
+SCRIPT_SPELLS.update({'WAY_SpChainSunlight': ('ChainSunlight', 'Sunlight', [('WAY_FxChainSunlight', 10, 30)])})
+AURA_SPELLS.update({
+    'WAY_SpChainHeartBlast': ('ChainHeartBlast', 'Second Heart', 3, [('WAY_FxChainHeartBlast', 500, 0)]),
+    'WAY_SpChainHeartSafe': ('ChainHeartSafe', 'Second Heart', 0, [('WAY_FxChainHeartSafe', 0, 5),
+                                                                   ('FortifyMagickaRateFFSelf', 200, 10)]),
+})
+AURA_NUM.update({'HeartPct': 10, 'HeartMeters': 10})
+SECOND_HEART_TEXT = ('Once a day, when your Health falls to 10% or less, your second heart beats: enemies within '
+                     '10 meters take 500 damage, nothing can hit you for 5 seconds, and your Magicka regenerates '
+                     '200% faster for 10 seconds.')
+_chain_set('good_the_lonely_khajiit_ghost', 'a', text='The undead deal 30% less damage to you. You have the Return '
+           'to Rest power: once a day, every hostile undead within 15 meters dies, and bosses burn in sunlight '
+           'for 10 damage per second for 30 seconds instead.')
+_chain_set('good_one_with_the_snow', 'bm', text=CHAIN_PERKS[('good_one_with_the_snow', 'bm')][1] + ' You have the '
+           'Call of Winter power: every 12 hours, three frost atronachs and six ice wraiths fight for you for '
+           '60 seconds.')
+_chain_set('good_reading_the_dragon_tongue', 'bm', text=CHAIN_PERKS[('good_reading_the_dragon_tongue', 'bm')][1]
+           + ' When you shout, a dragon priest fights for you for 30 seconds (one at a time).')
+_chain_set('good_the_shooting_star', 'am', text=CHAIN_PERKS[('good_the_shooting_star', 'am')][1] + ' '
+           + SECOND_HEART_TEXT)
+_chain_set('good_the_shooting_star', 'bm', text=CHAIN_PERKS[('good_the_shooting_star', 'bm')][1] + ' '
+           + SECOND_HEART_TEXT, later='the dual-wielding aura')
+for (_oid, _part) in (('good_the_lonely_khajiit_ghost', 'a'), ('good_one_with_the_snow', 'bm'),
+                      ('good_reading_the_dragon_tongue', 'bm'), ('good_the_shooting_star', 'am'),
+                      ('good_the_shooting_star', 'bm')):
+    _name, _text, _effs, _entries, _scripts = CHAIN_PERKS[(_oid, _part)]
+    _k = chain_key(_oid, _part)
+    if _entries:
+        SCRIPT_CARRIERS.pop(_k, None)
+        PERKS[_k] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[_k] = (_name, _text)
