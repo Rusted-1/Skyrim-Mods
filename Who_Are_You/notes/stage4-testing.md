@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 3b build 3 (the chain perks: swing, draw and casting speed): TEST NOW with 0.16.0.**
+**Step 3b build 3 (the chain perks: swing, draw and casting speed): PASSED 2026-12-07 with 0.16.0** (Rusted-1: "They seem to work from my end."; new names Arrow Mastery: Rapid Fire and Flame: Quick Fire approved).
 
 **Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): PASSED 2026-12-07 with 0.15.2** (Rusted-1: "It all works now."; poisoned hits seen, Animated Carriage passengers stay friendly).
 
@@ -17,8 +17,8 @@
 **Still to come in Stage 4** (each gets its own test list here):
 - [x] Step 3b build 2b: your summons (Kinship, Scamps), potions and poisons (the freezing Argonian),
       harvests (the ingredient hunter) - PASSED with 0.15.2 (list below)
-- [ ] Step 3b build 3: swing, shooting and casting speed (and enemies attacking slower) - built in
-      0.16.0, testing (list below)
+- [x] Step 3b build 3: swing, shooting and casting speed (and enemies attacking slower) - PASSED
+      with 0.16.0 (list below)
 - [ ] Step 4: powers and spells (Bone Ship, Summon Foxy, Return to Rest, Mechanical Defenders,
       Vigilants, Second Heart, the dragon priest, frost atronachs and ice wraiths, Minor Oblivion Gate,
       the Legion and the Swarm; Breach of Oblivion last, with the optional gate model)
@@ -26,7 +26,7 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 3b build 3: the chain perks - swing, draw and casting speed (build 0.16.0) - TEST NOW
+## Step 3b build 3: the chain perks - swing, draw and casting speed (build 0.16.0) - PASSED 2026-12-07
 
 Attack speed now runs through WhoAreYou.dll: it multiplies the speed the game (and Ordinator, Blade and
 Blunt and the rest) has already worked out for each hand, so nothing cancels anything else. Casting
@@ -35,74 +35,74 @@ only the game can tell us: that the bow's draw follows the same speed, and that 
 changes is the right one. The log answers both.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.16.0.zip`. A save from 0.15.2 is fine.
-- [ ] After loading, `WhoAreYou.log` says "Attack speed: found the player's weapon-speed channels". If it
+- [x] Install `Outputs\Who Are You 0.16.0.zip`. A save from 0.15.2 is fine.
+- [x] After loading, `WhoAreYou.log` says "Attack speed: found the player's weapon-speed channels". If it
       doesn't, stop and send me the log: none of the attack parts below can work without it.
-- [ ] **Testing: Good chains** has a new **Speed** section at the top:
+- [x] **Testing: Good chains** has a new **Speed** section at the top:
   - **Attack-speed hook: On / Off.** Off = the game's own speed, to compare. It stays as you set it.
   - **Speed now:** how fast each hand attacks right now (x1.25 = 25% faster), and "undead near" /
     "vampire near" when one is. Select it to refresh.
   - **Spawn 3 weak undead** and **Spawn a weak vampire:** they appear in front of you when you close
     the menu.
-- [ ] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
+- [x] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
       again for its Mastery (first perk and second perk are a choice: test one, Reset, test the other).
-- [ ] Each change of speed is in the log: "Attack speed (right hand): x1.25 (the game's value 1.00)",
+- [x] Each change of speed is in the log: "Attack speed (right hand): x1.25 (the game's value 1.00)",
       "Attack speed bow 25%", "Casting 10% faster with MagicDamageFire".
-- [ ] Reset my story: every speed goes back to x1.00.
+- [x] Reset my story: every speed goes back to x1.00.
 
 ### B. Moved into the hook (they worked before; check they still do)
-- [ ] **Cut Fingers** (Testing page, Injuries): weapons swing and bows draw 15% slower ("Speed now"
+- [x] **Cut Fingers** (Testing page, Injuries): weapons swing and bows draw 15% slower ("Speed now"
       x0.85). With Quick Shot (Archery) as well, the bow is about x1.1: Quick Shot's 30% times our 15% less.
-- [ ] **A werewolf best friend** or **Watching the fighters** (Good moments): melee weapons swing 10%
+- [x] **A werewolf best friend** or **Watching the fighters** (Good moments): melee weapons swing 10%
       faster (x1.10; both moments x1.20). Bows and fists don't change.
 
 ### C. Every part
 **Arrow through the window**
-- [ ] First perk: bows draw 25% faster (x1.25 with a bow out).
-- [ ] First perk Mastery (new, **Arrow Mastery: Rapid Fire**): 30% faster again (x1.55).
+- [x] First perk: bows draw 25% faster (x1.25 with a bow out).
+- [x] First perk Mastery (new, **Arrow Mastery: Rapid Fire**): 30% faster again (x1.55).
 
 **Watching the fighters**
-- [ ] Second perk: a one-handed weapon with a spell in the other hand swings 10% faster, and the spell
+- [x] Second perk: a one-handed weapon with a spell in the other hand swings 10% faster, and the spell
       charges 15% faster. Two weapons, or a weapon and a shield: no change.
 
 **Struck by lightning**
-- [ ] Second perk: shock spells cast 5% faster. With a shock spell in each hand they cost 10% less again
+- [x] Second perk: shock spells cast 5% faster. With a shock spell in each hand they cost 10% less again
       (watch the Magicka bar).
-- [ ] Second perk Mastery: shock spells cast 20% faster again.
+- [x] Second perk Mastery: shock spells cast 20% faster again.
 
 **Throwing hands**
-- [ ] First perk: fists swing 15% faster (x1.15). Mastery: 30% faster again (x1.45).
-- [ ] Second perk: fists swing 5% faster (x1.05).
+- [x] First perk: fists swing 15% faster (x1.15). Mastery: 30% faster again (x1.45).
+- [x] Second perk: fists swing 5% faster (x1.05).
 
 **Rage against the dead** (Spawn 3 weak undead)
-- [ ] First perk: with a hostile undead within 5 m you attack 5% faster. The log says "A hostile undead
+- [x] First perk: with a hostile undead within 5 m you attack 5% faster. The log says "A hostile undead
       is near: yes" and "Speed now" shows "undead near".
-- [ ] First perk Mastery: you attack 10% faster again and move 10% faster while one is that close.
-- [ ] Second perk: hostile undead within 5 m attack 5% slower (and move 5% slower, as before). 5% is
+- [x] First perk Mastery: you attack 10% faster again and move 10% faster while one is that close.
+- [x] Second perk: hostile undead within 5 m attack 5% slower (and move 5% slower, as before). 5% is
       hard to see: turning the hook Off and On beside them is the easiest way.
-- [ ] Second perk Mastery: within 3 m they attack 15% slower.
+- [x] Second perk Mastery: within 3 m they attack 15% slower.
 
 **One with the snow**
-- [ ] First perk Mastery: frost spells cast 20% faster.
+- [x] First perk Mastery: frost spells cast 20% faster.
 
 **A vampire friend** (Spawn a weak vampire)
-- [ ] First perk Mastery: with a hostile vampire within 5 m you move and attack 10% faster ("vampire
+- [x] First perk Mastery: with a hostile vampire within 5 m you move and attack 10% faster ("vampire
       near" in "Speed now").
 
 **Fire and flame**
-- [ ] First perk (new, **Flame: Quick Fire**): fire spells cast 10% faster. With a fire spell in each
+- [x] First perk (new, **Flame: Quick Fire**): fire spells cast 10% faster. With a fire spell in each
       hand you move 10% faster and fire spells cost 10% less.
-- [ ] First perk Mastery: fire spells cast 30% faster again. With a fire spell in each hand, cast one at
+- [x] First perk Mastery: fire spells cast 30% faster again. With a fire spell in each hand, cast one at
       a time (not dual-casting), 35% faster again and 10% stronger.
-- [ ] Second perk Mastery: fire spells cast 10% faster.
+- [x] Second perk Mastery: fire spells cast 10% faster.
 
 **Scamps for chores**
-- [ ] Second perk: atronach and Dremora summoning spells cast 10% faster.
+- [x] Second perk: atronach and Dremora summoning spells cast 10% faster.
 
 ### D. With your other mods
-- [ ] Ordinator's, Blade and Blunt's and Elden Rim's speed perks still work: the log shows their speed
+- [x] Ordinator's, Blade and Blunt's and Elden Rim's speed perks still work: the log shows their speed
       as "the game's value", with ours on top.
-- [ ] If anything feels off, turn the hook Off on the Testing page and send me `WhoAreYou.log`.
+- [x] If anything feels off, turn the hook Off on the Testing page and send me `WhoAreYou.log`.
 
 ### E. Not in this build
 - Two and five arrows per shot (step 5 research), the Minor Oblivion Gate spell (step 4), the Fighters'
