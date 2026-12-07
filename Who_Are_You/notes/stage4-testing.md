@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 3b build 1 (the chain perks: hits and kills): TEST NOW with 0.13.1** (0.13.1: Rage against the dead heals 15 per undead kill, not 50).
+**Step 3b build 1 (the chain perks: hits and kills): PASSED 2026-12-07 with 0.13.1** (Rusted-1: "It all works!"; Rage against the dead heals 15 per undead kill, lowered from 50).
 
 **Step 3a (the chain perks: perks and abilities): PASSED 2026-12-06 with 0.12.0** (Rusted-1: "it all works").
 
@@ -8,7 +8,7 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 3b build 1: the chain perks - hits and kills (build 0.13.1) - TEST NOW
+## Step 3b build 1: the chain perks - hits and kills (build 0.13.1) - PASSED 2026-12-07
 
 The perks that do something when you **hit** or **kill** an enemy now work. Everything else from 3a is
 unchanged. The spells these perks cast show their name on the enemy (Stunned, Slowed, Deep Freeze,
