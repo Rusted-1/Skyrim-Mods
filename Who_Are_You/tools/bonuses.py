@@ -1943,3 +1943,65 @@ _chain_entries('good_rage_against_the_dead', 'bm', less_damage_near_undead(30) +
                'Each one that comes that close has a 5% chance to be turned and flee for 30 seconds.')
 CHAIN_REACTS.update({'rageB': ('good_rage_against_the_dead', 'b'), 'rageBM': ('good_rage_against_the_dead', 'bm')})
 AURA_REACTS += ['rageB', 'rageBM']
+
+# ==========================================================================================
+# GOOD CHAINS' PERKS, step 3b build 2b (0.15.0): your summons, potions and poisons, harvests.
+# ==========================================================================================
+# Summons: % more Health / Stamina, added to each summon once (WAY_PlayerAlias.NoteSummon, when the
+# boost ability is put on it): boost key -> (Health %, Stamina %). Armor: a perk on the summon.
+SUMMON_BOOST_PCT = {'chain_kinship_a': (30, 0), 'chain_scamps_a': (25, 25), 'chain_scamps_am': (40, 0)}
+SUMMON_BOOST['chain_kinship_a'] = ('Kinship: Your Undead', [], damage_to(10, ()) + [E('armor_rating', up(30))])
+PERKS[summon_key('chain_kinship_a')] = (SUMMON_BOOST['chain_kinship_a'][0], '', SUMMON_BOOST['chain_kinship_a'][2])
+# Kinship B: Magicka regenerates 10% faster per allied undead in a fight (WAY_ChainAuras counts them into
+# WAY_UndeadAlliesGlobal every second; one conditioned effect per ally, up to KINSHIP_COUNTED)
+CHAIN_GLOBALS.append('WAY_UndeadAlliesGlobal')
+KINSHIP_COUNTED = 6
+for _n in range(1, KINSHIP_COUNTED + 1):
+    EFFECT_CONDITIONS['undead_allies_%d' % _n] = [c('GetGlobalValue', 'WAY_UndeadAlliesGlobal', '>=', _n)]
+AURA_NUM.update({'SkeletonEvery': 10, 'SkeletonChance': 10, 'PotionAllyMeters': 10, 'PotionRestore': 5,
+                 'PoisonSpreadKill': 5, 'PoisonSpreadHit': 10, 'PoisonSpreadDeath': 20, 'PoisonTimes': 3,
+                 'PoisonSeconds': 30})
+
+_chain_set('good_kinship_with_the_dead', 'a', text='Your summoned and raised undead last 50% longer, deal 10% more '
+           'damage and have 30% more Health and armor. You have 20 more Magicka.')
+_chain_set('good_kinship_with_the_dead', 'b', text='You can have two more summons at once. In a fight, your Magicka '
+           'regenerates 10% faster for each of your undead, and every 10 seconds there is a 10% chance a '
+           'skeleton rises to help you for 30 seconds.',
+           add_effs=[('chain_magicka_rate', 10, 'undead_allies_%d' % _n) for _n in range(1, KINSHIP_COUNTED + 1)],
+           later='double undead from Novice and Apprentice spells (research)')
+_chain_set('good_scamps_for_chores', 'a', text='Your summoned daedra deal 15% more damage and have 25% more Health '
+           'and Stamina.')
+_chain_set('good_scamps_for_chores', 'am', text='You can summon one more daedra, daedra summons last 25% longer, and '
+           'your summoned daedra deal 30% more damage and have 40% more Health.')
+_chain_set('good_the_freezing_argonian', 'a', text='Potions you make are 20% stronger, and drinking one also restores '
+           '5 Health, Stamina and Magicka.')
+_chain_set('good_the_freezing_argonian', 'am', text='Potions you make are 30% stronger again, and when you drink one, '
+           'your followers and summons within 10 meters get it too.', later='potions lasting 15% longer (research)')
+_chain_set('good_the_freezing_argonian', 'b', text='Poisons you make are 30% stronger, and an enemy that dies '
+           'poisoned by you spreads the poison to enemies within 5 meters.',
+           later='poisons lasting 15% longer (research)')
+_chain_set('good_the_freezing_argonian', 'bm', "Argonian Mastery: The Plague",
+           'Your poisons hit three times as hard and spread to enemies within 10 meters with every poisoned hit, '
+           'and to enemies within 20 meters when a poisoned enemy dies.')
+_chain_set('good_the_ingredient_hunter', 'b', text='Every plant you harvest gives double (with a 10% chance of '
+           'triple), and containers and bodies hold 50% more ingredients again.')
+CHAIN_PERKS[('good_the_ingredient_hunter', 'b')][4].append(('harvest_more', 10, '3'))
+_chain_set('good_the_ingredient_hunter', 'bm', 'Hunter Mastery: Overflowing Baskets',
+           'Every plant you harvest gives at least double: a 50% chance of triple, 30% of four times and 10% of '
+           'five times as much.')
+# (the Mastery comes on top of the second perk's 10% triple: 40 + 10 = 50% triple in all)
+CHAIN_PERKS[('good_the_ingredient_hunter', 'bm')][4].extend([('harvest_more', 40, '3'), ('harvest_more', 30, '4'),
+                                                             ('harvest_more', 10, '5')])
+for (_oid, _part), (_name, _text, _effs, _entries, _scripts) in CHAIN_PERKS.items():
+    _k = chain_key(_oid, _part)
+    if _entries:
+        SCRIPT_CARRIERS.pop(_k, None)
+        PERKS[_k] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[_k] = (_name, _text)
+CHAIN_REACTS.update({'kinB': ('good_kinship_with_the_dead', 'b'), 'argA': ('good_the_freezing_argonian', 'a'),
+                     'argAM': ('good_the_freezing_argonian', 'am'), 'argB': ('good_the_freezing_argonian', 'b'),
+                     'argBM': ('good_the_freezing_argonian', 'bm')})
+AURA_REACTS += ['kinB', 'argA', 'argAM']
+WATCHED_REACTS += ['argB', 'argBM']
+CHAIN_NEEDS_WATCHER |= {'good_the_freezing_argonian'}

@@ -1928,6 +1928,11 @@
       "type": "script",
       "what": "good_chain",
       "value": 6.0
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
      }
     ],
     "status": "part",

@@ -87,6 +87,10 @@ string[] Property SummonBoostFear Auto
 {Fears whose Conquered perk makes your summons stronger...}
 Spell[] Property SummonBoost Auto
 {...and the ability each puts on them (see NoteSummon).}
+int[] Property SummonBoostHealthPct Auto
+{Per SummonBoostFear slot: % more Health the summon gets with its boost (0.15.0; 0 = none).}
+int[] Property SummonBoostStaminaPct Auto
+{Per SummonBoostFear slot: % more Stamina the summon gets with its boost (0.15.0; 0 = none).}
 int Property ConquerBanditBonus = 50 Auto
 {Bandits conquered: % more gold and gems in bandit-camp containers (WhoAreYou.dll).}
 int Property ConquerUndeadCast = 100 Auto
@@ -171,6 +175,9 @@ int vampireDustExtra = 0      ; A vampire friend: extra vampire dust on each vam
 float lockpickPct = 0.0       ; The useful lockpick: % more lockpicks found
 float[] schoolCast            ; % faster casting per school (Alteration, Conjuration, Destruction, Illusion, Restoration)
 float harvestDouble = 0.0     ; The ingredient hunter: % chance a harvested plant gives double
+float harvestMore3 = 0.0      ; The ingredient hunter (second perk, Mastery): % chance of 3x / 4x / 5x (0.15.0)
+float harvestMore4 = 0.0
+float harvestMore5 = 0.0
 
 ; fears: 0 = not in the story, 1 = afraid (penalty on), 2 = overcome, 3 = conquered (its perk on)
 int[] fearStage
@@ -328,6 +335,9 @@ Function SendCastSpeed()
 			EndWhile
 		EndIf
 		WAY_Native.SetHarvestDouble(harvestDouble)
+		WAY_Native.SetHarvestMore(3, harvestMore3)
+		WAY_Native.SetHarvestMore(4, harvestMore4)
+		WAY_Native.SetHarvestMore(5, harvestMore5)
 	EndIf
 EndFunction
 
@@ -360,7 +370,7 @@ bool Function CastSpeedMissing()
 	If WAY_Native.Loaded()
 		return false
 	EndIf
-	bool any = castSpeedPct > 0.0 || harvestDouble > 0.0
+	bool any = castSpeedPct > 0.0 || harvestDouble > 0.0 || harvestMore3 > 0.0 || harvestMore4 > 0.0 || harvestMore5 > 0.0
 	int i = 0
 	While schoolCast && i < 5 && !any
 		any = schoolCast[i] > 0.0
@@ -442,6 +452,15 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "harvest_double"
 		harvestDouble += value
 		SendCastSpeed()
+	ElseIf what == "harvest_more" ; who = "3", "4" or "5" (times as many)
+		If who == "3"
+			harvestMore3 += value
+		ElseIf who == "4"
+			harvestMore4 += value
+		ElseIf who == "5"
+			harvestMore5 += value
+		EndIf
+		SendCastSpeed()
 	ElseIf what == "good_chain" ; Stage 4 step 2: value = the chain (WAY_GoodChains counts its goals)
 		Chains().Start(value as int)
 	ElseIf what == "fear"
@@ -507,6 +526,9 @@ Function ClearBonuses()
 	vampireDustExtra = 0
 	lockpickPct = 0.0
 	harvestDouble = 0.0
+	harvestMore3 = 0.0
+	harvestMore4 = 0.0
+	harvestMore5 = 0.0
 	Chains().ClearAll()
 	i = 0
 	While schoolCast && i < 5
@@ -1083,9 +1105,21 @@ Function NoteSummon(Actor a)
 	While k < SummonBoostFear.Length
 		If BoostOn(k) && !a.HasSpell(SummonBoost[k]) && BoostFits(a, k)
 			a.AddSpell(SummonBoost[k], false)
+			BoostStats(a, k)
 		EndIf
 		k += 1
 	EndWhile
+EndFunction
+
+; Good chains (0.15.0): some boosts also give the summon a % more Health / Stamina (once, when the
+; boost goes on; summons don't last, so it never needs taking off).
+Function BoostStats(Actor a, int k)
+	If SummonBoostHealthPct && k < SummonBoostHealthPct.Length && SummonBoostHealthPct[k] > 0
+		a.ModActorValue("Health", a.GetBaseActorValue("Health") * SummonBoostHealthPct[k] / 100.0)
+	EndIf
+	If SummonBoostStaminaPct && k < SummonBoostStaminaPct.Length && SummonBoostStaminaPct[k] > 0
+		a.ModActorValue("Stamina", a.GetBaseActorValue("Stamina") * SummonBoostStaminaPct[k] / 100.0)
+	EndIf
 EndFunction
 
 Function Overcome(int i)

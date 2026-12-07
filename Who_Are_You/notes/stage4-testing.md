@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): TEST NOW with 0.15.0.**
+
 **Step 3b build 2a (the chain perks: auras and reactions): PASSED 2026-12-07 with 0.14.1** (Rusted-1: "It works."; Rage against the dead's damage reduction made all-around near undead in 0.14.1).
 
 **Step 3b build 1 (the chain perks: hits and kills): PASSED 2026-12-07 with 0.13.1** (Rusted-1: "It all works!"; Rage against the dead heals 15 per undead kill, lowered from 50).
@@ -12,13 +14,56 @@
 
 **Still to come in Stage 4** (each gets its own test list here):
 - [ ] Step 3b build 2b: your summons (Kinship, Scamps), potions and poisons (the freezing Argonian),
-      harvests (the ingredient hunter)
+      harvests (the ingredient hunter) - built in 0.15.0, testing (list below)
 - [ ] Step 3b build 3: swing, shooting and casting speed (and enemies attacking slower)
 - [ ] Step 4: powers and spells (Bone Ship, Summon Foxy, Return to Rest, Mechanical Defenders,
       Vigilants, Second Heart, the dragon priest, frost atronachs and ice wraiths, Minor Oblivion Gate,
       the Legion and the Swarm; Breach of Oblivion last, with the optional gate model)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides)
+
+## Step 3b build 2b: the chain perks - summons, potions, poisons, harvests (build 0.15.0) - TEST NOW
+
+Everything from builds 1, 2a and 3a is unchanged.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.15.0.zip`, **new game**, write any story.
+- [ ] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
+      again for its Mastery.
+- [ ] Reset my story: none of these happen any more.
+
+### B. Every part
+**Kinship with the dead**
+- [ ] First perk: your summoned and raised undead have 30% more Health and more armor (compare a
+      summoned skeleton's Health before and after taking the perk).
+- [ ] Second perk: in a fight, your Magicka comes back faster for each undead summon you have (up to 6).
+      Outside a fight: normal.
+- [ ] Second perk: in a fight, now and then (10% every 10 seconds) a skeleton rises in front of you and
+      fights for 30 seconds.
+
+**Scamps for chores**
+- [ ] First perk: your summoned daedra (an atronach) have 25% more Health and Stamina.
+- [ ] First perk Mastery: they have 40% more Health on top of that.
+
+**The freezing Argonian**
+- [ ] First perk: drinking a potion **you made** also restores 5 Health, Stamina and Magicka. A bought
+      potion: nothing extra.
+- [ ] First perk Mastery: when you drink a potion you made, your followers and summons within 10 m get
+      it too (a healing potion heals them).
+- [ ] Second perk: poison an enemy and kill them within 30 seconds: enemies within 5 m get the poison.
+- [ ] Second perk Mastery: every poisoned hit is three times as hard and spreads to enemies within
+      10 m; when a poisoned enemy dies it spreads to enemies within 20 m (three times as hard).
+- [ ] If a poison part doesn't happen, send me `WhoAreYou.log`: it notes "The Plague" and "Poison
+      spreads" each time, so we can see whether the poisoned hit was noticed.
+
+**The ingredient hunter**
+- [ ] Second perk: plants still give double, and now and then (10%) triple.
+- [ ] Second perk Mastery: plants give at least double, often more: 50% triple, 30% four times,
+      10% five times. (Green Thumb doubles the extra, like before.)
+
+### C. Not in this build
+- Potions and poisons lasting 15% longer, and double undead from Novice and Apprentice spells, need
+  research (step 5). Build 3: swing, shooting and casting speed.
 
 ## Step 3b build 2a: the chain perks - auras and reactions (build 0.14.1) - PASSED 2026-12-07
 

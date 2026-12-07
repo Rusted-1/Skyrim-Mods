@@ -940,10 +940,12 @@ for _gi, _c in enumerate(G):
             fail('%s part %s: its ability is missing or not given by WAY_GoodChains' % _key)
         if (gc.get('ChainLater' + _part.upper()) or [''] * len(G))[_gi] != bonuses.CHAIN_LATER.get(_key, ''):
             fail('%s part %s: the "still to come" text differs' % _key)
-_whats = {'summon_boost', 'harvest_double', 'ingredients', 'cast_speed', 'vampire_dust', 'school_cast'}
+_whats = {'summon_boost', 'harvest_double', 'ingredients', 'cast_speed', 'vampire_dust', 'school_cast',
+          'harvest_more'}
 for _key, _v in bonuses.CHAIN_PERKS.items():
     for _w, _val, _who in _v[4]:
-        if _w not in _whats or _w == 'summon_boost' and _who not in bonuses.SUMMON_BOOST:
+        if _w not in _whats or _w == 'summon_boost' and _who not in bonuses.SUMMON_BOOST \
+           or _w == 'harvest_more' and _who not in ('3', '4', '5'):
             fail('%s part %s: unknown script bonus %s %s' % (_key[0], _key[1], _w, _who))
     if _v[1].endswith(' ') or '  ' in _v[1] or not _v[1].endswith('.'):
         fail('%s part %s: text spacing / full stop' % _key)
@@ -1042,6 +1044,44 @@ if 'Auras().Refresh()' not in _body(_gcsrc, 'UpdateReactions()') \
    or 'Story.Chains().AllyHit(target, akAggressor as Actor)' not in _wsrc \
    or 'PrankHit(target, source)' not in _body(_gcsrc, 'PlayerHit(Actor target, Form source, bool power)'):
     fail('wiring: UpdateReactions -> WAY_ChainAuras.Refresh, the watcher -> AllyHit, PlayerHit -> PrankHit')
+# ---- 0.15.0: your summons, potions and poisons, harvests (Stage 4 step 3b build 2b) ---------------
+_pasrc = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_PlayerAlias.psc'), encoding='utf-8').read()
+_sb = list(bonuses.SUMMON_BOOST)
+for _pn, _i in (('SummonBoostHealthPct', 0), ('SummonBoostStaminaPct', 1)):
+    if alias_props.get(_pn) != [bonuses.SUMMON_BOOST_PCT.get(k, (0, 0))[_i] for k in _sb]:
+        fail('WAY_PlayerAlias.%s does not match bonuses.SUMMON_BOOST_PCT' % _pn)
+for _k in bonuses.SUMMON_BOOST_PCT:
+    if _k not in bonuses.SUMMON_BOOST:
+        fail('SUMMON_BOOST_PCT: %s is not a summon boost' % _k)
+if 'BoostStats(a, k)' not in _body(_pasrc, 'NoteSummon(Actor a)'):
+    fail('WAY_PlayerAlias.NoteSummon must add the boosted summon\'s Health / Stamina (BoostStats)')
+if not _same(au.get('UndeadAlliesGlobal'), 'WAY_UndeadAlliesGlobal') or not _same(au.get('SummonSkeleton'), 'WAY_SummonSkeleton'):
+    fail('WAY_ChainAuras.UndeadAlliesGlobal / SummonSkeleton')
+_kb = by_edid.get(bonuses.ability_edid(bonuses.chain_key('good_kinship_with_the_dead', 'b')))
+_g = by_edid['WAY_UndeadAlliesGlobal'].formid if 'WAY_UndeadAlliesGlobal' in by_edid else -1
+if not _kb or sum(1 for c in _kb.all('CTDA') if _st.unpack_from('<H', c, 8)[0] == 74
+                  and _st.unpack_from('<I', c, 12)[0] & 0xFFFFFF == _g & 0xFFFFFF) != bonuses.KINSHIP_COUNTED:
+    fail('Kinship with the dead B: one Magicka regeneration effect per undead ally, each checking WAY_UndeadAlliesGlobal')
+_hm = {}
+for (_o, _pt), _v in bonuses.CHAIN_PERKS.items():
+    if _o == 'good_the_ingredient_hunter':
+        for _w, _val, _who in _v[4]:
+            if _w == 'harvest_more':
+                _hm[_who] = _hm.get(_who, 0) + _val
+if _hm != {'3': 50, '4': 30, '5': 10}:
+    fail('The ingredient hunter with its Mastery should give 50%% triple, 30%% x4, 10%% x5 in all (%r)' % _hm)
+for _sig, _reg in (('Function SetHarvestMore(int times, float percent) global native', '"SetHarvestMore"sv'),
+                   ('Actor[] Function GetAlliesNear(ObjectReference center, float radius) global native', '"GetAlliesNear"sv'),
+                   ('Function CastPotion(Potion akPotion, Actor source, Actor target, float effectiveness) global native',
+                    '"CastPotion"sv')):
+    if _sig not in _nat or _reg not in _cp:
+        fail('WAY_Native: %s must be declared and registered in the DLL' % _reg)
+if 'WAY_Native.SetHarvestMore(5, harvestMore5)' not in _body(_pasrc, 'SendCastSpeed()') \
+   or 'harvestMore3 = 0.0' not in _body(_pasrc, 'ClearBonuses()'):
+    fail('WAY_PlayerAlias: harvest_more must be sent to the DLL on load and cleared on Reset')
+if 'Auras().PoisonHit(target, source, argBM)' not in _body(_gcsrc, 'PlayerHit(Actor target, Form source, bool power)') \
+   or 'Auras().PoisonKill(victim, argBM)' not in _body(_gcsrc, 'KillReact(Actor victim, Form source)'):
+    fail('wiring: PlayerHit -> PoisonHit, KillReact -> PoisonKill')
 for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
               'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
     if _need not in _mcm:

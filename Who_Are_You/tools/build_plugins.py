@@ -613,7 +613,9 @@ def chain_aura_records(me):
               prop_object('MagicArmorSpell', skyrim_id('MagicArmorSpell')),
               prop_object('MagicDamageFire', skyrim_id('MagicDamageFire')),
               prop_object('UndeadNearGlobal', me | formids.get(IDS, 'WAY_UndeadNearGlobal')),   # 0.14.1
-              prop_object('ActorTypeUndead', skyrim_id('ActorTypeUndead'))]
+              prop_object('ActorTypeUndead', skyrim_id('ActorTypeUndead')),
+              prop_object('SummonSkeleton', me | POWER_ID['WAY_SummonSkeleton']),                  # 0.15.0
+              prop_object('UndeadAlliesGlobal', me | formids.get(IDS, 'WAY_UndeadAlliesGlobal'))]
     return mgef, spel, len(AURA_IDS), props
 
 def fear_alias_props(me):
@@ -661,6 +663,9 @@ def fear_alias_props(me):
         prop_object_array('ConquerAbility', [me | CONQUER_ID[f[0]] if f[0] in CONQUER_ID else 0 for f in F]),
         prop_string_array('SummonBoostFear', list(bonuses.SUMMON_BOOST)),
         prop_object_array('SummonBoost', [me | SUMMON_BOOST_ID[k] for k in bonuses.SUMMON_BOOST]),
+        # Good chains (0.15.0): % more Health / Stamina a boosted summon gets (0 = none)
+        prop_int_array('SummonBoostHealthPct', [bonuses.SUMMON_BOOST_PCT.get(k, (0, 0))[0] for k in bonuses.SUMMON_BOOST]),
+        prop_int_array('SummonBoostStaminaPct', [bonuses.SUMMON_BOOST_PCT.get(k, (0, 0))[1] for k in bonuses.SUMMON_BOOST]),
         prop_int('ConquerBanditBonus', bonuses.CONQUER_BANDIT_BONUS),
         prop_int('ConquerUndeadCast', bonuses.CONQUER_UNDEAD_CAST),
         prop_object('SummonUndeadKeyword', skyrim_id('MagicSummonUndead')),

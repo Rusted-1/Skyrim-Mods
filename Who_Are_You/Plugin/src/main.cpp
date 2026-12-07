@@ -60,6 +60,8 @@ namespace
 	std::atomic<bool>  g_watchAlchemy{ false };
 	std::atomic<float> g_harvestLoss{ 0.0f };
 	std::atomic<float> g_harvestDouble{ 0.0f };  // The ingredient hunter: % chance a plant gives double
+	// The ingredient hunter's second perk and Mastery (0.15.0): % chances a plant gives 3x, 4x, 5x
+	std::array<std::atomic<float>, 3> g_harvestMore{};
 
 	bool HasEffectKeyword(RE::MagicItem* a_spell, RE::BGSKeyword* a_keyword)
 	{
@@ -351,8 +353,12 @@ namespace
 		{
 			const float loss = g_harvestLoss.load(std::memory_order_relaxed);
 			const float twice = g_harvestDouble.load(std::memory_order_relaxed);
+			const float more3 = g_harvestMore[0].load(std::memory_order_relaxed);
+			const float more4 = g_harvestMore[1].load(std::memory_order_relaxed);
+			const float more5 = g_harvestMore[2].load(std::memory_order_relaxed);
+			const bool  more = more3 > 0.0f || more4 > 0.0f || more5 > 0.0f;
 			const auto  player = RE::PlayerCharacter::GetSingleton();
-			if ((loss <= 0.0f && twice <= 0.0f) || !a_event || !a_event->produceItem || !player ||
+			if ((loss <= 0.0f && twice <= 0.0f && !more) || !a_event || !a_event->produceItem || !player ||
 				a_event->harvester != player) {
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -360,16 +366,22 @@ namespace
 			std::uniform_real_distribution<float> roll(0.0f, 100.0f);
 			const auto item = a_event->produceItem;
 			if (loss <= 0.0f || roll(rng) >= loss) {
-				if (twice > 0.0f && roll(rng) < twice) {
-					SKSE::GetTaskInterface()->AddTask([item]() {
+				std::int32_t times = twice > 0.0f && roll(rng) < twice ? 2 : 1;
+				if (more) {  // one roll: 5x below more5, 4x below more5 + more4, 3x below all three
+					const float r = roll(rng);
+					const std::int32_t up = r < more5 ? 5 : r < more5 + more4 ? 4 : r < more5 + more4 + more3 ? 3 : 1;
+					times = (std::max)(times, up);
+				}
+				if (times > 1) {
+					SKSE::GetTaskInterface()->AddTask([item, times]() {
 						const auto pc = RE::PlayerCharacter::GetSingleton();
 						if (!pc) {
 							return;
 						}
 						const auto perk = RE::TESForm::LookupByID<RE::BGSPerk>(GREEN_THUMB);
-						const std::int32_t n = perk && pc->HasPerk(perk) ? 2 : 1;
+						const std::int32_t n = (perk && pc->HasPerk(perk) ? 2 : 1) * (times - 1);
 						pc->AddObjectToContainer(item, nullptr, n, nullptr);
-						SKSE::log::info("Harvest doubled: {} ({:08X}), +{}", item->GetName(), item->GetFormID(), n);
+						SKSE::log::info("Harvest x{}: {} ({:08X}), +{}", times, item->GetName(), item->GetFormID(), n);
 					});
 				}
 				return RE::BSEventNotifyControl::kContinue;
@@ -552,6 +564,50 @@ namespace
 		return out;
 	}
 
+	// Good chains (0.15.0): the player's followers and summons within a_radius game units of a_center
+	// (The freezing Argonian shares potions with them). Loaded, living actors only. Read only.
+	std::vector<RE::Actor*> GetAlliesNear(RE::StaticFunctionTag*, RE::TESObjectREFR* a_center, float a_radius)
+	{
+		std::vector<RE::Actor*> out;
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const auto lists = RE::ProcessLists::GetSingleton();
+		if (!player || !lists || !a_center) {
+			return out;
+		}
+		const auto center = a_center->GetPosition();
+		for (const auto& handle : lists->highActorHandles) {
+			const auto actor = handle.get();
+			if (!actor || actor.get() == player || actor->IsDead() ||
+				actor->GetPosition().GetDistance(center) > a_radius) {
+				continue;
+			}
+			const auto boss = actor->GetCommandingActor();
+			if (actor->IsPlayerTeammate() || (boss && boss.get() == player)) {
+				out.push_back(actor.get());
+			}
+		}
+		return out;
+	}
+
+	// Good chains (0.15.0): a potion or poison takes effect on a_target, as if drunk / struck, at
+	// a_effectiveness (1 = as it is, 3 = three times as strong). A potion is drunk by a_target itself;
+	// a poison is cast by a_source (who gets the blame). Uses the game's own instant cast, like the
+	// console's "cast" command; nothing is hooked.
+	void CastPotion(RE::StaticFunctionTag*, RE::AlchemyItem* a_potion, RE::Actor* a_source, RE::Actor* a_target,
+		float a_effectiveness)
+	{
+		if (!a_potion || !a_source || !a_target || a_target->IsDead()) {
+			return;
+		}
+		const bool poison = a_potion->IsPoison();
+		RE::Actor* caster = poison ? a_source : a_target;
+		if (const auto magic = caster->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant)) {
+			magic->CastSpellImmediate(a_potion, false, a_target, (std::max)(a_effectiveness, 0.0f), false, 0.0f, a_source);
+			SKSE::log::info("{} {} on {} (x{})", poison ? "Poison" : "Potion", a_potion->GetName(), a_target->GetName(),
+				a_effectiveness);
+		}
+	}
+
 	// Testing (0.9.1): Papyrus writes a line to WhoAreYou.log, so in-game tests can be checked
 	// without Papyrus logging.
 	void Log(RE::StaticFunctionTag*, RE::BSFixedString a_line)
@@ -600,6 +656,15 @@ namespace
 		SKSE::log::info("Harvest double {}%", a_percent);
 	}
 
+	void SetHarvestMore(RE::StaticFunctionTag*, std::int32_t a_times, float a_percent)
+	{
+		if (a_times < 3 || a_times > 5) {
+			return;
+		}
+		g_harvestMore[a_times - 3].store(std::clamp(a_percent, 0.0f, 100.0f), std::memory_order_relaxed);
+		SKSE::log::info("Harvest x{} {}%", a_times, a_percent);
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
@@ -618,6 +683,9 @@ namespace
 		a_vm->RegisterFunction("SetHarvestLoss"sv, "WAY_Native"sv, SetHarvestLoss);
 		a_vm->RegisterFunction("SetSchoolCastSpeed"sv, "WAY_Native"sv, SetSchoolCastSpeed);
 		a_vm->RegisterFunction("SetHarvestDouble"sv, "WAY_Native"sv, SetHarvestDouble);
+		a_vm->RegisterFunction("SetHarvestMore"sv, "WAY_Native"sv, SetHarvestMore);
+		a_vm->RegisterFunction("GetAlliesNear"sv, "WAY_Native"sv, GetAlliesNear);
+		a_vm->RegisterFunction("CastPotion"sv, "WAY_Native"sv, CastPotion);
 		return true;
 	}
 
@@ -637,6 +705,9 @@ namespace
 			g_watchAlchemy.store(false, std::memory_order_relaxed);
 			g_harvestLoss.store(0.0f, std::memory_order_relaxed);
 			g_harvestDouble.store(0.0f, std::memory_order_relaxed);
+			for (auto& m : g_harvestMore) {
+				m.store(0.0f, std::memory_order_relaxed);
+			}
 			for (auto& p : g_schoolPercent) {
 				p.store(0.0f, std::memory_order_relaxed);
 			}
@@ -661,7 +732,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.13.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.15.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

@@ -59,3 +59,11 @@ Function SetHarvestDouble(float pct) global native
 bool Function Loaded() global
 	return SKSE.GetPluginVersion("WhoAreYou") != -1
 EndFunction
+
+; Good chains (0.15.0): the ingredient hunter's 3x / 4x / 5x harvest chances (times = 3, 4 or 5).
+Function SetHarvestMore(int times, float percent) global native
+; The player's followers and summons within radius game units of center (living, loaded).
+Actor[] Function GetAlliesNear(ObjectReference center, float radius) global native
+; A potion takes effect on target as if drunk (target drinks it); a poison is cast on target by source.
+; effectiveness 1 = as it is, 3 = three times as strong.
+Function CastPotion(Potion akPotion, Actor source, Actor target, float effectiveness) global native

@@ -145,6 +145,8 @@ bool fireBM = false
 bool starBM = false
 bool prankAM = false
 bool bendBM = false
+bool argB = false   ; The freezing Argonian B / Mastery: poisons spread (0.15.0)
+bool argBM = false
 bool hitOn = false
 bool killOn = false
 bool chainWatcher = false  ; this script added the watcher (Reset removes it)
@@ -903,9 +905,11 @@ Function UpdateReactions()
 	starBM = Reacts("starBM")
 	prankAM = Reacts("prankAM")
 	bendBM = Reacts("bendBM")
+	argB = Reacts("argB")
+	argBM = Reacts("argBM")
 	hitOn = shockA || shockAM || snowA || snowAM || prankBM || fightA || fightAM || fightBM || tongueB || fireBM \
-		|| prankAM || bendBM
-	killOn = snowBM || rageAM || fireBM || starBM
+		|| prankAM || bendBM || argB || argBM
+	killOn = snowBM || rageAM || fireBM || starBM || argB || argBM
 	If (hitOn || killOn) && WatcherAbility && !PlayerRef.HasSpell(WatcherAbility)
 		PlayerRef.AddSpell(WatcherAbility, false) ; hits and kills are heard through the watcher
 		chainWatcher = true
@@ -988,6 +992,9 @@ Function PlayerHit(Actor target, Form source, bool power)
 	EndIf
 	If prankAM && (source as Spell || source as Scroll)
 		PrankHit(target, source)
+	EndIf
+	If argB || argBM
+		Auras().PoisonHit(target, source, argBM)
 	EndIf
 	bool alive = !target.IsDead()
 	Weapon w = source as Weapon
@@ -1129,6 +1136,9 @@ Function KillReact(Actor victim, Form source)
 	EndIf
 	If rageAM && victim.HasKeyword(ActorTypeUndead)
 		PlayerRef.RestoreActorValue("Health", HitUndeadHeal as float)
+	EndIf
+	If argB || argBM
+		Auras().PoisonKill(victim, argBM)
 	EndIf
 	If !(source as Spell) && !(source as Scroll)
 		return

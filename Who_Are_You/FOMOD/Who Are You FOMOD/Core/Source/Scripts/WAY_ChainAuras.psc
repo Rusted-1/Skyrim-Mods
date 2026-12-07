@@ -11,6 +11,12 @@ themselves are cloaks in the perks' abilities; this script does the rest:
 - Bending the world B (+ Mastery for allies): thorns while an Alteration armor spell is on you
 - Rage against the dead B / Mastery: WAY_UndeadNearGlobal = 1 while a hostile undead is within 5 m
   (the perks' all-around damage reduction checks it; 0.14.1)
+Build 2b (0.15.0):
+- Kinship with the dead B: in a fight, WAY_UndeadAlliesGlobal = how many undead summons you have (the
+  perk's Magicka regeneration checks it), and every 10 s a 10% chance a skeleton rises to help
+- The freezing Argonian A / Mastery: drinking a potion you made restores 5 Health, Stamina and Magicka /
+  your followers and summons within 10 m get the potion too
+- The freezing Argonian B / Mastery: poisons spreading (PoisonHit / PoisonKill, called by WAY_GoodChains)
 WAY_GoodChains.UpdateReactions calls Refresh whenever a perk part is given or the story is reset.}
 
 Actor Property PlayerRef Auto
@@ -38,6 +44,19 @@ int Property AuraWordXpPct = 25 Auto
 int Property AuraVanishEvery = 15 Auto
 int Property AuraVanishMeters = 30 Auto
 int Property AuraLockAfter = 5 Auto
+ActorBase Property SummonSkeleton Auto
+{Kinship with the dead B's skeleton (the mod's summoned skeleton: lasts 30 s).}
+GlobalVariable Property UndeadAlliesGlobal Auto
+{How many undead summons the player has in a fight (Kinship with the dead B's Magicka regeneration).}
+int Property AuraSkeletonEvery = 10 Auto
+int Property AuraSkeletonChance = 10 Auto
+int Property AuraPotionAllyMeters = 10 Auto
+int Property AuraPotionRestore = 5 Auto
+int Property AuraPoisonSpreadKill = 5 Auto
+int Property AuraPoisonSpreadHit = 10 Auto
+int Property AuraPoisonSpreadDeath = 20 Auto
+int Property AuraPoisonTimes = 3 Auto
+int Property AuraPoisonSeconds = 30 Auto
 
 bool bendB = false
 bool bendBM = false
@@ -51,12 +70,20 @@ bool lockA = false
 bool lockAM = false
 bool rageB = false
 bool rageBM = false
+bool kinB = false
+bool argA = false
+bool argAM = false
 bool ticking = false
 bool wasFighting = false
 int tick = 0
 float lastVanish = -1000.0
 Actor lastThornsFrom
 float lastThornsTime = 0.0
+; who was last poisoned by the player, with what and when (a small ring: The freezing Argonian B)
+Actor[] poisonedWho
+Potion[] poisonedWith
+float[] poisonedAt
+int poisonedNext = 0
 
 WAY_GoodChains Function Chains()
 	return (self as ReferenceAlias) as WAY_GoodChains
@@ -77,8 +104,14 @@ Function Refresh()
 	lockAM = chains.Reacts("lockAM")
 	rageB = chains.Reacts("rageB")
 	rageBM = chains.Reacts("rageBM")
+	kinB = chains.Reacts("kinB")
+	argA = chains.Reacts("argA")
+	argAM = chains.Reacts("argAM")
 	If !rageB && !rageBM
 		UndeadNearGlobal.SetValue(0.0)
+	EndIf
+	If !kinB
+		UndeadAlliesGlobal.SetValue(0.0)
 	EndIf
 	If tongueA
 		RegisterForTrackedStatsEvent()
@@ -96,7 +129,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || rageB || rageBM) && !ticking
+	If (fireB || snowB || soulA || rageB || rageBM || kinB) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -105,7 +138,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || rageB || rageBM)
+	If !(fireB || snowB || soulA || rageB || rageBM || kinB)
 		ticking = false
 		return
 	EndIf
@@ -119,6 +152,16 @@ Event OnUpdate()
 		chains.SpawnHelper(chains.HelperFrost, PlayerRef) ; One with the snow: a frost atronach joins the fight
 	EndIf
 	wasFighting = fighting
+	If kinB
+		int undead = 0
+		If fighting
+			undead = UndeadAllies()
+		EndIf
+		UndeadAlliesGlobal.SetValue(undead as float)
+		If fighting && tick % AuraSkeletonEvery == 0 && Utility.RandomInt(1, 100) <= AuraSkeletonChance
+			Chains().SpawnHelper(SummonSkeleton, PlayerRef) ; Kinship with the dead: a skeleton rises to help
+		EndIf
+	EndIf
 	If fireB && fighting && tick % AuraFireEvery == 0
 		Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, AuraFireMeters * 70.0) ; 70 units = 1 m
 		int burning = 0
@@ -153,6 +196,20 @@ bool Function UndeadNear()
 		i += 1
 	EndWhile
 	return false
+EndFunction
+
+; The player's undead summons and raised dead (Kinship with the dead B).
+int Function UndeadAllies()
+	Actor[] mine = WAY_Native.GetPlayerSummons()
+	int n = 0
+	int i = 0
+	While i < mine.Length
+		If mine[i] && (mine[i].HasKeyword(ActorTypeUndead) || mine[i].IsDead()) ; IsDead: a raised corpse
+			n += 1
+		EndIf
+		i += 1
+	EndWhile
+	return n
 EndFunction
 
 bool Function CastingRestoration()
@@ -218,6 +275,116 @@ Event OnMenuClose(string menuName)
 		LockpickingGlobal.SetValue(0.0)
 	EndIf
 EndEvent
+
+; ============================================================ potions (The freezing Argonian A)
+Event OnObjectEquipped(Form akBaseObject, ObjectReference akReference)
+	Potion p = akBaseObject as Potion
+	If !(argA || argAM) || !p || p.IsFood() || p.IsPoison()
+		return
+	EndIf
+	If Math.LogicalAnd(p.GetFormID(), -16777216) != -16777216
+		return ; only potions you made (the game gives those FormIDs starting with FF)
+	EndIf
+	If argA
+		PlayerRef.RestoreActorValue("Health", AuraPotionRestore as float)
+		PlayerRef.RestoreActorValue("Stamina", AuraPotionRestore as float)
+		PlayerRef.RestoreActorValue("Magicka", AuraPotionRestore as float)
+	EndIf
+	If argAM
+		Actor[] allies = WAY_Native.GetAlliesNear(PlayerRef, AuraPotionAllyMeters * 70.0)
+		int i = 0
+		While i < allies.Length
+			WAY_Native.CastPotion(p, PlayerRef, allies[i], 1.0)
+			i += 1
+		EndWhile
+	EndIf
+EndEvent
+
+; ============================================================ poisons (The freezing Argonian B / Mastery)
+; From WAY_GoodChains.PlayerHit: the player hit target with source. A poison hit is either the poison
+; itself as the source, or a weapon that still has a poison on it. plague = the Mastery.
+Function PoisonHit(Actor target, Form source, bool plague)
+	Potion p = source as Potion
+	If p && !p.IsPoison()
+		p = None
+	EndIf
+	If !p && source as Weapon
+		p = WornObject.GetPoison(PlayerRef, 1, 0)
+		If !p
+			p = WornObject.GetPoison(PlayerRef, 0, 0)
+		EndIf
+	EndIf
+	If !p || !target || target.IsDead()
+		return
+	EndIf
+	float now = Utility.GetCurrentRealTime()
+	bool echo = JustPoisoned(target, now) ; the same hit seen twice, or our own spread coming back
+	NotePoisoned(target, p, now)
+	If !plague || echo
+		return
+	EndIf
+	WAY_Native.Log("The Plague: " + p.GetName() + " on " + target.GetDisplayName())
+	If AuraPoisonTimes > 1
+		WAY_Native.CastPotion(p, PlayerRef, target, (AuraPoisonTimes - 1) as float) ; three times as hard in all
+	EndIf
+	Spread(p, target, AuraPoisonSpreadHit, AuraPoisonTimes as float)
+EndFunction
+
+; From WAY_GoodChains.KillReact: victim died; if the player poisoned them lately, the poison spreads.
+Function PoisonKill(Actor victim, bool plague)
+	If !poisonedWho
+		return
+	EndIf
+	int k = poisonedWho.Find(victim)
+	If k < 0 || Utility.GetCurrentRealTime() - poisonedAt[k] > AuraPoisonSeconds as float
+		return
+	EndIf
+	Potion p = poisonedWith[k]
+	poisonedWho[k] = None
+	WAY_Native.Log("Poison spreads from " + victim.GetDisplayName() + ": " + p.GetName())
+	If plague
+		Spread(p, victim, AuraPoisonSpreadDeath, AuraPoisonTimes as float)
+	Else
+		Spread(p, victim, AuraPoisonSpreadKill, 1.0)
+	EndIf
+EndFunction
+
+Function Spread(Potion p, Actor from, int meters, float strength)
+	Actor[] near = WAY_Native.GetHostilesNear(from, meters * 70.0)
+	float now = Utility.GetCurrentRealTime()
+	int i = 0
+	While i < near.Length
+		If near[i] != from && !near[i].IsDead()
+			NotePoisoned(near[i], p, now) ; also marks the hit this cast makes as ours (no spreading again)
+			WAY_Native.CastPotion(p, PlayerRef, near[i], strength)
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+bool Function JustPoisoned(Actor a, float now)
+	int k = -1
+	If poisonedWho
+		k = poisonedWho.Find(a)
+	EndIf
+	return k >= 0 && now - poisonedAt[k] < 1.0
+EndFunction
+
+Function NotePoisoned(Actor a, Potion p, float now)
+	If !poisonedWho
+		poisonedWho = new Actor[16]
+		poisonedWith = new Potion[16]
+		poisonedAt = new float[16]
+	EndIf
+	int k = poisonedWho.Find(a)
+	If k < 0
+		k = poisonedNext
+		poisonedNext = (poisonedNext + 1) % 16
+	EndIf
+	poisonedWho[k] = a
+	poisonedWith[k] = p
+	poisonedAt[k] = now
+EndFunction
 
 ; ============================================================ thorns
 Event OnHit(ObjectReference akAggressor, Form akSource, Projectile akProjectile, bool abPowerAttack, bool abSneakAttack, bool abBashAttack, bool abHitBlocked)
