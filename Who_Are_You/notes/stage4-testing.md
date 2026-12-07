@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 3b build 2a (the chain perks: auras and reactions): TEST NOW with 0.14.0.**
+**Step 3b build 2a (the chain perks: auras and reactions): TEST NOW with 0.14.1** (0.14.1: Rage against the dead's damage reduction is all-around while a hostile undead is within 5 m).
 
 **Step 3b build 1 (the chain perks: hits and kills): PASSED 2026-12-07 with 0.13.1** (Rusted-1: "It all works!"; Rage against the dead heals 15 per undead kill, lowered from 50).
 
@@ -10,22 +10,24 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 3b build 2a: the chain perks - auras and reactions (build 0.14.0) - TEST NOW
+## Step 3b build 2a: the chain perks - auras and reactions (build 0.14.1) - TEST NOW
 
 Auras work around you all the time and only touch enemies who are hostile to you (never allies or your
 own summons). Everything from builds 1 and 3a is unchanged.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.14.0.zip`, **new game**, write any story.
+- [ ] Install `Outputs\Who Are You 0.14.1.zip`, **new game**, write any story.
 - [ ] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
       again for its Mastery.
 - [ ] Reset my story: none of these happen any more (auras gone, no thorns, no bursts).
 
 ### B. Every part
 **Rage against the dead** (undead: a draugr crypt)
-- [ ] Second perk: hostile undead within 5 m move a little slower (5%).
-- [ ] Second perk Mastery: within 3 m they take 5 sun damage a second, move slower (15%), hit you
-      for less and take more from you. Now and then (5%) one turns and runs for 30 seconds.
+- [ ] Second perk: while a hostile undead is within 5 m, you take 10% less damage of every kind
+      (weapons and fire, frost and shock spells, from anyone), and undead that close move 5% slower.
+- [ ] Second perk Mastery: the same at 30% less. Within 3 m undead take 5 sun damage a second,
+      move slower (15%) and take more from you. Now and then (5%) one turns and runs for 30 seconds.
+- [ ] Walk away from the undead (over 5 m): the damage reduction stops within a second or two.
 
 **A vampire friend** (Second perk)
 - [ ] Hostile vampires within 30 m move a little slower (5%).

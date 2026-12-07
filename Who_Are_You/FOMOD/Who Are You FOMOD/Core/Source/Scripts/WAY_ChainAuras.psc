@@ -9,6 +9,8 @@ themselves are cloaks in the perks' abilities; this script does the rest:
 - Born to sneak Masteries: a burst of speed / vanishing when you crouch
 - The useful lockpick: harder to detect / invisible around picking a lock
 - Bending the world B (+ Mastery for allies): thorns while an Alteration armor spell is on you
+- Rage against the dead B / Mastery: WAY_UndeadNearGlobal = 1 while a hostile undead is within 5 m
+  (the perks' all-around damage reduction checks it; 0.14.1)
 WAY_GoodChains.UpdateReactions calls Refresh whenever a perk part is given or the story is reset.}
 
 Actor Property PlayerRef Auto
@@ -22,6 +24,10 @@ GlobalVariable Property LockpickingGlobal Auto
 {1 while picking a lock and a few seconds after: the lockpick perk's detection entry checks it.}
 Keyword Property MagicArmorSpell Auto
 Keyword Property MagicDamageFire Auto
+GlobalVariable Property UndeadNearGlobal Auto
+{1 while a hostile undead is within AuraUndeadMeters (Rage against the dead: less damage of every kind).}
+Keyword Property ActorTypeUndead Auto
+int Property AuraUndeadMeters = 5 Auto
 int Property AuraFireHeal = 5 Auto
 int Property AuraFireEvery = 2 Auto
 int Property AuraFireMeters = 20 Auto
@@ -43,6 +49,8 @@ bool sneakAM = false
 bool sneakBM = false
 bool lockA = false
 bool lockAM = false
+bool rageB = false
+bool rageBM = false
 bool ticking = false
 bool wasFighting = false
 int tick = 0
@@ -67,6 +75,11 @@ Function Refresh()
 	sneakBM = chains.Reacts("sneakBM")
 	lockA = chains.Reacts("lockA")
 	lockAM = chains.Reacts("lockAM")
+	rageB = chains.Reacts("rageB")
+	rageBM = chains.Reacts("rageBM")
+	If !rageB && !rageBM
+		UndeadNearGlobal.SetValue(0.0)
+	EndIf
 	If tongueA
 		RegisterForTrackedStatsEvent()
 	Else
@@ -83,7 +96,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA) && !ticking
+	If (fireB || snowB || soulA || rageB || rageBM) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -92,12 +105,15 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA)
+	If !(fireB || snowB || soulA || rageB || rageBM)
 		ticking = false
 		return
 	EndIf
 	tick += 1
 	bool fighting = PlayerRef.IsInCombat()
+	If rageB || rageBM
+		UndeadNearGlobal.SetValue(UndeadNear() as float)
+	EndIf
 	If snowB && fighting && !wasFighting
 		WAY_GoodChains chains = Chains()
 		chains.SpawnHelper(chains.HelperFrost, PlayerRef) ; One with the snow: a frost atronach joins the fight
@@ -126,6 +142,18 @@ Event OnUpdate()
 	EndIf
 	RegisterForSingleUpdate(1.0)
 EndEvent
+
+bool Function UndeadNear()
+	Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, AuraUndeadMeters * 70.0)
+	int i = 0
+	While i < near.Length
+		If near[i].HasKeyword(ActorTypeUndead)
+			return true
+		EndIf
+		i += 1
+	EndWhile
+	return false
+EndFunction
 
 bool Function CastingRestoration()
 	If PlayerRef.GetAnimationVariableBool("IsCastingRight") && IsRestoration(PlayerRef.GetEquippedSpell(1))

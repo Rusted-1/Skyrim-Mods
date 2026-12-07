@@ -1026,6 +1026,15 @@ for _k, _v in bonuses.AURA_NUM.items():
         fail('WAY_ChainAuras.Aura%s is %r, the design says %r' % (_k, au.get('Aura' + _k), _v))
 if not _same(au.get('LockpickingGlobal'), 'WAY_LockpickingGlobal'):
     fail('WAY_ChainAuras.LockpickingGlobal')
+# 0.14.1: Rage against the dead's all-around damage reduction checks WAY_UndeadNearGlobal
+if not _same(au.get('UndeadNearGlobal'), 'WAY_UndeadNearGlobal'):
+    fail('WAY_ChainAuras.UndeadNearGlobal')
+for _p in ('b', 'bm'):
+    _rp = by_edid.get('WAY_Perk_' + bonuses.chain_key('good_rage_against_the_dead', _p))
+    _g = by_edid['WAY_UndeadNearGlobal'].formid if 'WAY_UndeadNearGlobal' in by_edid else -1
+    if not _rp or sum(1 for c in _rp.all('CTDA') if _st.unpack_from('<H', c, 8)[0] == 74
+                      and _st.unpack_from('<I', c, 12)[0] & 0xFFFFFF == _g & 0xFFFFFF) < 2:
+        fail('Rage against the dead %s: weapon and spell damage reduction must both check WAY_UndeadNearGlobal' % _p)
 _lp = by_edid.get('WAY_Perk_' + bonuses.chain_key('good_the_useful_lockpick', 'a'))
 if not _lp or not any(_st.unpack_from('<H', c, 8)[0] == 74 for c in _lp.all('CTDA')):
     fail('The useful lockpick A: its detection entry must check WAY_LockpickingGlobal')

@@ -1,5 +1,5 @@
 {
- "next": "0xB66",
+ "next": "0xB67",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -857,7 +857,8 @@
   "WAY_SpChainThorns": "0xB62",
   "WAY_SpChainTurn": "0xB63",
   "WAY_SpChainQuickShadow": "0xB64",
-  "WAY_SpChainVanish": "0xB65"
+  "WAY_SpChainVanish": "0xB65",
+  "WAY_UndeadNearGlobal": "0xB66"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

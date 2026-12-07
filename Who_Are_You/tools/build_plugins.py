@@ -611,7 +611,9 @@ def chain_aura_records(me):
     props += [prop_int('Aura' + k, v) for k, v in bonuses.AURA_NUM.items()]
     props += [prop_object('LockpickingGlobal', me | formids.get(IDS, 'WAY_LockpickingGlobal')),
               prop_object('MagicArmorSpell', skyrim_id('MagicArmorSpell')),
-              prop_object('MagicDamageFire', skyrim_id('MagicDamageFire'))]
+              prop_object('MagicDamageFire', skyrim_id('MagicDamageFire')),
+              prop_object('UndeadNearGlobal', me | formids.get(IDS, 'WAY_UndeadNearGlobal')),   # 0.14.1
+              prop_object('ActorTypeUndead', skyrim_id('ActorTypeUndead'))]
     return mgef, spel, len(AURA_IDS), props
 
 def fear_alias_props(me):

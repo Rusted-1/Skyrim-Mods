@@ -1919,3 +1919,27 @@ CHAIN_REACTS.update({
 AURA_REACTS = ['bendB', 'bendBM', 'fireB', 'snowB', 'soulA', 'tongueA', 'sneakAM', 'sneakBM', 'lockA', 'lockAM']
 WATCHED_REACTS = [n for n in CHAIN_REACTS if n not in AURA_REACTS] + ['bendBM']
 CHAIN_NEEDS_WATCHER |= {CHAIN_REACTS[n][0] for n in WATCHED_REACTS}
+
+# ---- 0.14.1 (Rusted-1, 2026-12-07): Rage against the dead's damage reduction is all-around: while a
+# hostile undead is within 5 m (WAY_ChainAuras sets WAY_UndeadNearGlobal every second), you take less
+# damage of every kind - weapons and fire, frost and shock spells, from anyone (the game can't tell who
+# cast a spell). Second perk 10%, Mastery 30%.
+CHAIN_GLOBALS.append('WAY_UndeadNearGlobal')
+UNDEAD_NEAR = [c('GetGlobalValue', 'WAY_UndeadNearGlobal')]
+AURA_NUM['UndeadMeters'] = 5
+def less_damage_near_undead(pct):
+    return [E('incoming_damage', down(pct), t0=UNDEAD_NEAR),
+            E('incoming_spell', down(pct), t0=UNDEAD_NEAR, t1=DAMAGE_SPELL)]
+def _chain_entries(oid, part, entries, text):
+    n, _t, effs, _e, scr = CHAIN_PERKS[(oid, part)]
+    CHAIN_PERKS[(oid, part)] = (n, text, effs, entries, scr)
+    PERKS[chain_key(oid, part)] = (n, text, entries)
+_chain_entries('good_rage_against_the_dead', 'b', less_damage_near_undead(10),
+               'While a hostile undead is within 5 meters, you take 10% less damage of every kind, and hostile '
+               'undead that close move 5% slower.')
+_chain_entries('good_rage_against_the_dead', 'bm', less_damage_near_undead(30) + damage_to(10, UNDEAD + NEAR_3M),
+               'While a hostile undead is within 5 meters, you take 30% less damage of every kind. Hostile undead '
+               'within 3 meters take 5 sun damage per second, move 15% slower and take 10% more damage from you. '
+               'Each one that comes that close has a 5% chance to be turned and flee for 30 seconds.')
+CHAIN_REACTS.update({'rageB': ('good_rage_against_the_dead', 'b'), 'rageBM': ('good_rage_against_the_dead', 'bm')})
+AURA_REACTS += ['rageB', 'rageBM']
