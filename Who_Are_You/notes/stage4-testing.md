@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 4 build 4a (summoning spells and once-a-day powers): TEST NOW with 0.17.2** (0.17.1 gives Bone Ship your Conjuration perks, 0.17.2 Summon Foxy and Friend-onach too).
+**Step 4 build 4a (summoning spells and once-a-day powers): PASSED 2026-12-07 with 0.17.2** (Rusted-1: "They all work!"; 0.17.1 gave Bone Ship your Conjuration perks, 0.17.2 Summon Foxy and Friend-onach too).
 
 **Step 3b build 3 (the chain perks: swing, draw and casting speed): PASSED 2026-12-07 with 0.16.0** (Rusted-1: "They seem to work from my end."; new names Arrow Mastery: Rapid Fire and Flame: Quick Fire approved).
 
@@ -36,7 +36,7 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4a: summoning spells and once-a-day powers (build 0.17.2) - TEST NOW
+## Step 4 build 4a: summoning spells and once-a-day powers (build 0.17.2) - PASSED 2026-12-07
 
 Each one places allied copies of vanilla creatures in front of you, like Spider Call, so none of them
 counts toward your summon limit. They leave with the summoning flash when their time is up or they die.
