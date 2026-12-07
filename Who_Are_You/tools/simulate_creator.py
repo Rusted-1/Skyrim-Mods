@@ -195,7 +195,7 @@ sk_ids = set(sk_kind)
 COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', 'SCRL', 'NPC_', 'MISC', 'BOOK'},
               501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}, 74: {'GLOB'}}   # 74 GetGlobalValue (0.14.0)
 FORM_FUNCS = {69, 71, 72, 74, 501, 560, 693, 713}      # condition functions whose first parameter is a form
-KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 430, 500, 597, 673, 681, 719}   # 719 IsHostileToActor (the player; 0.14.0)   # 430 GetHealthPercentage (0.12.0)   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
+KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 430, 500, 596, 597, 627, 673, 681, 719}   # 596 SpellHasKeyword (hand, keyword), 627 IsDualCasting (0.16.0)   # 719 IsHostileToActor (the player; 0.14.0)   # 430 GetHealthPercentage (0.12.0)   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
 reached = set()
 for r in full.records:
     if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
@@ -230,6 +230,10 @@ for r in full.records:
             func, p1 = struct.unpack_from('<H', d, 8)[0], struct.unpack_from('<I', d, 12)[0]
             if func not in KNOWN_FUNCS:
                 fail('%s uses an unchecked condition function %d' % (r.edid, func))
+            if func == 596:   # the hand's spell has a keyword: p1 = hand (0 left, 1 right), p2 = a keyword
+                p2 = struct.unpack_from('<I', d, 16)[0]
+                if p1 not in (0, 1) or sk_kind.get(p2) != 'KYWD':
+                    fail('%s: SpellHasKeyword needs a hand (0/1) and a keyword, got %s %s' % (r.edid, p1, hex(p2)))
             if func == 1 and p1 != 0x14:
                 fail('%s: GetDistance should measure to the player (0x14), not %s' % (r.edid, hex(p1)))
             if func in FORM_FUNCS and p1 not in sk_ids and p1 not in mine:
@@ -270,6 +274,7 @@ SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyri
             types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
                    'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_'})
 sk_type = {r.formid: r.type for r in SK.records}
+sk_id_all = {r.edid: r.formid for r in SK.records}   # editor id -> form id (0.16.0)
 for name, lst in lists.items():
     for o in lst:
         for e in o['effects']:
@@ -734,9 +739,18 @@ if ap.get('InjuryAbility') != [by_edid[bonuses.ability_edid(o)].formid for o in 
 _hb = find(everything, 'bad_headbutting_rocks')
 if not _hb or not any(e['type'] == 'script' and e.get('what') == 'persuade' and e['value'] == -25.0 for e in _hb['effects']):
     fail('Headbutting rocks: persuasion 25% harder (script)')
-_ws = by_edid.get('WAY_FxWeaponSpeed')
-if not _ws or struct.unpack_from('<i', _ws.get('DATA'), 0x44)[0] != 85:
-    fail('WAY_FxWeaponSpeed must change WeaponSpeedMult (85)')
+# 0.16.0: Stiff Fingers is the DLL's attack speed (-15% for every attack), no WeaponSpeedMult effect is left
+_cf = find(everything, 'bad_the_snapped_bowstring')
+if not _cf or not any(e['type'] == 'script' and e.get('what') == 'attack_speed' and e['value'] == -15.0 and not e.get('who')
+                      for e in _cf['effects']):
+    fail('Cut Fingers: attack_speed -15 for every attack (script)')
+_ci = _built.index('bad_the_snapped_bowstring') if 'bad_the_snapped_bowstring' in _built else -1
+if _ci < 0 or ap.get('InjuryScript', [''] * 99)[_ci] != 'attack_speed' or ap.get('InjuryScriptValue', [0] * 99)[_ci] != -15:
+    fail('Cut Fingers: the Testing page must add attack_speed -15 too (InjuryScript)')
+for _r in full.records:
+    if _r.type == 'MGEF' and _r.edid.startswith('WAY_') and struct.unpack_from('<i', _r.get('DATA'), 0x44)[0] == 85 \
+       and struct.unpack_from('<I', _r.get('DATA'), 0x40)[0] == 0:
+        fail('%s still changes WeaponSpeedMult (speed is the DLL\'s now)' % _r.edid)
 if ap.get('DwemerGlobal') != by_edid[bonuses.DWEMER_GLOBAL].formid or sk_edid.get(ap.get('DwemerRuin')) != bonuses.DWEMER_RUIN    or 'DwemerGlobal.SetValue(' not in _body(alias_src, 'UpdateUnderground()'):
     fail('the Dwemer trap: WAY_InDwemerRuin must be set on location change')
 _clr2 = _body(alias_src, 'ClearBonuses()')
@@ -829,16 +843,16 @@ for oid, edids in bonuses.VANILLA_SPELLS.items():
             fail('%s: the vanilla spell %s is not given' % (oid, e))
 if 'ElseIf !PlayerRef.HasSpell(s)' not in _creator:
     fail('WAY_Creator: a spell the player already knows must not be added (or removed by Reset)')
-# melee speed: each Good weapon-speed effect checks only the vanilla boosts, the injury and EARLIER ones
-for _i, _k in enumerate(bonuses.GOOD_WEAPON_SPEED):
-    _ids = [p for _, p, *_r in bonuses.EFFECT_CONDITIONS[_k + '_full'] if isinstance(p, str) and p.startswith('WAY_')]
-    _later = {bonuses.EFFECTS[x][0] for x in bonuses.GOOD_WEAPON_SPEED[_i:]}
-    if 'WAY_FxWeaponSpeed' not in _ids or _later & set(_ids):
-        fail('%s: must check the injury and only earlier speed effects (no loops)' % _k)
+# Quick Hands (0.16.0): melee weapons swing 10% faster through the DLL; the ability keeps its 20 Stamina
+for _oid in ('good_a_werewolf_best_friend', 'good_watching_the_fighters'):
+    _o = find(everything, _oid)
+    if not _o or not any(e['type'] == 'script' and e.get('what') == 'attack_speed' and e['value'] == 10.0
+                         and e.get('who') == 'melee' for e in _o['effects']):
+        fail('%s: melee weapons swing 10%% faster (attack_speed melee 10)' % _oid)
 _ab = by_edid[bonuses.ability_edid('good_a_werewolf_best_friend')]
 _mags = sorted(round(struct.unpack('<fII', it)[0], 3) for it in _ab.all('EFIT'))
-if 1.1 not in _mags or 0.1 not in _mags or 20.0 not in _mags:
-    fail('A werewolf best friend: 20 Stamina + melee 1.10 (alone) / +0.10 (with other speed effects), got %r' % _mags)
+if 20.0 not in _mags:
+    fail('A werewolf best friend: 20 Stamina, got %r' % _mags)
 # hit spells: knockdown 4 s (vanilla paralysis), cleansing light 5/s for 10 s, resisted by fire
 _kn = by_edid.get('WAY_SpArrowKnockdown'); _cl = by_edid.get('WAY_SpCleansingLight')
 if not _kn or struct.unpack('<fII', _kn.get('EFIT'))[2] != 4:
@@ -941,11 +955,14 @@ for _gi, _c in enumerate(G):
         if (gc.get('ChainLater' + _part.upper()) or [''] * len(G))[_gi] != bonuses.CHAIN_LATER.get(_key, ''):
             fail('%s part %s: the "still to come" text differs' % _key)
 _whats = {'summon_boost', 'harvest_double', 'ingredients', 'cast_speed', 'vampire_dust', 'school_cast',
-          'harvest_more'}
+          'harvest_more'} | bonuses.SPEED_WHATS
 for _key, _v in bonuses.CHAIN_PERKS.items():
     for _w, _val, _who in _v[4]:
         if _w not in _whats or _w == 'summon_boost' and _who not in bonuses.SUMMON_BOOST \
-           or _w == 'harvest_more' and _who not in ('3', '4', '5'):
+           or _w == 'harvest_more' and _who not in ('3', '4', '5') \
+           or _w == 'attack_speed' and (_who or '') not in bonuses.ATTACK_KINDS \
+           or _w in ('keyword_cast', 'dual_keyword_cast') and _who not in bonuses.CAST_KEYWORDS \
+           or _w == 'undead_slow' and not (_who or '').isdigit() or _w == 'weapon_hand_cast' and _who:
             fail('%s part %s: unknown script bonus %s %s' % (_key[0], _key[1], _w, _who))
     if _v[1].endswith(' ') or '  ' in _v[1] or not _v[1].endswith('.'):
         fail('%s part %s: text spacing / full stop' % _key)
@@ -1249,6 +1266,62 @@ for r in range(runs):
             fail('refill after change: step %s has no options' % steps[k]['key'])
             break
     check_story(choices, 'manual run %d after changing step %d' % (r, j))
+
+# ---- 0.16.0: swing, shoot and cast speed (Stage 4 step 3b build 3) ----------------------------------
+_add = _body(alias_src, 'AddBonus(string what, float value, string who, int races)')
+for _w in sorted(bonuses.SPEED_WHATS):
+    if '"%s"' % _w not in _add:
+        fail('WAY_PlayerAlias.AddBonus does not handle %s' % _w)
+_ss = _body(alias_src, 'SendSpeed()')
+for _n in ('SetAttackSpeedOn(!attackHookOff)', 'SetAttackSpeed(AttackKindName(i)', 'SetUndeadAttackSlow(0',
+           'SetUndeadAttackSlow(1', 'SetKeywordCastSpeed(CastKeyword[i]', 'SetWeaponHandCastSpeed('):
+    if _n not in _ss:
+        fail('WAY_PlayerAlias.SendSpeed: missing %s' % _n)
+if 'SendSpeed()' not in _body(alias_src, 'SendCastSpeed()'):
+    fail('WAY_PlayerAlias.SendCastSpeed must send the speed bonuses (every load)')
+_kinds = re.findall(r'return "(\w+)"', _body(alias_src, 'AttackKindName(int i)'))
+if sorted(_kinds) != sorted(['all'] + [k for k in bonuses.ATTACK_KINDS if k]) \
+   or not all('"%s"' % k in cpp_src for k in _kinds):
+    fail('attack kinds: WAY_PlayerAlias, bonuses.ATTACK_KINDS and the DLL must name the same ones: %r' % _kinds)
+_cb = _body(alias_src, 'ClearBonuses()')
+for _n in ('attackPct[i] = 0.0', 'keywordCast[i] = 0.0', 'dualKeywordCast[i] = 0.0', 'slowPct[i] = 0.0',
+           'weaponHandCast = 0.0'):
+    if _n not in _cb:
+        fail('WAY_PlayerAlias.ClearBonuses: missing %s' % _n)
+if ap.get('CastKeyword') != [sk_id_all[k] for k in bonuses.CAST_KEYWORDS] or ap.get('CastKeywordName') != bonuses.CAST_KEYWORDS \
+   or len(bonuses.CAST_KEYWORDS) > 8:
+    fail('WAY_PlayerAlias.CastKeyword / CastKeywordName must list bonuses.CAST_KEYWORDS (8 at most: the DLL\'s slots)')
+for _pn, _e in (('TestWeakUndead', bonuses.TEST_WEAK_UNDEAD), ('TestWeakVampire', bonuses.TEST_WEAK_VAMPIRE)):
+    if ap.get(_pn) != sk_id_all.get(_e) or sk_type.get(ap.get(_pn)) != 'NPC_':
+        fail('WAY_PlayerAlias.%s must be the Skyrim.esm NPC %s' % (_pn, _e))
+for _n in ('speedHookId = AddTextOption(', 'GetAttackSpeedInfo()', 'spawnUndeadId = AddTextOption(',
+           'spawnVampireId = AddTextOption(', 'story.TestSpawnWeak(which)', 'SetAttackHookOff('):
+    if _n not in mcm_src:
+        fail('WAY_MCM: the Testing: Good chains speed section is missing %s' % _n)
+if 'AddSpeedTests(' not in _body(mcm_src, 'AddGoodPage(bool testing)'):
+    fail('WAY_MCM: AddGoodPage(testing) must show the speed section')
+if not _same(au.get('VampireNearGlobal'), 'WAY_VampireNearGlobal') or sk_edid.get(au.get('VampireKeyword')) != 'Vampire' \
+   or sk_edid.get(au.get('VampireFaction')) != 'VampireFaction':
+    fail('WAY_ChainAuras.VampireNearGlobal / VampireKeyword / VampireFaction')
+_up = _ausrc.split('Event OnUpdate()')[1].split('EndEvent')[0]
+if 'WAY_Native.SetFoeNear("undead", undeadNear)' not in _up or 'WAY_Native.SetFoeNear("vampire", vampireNear)' not in _up \
+   or 'VampireNearGlobal.SetValue(' not in _up or 'WatchUndead()' not in _up:
+    fail('WAY_ChainAuras: every second, tell the DLL and the globals whether a hostile undead / vampire is near')
+for _n in ('rageA', 'rageAM', 'vampAM'):
+    if _n not in bonuses.AURA_REACTS or 'chains.Reacts("%s")' % _n not in _body(_ausrc, 'Refresh()'):
+        fail('WAY_ChainAuras: %s must start the tick' % _n)
+# the conditioned movement: Rage Mastery, Vampire Mastery, Flame A (a fire spell in each hand)
+for _key, _func, _p in ((('good_rage_against_the_dead', 'am'), 74, 'WAY_UndeadNearGlobal'),
+                        (('good_a_vampire_friend', 'am'), 74, 'WAY_VampireNearGlobal'),
+                        (('good_fire_and_flame', 'a'), 596, None)):
+    _r = by_edid.get(bonuses.ability_edid(bonuses.chain_key(*_key)))
+    _cs = [struct.unpack_from('<HxxII', cd, 8) for cd in (_r.all('CTDA') if _r else [])]
+    if _func == 74 and not any(f == 74 and p1 == by_edid[_p].formid for f, p1, _ in _cs) \
+       or _func == 596 and sorted({(p1, sk_edid.get(p2)) for f, p1, p2 in _cs if f == 596}) != [(0, 'MagicDamageFire'), (1, 'MagicDamageFire')]:
+        fail('%s part %s: its faster movement must check %s' % (_key[0], _key[1], _p or 'a fire spell in each hand'))
+for _n in ('_stricmp(ATTACK_KIND_NAMES[k].data(), a_kind.c_str())', 'g_attackOn.load('):
+    if _n not in cpp_src:
+        fail('WhoAreYou.dll: %s' % _n)
 
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]

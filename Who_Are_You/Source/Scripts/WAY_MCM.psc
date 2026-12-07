@@ -34,6 +34,11 @@ int[] chainBIds            ; "Take the second perk"
 int[] chainAddIds          ; Testing: add to the count
 int[] chainJumpIds         ; Testing: jump to the goal
 int popupId = -1
+int speedHookId = -1       ; Testing: Good chains (0.16.0): the attack-speed hook on/off
+int speedInfoId = -1       ; ...the speed factors now
+int spawnUndeadId = -1     ; ...weak undead / a weak vampire to test against
+int spawnVampireId = -1
+int pendingChainSpawn = -1 ; 0 undead, 1 vampire: spawned when the menu closes
 int soulGearId = -1
 int atronachId = -1
 int pendingSpawn = -1
@@ -223,6 +228,10 @@ Function ClearChainIds()
 		i += 1
 	EndWhile
 	popupId = -1
+	speedHookId = -1
+	speedInfoId = -1
+	spawnUndeadId = -1
+	spawnVampireId = -1
 EndFunction
 
 ; Stage 4 step 2 (0.11.0): the Good moments page - each chain in the story with its goal, and the
@@ -243,6 +252,7 @@ Function AddGoodPage(bool testing)
 		AddEmptyOption()
 		AddHeaderOption("Your Good moments ", 0)
 	Else
+		AddSpeedTests(Creator.Story())
 		AddHeaderOption("Good chains ", 0)
 	EndIf
 	AddEmptyOption()
@@ -272,6 +282,26 @@ Function AddGoodPage(bool testing)
 		EndIf
 		AddEmptyOption()
 	EndIf
+EndFunction
+
+; Testing: Good chains (0.16.0): attack and casting speed through WhoAreYou.dll, and foes to try it on.
+Function AddSpeedTests(WAY_PlayerAlias story)
+	AddHeaderOption("Speed ", 0)
+	AddEmptyOption()
+	string onOff = "On "
+	If story.AttackHookOff()
+		onOff = "Off "
+	EndIf
+	speedHookId = AddTextOption("Attack-speed hook ", onOff, 0)
+	string info = "WhoAreYou.dll not loaded "
+	If WAY_Native.Loaded()
+		info = WAY_Native.GetAttackSpeedInfo() + " "
+	EndIf
+	speedInfoId = AddTextOption("Speed now ", info, 0)
+	spawnUndeadId = AddTextOption("Spawn 3 weak undead ", "", 0)
+	spawnVampireId = AddTextOption("Spawn a weak vampire ", "", 0)
+	AddEmptyOption()
+	AddEmptyOption()
 EndFunction
 
 ; The Testing page (0.8.1; only with the "Testing tools" install option). Every fear has a row,
@@ -652,7 +682,15 @@ bool Function ChainHighlight(int a_option)
 		return false
 	EndIf
 	WAY_GoodChains chains = Creator.Story().Chains()
-	If a_option == popupId
+	If a_option == speedHookId
+		SetInfoText("On: your swing, draw and attack speed bonuses and injuries work (WhoAreYou.dll). Off: the game's own speed, to compare. Stays as you set it until you turn it back on.")
+	ElseIf a_option == speedInfoId
+		SetInfoText("How fast your right and left hands attack now (x1.25 = 25% faster), with the game's own speed in brackets in WhoAreYou.log. Select to refresh.")
+	ElseIf a_option == spawnUndeadId
+		SetInfoText("When you close the menu, three skeletons appear in front of you, to test Rage against the dead.")
+	ElseIf a_option == spawnVampireId
+		SetInfoText("When you close the menu, a fledgling vampire appears in front of you, to test A vampire friend.")
+	ElseIf a_option == popupId
 		SetInfoText("On: when a Good moment lets you choose a perk, a pop-up asks you the next time you're out of combat. Off: choose on this page. Either way your pick can't be changed later.")
 	ElseIf chainRowIds.Find(a_option) >= 0
 		SetInfoText(chains.RowInfo(chainRowIds.Find(a_option)))
@@ -676,7 +714,18 @@ bool Function ChainSelect(int a_option)
 	EndIf
 	WAY_GoodChains chains = Creator.Story().Chains()
 	int i
-	If a_option == popupId
+	If a_option == speedHookId
+		Creator.Story().SetAttackHookOff(!Creator.Story().AttackHookOff())
+	ElseIf a_option == speedInfoId
+		; refreshed below
+	ElseIf a_option == spawnUndeadId || a_option == spawnVampireId
+		pendingChainSpawn = 0
+		If a_option == spawnVampireId
+			pendingChainSpawn = 1
+		EndIf
+		ShowMessage("They appear when you close the menu.", false, "OK", "")
+		return true
+	ElseIf a_option == popupId
 		chains.SetChoicePopup(!chains.ChoicePopup)
 	ElseIf chainAIds.Find(a_option) >= 0
 		i = chainAIds.Find(a_option)
@@ -743,6 +792,12 @@ Event OnConfigClose()
 		pendingSpawn = -1
 		Utility.Wait(0.5) ; returns once the menus are closed
 		story.TestSpawnFor(f)
+	EndIf
+	If pendingChainSpawn >= 0
+		int which = pendingChainSpawn
+		pendingChainSpawn = -1
+		Utility.Wait(0.5)
+		story.TestSpawnWeak(which)
 	EndIf
 EndEvent
 

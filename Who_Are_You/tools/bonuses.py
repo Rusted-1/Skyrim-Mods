@@ -2005,3 +2005,137 @@ CHAIN_REACTS.update({'kinB': ('good_kinship_with_the_dead', 'b'), 'argA': ('good
 AURA_REACTS += ['kinB', 'argA', 'argAM']
 WATCHED_REACTS += ['argB', 'argBM']
 CHAIN_NEEDS_WATCHER |= {'good_the_freezing_argonian'}
+
+# ==========================================================================================
+# GOOD CHAINS' PERKS, step 3b build 3 (0.16.0): swing, shoot and cast speed. WhoAreYou.dll does it:
+# attack speed through the animation's weapon-speed channels (after the game and other mods have set
+# them), casting speed in its casting-timer hook. Script bonus kinds (WAY_PlayerAlias.AddBonus):
+#   attack_speed       who: "" (all), melee, bow, unarmed, spell_hand (a one-handed weapon with a spell
+#                      in the other hand), vs_undead / vs_vampire (while a hostile one is within 5 m)
+#   undead_slow        hostile undead within <who> meters attack <value>% slower
+#   keyword_cast       spells with keyword <who> cast <value>% faster
+#   dual_keyword_cast  ...and <value>% faster again while both hands hold one, cast one at a time
+#   weapon_hand_cast   spells cast <value>% faster with a one-handed weapon in the other hand
+# Stiff Fingers (Cut Fingers) and Quick Hands move from WeaponSpeedMult effects into the same hook, so
+# every speed change multiplies one number and none can cancel another.
+# ==========================================================================================
+F['HandSpellHasKeyword'] = 596   # SpellHasKeyword: the spell in hand p1 (0 left, 1 right) has keyword p2
+F['IsDualCasting'] = 627
+def c2(func, p1, p2, op='==', value=1.0, OR=False):
+    """A condition with a second parameter (p2: a Skyrim.esm editor id)."""
+    return (F[func], p1, op, float(value), OR, p2)
+def both_hands(kw):
+    return [c2('HandSpellHasKeyword', 0, kw), c2('HandSpellHasKeyword', 1, kw)]
+NOT_DUAL_CASTING = [c('IsDualCasting', value=0)]
+ATTACK_KINDS = ['', 'melee', 'bow', 'unarmed', 'spell_hand', 'vs_undead', 'vs_vampire']
+CAST_KEYWORDS = ['MagicDamageFire', 'MagicDamageFrost', 'MagicDamageShock'] + DAEDRA_SUMMON_KEYWORDS
+SPEED_WHATS = {'attack_speed', 'undead_slow', 'keyword_cast', 'dual_keyword_cast', 'weapon_hand_cast'}
+
+# the old WeaponSpeedMult effects go
+B['bad_the_snapped_bowstring'] = ('Injury: Cut Fingers', [], 'all')
+SCRIPTS['bad_the_snapped_bowstring'] = [('attack_speed', -15, None)]
+B['good_a_werewolf_best_friend'] = ('Good: A Werewolf Best Friend', [('fortify_stamina', 20)], 'part')
+B['good_watching_the_fighters'] = ('Good: Watching the Fighters', [('speed', 5, 'in_combat')], 'part')
+SCRIPTS.setdefault('good_a_werewolf_best_friend', []).append(('attack_speed', 10, 'melee'))
+SCRIPTS.setdefault('good_watching_the_fighters', []).append(('attack_speed', 10, 'melee'))
+for _k in ['weapon_speed'] + GOOD_WEAPON_SPEED:
+    EFFECTS.pop(_k)
+    ALWAYS_HIDDEN.discard(_k)
+for _k in ['no_weapon_speed_boost', 'weapon_speed_boost'] + [k + s for k in GOOD_WEAPON_SPEED for s in ('_full', '_extra')]:
+    EFFECT_CONDITIONS.pop(_k)
+GOOD_WEAPON_SPEED = []
+
+# movement against the undead / vampires: WAY_ChainAuras sets the globals every second
+CHAIN_GLOBALS.append('WAY_VampireNearGlobal')
+EFFECT_CONDITIONS.update({
+    'undead_near': UNDEAD_NEAR,
+    'vampire_near': [c('GetGlobalValue', 'WAY_VampireNearGlobal')],
+    'dual_fire': both_hands('MagicDamageFire'),
+})
+AURA_NUM['VampireMeters'] = 5
+
+def _scripts(oid, part, *items):
+    CHAIN_PERKS[(oid, part)][4].extend(items)
+
+_chain_set('good_arrow_through_the_window', 'a', text='Bows deal 10% more damage and draw 25% faster.',
+           later='two arrows per shot (research)')
+_scripts('good_arrow_through_the_window', 'a', ('attack_speed', 25, 'bow'))
+CHAIN_PERKS[('good_arrow_through_the_window', 'am')] = ('Arrow Mastery: Rapid Fire', 'Bows draw 30% faster again.',
+                                                         [], [], [('attack_speed', 30, 'bow')])
+CHAIN_LATER[('good_arrow_through_the_window', 'am')] = 'five arrows per shot (research)'
+_chain_set('good_watching_the_fighters', 'b', text='One-handed weapons deal 25% more damage, and 15% more again '
+           'when you hold one in each hand. With a shield your armor is 15% better. With a spell in the other '
+           'hand, your one-handed weapon swings 10% faster and your spells charge 15% faster.')
+_scripts('good_watching_the_fighters', 'b', ('attack_speed', 10, 'spell_hand'), ('weapon_hand_cast', 15, None))
+_chain_set('good_struck_by_lightning', 'b', text='Shock spells cost 10% less and cast 5% faster. While you hold '
+           'a shock spell in each hand, they cost 10% less again.',
+           add_entries=[E('spell_cost', down(10), t0=both_hands('MagicDamageShock'), t1=SHOCK)])
+_scripts('good_struck_by_lightning', 'b', ('keyword_cast', 5, 'MagicDamageShock'))
+_chain_set('good_struck_by_lightning', 'bm', text='Shock spells cost 20% less, cast 20% faster and are 20% '
+           'stronger, and 15% stronger again against enemies above half Health.')
+_scripts('good_struck_by_lightning', 'bm', ('keyword_cast', 20, 'MagicDamageShock'))
+_chain_set('good_throwing_hands', 'a', text='Your fists swing 15% faster, and unarmed power attacks cost 5% less '
+           'Stamina.')
+_scripts('good_throwing_hands', 'a', ('attack_speed', 15, 'unarmed'))
+_chain_set('good_throwing_hands', 'am', text='With empty hands you move 20% faster, your fists swing 30% faster '
+           'again, you deal 10% more unarmed damage, and power attacks cost 20% less Stamina.')
+_scripts('good_throwing_hands', 'am', ('attack_speed', 30, 'unarmed'))
+_chain_set('good_throwing_hands', 'b', text='Unarmed attacks deal 15% more damage, and your fists swing 5% faster.')
+_scripts('good_throwing_hands', 'b', ('attack_speed', 5, 'unarmed'))
+_chain_set('good_rage_against_the_dead', 'a', text='You deal 10% more damage to the undead, and while a hostile '
+           'undead is within 5 meters you attack 5% faster.')
+_scripts('good_rage_against_the_dead', 'a', ('attack_speed', 5, 'vs_undead'))
+_chain_set('good_rage_against_the_dead', 'am', text='You deal 40% more damage to the undead, your attacks ignore '
+           '30% of their armor, and every undead you kill heals you for 15 Health. While a hostile undead is '
+           'within 5 meters, you move and attack 10% faster.', add_effs=[('chain_speed', 10, 'undead_near')])
+_scripts('good_rage_against_the_dead', 'am', ('attack_speed', 10, 'vs_undead'))
+_chain_set('good_rage_against_the_dead', 'b', text='While a hostile undead is within 5 meters, you take 10% less '
+           'damage of every kind, and hostile undead that close move and attack 5% slower.')
+_scripts('good_rage_against_the_dead', 'b', ('undead_slow', 5, '5'))
+_chain_set('good_rage_against_the_dead', 'bm', text='While a hostile undead is within 5 meters, you take 30% less '
+           'damage of every kind. Hostile undead within 3 meters take 5 sun damage per second, move and attack '
+           '15% slower and take 10% more damage from you. Each one that comes that close has a 5% chance to be '
+           'turned and flee for 30 seconds.')
+_scripts('good_rage_against_the_dead', 'bm', ('undead_slow', 15, '3'))
+_chain_set('good_one_with_the_snow', 'am', text='Frost spells cost 30% less and cast 20% faster, slow the enemy by '
+           '60% for 10 seconds and drain 10 Stamina per second while they do.')
+_scripts('good_one_with_the_snow', 'am', ('keyword_cast', 20, 'MagicDamageFrost'))
+_chain_set('good_a_vampire_friend', 'am', text='You deal 20% more damage to vampires again, and they leave four '
+           'times as much vampire dust. While a hostile vampire is within 5 meters, you move and attack 10% '
+           'faster.', add_effs=[('chain_speed', 10, 'vampire_near')])
+_scripts('good_a_vampire_friend', 'am', ('attack_speed', 10, 'vs_vampire'))
+CHAIN_PERKS[('good_fire_and_flame', 'a')] = (
+    'Flame: Quick Fire', 'Fire spells cast 10% faster. While you hold a fire spell in each hand, you move 10% '
+    'faster and fire spells cost 10% less.', [('chain_speed', 10, 'dual_fire')],
+    [E('spell_cost', down(10), t0=both_hands('MagicDamageFire'), t1=FIRE)], [('keyword_cast', 10, 'MagicDamageFire')])
+CHAIN_LATER.pop(('good_fire_and_flame', 'a'))
+_chain_set('good_fire_and_flame', 'am', text='Fire spells cost 40% less, are 15% stronger and cast 30% faster. '
+           'While you hold a fire spell in each hand and cast them one at a time, they cast 35% faster again and '
+           'are 10% stronger again.',
+           add_entries=[E('spell_magnitude', up(10), t0=both_hands('MagicDamageFire') + NOT_DUAL_CASTING, t1=FIRE)])
+_scripts('good_fire_and_flame', 'am', ('keyword_cast', 30, 'MagicDamageFire'), ('dual_keyword_cast', 35, 'MagicDamageFire'))
+_chain_set('good_fire_and_flame', 'bm', text='Fire spells are 30% stronger, last 25% longer and cast 10% faster. '
+           'They set enemies alight with Pure Burn (20 fire damage per second for 10 seconds), which jumps to '
+           'enemies within 3 meters, and an enemy that dies by fire leaves a flame atronach for 30 seconds.')
+_scripts('good_fire_and_flame', 'bm', ('keyword_cast', 10, 'MagicDamageFire'))
+_chain_set('good_scamps_for_chores', 'b', text='Daedra summoning spells cost 15% less and cast 10% faster.',
+           later='the Minor Oblivion Gate spell')
+_scripts('good_scamps_for_chores', 'b', *[('keyword_cast', 10, k) for k in DAEDRA_SUMMON_KEYWORDS])
+for (_oid, _part), (_name, _text, _effs, _entries, _scripts_) in CHAIN_PERKS.items():
+    _k = chain_key(_oid, _part)
+    if _entries:
+        SCRIPT_CARRIERS.pop(_k, None)
+        PERKS[_k] = (_name, _text, _entries)
+    else:
+        PERKS.pop(_k, None)
+        SCRIPT_CARRIERS[_k] = (_name, _text)
+for (_oid, _part), _p in CHAIN_PERKS.items():
+    for _what, _value, _who in _p[4]:
+        assert _what not in SPEED_WHATS or _what != 'attack_speed' or (_who or '') in ATTACK_KINDS, (_oid, _part)
+        assert _what not in ('keyword_cast', 'dual_keyword_cast') or _who in CAST_KEYWORDS, (_oid, _part)
+CHAIN_REACTS.update({'rageA': ('good_rage_against_the_dead', 'a'), 'rageAM': ('good_rage_against_the_dead', 'am'),
+                     'vampAM': ('good_a_vampire_friend', 'am')})
+AURA_REACTS += ['rageA', 'rageAM', 'vampAM']
+# Testing: Good chains page's weak foes (as the fear tests' skeletons; the lowest vampire)
+TEST_WEAK_UNDEAD = 'EncSkeleton01Melee1H'
+TEST_WEAK_VAMPIRE = 'EncVampire00NordF'

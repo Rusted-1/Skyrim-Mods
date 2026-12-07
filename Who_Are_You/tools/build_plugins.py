@@ -185,11 +185,15 @@ def skyrim_id(edid):
 CTDA_OPS = ['==', '!=', '>', '>=', '<', '<=']
 def ctda(cond):
     """One 32-byte condition (layout checked against vanilla PerkFistsOfSteel)."""
-    func, p1, op, value, OR = cond
-    if isinstance(p1, str):
-        # our own records (WAY_...) live in WhoAreYou.esp, index 1 in the main plugin
-        p1 = (1 << 24 | formids.get(IDS, p1)) if p1.startswith('WAY_') else skyrim_id(p1)
-    return struct.pack('<B3xfHHIIIIi', (CTDA_OPS.index(op) << 5) | (1 if OR else 0), value, func, 0, p1, 0, 0, 0, -1)
+    func, p1, op, value, OR = cond[:5]
+    p2 = cond[5] if len(cond) > 5 else 0     # 0.16.0: a second parameter (SpellHasKeyword: hand, keyword)
+    def form(x):
+        if isinstance(x, str):
+            # our own records (WAY_...) live in WhoAreYou.esp, index 1 in the main plugin
+            return (1 << 24 | formids.get(IDS, x)) if x.startswith('WAY_') else skyrim_id(x)
+        return x
+    return struct.pack('<B3xfHHIIIIi', (CTDA_OPS.index(op) << 5) | (1 if OR else 0), value, func, 0, form(p1),
+                       form(p2), 0, 0, -1)
 
 MGEF_FLAG = {'hostile': 0x1, 'detrimental': 0x4, 'recover': 0x2, 'no_duration': 0x200, 'no_magnitude': 0x400, 'no_area': 0x800,
              'hide': MGEF_HIDE_IN_UI, 'no_death_dispel': 0x10000000,
@@ -620,7 +624,10 @@ def chain_aura_records(me):
               prop_object('UndeadNearGlobal', me | formids.get(IDS, 'WAY_UndeadNearGlobal')),   # 0.14.1
               prop_object('ActorTypeUndead', skyrim_id('ActorTypeUndead')),
               prop_object('SummonSkeleton', me | POWER_ID['WAY_SummonSkeleton']),                  # 0.15.0
-              prop_object('UndeadAlliesGlobal', me | formids.get(IDS, 'WAY_UndeadAlliesGlobal'))]
+              prop_object('UndeadAlliesGlobal', me | formids.get(IDS, 'WAY_UndeadAlliesGlobal')),
+              prop_object('VampireNearGlobal', me | formids.get(IDS, 'WAY_VampireNearGlobal')),      # 0.16.0
+              prop_object('VampireKeyword', skyrim_id('Vampire')),
+              prop_object('VampireFaction', skyrim_id('VampireFaction'))]
     return mgef, spel, len(AURA_IDS), props
 
 def fear_alias_props(me):
@@ -684,6 +691,11 @@ def fear_alias_props(me):
         prop_object('VampireFaction', skyrim_id('VampireFaction')),
         prop_object('VampireDust', skyrim_id('vampireDust')),
         prop_object('Lockpick', skyrim_id('Lockpick')),
+        # 0.16.0: casting speed by keyword, and weak foes for the Testing: Good chains page
+        prop_object_array('CastKeyword', [skyrim_id(k) for k in bonuses.CAST_KEYWORDS]),
+        prop_string_array('CastKeywordName', bonuses.CAST_KEYWORDS),
+        prop_object('TestWeakUndead', skyrim_id(bonuses.TEST_WEAK_UNDEAD)),
+        prop_object('TestWeakVampire', skyrim_id(bonuses.TEST_WEAK_VAMPIRE)),
         prop_string_array('GoodTestId', [o for o in bonuses.B if o.startswith('good_')]),
         prop_string_array('GoodTestTitle', [bonuses.B[o][0] + ' ' for o in bonuses.B if o.startswith('good_')]),
         # MCM Testing page (0.8.1)

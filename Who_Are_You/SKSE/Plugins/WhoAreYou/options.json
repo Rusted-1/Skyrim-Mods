@@ -1735,6 +1735,12 @@
       "type": "script",
       "what": "good_chain",
       "value": 1.0
+     },
+     {
+      "type": "script",
+      "what": "attack_speed",
+      "value": 10.0,
+      "who": "melee"
      }
     ],
     "status": "part",
@@ -1955,6 +1961,12 @@
       "type": "script",
       "what": "good_chain",
       "value": 7.0
+     },
+     {
+      "type": "script",
+      "what": "attack_speed",
+      "value": 10.0,
+      "who": "melee"
      },
      {
       "type": "spell",
@@ -3098,6 +3110,11 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x996"
+     },
+     {
+      "type": "script",
+      "what": "attack_speed",
+      "value": -15.0
      }
     ],
     "status": "all",

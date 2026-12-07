@@ -70,3 +70,20 @@ Function CastPotion(Potion akPotion, Actor source, Actor target, float effective
 ; The poison the player put on target within the last maxAge seconds (its effect is still on them), or None
 ; (0.15.2: a poisoned weapon hit is reported as a plain weapon hit).
 Potion Function GetPlayerPoisonOn(Actor target, float maxAge) global native
+
+; Good chains build 3 (0.16.0): attack speed through the animation's weapon-speed channels.
+; kind: "all", "melee", "bow", "unarmed", "spell_hand" (a one-handed weapon, a spell in the other hand),
+; "vs_undead" / "vs_vampire" (one is within 5 m, see SetFoeNear). percent < 0 = slower.
+Function SetAttackSpeed(string kind, float percent) global native
+; Hostile undead within meters of the player attack percent slower (slot 0 or 1; the strongest applies).
+Function SetUndeadAttackSlow(int slot, float meters, float percent) global native
+; kind "undead" / "vampire": a hostile one is within 5 m right now.
+Function SetFoeNear(string kind, bool isNear) global native
+; The Testing page: the attack-speed hook on/off, and the player's two hands' speed factors now.
+Function SetAttackSpeedOn(bool on) global native
+bool Function IsAttackSpeedOn() global native
+string Function GetAttackSpeedInfo() global native
+; Spells with this keyword cast percent faster (dual: only while both hands hold one, not dual-casting).
+Function SetKeywordCastSpeed(Keyword kw, float percent, bool dual) global native
+; Spells cast percent faster while the other hand holds a one-handed weapon.
+Function SetWeaponHandCastSpeed(float percent) global native

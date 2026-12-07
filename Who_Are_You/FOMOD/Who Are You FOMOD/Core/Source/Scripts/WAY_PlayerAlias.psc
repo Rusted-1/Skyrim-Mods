@@ -75,6 +75,12 @@ int[] Property TestSpawnCount Auto
 int Property TestAdd = 5 Auto
 string[] Property TestCell Auto
 {[0] = the cell "Go to" uses for the cave fear (Swindler's Den: a bandit camp and a cave).}
+ActorBase Property TestWeakUndead Auto
+{Testing: Good chains (0.16.0): weak foes to try the speed perks on (3 skeletons, 1 fledgling vampire).}
+ActorBase Property TestWeakVampire Auto
+Keyword[] Property CastKeyword Auto
+{0.16.0: the spell keywords a casting-speed bonus can name (keyword_cast), with their editor ids.}
+string[] Property CastKeywordName Auto
 Spell Property TestSoulTrap Auto
 SoulGem Property TestSoulGem Auto
 Spell Property TestAtronach Auto
@@ -178,6 +184,16 @@ float harvestDouble = 0.0     ; The ingredient hunter: % chance a harvested plan
 float harvestMore3 = 0.0      ; The ingredient hunter (second perk, Mastery): % chance of 3x / 4x / 5x (0.15.0)
 float harvestMore4 = 0.0
 float harvestMore5 = 0.0
+; 0.16.0 (WhoAreYou.dll): % faster attacks per kind (all, melee, bow, unarmed, spell_hand, vs_undead, vs_vampire),
+; undead attacking slower (two distances), % faster casting per CastKeyword (one at a time / both hands),
+; with a weapon in the other hand; the Testing page's switch for the attack hook
+float[] attackPct
+float[] slowMeters
+float[] slowPct
+float[] keywordCast
+float[] dualKeywordCast
+float weaponHandCast = 0.0
+bool attackHookOff = false
 
 ; fears: 0 = not in the story, 1 = afraid (penalty on), 2 = overcome, 3 = conquered (its perk on)
 int[] fearStage
@@ -286,6 +302,13 @@ Function Setup()
 		summonGood = new bool[16]
 		schoolCast = new float[5]
 	EndIf
+	If !attackPct
+		attackPct = new float[7]
+		slowMeters = new float[2]
+		slowPct = new float[2]
+		keywordCast = new float[8]
+		dualKeywordCast = new float[8]
+	EndIf
 	dlcForm = new Form[8]
 	int d = 0
 	While d < DlcId.Length && d < dlcForm.Length
@@ -338,6 +361,76 @@ Function SendCastSpeed()
 		WAY_Native.SetHarvestMore(3, harvestMore3)
 		WAY_Native.SetHarvestMore(4, harvestMore4)
 		WAY_Native.SetHarvestMore(5, harvestMore5)
+		SendSpeed()
+	EndIf
+EndFunction
+
+; 0.16.0: swing, draw and attack speed, the undead's slower attacks, casting speed by keyword.
+Function SendSpeed()
+	WAY_Native.SetAttackSpeedOn(!attackHookOff)
+	If !attackPct
+		return
+	EndIf
+	int i = 0
+	While i < attackPct.Length
+		WAY_Native.SetAttackSpeed(AttackKindName(i), attackPct[i])
+		i += 1
+	EndWhile
+	WAY_Native.SetUndeadAttackSlow(0, slowMeters[0], slowPct[0])
+	WAY_Native.SetUndeadAttackSlow(1, slowMeters[1], slowPct[1])
+	i = 0
+	While i < CastKeyword.Length && i < keywordCast.Length
+		If CastKeyword[i] && (keywordCast[i] != 0.0 || dualKeywordCast[i] != 0.0)
+			WAY_Native.SetKeywordCastSpeed(CastKeyword[i], keywordCast[i], false)
+			WAY_Native.SetKeywordCastSpeed(CastKeyword[i], dualKeywordCast[i], true)
+		EndIf
+		i += 1
+	EndWhile
+	WAY_Native.SetWeaponHandCastSpeed(weaponHandCast)
+EndFunction
+
+; attack_speed's who: "" = every attack
+string Function AttackKindName(int i)
+	If i == 1
+		return "melee"
+	ElseIf i == 2
+		return "bow"
+	ElseIf i == 3
+		return "unarmed"
+	ElseIf i == 4
+		return "spell_hand"
+	ElseIf i == 5
+		return "vs_undead"
+	ElseIf i == 6
+		return "vs_vampire"
+	EndIf
+	return "all"
+EndFunction
+
+int Function AttackKindIndex(string who)
+	If who == ""
+		return 0
+	EndIf
+	int i = 0
+	While i < 7
+		If AttackKindName(i) == who
+			return i
+		EndIf
+		i += 1
+	EndWhile
+	return -1
+EndFunction
+
+; The Testing page's switch (stays as set, across loads, until turned back on).
+bool Function AttackHookOff()
+	return attackHookOff
+EndFunction
+
+Function SetAttackHookOff(bool off)
+	attackHookOff = off
+	If WAY_Native.Loaded()
+		WAY_Native.SetAttackSpeedOn(!off)
+		WAY_Native.Log("Testing page: attack-speed hook " + !off + ". " + WAY_Native.GetAttackSpeedInfo())
 	EndIf
 EndFunction
 
@@ -371,12 +464,24 @@ bool Function CastSpeedMissing()
 		return false
 	EndIf
 	bool any = castSpeedPct > 0.0 || harvestDouble > 0.0 || harvestMore3 > 0.0 || harvestMore4 > 0.0 || harvestMore5 > 0.0
+	any = any || weaponHandCast != 0.0 || SpeedArrayOn(attackPct) || SpeedArrayOn(slowPct) || SpeedArrayOn(keywordCast) || SpeedArrayOn(dualKeywordCast)
 	int i = 0
 	While schoolCast && i < 5 && !any
 		any = schoolCast[i] > 0.0
 		i += 1
 	EndWhile
 	return any
+EndFunction
+
+bool Function SpeedArrayOn(float[] values)
+	int i = 0
+	While values && i < values.Length
+		If values[i] != 0.0
+			return true
+		EndIf
+		i += 1
+	EndWhile
+	return false
 EndFunction
 
 ; Item events only matter with a gold/ingredient/scroll bonus; otherwise only (rare) gold events come in.
@@ -461,6 +566,32 @@ Function AddBonus(string what, float value, string who, int races)
 			harvestMore5 += value
 		EndIf
 		SendCastSpeed()
+	ElseIf what == "attack_speed" ; 0.16.0: who = the kind ("" = all); Stiff Fingers is -15
+		int kind = AttackKindIndex(who)
+		If kind >= 0
+			attackPct[kind] = attackPct[kind] + value
+			SendCastSpeed()
+		EndIf
+	ElseIf what == "undead_slow" ; who = meters (Rage against the dead: 5 m, its Mastery 3 m)
+		float meters = who as float
+		int slot = 0
+		If slowPct[0] != 0.0 && slowMeters[0] != meters
+			slot = 1
+		EndIf
+		slowMeters[slot] = meters
+		slowPct[slot] = slowPct[slot] + value
+		SendCastSpeed()
+	ElseIf what == "keyword_cast" || what == "dual_keyword_cast" ; who = the keyword's editor id
+		int kw = CastKeywordName.Find(who)
+		If kw >= 0 && what == "keyword_cast"
+			keywordCast[kw] = keywordCast[kw] + value
+		ElseIf kw >= 0
+			dualKeywordCast[kw] = dualKeywordCast[kw] + value
+		EndIf
+		SendCastSpeed()
+	ElseIf what == "weapon_hand_cast"
+		weaponHandCast += value
+		SendCastSpeed()
 	ElseIf what == "good_chain" ; Stage 4 step 2: value = the chain (WAY_GoodChains counts its goals)
 		Chains().Start(value as int)
 	ElseIf what == "fear"
@@ -535,6 +666,28 @@ Function ClearBonuses()
 		schoolCast[i] = 0.0
 		i += 1
 	EndWhile
+	i = 0
+	While attackPct && i < attackPct.Length
+		attackPct[i] = 0.0
+		i += 1
+	EndWhile
+	i = 0
+	While keywordCast && i < keywordCast.Length
+		If CastKeyword && i < CastKeyword.Length && CastKeyword[i] && WAY_Native.Loaded()
+			WAY_Native.SetKeywordCastSpeed(CastKeyword[i], 0.0, false) ; SendSpeed skips the ones at 0
+			WAY_Native.SetKeywordCastSpeed(CastKeyword[i], 0.0, true)
+		EndIf
+		keywordCast[i] = 0.0
+		dualKeywordCast[i] = 0.0
+		i += 1
+	EndWhile
+	i = 0
+	While slowPct && i < 2
+		slowPct[i] = 0.0
+		slowMeters[i] = 0.0
+		i += 1
+	EndWhile
+	weaponHandCast = 0.0
 	SendCastSpeed()
 	i = 0
 	While i < fearStage.Length
@@ -1616,7 +1769,14 @@ EndFunction
 
 ; Testing: the numbers the injuries change, for WhoAreYou.log.
 string Function StatsLine()
-	return "Stamina " + PlayerRef.GetActorValue("Stamina") as int + ", Magicka " + PlayerRef.GetActorValue("Magicka") as int 		+ ", carry " + PlayerRef.GetActorValue("CarryWeight") as int + ", speed " + PlayerRef.GetActorValue("SpeedMult") 		+ ", stamina regen " + PlayerRef.GetActorValue("StaminaRateMult") + ", weapon speed " 		+ PlayerRef.GetActorValue("WeaponSpeedMult") + "."
+	return "Stamina " + PlayerRef.GetActorValue("Stamina") as int + ", Magicka " + PlayerRef.GetActorValue("Magicka") as int 		+ ", carry " + PlayerRef.GetActorValue("CarryWeight") as int + ", speed " + PlayerRef.GetActorValue("SpeedMult") 		+ ", stamina regen " + PlayerRef.GetActorValue("StaminaRateMult") + ", weapon speed " 		+ PlayerRef.GetActorValue("WeaponSpeedMult") + AttackSpeedInfo() + "."
+EndFunction
+
+string Function AttackSpeedInfo()
+	If WAY_Native.Loaded()
+		return ", attack speed " + WAY_Native.GetAttackSpeedInfo()
+	EndIf
+	return ""
 EndFunction
 
 Function TestAddAllInjuries()
@@ -1678,14 +1838,28 @@ Function TestSpawnFor(int i)
 		Debug.CenterOnCell(TestCell[0])
 		return
 	EndIf
+	TestSpawnActors(TestSpawn[i], TestSpawnCount[i])
+EndFunction
+
+; count of who, side by side about 7 m in front of the player
+Function TestSpawnActors(Form who, int count)
 	float a = PlayerRef.GetAngleZ()
 	int k = 0
-	While k < TestSpawnCount[i]
-		ObjectReference r = PlayerRef.PlaceAtMe(TestSpawn[i], 1)
-		float side = (k - (TestSpawnCount[i] - 1) / 2.0) * 120.0
+	While k < count
+		ObjectReference r = PlayerRef.PlaceAtMe(who, 1)
+		float side = (k - (count - 1) / 2.0) * 120.0
 		r.MoveTo(PlayerRef, 500.0 * Math.Sin(a) + side * Math.Cos(a), 500.0 * Math.Cos(a) - side * Math.Sin(a), 0.0)
 		k += 1
 	EndWhile
+EndFunction
+
+; Testing: Good chains (0.16.0): 0 = three weak undead, 1 = a weak vampire
+Function TestSpawnWeak(int which)
+	If which == 0
+		TestSpawnActors(TestWeakUndead, 3)
+	Else
+		TestSpawnActors(TestWeakVampire, 1)
+	EndIf
 EndFunction
 
 Function TestSoulGear()

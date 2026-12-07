@@ -4,6 +4,8 @@
 // bandit-camp chests, faster undead summoning, and telling Papyrus which actors are the player's summons.
 // Good moments (0.10.0): casting speed per magic school (The ice cream prank) and double harvests
 // (The ingredient hunter).
+// Good chains build 3 (0.16.0): attack speed (swinging, bow drawing; undead attacking slower) through the
+// animation's weapon-speed channels, and casting speed per spell keyword (fire, frost, shock, summons).
 // Injuries (0.9.2): slower spell charging (Magic makes you sick), telling Papyrus what was made at a forge
 // or an alchemy lab (Melted the forge, Alchemy disaster), and harvests that give nothing (Alchemy disaster).
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -21,8 +23,12 @@
 
 #include <array>
 #include <atomic>
+#include <cstring>
+#include <format>
 #include <mutex>
 #include <random>
+#include <shared_mutex>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace
@@ -76,6 +82,56 @@ namespace
 		return false;
 	}
 
+	// Good chains build 3 (0.16.0): casting speed by the spell's keyword (MagicDamageFire and so on):
+	// g_castKwPct always, g_dualKwPct only while both hands hold a spell with that keyword and the
+	// player isn't dual-casting (Fire and flame Mastery). g_weaponHandCast: a one-handed weapon in the
+	// other hand (Watching the fighters).
+	constexpr std::size_t CAST_KEYWORDS = 8;
+	std::array<std::atomic<RE::BGSKeyword*>, CAST_KEYWORDS> g_castKw{};
+	std::array<std::atomic<float>, CAST_KEYWORDS>          g_castKwPct{};
+	std::array<std::atomic<float>, CAST_KEYWORDS>          g_dualKwPct{};
+	std::atomic<float>                                     g_weaponHandCast{ 0.0f };
+	bool AnyKeywordCast()
+	{
+		for (std::size_t i = 0; i < CAST_KEYWORDS; ++i) {
+			if (g_castKwPct[i].load(std::memory_order_relaxed) != 0.0f || g_dualKwPct[i].load(std::memory_order_relaxed) != 0.0f) {
+				return true;
+			}
+		}
+		return g_weaponHandCast.load(std::memory_order_relaxed) != 0.0f;
+	}
+	bool IsOneHandedWeapon(RE::TESForm* a_form)
+	{
+		const auto w = a_form ? a_form->As<RE::TESObjectWEAP>() : nullptr;
+		return w && (w->IsOneHandedSword() || w->IsOneHandedDagger() || w->IsOneHandedAxe() || w->IsOneHandedMace());
+	}
+	float KeywordCastSpeed(RE::ActorMagicCaster* a_caster, RE::Actor* a_actor, RE::MagicItem* a_spell, bool a_left)
+	{
+		float speed = 1.0f;
+		const auto inLeft = a_actor->GetEquippedObject(true);
+		const auto inRight = a_actor->GetEquippedObject(false);
+		for (std::size_t i = 0; i < CAST_KEYWORDS; ++i) {
+			const auto kw = g_castKw[i].load(std::memory_order_relaxed);
+			if (!kw || !HasEffectKeyword(a_spell, kw)) {
+				continue;
+			}
+			speed *= 1.0f + g_castKwPct[i].load(std::memory_order_relaxed) / 100.0f;
+			const float dual = g_dualKwPct[i].load(std::memory_order_relaxed);
+			if (dual != 0.0f && !a_caster->GetIsDualCasting()) {
+				const auto l = inLeft ? inLeft->As<RE::SpellItem>() : nullptr;
+				const auto r = inRight ? inRight->As<RE::SpellItem>() : nullptr;
+				if (l && r && HasEffectKeyword(l, kw) && HasEffectKeyword(r, kw)) {
+					speed *= 1.0f + dual / 100.0f;
+				}
+			}
+		}
+		const float weaponHand = g_weaponHandCast.load(std::memory_order_relaxed);
+		if (weaponHand != 0.0f && IsOneHandedWeapon(a_left ? inRight : inLeft)) {
+			speed *= 1.0f + weaponHand / 100.0f;
+		}
+		return (std::max)(speed, 0.1f);
+	}
+
 	// ------------------------------------------------------------------ the hook
 	struct SetCastingTimerForCharge
 	{
@@ -86,7 +142,7 @@ namespace
 			const float general = g_percent.load(std::memory_order_relaxed);
 			const float summon = g_summonPercent.load(std::memory_order_relaxed);
 			const float slow = g_castSlow.load(std::memory_order_relaxed);
-			if ((general <= 0.0f && summon <= 0.0f && slow == 1.0f && !AnySchoolPercent()) || !a_caster) {
+			if ((general <= 0.0f && summon <= 0.0f && slow == 1.0f && !AnySchoolPercent() && !AnyKeywordCast()) || !a_caster) {
 				return;
 			}
 			const auto player = RE::PlayerCharacter::GetSingleton();
@@ -106,6 +162,7 @@ namespace
 				speed *= 1.0f + summon / 100.0f;
 			}
 			speed *= 1.0f + SchoolPercent(spell) / 100.0f;  // e.g. The ice cream prank: Illusion
+			speed *= KeywordCastSpeed(a_caster, player, spell, a_caster->castingSource == Source::kLeftHand);  // 0.16.0
 			speed /= slow;  // Magic makes you sick: 2 = half as fast, so twice as long
 			if (a_caster->castingTimer > 0.0f && speed != 1.0f) {
 				const float before = a_caster->castingTimer;
@@ -126,6 +183,213 @@ namespace
 		REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_ActorMagicCaster[0] };
 		SetCastingTimerForCharge::func = vtbl.write_vfunc(SetCastingTimerForCharge::idx, SetCastingTimerForCharge::thunk);
 		SKSE::log::info("Hooked ActorMagicCaster::SetCastingTimerForCharge (vtable {:X}, slot 0x14)", vtbl.address());
+	}
+
+	// ------------------------------------------------------------------ attack speed (0.16.0)
+	// Docs/Stage4_Good_Chains_Spec.md, build 3. Every actor has two animation "weapon speed channels"
+	// (ActorWeaponSpeedChannel, ActorLeftWeaponSpeedChannel). Each frame the channel's update works out
+	// the hand's attack speed the game's way (the WeaponSpeedMult actor value - Quick Shot, Ordinator,
+	// Blade and Blunt and so on - times the weapon's own speed; or a mod's replacement of that, like
+	// Comprehensive Attack Rate Patch) and hands it to the animation as weaponSpeedMult /
+	// leftWeaponSpeedMult. We let it run first and then multiply its value by our own factor, so our %
+	// always goes on top of whatever the game and other mods worked out. Only the animation speed
+	// changes: the actor value, the stats menu and other mods' conditions see the same numbers as before.
+	// Which actor a channel belongs to is learned when the actor makes its channels
+	// (IAnimationGraphManagerHolder::CreateAnimationChannels), so nothing is guessed about their layout.
+	enum AttackKind : std::size_t
+	{
+		kAttackAll,        // every weapon and fists (Stiff Fingers takes 15% off)
+		kAttackMelee,      // a sword .. warhammer in this hand (Quick Hands)
+		kAttackBow,        // a bow (Arrow through the window)
+		kAttackUnarmed,    // this hand empty (Throwing hands)
+		kAttackSpellHand,  // a one-handed weapon here, a spell in the other hand (Watching the fighters)
+		kAttackVsUndead,   // a hostile undead within 5 m (Rage against the dead)
+		kAttackVsVampire,  // a hostile vampire within 5 m (A vampire friend)
+		kAttackKinds
+	};
+	constexpr std::array<std::string_view, kAttackKinds> ATTACK_KIND_NAMES{ "all", "melee", "bow", "unarmed",
+		"spell_hand", "vs_undead", "vs_vampire" };
+	std::array<std::atomic<float>, kAttackKinds> g_attack{};
+	std::atomic<bool>                            g_attackOn{ true };  // the Testing page's switch
+	std::atomic<bool>                            g_undeadNear{ false };
+	std::atomic<bool>                            g_vampireNear{ false };
+	// Rage against the dead B / Mastery: hostile undead this close to the player attack this much slower
+	std::array<std::atomic<float>, 2> g_slowMeters{};
+	std::array<std::atomic<float>, 2> g_slowPct{};
+	std::atomic<RE::BGSKeyword*>      g_undeadKeyword{ nullptr };
+
+	struct ChannelOwner
+	{
+		RE::ActorHandle actor;
+		bool            left;
+	};
+	std::shared_mutex                                                       g_channelLock;
+	std::unordered_map<const RE::BSAnimationGraphChannel*, ChannelOwner>   g_channels;
+	std::uintptr_t                                                          g_rightChannelVtbl = 0;
+	std::uintptr_t                                                          g_leftChannelVtbl = 0;
+	std::atomic<bool>                                                       g_channelsSeen{ false };
+	std::array<std::atomic<float>, 2>                                       g_lastPlayerFactor{};  // for the log
+
+	bool AnyAttackBonus()
+	{
+		for (const auto& a : g_attack) {
+			if (a.load(std::memory_order_relaxed) != 0.0f) {
+				return true;
+			}
+		}
+		return g_slowPct[0].load(std::memory_order_relaxed) > 0.0f || g_slowPct[1].load(std::memory_order_relaxed) > 0.0f;
+	}
+
+	float PlayerAttackFactor(RE::Actor* a_player, bool a_left)
+	{
+		float pct = g_attack[kAttackAll].load(std::memory_order_relaxed);
+		const auto here = a_player->GetEquippedObject(a_left);
+		const auto there = a_player->GetEquippedObject(!a_left);
+		const auto weap = here ? here->As<RE::TESObjectWEAP>() : nullptr;
+		if (!here || (weap && weap->IsHandToHandMelee())) {
+			pct += g_attack[kAttackUnarmed].load(std::memory_order_relaxed);
+		} else if (weap && weap->IsBow()) {
+			pct += g_attack[kAttackBow].load(std::memory_order_relaxed);
+		} else if (weap && weap->IsMelee()) {
+			pct += g_attack[kAttackMelee].load(std::memory_order_relaxed);
+			if (IsOneHandedWeapon(weap) && there && there->As<RE::SpellItem>()) {
+				pct += g_attack[kAttackSpellHand].load(std::memory_order_relaxed);
+			}
+		}
+		if (g_undeadNear.load(std::memory_order_relaxed)) {
+			pct += g_attack[kAttackVsUndead].load(std::memory_order_relaxed);
+		}
+		if (g_vampireNear.load(std::memory_order_relaxed)) {
+			pct += g_attack[kAttackVsVampire].load(std::memory_order_relaxed);
+		}
+		return (std::max)(1.0f + pct / 100.0f, 0.1f);
+	}
+
+	float OtherAttackFactor(RE::Actor* a_actor, RE::Actor* a_player)
+	{
+		const float pct0 = g_slowPct[0].load(std::memory_order_relaxed);
+		const float pct1 = g_slowPct[1].load(std::memory_order_relaxed);
+		const auto  kw = g_undeadKeyword.load(std::memory_order_relaxed);
+		if ((pct0 <= 0.0f && pct1 <= 0.0f) || !kw || a_actor->IsDead()) {
+			return 1.0f;
+		}
+		const auto race = a_actor->GetRace();
+		if (!(race && race->HasKeyword(kw)) && !a_actor->HasKeyword(kw)) {
+			return 1.0f;
+		}
+		const float d = a_actor->GetPosition().GetDistance(a_player->GetPosition());
+		float pct = 0.0f;
+		if (pct0 > 0.0f && d <= g_slowMeters[0].load(std::memory_order_relaxed) * 70.0f) {  // 70 units = 1 m
+			pct = pct0;
+		}
+		if (pct1 > pct && d <= g_slowMeters[1].load(std::memory_order_relaxed) * 70.0f) {
+			pct = pct1;
+		}
+		if (pct <= 0.0f || !a_actor->IsHostileToActor(a_player)) {
+			return 1.0f;
+		}
+		return (std::max)(1.0f - pct / 100.0f, 0.1f);
+	}
+
+	float AttackFactor(RE::Actor* a_actor, bool a_left)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player || !a_actor) {
+			return 1.0f;
+		}
+		return a_actor == player ? PlayerAttackFactor(player, a_left) : OtherAttackFactor(a_actor, player);
+	}
+
+	template <bool LEFT>
+	struct PollWeaponSpeed
+	{
+		static void thunk(RE::BSAnimationGraphChannel* a_this, bool a_arg)
+		{
+			func(a_this, a_arg);  // the game (and any other mod) works out the speed first
+			if (!a_this || !g_attackOn.load(std::memory_order_relaxed) || !AnyAttackBonus()) {
+				return;
+			}
+			RE::ActorHandle owner;
+			{
+				std::shared_lock lock(g_channelLock);
+				const auto it = g_channels.find(a_this);
+				if (it == g_channels.end()) {
+					return;
+				}
+				owner = it->second.actor;
+			}
+			const auto actor = owner.get();
+			if (!actor) {
+				return;
+			}
+			const float factor = AttackFactor(actor.get(), LEFT);
+			float value = 0.0f;
+			std::memcpy(&value, &a_this->value, sizeof(value));
+			if (actor.get() == RE::PlayerCharacter::GetSingleton()) {
+				const float last = g_lastPlayerFactor[LEFT].exchange(factor);
+				if (last != factor) {  // one line whenever the player's factor changes, for testing
+					SKSE::log::info("Attack speed ({} hand): x{:.2f} (the game's value {:.3f})", LEFT ? "left" : "right", factor, value);
+				}
+			}
+			if (factor == 1.0f || !(value > 0.01f && value < 20.0f)) {
+				return;  // nothing to do, or not a speed we recognise: leave it as the game made it
+			}
+			value *= factor;
+			std::memcpy(&a_this->value, &value, sizeof(value));
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+		static constexpr std::size_t idx = 0x01;  // BSAnimationGraphChannel::PollChannelUpdateImpl
+	};
+
+	template <class T>
+	struct CreateAnimationChannels
+	{
+		static bool thunk(RE::IAnimationGraphManagerHolder* a_this,
+			RE::BSScrapArray<RE::BSTSmartPointer<RE::BSAnimationGraphChannel>>& a_channels)
+		{
+			const bool result = func(a_this, a_channels);
+			const auto ref = static_cast<RE::TESObjectREFR*>(a_this);
+			const auto actor = ref ? ref->As<RE::Actor>() : nullptr;
+			if (!actor) {
+				return result;
+			}
+			std::unique_lock lock(g_channelLock);
+			for (const auto& channel : a_channels) {
+				const auto ch = channel.get();
+				if (!ch) {
+					continue;
+				}
+				const auto vtbl = *reinterpret_cast<const std::uintptr_t*>(ch);
+				if (vtbl == g_rightChannelVtbl || vtbl == g_leftChannelVtbl) {
+					g_channels[ch] = { actor->GetHandle(), vtbl == g_leftChannelVtbl };
+					if (actor == RE::PlayerCharacter::GetSingleton() && !g_channelsSeen.exchange(true)) {
+						SKSE::log::info("Attack speed: found the player's weapon-speed channels");
+					}
+				}
+			}
+			return result;
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+		static constexpr std::size_t idx = 0x0A;
+	};
+
+	void InstallAttackSpeedHook()
+	{
+		REL::Relocation<std::uintptr_t> right{ RE::VTABLE_BSTAnimationGraphDataChannel_Actor_float_ActorWeaponSpeedChannel_[0] };
+		REL::Relocation<std::uintptr_t> left{ RE::VTABLE_BSTAnimationGraphDataChannel_Actor_float_ActorLeftWeaponSpeedChannel_[0] };
+		g_rightChannelVtbl = right.address();
+		g_leftChannelVtbl = left.address();
+		PollWeaponSpeed<false>::func = right.write_vfunc(PollWeaponSpeed<false>::idx, PollWeaponSpeed<false>::thunk);
+		PollWeaponSpeed<true>::func = left.write_vfunc(PollWeaponSpeed<true>::idx, PollWeaponSpeed<true>::thunk);
+		// IAnimationGraphManagerHolder is the 4th vtable of Character and PlayerCharacter (after TESForm,
+		// BSHandleRefObject and BSTEventSink<BSAnimationGraphEvent>; the base order of TESObjectREFR)
+		REL::Relocation<std::uintptr_t> npc{ RE::VTABLE_Character[3] };
+		REL::Relocation<std::uintptr_t> pc{ RE::VTABLE_PlayerCharacter[3] };
+		CreateAnimationChannels<RE::Character>::func = npc.write_vfunc(0x0A, CreateAnimationChannels<RE::Character>::thunk);
+		CreateAnimationChannels<RE::PlayerCharacter>::func = pc.write_vfunc(0x0A, CreateAnimationChannels<RE::PlayerCharacter>::thunk);
+		SKSE::log::info("Hooked the weapon-speed channels ({:X}, {:X}) and CreateAnimationChannels", g_rightChannelVtbl, g_leftChannelVtbl);
 	}
 
 	// ------------------------------------------------------------------ the soul-trap block (0.7.1)
@@ -635,6 +899,101 @@ namespace
 		return nullptr;
 	}
 
+	// Good chains build 3 (0.16.0): % faster attacks of a kind ("all", "melee", "bow", "unarmed",
+	// "spell_hand", "vs_undead", "vs_vampire"); negative = slower (Stiff Fingers).
+	void SetAttackSpeed(RE::StaticFunctionTag*, RE::BSFixedString a_kind, float a_percent)
+	{
+		for (std::size_t k = 0; k < kAttackKinds; ++k) {
+			// Papyrus strings are case-insensitive (another script's "Melee" may arrive)
+			if (_stricmp(ATTACK_KIND_NAMES[k].data(), a_kind.c_str()) == 0) {
+				if (g_attack[k].exchange(a_percent, std::memory_order_relaxed) != a_percent) {
+					SKSE::log::info("Attack speed {} {}%", ATTACK_KIND_NAMES[k], a_percent);
+				}
+				return;
+			}
+		}
+		SKSE::log::warn("Attack speed: unknown kind {}", a_kind.c_str());
+	}
+
+	// Rage against the dead: hostile undead within a_meters of the player attack a_percent slower (two
+	// distances: the second perk's and its Mastery's; the strongest one that reaches applies).
+	void SetUndeadAttackSlow(RE::StaticFunctionTag*, std::int32_t a_slot, float a_meters, float a_percent)
+	{
+		if (a_slot < 0 || a_slot > 1) {
+			return;
+		}
+		const bool newMeters = g_slowMeters[a_slot].exchange(a_meters, std::memory_order_relaxed) != a_meters;
+		const bool newPct = g_slowPct[a_slot].exchange(a_percent, std::memory_order_relaxed) != a_percent;
+		if (newMeters || newPct) {
+			SKSE::log::info("Undead attack {}% slower within {} m", a_percent, a_meters);
+		}
+	}
+
+	// WAY_ChainAuras says when a hostile undead / vampire is within 5 m ("undead" / "vampire").
+	void SetFoeNear(RE::StaticFunctionTag*, RE::BSFixedString a_kind, bool a_near)
+	{
+		if (_stricmp(a_kind.c_str(), "undead") == 0) {
+			if (g_undeadNear.exchange(a_near, std::memory_order_relaxed) != a_near) {
+				SKSE::log::info("A hostile undead is near: {}", a_near ? "yes" : "no");
+			}
+		} else if (_stricmp(a_kind.c_str(), "vampire") == 0) {
+			if (g_vampireNear.exchange(a_near, std::memory_order_relaxed) != a_near) {
+				SKSE::log::info("A hostile vampire is near: {}", a_near ? "yes" : "no");
+			}
+		}
+	}
+
+	// The Testing page's switch, and what the player's hands are at right now.
+	void SetAttackSpeedOn(RE::StaticFunctionTag*, bool a_on)
+	{
+		if (g_attackOn.exchange(a_on, std::memory_order_relaxed) != a_on) {
+			SKSE::log::info("Attack-speed hook {}", a_on ? "on" : "off (the Testing page)");
+		}
+	}
+
+	bool IsAttackSpeedOn(RE::StaticFunctionTag*)
+	{
+		return g_attackOn.load(std::memory_order_relaxed);
+	}
+
+	RE::BSFixedString GetAttackSpeedInfo(RE::StaticFunctionTag*)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player) {
+			return "";
+		}
+		const auto line = std::format("right x{:.2f}, left x{:.2f}{}{}{}", PlayerAttackFactor(player, false),
+			PlayerAttackFactor(player, true), g_attackOn.load() ? "" : " (hook off)",
+			g_undeadNear.load() ? ", undead near" : "", g_vampireNear.load() ? ", vampire near" : "");
+		return RE::BSFixedString(line);
+	}
+
+	// Casting faster by keyword (dual = only while both hands hold such a spell, not dual-casting).
+	void SetKeywordCastSpeed(RE::StaticFunctionTag*, RE::BGSKeyword* a_keyword, float a_percent, bool a_dual)
+	{
+		if (!a_keyword) {
+			return;
+		}
+		for (std::size_t i = 0; i < CAST_KEYWORDS; ++i) {
+			RE::BGSKeyword* expected = nullptr;
+			if (g_castKw[i].load() == a_keyword || g_castKw[i].compare_exchange_strong(expected, a_keyword)) {
+				if ((a_dual ? g_dualKwPct[i] : g_castKwPct[i]).exchange(a_percent, std::memory_order_relaxed) != a_percent) {
+					SKSE::log::info("Casting {}% faster with {}{}", a_percent, a_keyword->GetFormEditorID(),
+						a_dual ? " in both hands" : "");
+				}
+				return;
+			}
+		}
+		SKSE::log::warn("Casting speed: no free keyword slot");
+	}
+
+	void SetWeaponHandCastSpeed(RE::StaticFunctionTag*, float a_percent)
+	{
+		if (g_weaponHandCast.exchange(a_percent, std::memory_order_relaxed) != a_percent) {
+			SKSE::log::info("Casting {}% faster with a one-handed weapon in the other hand", a_percent);
+		}
+	}
+
 	// Testing (0.9.1): Papyrus writes a line to WhoAreYou.log, so in-game tests can be checked
 	// without Papyrus logging.
 	void Log(RE::StaticFunctionTag*, RE::BSFixedString a_line)
@@ -714,6 +1073,14 @@ namespace
 		a_vm->RegisterFunction("GetAlliesNear"sv, "WAY_Native"sv, GetAlliesNear);
 		a_vm->RegisterFunction("CastPotion"sv, "WAY_Native"sv, CastPotion);
 		a_vm->RegisterFunction("GetPlayerPoisonOn"sv, "WAY_Native"sv, GetPlayerPoisonOn);
+		a_vm->RegisterFunction("SetAttackSpeed"sv, "WAY_Native"sv, SetAttackSpeed);
+		a_vm->RegisterFunction("SetUndeadAttackSlow"sv, "WAY_Native"sv, SetUndeadAttackSlow);
+		a_vm->RegisterFunction("SetFoeNear"sv, "WAY_Native"sv, SetFoeNear);
+		a_vm->RegisterFunction("SetAttackSpeedOn"sv, "WAY_Native"sv, SetAttackSpeedOn);
+		a_vm->RegisterFunction("IsAttackSpeedOn"sv, "WAY_Native"sv, IsAttackSpeedOn);
+		a_vm->RegisterFunction("GetAttackSpeedInfo"sv, "WAY_Native"sv, GetAttackSpeedInfo);
+		a_vm->RegisterFunction("SetKeywordCastSpeed"sv, "WAY_Native"sv, SetKeywordCastSpeed);
+		a_vm->RegisterFunction("SetWeaponHandCastSpeed"sv, "WAY_Native"sv, SetWeaponHandCastSpeed);
 		return true;
 	}
 
@@ -739,6 +1106,21 @@ namespace
 			for (auto& p : g_schoolPercent) {
 				p.store(0.0f, std::memory_order_relaxed);
 			}
+			for (auto& a : g_attack) {  // 0.16.0
+				a.store(0.0f, std::memory_order_relaxed);
+			}
+			for (std::size_t i = 0; i < 2; ++i) {
+				g_slowPct[i].store(0.0f, std::memory_order_relaxed);
+				g_slowMeters[i].store(0.0f, std::memory_order_relaxed);
+			}
+			for (std::size_t i = 0; i < CAST_KEYWORDS; ++i) {
+				g_castKwPct[i].store(0.0f, std::memory_order_relaxed);
+				g_dualKwPct[i].store(0.0f, std::memory_order_relaxed);
+			}
+			g_weaponHandCast.store(0.0f, std::memory_order_relaxed);
+			g_undeadNear.store(false, std::memory_order_relaxed);
+			g_vampireNear.store(false, std::memory_order_relaxed);
+			g_attackOn.store(true, std::memory_order_relaxed);
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESActivateEvent>(&g_activateSink);
@@ -750,6 +1132,7 @@ namespace
 				harvested->AddEventSink(&g_harvestSink);
 			}
 			SKSE::log::info("Watching crafting and harvesting (injuries)");
+			g_undeadKeyword.store(RE::TESForm::LookupByID<RE::BGSKeyword>(0x00013796));  // ActorTypeUndead
 			break;
 		default:
 			break;
@@ -760,10 +1143,11 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.15.2", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.16.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
+	InstallAttackSpeedHook();
 	if (!SKSE::GetPapyrusInterface()->Register(RegisterPapyrus)) {
 		SKSE::log::error("Could not register WAY_Native functions");
 	}

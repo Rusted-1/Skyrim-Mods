@@ -34,6 +34,11 @@ GlobalVariable Property UndeadNearGlobal Auto
 {1 while a hostile undead is within AuraUndeadMeters (Rage against the dead: less damage of every kind).}
 Keyword Property ActorTypeUndead Auto
 int Property AuraUndeadMeters = 5 Auto
+GlobalVariable Property VampireNearGlobal Auto
+{1 while a hostile vampire is within AuraVampireMeters (A vampire friend Mastery: moving faster; 0.16.0).}
+Keyword Property VampireKeyword Auto
+Faction Property VampireFaction Auto
+int Property AuraVampireMeters = 5 Auto
 int Property AuraFireHeal = 5 Auto
 int Property AuraFireEvery = 2 Auto
 int Property AuraFireMeters = 20 Auto
@@ -71,6 +76,9 @@ bool lockAM = false
 bool rageB = false
 bool rageBM = false
 bool kinB = false
+bool rageA = false    ; 0.16.0: attacking faster while a hostile undead is near (WhoAreYou.dll)
+bool rageAM = false   ; ...and moving faster (WAY_UndeadNearGlobal)
+bool vampAM = false   ; the same against vampires (WAY_VampireNearGlobal)
 bool argA = false
 bool argAM = false
 bool argPoison = false   ; The freezing Argonian B or its Mastery (poisons spread)
@@ -107,11 +115,19 @@ Function Refresh()
 	rageB = chains.Reacts("rageB")
 	rageBM = chains.Reacts("rageBM")
 	kinB = chains.Reacts("kinB")
+	rageA = chains.Reacts("rageA")
+	rageAM = chains.Reacts("rageAM")
+	vampAM = chains.Reacts("vampAM")
 	argA = chains.Reacts("argA")
 	argAM = chains.Reacts("argAM")
 	argPoison = chains.Reacts("argB") || chains.Reacts("argBM")
-	If !rageB && !rageBM
+	If !WatchUndead()
 		UndeadNearGlobal.SetValue(0.0)
+		WAY_Native.SetFoeNear("undead", false)
+	EndIf
+	If !vampAM
+		VampireNearGlobal.SetValue(0.0)
+		WAY_Native.SetFoeNear("vampire", false)
 	EndIf
 	If !kinB
 		UndeadAlliesGlobal.SetValue(0.0)
@@ -132,7 +148,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || rageB || rageBM || kinB) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -141,14 +157,21 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || rageB || rageBM || kinB)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB)
 		ticking = false
 		return
 	EndIf
 	tick += 1
 	bool fighting = PlayerRef.IsInCombat()
-	If rageB || rageBM
-		UndeadNearGlobal.SetValue(UndeadNear() as float)
+	If WatchUndead()
+		bool undeadNear = UndeadNear()
+		UndeadNearGlobal.SetValue(undeadNear as float)
+		WAY_Native.SetFoeNear("undead", undeadNear)
+	EndIf
+	If vampAM
+		bool vampireNear = VampireNear()
+		VampireNearGlobal.SetValue(vampireNear as float)
+		WAY_Native.SetFoeNear("vampire", vampireNear)
 	EndIf
 	If snowB && fighting && !wasFighting
 		WAY_GoodChains chains = Chains()
@@ -188,6 +211,23 @@ Event OnUpdate()
 	EndIf
 	RegisterForSingleUpdate(1.0)
 EndEvent
+
+; Rage against the dead: every part but the first Mastery's heal needs to know if a hostile undead is near.
+bool Function WatchUndead()
+	return rageA || rageAM || rageB || rageBM
+EndFunction
+
+bool Function VampireNear()
+	Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, AuraVampireMeters * 70.0)
+	int i = 0
+	While i < near.Length
+		If near[i].HasKeyword(VampireKeyword) || near[i].IsInFaction(VampireFaction)
+			return true
+		EndIf
+		i += 1
+	EndWhile
+	return false
+EndFunction
 
 bool Function UndeadNear()
 	Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, AuraUndeadMeters * 70.0)

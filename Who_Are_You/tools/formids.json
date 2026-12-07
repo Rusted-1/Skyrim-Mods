@@ -1,5 +1,5 @@
 {
- "next": "0xB6C",
+ "next": "0xB72",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -863,7 +863,13 @@
   "WAY_FxPerk_chain_the_ingredient_hunter_bm": "0xB68",
   "WAY_Ab_chain_the_freezing_argonian_bm": "0xB69",
   "WAY_Ab_chain_the_ingredient_hunter_bm": "0xB6A",
-  "WAY_UndeadAlliesGlobal": "0xB6B"
+  "WAY_UndeadAlliesGlobal": "0xB6B",
+  "WAY_FxPerk_chain_fire_and_flame_a": "0xB6C",
+  "WAY_Perk_chain_fire_and_flame_a": "0xB6D",
+  "WAY_FxPerk_chain_arrow_through_the_window_am": "0xB6E",
+  "WAY_Ab_chain_arrow_through_the_window_am": "0xB6F",
+  "WAY_Ab_chain_fire_and_flame_a": "0xB70",
+  "WAY_VampireNearGlobal": "0xB71"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",
