@@ -22,8 +22,8 @@
 - [x] Step 3b build 3: swing, shooting and casting speed (and enemies attacking slower) - PASSED
       with 0.16.0 (list below)
 - [ ] Step 4: powers and spells, in builds:
-  - [ ] 4a: Bone Ship, Summon Foxy, Friend-onach, Mechanical Defenders, Vigilants of Stendarr - built in
-        0.17.0, testing (list below)
+  - [x] 4a: Bone Ship, Summon Foxy, Friend-onach, Mechanical Defenders, Vigilants of Stendarr (with your
+        Conjuration perks since 0.17.1/0.17.2) - PASSED with 0.17.2 (list below)
   - [ ] 4b: the chain perks' powers: Return to Rest, the frost atronachs and ice wraiths, the dragon
         priest, Second Heart
   - [ ] 4c: the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left
@@ -43,65 +43,65 @@ counts toward your summon limit. They leave with the summoning flash when their 
 "Once a day" means 24 in-game hours after the last use.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.17.2.zip`. A save from 0.16.0 or 0.17.x is fine.
-- [ ] Testing: Good moments: add **Kinship with the dead**, **Foxy's spirit**, **The atronach returns**,
+- [x] Install `Outputs\Who Are You 0.17.2.zip`. A save from 0.16.0 or 0.17.x is fine.
+- [x] Testing: Good moments: add **Kinship with the dead**, **Foxy's spirit**, **The atronach returns**,
       **Mechanical defenders** and **Feared by the daedra**. Each gives its spell or power (Magic menu).
-- [ ] Testing: Good chains, Speed and powers: **Once-a-day limit: Off** lets you use them again right
+- [x] Testing: Good chains, Speed and powers: **Once-a-day limit: Off** lets you use them again right
       away. Turn it back **On** to test the limit itself.
-- [ ] `WhoAreYou.log` notes each use: what came, and why when nothing did ("too soon", "not enough
+- [x] `WhoAreYou.log` notes each use: what came, and why when nothing did ("too soon", "not enough
       Stamina").
-- [ ] Reset my story: the spells and powers are gone.
+- [x] Reset my story: the spells and powers are gone.
 
 ### B. Every spell and power
 **Bone Ship** (Kinship with the dead; Apprentice Conjuration, 50 Magicka)
-- [ ] Five skeletons rise in front of you and fight for you for 60 seconds, then leave.
-- [ ] **Your Conjuration perks count** (0.17.1). `WhoAreYou.log` shows "Perks on Bone Ship: 60 s becomes
+- [x] Five skeletons rise in front of you and fight for you for 60 seconds, then leave.
+- [x] **Your Conjuration perks count** (0.17.1). `WhoAreYou.log` shows "Perks on Bone Ship: 60 s becomes
       ... s". With no duration perks it stays 60. Each perk that makes undead summons last longer adds
       to it: Ordinator's (you run Ordinator, so vanilla Necromancy's x2 is replaced by its own perks)
       and Kinship with the dead A's +50%. The skeletons should stay that long.
-- [ ] If you have a perk that strengthens raised or summoned undead (Ordinator's Ravenous Dead line,
+- [x] If you have a perk that strengthens raised or summoned undead (Ordinator's Ravenous Dead line,
       vanilla Dark Souls), the log adds "... gets <its spell>" for each skeleton, and the trip ends
       with "each with <spell>".
-- [ ] This mod's summon boosts reach them: with Kinship with the dead (+10 Health, +10 damage for
+- [x] This mod's summon boosts reach them: with Kinship with the dead (+10 Health, +10 damage for
       undead summons), or its chain's A part (+30% Health and armor, +10% damage), each skeleton has
       the ability in its Active Effects.
-- [ ] Undead summoning cast-speed bonuses (The undead conquered) now also speed up casting Bone Ship.
-- [ ] With the limit On, a second cast the same day does nothing but give the Magicka back, with a note
+- [x] Undead summoning cast-speed bonuses (The undead conquered) now also speed up casting Bone Ship.
+- [x] With the limit On, a second cast the same day does nothing but give the Magicka back, with a note
       of how many hours are left.
 
 **Summon Foxy** (Foxy's spirit; Novice Conjuration, 5 Magicka)
-- [ ] A ghostly fox fights for you for 60 seconds. He has 15 Health and bites for 3.
-- [ ] His bite chills: the enemy takes 5 frost damage over 30 seconds and moves 20% slower (Active
+- [x] A ghostly fox fights for you for 60 seconds. He has 15 Health and bites for 3.
+- [x] His bite chills: the enemy takes 5 frost damage over 30 seconds and moves 20% slower (Active
       Effects on them, or watch them slow).
-- [ ] Casting again sends the first Foxy away: only one at a time.
-- [ ] **Your Conjuration perks count** (0.17.2): the log shows "Perks on Summon Foxy: 60 s becomes ... s",
+- [x] Casting again sends the first Foxy away: only one at a time.
+- [x] **Your Conjuration perks count** (0.17.2): the log shows "Perks on Summon Foxy: 60 s becomes ... s",
       and Foxy stays that long. Perks that make familiars last longer (Ordinator's) add to it; with
       none it stays 60. The log's "Summon Foxy" line ends with the same number of seconds.
-- [ ] This mod's boosts for every summon reach him (a conquered fear of the undead or of daedra:
+- [x] This mod's boosts for every summon reach him (a conquered fear of the undead or of daedra:
       "Conquered ...: Your Summon" in his Active Effects).
 
 **Friend-onach** (The atronach returns; Adept Conjuration)
-- [ ] Costs 15 Stamina and no Magicka. With less than 15 Stamina nothing happens (a note says why).
-- [ ] A flame atronach fights for you for 60 seconds. The log shows its Health (half your maximum
+- [x] Costs 15 Stamina and no Magicka. With less than 15 Stamina nothing happens (a note says why).
+- [x] A flame atronach fights for you for 60 seconds. The log shows its Health (half your maximum
       Stamina) and its extra damage (1 for every 5 Stamina).
-- [ ] Only one at a time.
-- [ ] **Your Conjuration perks count** (0.17.2): the log shows "Perks on Friend-onach: 60 s becomes ...
+- [x] Only one at a time.
+- [x] **Your Conjuration perks count** (0.17.2): the log shows "Perks on Friend-onach: 60 s becomes ...
       s" (perks for fire atronachs and for summons in general, Ordinator's included), and the
       Friend-onach line ends with the same number of seconds.
-- [ ] This mod's daedra boosts reach it: Scamps for chores A / A Mastery ("Scamps: Your Daedra"), and
+- [x] This mod's daedra boosts reach it: Scamps for chores A / A Mastery ("Scamps: Your Daedra"), and
       the conquered-fear ones, in its Active Effects. Its Health is set first, so a boost that adds a %
       of Health adds it to the Stamina-based Health.
 
 **Mechanical Defenders** (Mechanical defenders; power)
-- [ ] Three Dwemer constructs fight for you for 120 seconds. Which ones depends on your level (the log
+- [x] Three Dwemer constructs fight for you for 120 seconds. Which ones depends on your level (the log
       names them): 1-10 two spider workers and a spider; 11-20 two spiders and a spider guardian; 21-30
       two spider guardians and a sphere; 31-45 two spheres and a sphere guardian; 46-55 two sphere
       guardians and a sphere master; 56 and up three sphere masters.
-- [ ] Once a day (limit On).
+- [x] Once a day (limit On).
 
 **Vigilants of Stendarr** (Feared by the daedra; power)
-- [ ] Two Vigilants of Stendarr of about your level fight for you for 120 seconds.
-- [ ] Once a day (limit On).
+- [x] Two Vigilants of Stendarr of about your level fight for you for 120 seconds.
+- [x] Once a day (limit On).
 
 ### C. Not in this build
 - Dawnguard's ballistas for Mechanical Defenders at level 56 and up (with the DLC support); until then
