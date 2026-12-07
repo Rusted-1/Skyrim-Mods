@@ -372,7 +372,8 @@ Each step gets its own build and test list, like Stage 3.
     needed, it just has to sit on the ground and appear correctly. Build it after the rest of step 4.
     Open points: the Creation Club gate only exists for players who own that content (so the mod
     would need it, or fall back to something else without it), a mod's gate needs its author's
-    permission, and a made-small copy still has its full-size collision unless that is removed.
+    permission. Collision: Rusted-1 removes it from the model (decided 2026-12-07), so the made-small
+    gate has none.
 
 ## More information for 5, 6 and 14 (2026-12-06)
 
