@@ -174,7 +174,7 @@ def skyrim_id(edid):
         sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB', 'WRLD',
                                                              'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
                                                              'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM', 'NPC_',
-                                                             'ALCH', 'LVLN', 'LCRT'})
+                                                             'ALCH', 'LVLN', 'LCRT', 'EXPL'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -602,6 +602,8 @@ def chain_hit_records(me):
     props = [prop_object(prop, ids[edid]) for edid, (prop, _n, _e) in bonuses.SCRIPT_SPELLS.items()]
     props += [prop_object(prop, ids[edid]) for edid, (_t, _n, prop) in bonuses.CHAIN_HELPERS.items()]
     props += [prop_int('Hit' + k, v) for k, v in bonuses.CHAIN_HIT.items()]
+    props += [prop_object_array('BanishEffect', [skyrim_id(e) for e in bonuses.BANISH_EFFECTS]),   # 0.19.0
+              prop_object('BanisherExplosion', skyrim_id(bonuses.BANISHER_EXPLOSION))]
     props += [prop_object('SummonFX', fx), prop_object('ActorTypeNPC', skyrim_id('ActorTypeNPC')),
               prop_object('VoiceEquip', POWER_EQUIP_TYPE),
               prop_string_array('ReactName', list(bonuses.CHAIN_REACTS)),
@@ -722,7 +724,11 @@ def chain_aura_records(me):
               prop_object('UndeadAlliesGlobal', me | formids.get(IDS, 'WAY_UndeadAlliesGlobal')),
               prop_object('VampireNearGlobal', me | formids.get(IDS, 'WAY_VampireNearGlobal')),      # 0.16.0
               prop_object('VampireKeyword', skyrim_id('Vampire')),
-              prop_object('VampireFaction', skyrim_id('VampireFaction'))]
+              prop_object('VampireFaction', skyrim_id('VampireFaction')),
+              prop_object_array('FoxyRaces', [skyrim_id(r) for r in bonuses.FOXY_ANIMALS]),               # 0.19.0
+              prop_object('HelperFaction', me | POWER_ID['WAY_SummonFaction']),
+              prop_object('ProvokedFaction', me | HELPER_ID['WAY_ProvokedFaction']),
+              prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth'))]
     return mgef, spel, len(AURA_IDS), props
 
 def fear_alias_props(me):
@@ -791,6 +797,8 @@ def fear_alias_props(me):
         prop_string_array('CastKeywordName', bonuses.CAST_KEYWORDS),
         prop_object('TestWeakUndead', skyrim_id(bonuses.TEST_WEAK_UNDEAD)),
         prop_object('TestWeakVampire', skyrim_id(bonuses.TEST_WEAK_VAMPIRE)),
+        prop_object('TestWeakDaedra', skyrim_id(bonuses.TEST_WEAK_DAEDRA)),
+        prop_object('TestFox', skyrim_id(bonuses.TEST_FOX)),
         prop_string_array('GoodTestId', [o for o in bonuses.B if o.startswith('good_')]),
         prop_string_array('GoodTestTitle', [bonuses.B[o][0] + ' ' for o in bonuses.B if o.startswith('good_')]),
         # MCM Testing page (0.8.1)

@@ -2277,3 +2277,70 @@ for (_oid, _part) in (('good_the_lonely_khajiit_ghost', 'a'), ('good_one_with_th
         PERKS[_k] = (_name, _text, _entries)
     else:
         SCRIPT_CARRIERS[_k] = (_name, _text)
+
+# ==========================================================================================
+# Stage 4 step 4 build 4c (0.19.0): the passives, and what step 1 left. Each Good moment gives a script
+# bonus (WAY_PlayerAlias.AddBonus -> StartOn); WAY_GoodChains runs the hit / kill ones and
+# WAY_ChainAuras the timed ones.
+# ==========================================================================================
+START_WHATS = ['small_animals_help', 'heal_pulse', 'shock_touch', 'shocking_comeback', 'down_you_go',
+               'fire_touch', 'banisher_blast']
+SCRIPTS['good_foxy'] = SCRIPTS['good_foxy'] + [('small_animals_help', 10, None)]
+SCRIPTS['good_heart_and_soul_healing'] = SCRIPTS.get('good_heart_and_soul_healing', []) + [('heal_pulse', 5, None)]
+SCRIPTS['good_struck_by_lightning'] = SCRIPTS.get('good_struck_by_lightning', []) + [('shock_touch', 1, None), ('shocking_comeback', 1, None)]
+SCRIPTS['good_throwing_hands'] = SCRIPTS.get('good_throwing_hands', []) + [('down_you_go', 1, None)]
+SCRIPTS['good_fire_and_flame'] = SCRIPTS.get('good_fire_and_flame', []) + [('fire_touch', 1, None)]
+SCRIPTS['good_banisher_of_daedra'] = SCRIPTS.get('good_banisher_of_daedra', []) + [('banisher_blast', 1, None)]
+WATCHER_NEEDED |= {'shock_touch', 'down_you_go', 'fire_touch', 'banisher_blast'}   # hits and kills
+
+# numbers the design leaves open are marked "picked" (flagged to Rusted-1)
+CHAIN_HIT.update({'ShockTouchStun': 5,        # picked: "small paralysis chance" -> 5% for 5 s
+                  'ShockTouchDrain': 5,       # picked: "drain the target's Magicka to you" -> 5 per hit
+                  'BanisherMeters': 7, 'BanisherEvery': 60, 'BanisherFinish': 25, 'DownSeconds': 15})
+AURA_NUM.update({'FoxyHelp': 10, 'FoxyMeters': 20,       # picked: animals within 20 m
+                 'FoxyEvery': 10,                        # picked: a new roll every 10 s of a fight
+                 'ComebackPct': 25, 'ComebackMeters': 10, 'ComebackEvery': 30,
+                 'FireStartHeal': 1, 'PulseHeal': 5, 'PulseEvery': 5, 'PulseMeters': 15})
+FIRE_TOUCH = {'per_second': 2, 'seconds': 15}            # picked: the 15 s burn deals 2 fire damage a second
+BANISH_EFFECTS = ['BanishFFActor50', 'BanishFFActor75', 'EnchBanishFFContact']   # vanilla banishing
+BANISHER_EXPLOSION = 'FireBallExp01'                     # vanilla Fireball's blast (look and sound, no damage)
+
+CHAIN_HIT_EFFECTS.update({
+    # keeps fire's keywords: the enemy counts as burning (Fire and flame's healing) and a kill as a fire kill
+    'WAY_FxGoodBurn': ('FireDamageFFAimed', 'Burning', {}),
+    # exact numbers: no keywords and no resistance, so fire / shock perks and resistances don't change them
+    'WAY_FxBanisherFire': ('FireDamageFFAimed', 'Banishing Fire', {'drop': ('KSIZ', 'KWDA'), 'resist': -1}),
+    'WAY_FxComebackShock': ('ShockDamageFFAimed', 'Shocking Comeback', {'drop': ('KSIZ', 'KWDA'), 'resist': -1}),
+})
+SCRIPT_SPELLS.update({
+    'WAY_SpGoodBurn': ('GoodBurn', 'Burning', [('WAY_FxGoodBurn', FIRE_TOUCH['per_second'], FIRE_TOUCH['seconds'])]),
+    'WAY_SpBanisherFire': ('BanisherFire', 'Banishing Fire', [('WAY_FxBanisherFire', 150, 0), ('WAY_FxBanisherFire', 15, 10)]),
+    'WAY_SpBanisherFireDaedra': ('BanisherFireDaedra', 'Banishing Fire', [('WAY_FxBanisherFire', 300, 0),
+                                                                          ('WAY_FxBanisherFire', 30, 10)]),
+    'WAY_SpChainStun15': ('ChainStun15', 'Stunned', [('WAY_FxChainParalyze', 0, 15)]),
+})
+AURA_SPELLS.update({
+    'WAY_SpComeback': ('ChainComeback', 'Shocking Comeback', 3, [('WAY_FxComebackShock', 20, 10),
+                                                                  ('WAY_FxChainParalyze', 0, 5)]),
+})
+TEST_WEAK_DAEDRA = 'EncAtronachFlame'   # level 5
+TEST_FOX = 'EncFox'
+
+SCRIPT_CARRIERS['good_foxy'] = ('Foxy', 'Foxes, rabbits, chickens and goats no longer run from you. In a fight, each '
+                                'one within 20 meters has a 10% chance to fight beside you until the fight ends.')
+def _start_text(oid, text):
+    name, _old, entries = PERKS[oid]
+    PERKS[oid] = (name, text, entries)
+_start_text('good_heart_and_soul_healing', 'Healing spells cost 5% less. While you cast a healing spell, and for 5 '
+            'seconds after, your followers and summons within 15 meters heal 5 Health every 5 seconds.')
+_start_text('good_struck_by_lightning', 'Shock spells are 20% stronger, drain 5 Magicka from the enemy to you, and '
+            'have a 5% chance to paralyze them for 5 seconds. Shocking Comeback: when you fall below 25% Health, '
+            'enemies within 10 meters are stunned for 5 seconds and take 20 shock damage per second for 10 seconds '
+            '(at most every 30 seconds).')
+_start_text('good_throwing_hands', 'Unarmed attacks deal 15% more damage. Down you go: an unarmed power attack that '
+            'lands while you are jumping (or just after) knocks the enemy down for 15 seconds.')
+_start_text('good_fire_and_flame', 'Fire spells are 50% stronger and leave the enemy burning for 15 seconds (2 fire '
+            'damage per second). In a fight, every burning enemy within 20 meters heals you 1 Health per second.')
+_start_text('good_banisher_of_daedra', 'Daedra deal 5% less damage to you. A daedra you kill or banish explodes in a '
+            'fireball: enemies within 7 meters take 150 fire damage and then 15 per second for 10 seconds, daedra '
+            'take double, and daedra left under 25% Health are destroyed. At most once a minute.')

@@ -1689,6 +1689,11 @@
       "value": 1.0
      },
      {
+      "type": "script",
+      "what": "small_animals_help",
+      "value": 10.0
+     },
+     {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x918",
       "hidden": 1
@@ -1764,6 +1769,11 @@
       "type": "script",
       "what": "good_chain",
       "value": 2.0
+     },
+     {
+      "type": "script",
+      "what": "heal_pulse",
+      "value": 5.0
      }
     ],
     "status": "part",
@@ -2000,6 +2010,16 @@
       "value": 8.0
      },
      {
+      "type": "script",
+      "what": "shock_touch",
+      "value": 1.0
+     },
+     {
+      "type": "script",
+      "what": "shocking_comeback",
+      "value": 1.0
+     },
+     {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x918",
       "hidden": 1
@@ -2092,6 +2112,11 @@
       "type": "script",
       "what": "good_chain",
       "value": 11.0
+     },
+     {
+      "type": "script",
+      "what": "down_you_go",
+      "value": 1.0
      },
      {
       "type": "spell",
@@ -2285,6 +2310,11 @@
       "type": "script",
       "what": "good_chain",
       "value": 18.0
+     },
+     {
+      "type": "script",
+      "what": "fire_touch",
+      "value": 1.0
      },
      {
       "type": "spell",
@@ -2511,6 +2541,16 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0xA00"
+     },
+     {
+      "type": "script",
+      "what": "banisher_blast",
+      "value": 1.0
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
      }
     ],
     "status": "part",

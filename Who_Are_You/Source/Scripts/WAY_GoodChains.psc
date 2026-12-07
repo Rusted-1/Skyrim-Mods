@@ -76,6 +76,24 @@ Spell Property ChainRaise Auto
 {Vanilla Dread Zombie's raise for 30 s, on a body.}
 Spell Property ChainSunlight Auto
 {Build 4b (0.18.0): Return to Rest burns bosses with it (WAY_PlayerAlias.ReturnToRest).}
+Spell Property GoodBurn Auto
+{Build 4c (0.19.0): Fire and flame's 15-second burn.}
+Spell Property BanisherFire Auto
+{The Banisher's fireball on enemies (150, then 15/s for 10 s).}
+Spell Property BanisherFireDaedra Auto
+{...and on daedra (double).}
+Spell Property ChainStun15 Auto
+{Down you go: knocked down for 15 s.}
+MagicEffect[] Property BanishEffect Auto
+{Vanilla's banishing effects: a daedra hit by one is banished.}
+Explosion Property BanisherExplosion Auto
+{Vanilla Fireball's blast: the look and sound of the Banisher's fireball.}
+int Property HitShockTouchStun = 5 Auto
+int Property HitShockTouchDrain = 5 Auto
+int Property HitBanisherMeters = 7 Auto
+int Property HitBanisherEvery = 60 Auto
+int Property HitBanisherFinish = 25 Auto
+int Property HitDownSeconds = 15 Auto
 Spell Property ChainCourage Auto
 {Build 2a, The ice cream prank Mastery: Confidence +1 for 30 s on an ally.}
 Spell Property ChainDread Auto
@@ -150,6 +168,12 @@ bool bendBM = false
 bool argB = false   ; The freezing Argonian B / Mastery: poisons spread (0.15.0)
 bool argBM = false
 bool hitOn = false
+bool shockTouch = false   ; build 4c (0.19.0): Struck by lightning's starting bonus
+bool fireTouch = false    ; Fire and flame's
+bool downOn = false       ; Throwing hands' Down you go
+bool banisherOn = false   ; Banisher of daedra's fireball
+float jumpAt = -100.0     ; real time of the player's last jump
+float banisherAt = -1000.0
 bool killOn = false
 bool chainWatcher = false  ; this script added the watcher (Reset removes it)
 Actor whittleTarget
@@ -476,6 +500,9 @@ EndFunction
 Function CountKill(Actor victim, Form source)
 	If !stage || !victim
 		return
+	EndIf
+	If banisherOn && victim.HasKeyword(ActorTypeDaedra)
+		Banisher(victim) ; Banisher of daedra (0.19.0)
 	EndIf
 	KillReact(victim, source)
 	If victim.HasKeyword(ActorTypeDragon)
@@ -909,9 +936,19 @@ Function UpdateReactions()
 	bendBM = Reacts("bendBM")
 	argB = Reacts("argB")
 	argBM = Reacts("argBM")
+	WAY_PlayerAlias story = Story()
+	shockTouch = story.StartOn("shock_touch")
+	fireTouch = story.StartOn("fire_touch")
+	downOn = story.StartOn("down_you_go")
+	banisherOn = story.StartOn("banisher_blast")
+	If downOn
+		RegisterForAnimationEvent(PlayerRef, "JumpUp")
+	Else
+		UnregisterForAnimationEvent(PlayerRef, "JumpUp")
+	EndIf
 	hitOn = shockA || shockAM || snowA || snowAM || prankBM || fightA || fightAM || fightBM || tongueB || fireBM \
-		|| prankAM || bendBM || argB || argBM
-	killOn = snowBM || rageAM || fireBM || starBM || argB || argBM
+		|| prankAM || bendBM || argB || argBM || shockTouch || fireTouch || downOn || banisherOn
+	killOn = snowBM || rageAM || fireBM || starBM || argB || argBM || banisherOn
 	If (hitOn || killOn) && WatcherAbility && !PlayerRef.HasSpell(WatcherAbility)
 		PlayerRef.AddSpell(WatcherAbility, false) ; hits and kills are heard through the watcher
 		chainWatcher = true
@@ -949,7 +986,8 @@ EndFunction
 ; The spells this script casts: their own hits never set off another reaction.
 bool Function IsOwnSpell(Form f)
 	return f && (f == ChainStun5 || f == ChainStun7 || f == ChainChill || f == ChainDeepFreeze || f == ChainShockBlast \
-		|| f == ChainFrostBlast || f == ChainPureBurn || f == ChainRaise || f == ChainCourage || f == ChainDread)
+		|| f == ChainFrostBlast || f == ChainPureBurn || f == ChainRaise || f == ChainCourage || f == ChainDread \
+		|| f == ChainSunlight || f == GoodBurn || f == BanisherFire || f == BanisherFireDaedra || f == ChainStun15)
 EndFunction
 
 bool Function IsShout(Form f)
@@ -992,6 +1030,9 @@ Function PlayerHit(Actor target, Form source, bool power)
 	If !hitOn || !target || IsOwnSpell(source)
 		return
 	EndIf
+	If banisherOn && IsBanish(source) && target.HasKeyword(ActorTypeDaedra)
+		Banisher(target) ; Banisher of daedra: a banished daedra explodes too (0.19.0)
+	EndIf
 	If prankAM && (source as Spell || source as Scroll)
 		PrankHit(target, source) ; Courage for your followers, Dread only for enemies
 	EndIf
@@ -1001,6 +1042,11 @@ Function PlayerHit(Actor target, Form source, bool power)
 	EndIf
 	If argB || argBM
 		Auras().PoisonHit(target, source, argBM)
+	EndIf
+	If downOn && power && alive && Unarmed(source) && Jumping() ; Throwing hands: Down you go (0.19.0)
+		PlayerRef.PushActorAway(target, 3.0)
+		ChainStun15.Cast(PlayerRef, target) ; paralysis keeps them down for the rest of the 15 s
+		WAY_Native.Log("Down you go: " + target.GetDisplayName())
 	EndIf
 	Weapon w = source as Weapon
 	If w
@@ -1030,6 +1076,12 @@ Function PlayerHit(Actor target, Form source, bool power)
 	EndIf
 	If !(source as Spell) && !(source as Scroll)
 		return
+	EndIf
+	If shockTouch && HasEffectKeyword(source, MagicDamageShock) ; Struck by lightning's starting bonus (0.19.0)
+		ShockTouch(target)
+	EndIf
+	If fireTouch && HasEffectKeyword(source, MagicDamageFire) ; Fire and flame's 15-second burn (0.19.0)
+		GoodBurn.Cast(PlayerRef, target)
 	EndIf
 	If (shockA || shockAM) && HasEffectKeyword(source, MagicDamageShock)
 		ShockHit(target)
@@ -1093,6 +1145,119 @@ Function ShockHit(Actor target)
 		ChainStun5.Cast(PlayerRef, target)
 	EndIf
 EndFunction
+
+; ============================================================ build 4c (0.19.0): starting bonuses
+WAY_PlayerAlias Function Story()
+	return (self as ReferenceAlias) as WAY_PlayerAlias
+EndFunction
+
+; Struck by lightning: a shock spell drains HitShockTouchDrain Magicka to the player and may paralyze.
+Function ShockTouch(Actor target)
+	float drain = HitShockTouchDrain as float
+	float has = target.GetActorValue("Magicka")
+	If has < drain
+		drain = has
+	EndIf
+	If drain > 0.0
+		target.DamageActorValue("Magicka", drain)
+		PlayerRef.RestoreActorValue("Magicka", drain)
+	EndIf
+	If Chance(HitShockTouchStun)
+		ChainStun5.Cast(PlayerRef, target)
+	EndIf
+EndFunction
+
+bool Function IsBanish(Form f)
+	Spell sp = f as Spell
+	Scroll sc = f as Scroll
+	Weapon w = f as Weapon
+	Enchantment en = None
+	If w
+		en = w.GetEnchantment()
+	EndIf
+	int n = 0
+	If sp
+		n = sp.GetNumEffects()
+	ElseIf sc
+		n = sc.GetNumEffects()
+	ElseIf en
+		n = en.GetNumEffects()
+	EndIf
+	int i = 0
+	While i < n
+		MagicEffect fx
+		If sp
+			fx = sp.GetNthEffectMagicEffect(i)
+		ElseIf sc
+			fx = sc.GetNthEffectMagicEffect(i)
+		Else
+			fx = en.GetNthEffectMagicEffect(i)
+		EndIf
+		If fx && BanishEffect.Find(fx) >= 0
+			return true
+		EndIf
+		i += 1
+	EndWhile
+	return false
+EndFunction
+
+; Banisher of daedra: the daedra explodes in a fireball (at most every HitBanisherEvery real seconds).
+; Daedra left under HitBanisherFinish % Health are destroyed.
+Function Banisher(Actor center)
+	float now = Utility.GetCurrentRealTime()
+	If now >= banisherAt && now - banisherAt < HitBanisherEvery as float
+		return ; (the real-time clock starts again at 0 after a load, so a smaller "now" is always allowed)
+	EndIf
+	banisherAt = now
+	If BanisherExplosion
+		center.PlaceAtMe(BanisherExplosion)
+	EndIf
+	Actor[] near = WAY_Native.GetHostilesNear(center, HitBanisherMeters * 70.0)
+	int i = 0
+	While i < near.Length
+		If near[i] != center && !near[i].IsDead()
+			If near[i].HasKeyword(ActorTypeDaedra)
+				BanisherFireDaedra.Cast(PlayerRef, near[i])
+			Else
+				BanisherFire.Cast(PlayerRef, near[i])
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+	Utility.Wait(0.5)
+	int destroyed = 0
+	i = 0
+	While i < near.Length
+		Actor a = near[i]
+		If a != center && !a.IsDead() && !a.IsEssential() && a.HasKeyword(ActorTypeDaedra) \
+			&& a.GetActorValuePercentage("Health") < HitBanisherFinish / 100.0
+			a.Kill(PlayerRef)
+			destroyed += 1
+		EndIf
+		i += 1
+	EndWhile
+	WAY_Native.Log("Banisher's fireball: " + near.Length + " enemies hit, " + destroyed + " daedra destroyed")
+EndFunction
+
+; Fists (Khajiit claws too): the Unarmed weapon, or no source with nothing in either hand.
+bool Function Unarmed(Form source)
+	Weapon w = source as Weapon
+	If w
+		return w.GetWeaponType() == 0
+	EndIf
+	return !source && PlayerRef.GetEquippedItemType(0) == 0 && PlayerRef.GetEquippedItemType(1) == 0
+EndFunction
+
+; In the air, or landed within the last moment (a jump takes about a second).
+bool Function Jumping()
+	return PlayerRef.GetAnimationVariableBool("bInJumpState") || Utility.GetCurrentRealTime() - jumpAt < 1.5
+EndFunction
+
+Event OnAnimationEvent(ObjectReference akSource, string asEventName)
+	If asEventName == "JumpUp"
+		jumpAt = Utility.GetCurrentRealTime()
+	EndIf
+EndEvent
 
 bool Function CanKillOutright(Actor a)
 	return !a.IsEssential() && !a.HasKeyword(ActorTypeDragon) && a.IsHostileToActor(PlayerRef)

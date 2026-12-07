@@ -1,5 +1,5 @@
 {
- "next": "0xB9B",
+ "next": "0xBA3",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -910,7 +910,15 @@
   "WAY_FxPowerCallOfWinter": "0xB97",
   "WAY_WinterAtronach": "0xB98",
   "WAY_WinterWraith": "0xB99",
-  "WAY_SummonDragonPriest": "0xB9A"
+  "WAY_SummonDragonPriest": "0xB9A",
+  "WAY_FxGoodBurn": "0xB9B",
+  "WAY_FxBanisherFire": "0xB9C",
+  "WAY_FxComebackShock": "0xB9D",
+  "WAY_SpGoodBurn": "0xB9E",
+  "WAY_SpBanisherFire": "0xB9F",
+  "WAY_SpBanisherFireDaedra": "0xBA0",
+  "WAY_SpChainStun15": "0xBA1",
+  "WAY_SpComeback": "0xBA2"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

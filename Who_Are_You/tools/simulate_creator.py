@@ -273,7 +273,7 @@ alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8')
 handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore', 'small_animals_calm'}   # calm cloaks
 SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
             types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
-                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_', 'LCRT'})
+                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_', 'LCRT', 'EXPL'})
 sk_type = {r.formid: r.type for r in SK.records}
 sk_id_all = {r.edid: r.formid for r in SK.records}   # editor id -> form id (0.16.0)
 for name, lst in lists.items():
@@ -1479,6 +1479,95 @@ for _k in (('good_the_lonely_khajiit_ghost', 'a'), ('good_one_with_the_snow', 'b
            ('good_the_shooting_star', 'am')):
     if _k in bonuses.CHAIN_LATER:
         fail('%s %s: built in 0.18.0, must leave CHAIN_LATER' % _k)
+
+# ---- 0.19.0: starting-bonus leftovers, Shocking Comeback, Down you go, the Banisher (build 4c) ----
+_ca4 = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+_ur = _body(_gcsrc, 'UpdateReactions()')
+_rf = _body(_ca4, 'Refresh()')
+for _w in bonuses.START_WHATS:
+    if ('what == "%s"' % _w) not in alias_src:
+        fail('AddBonus: the starting bonus %s must reach AddStartWhat' % _w)
+    if ('StartOn("%s")' % _w) not in _ur + _rf:
+        fail('%s: WAY_GoodChains.UpdateReactions or WAY_ChainAuras.Refresh must read it (StartOn)' % _w)
+    if not any(_w == t[0] for v in bonuses.SCRIPTS.values() for t in v):
+        fail('%s: no Good moment gives it (bonuses.SCRIPTS)' % _w)
+for _w in ('shock_touch', 'down_you_go', 'fire_touch', 'banisher_blast'):
+    if not any(_w == t[0] for o in bonuses.WATCHER_NEEDED for t in bonuses.SCRIPTS.get(o, [])) and _w not in bonuses.WATCHER_NEEDED:
+        fail('%s: hits are heard through the watcher (WATCHER_NEEDED)' % _w)
+if 'startWhats = None' not in _body(alias_src, 'ClearBonuses()') or 'startWhats.Find(what) >= 0' not in _body(alias_src, 'StartOn(string what)'):
+    fail('WAY_PlayerAlias: Reset clears the build 4c starting bonuses; StartOn reads them')
+for _f in ('shockTouch', 'fireTouch', 'downOn', 'banisherOn'):
+    if _f not in _ur.split('hitOn =')[1].split('killOn =')[0]:
+        fail('UpdateReactions: %s must turn the hit watch on' % _f)
+if 'banisherOn' not in _ur.split('killOn =')[1].split('\n')[0]:
+    fail('UpdateReactions: the Banisher needs the kill watch')
+_own = _body(_gcsrc, 'IsOwnSpell(Form f)')
+for _pn in ('GoodBurn', 'BanisherFire', 'BanisherFireDaedra', 'ChainStun15'):
+    if ('f == %s' % _pn) not in _own:
+        fail('IsOwnSpell: missing %s (its hits must not set off reactions)' % _pn)
+_ph = _body(_gcsrc, 'PlayerHit(Actor target, Form source, bool power)')
+for _need in ('banisherOn && IsBanish(source) && target.HasKeyword(ActorTypeDaedra)', 'Banisher(target)',
+              'downOn && power && alive && Unarmed(source) && Jumping()', 'ChainStun15.Cast(PlayerRef, target)',
+              'shockTouch && HasEffectKeyword(source, MagicDamageShock)', 'ShockTouch(target)',
+              'fireTouch && HasEffectKeyword(source, MagicDamageFire)', 'GoodBurn.Cast(PlayerRef, target)'):
+    if _need not in _ph:
+        fail('PlayerHit: missing %s' % _need)
+if 'Banisher(victim)' not in _body(_gcsrc, 'CountKill(Actor victim, Form source)'):
+    fail('CountKill: a daedra the player kills sets off the Banisher')
+_bn = _body(_gcsrc, 'Banisher(Actor center)')
+for _need in ('HitBanisherEvery', 'PlaceAtMe(BanisherExplosion)', 'BanisherFireDaedra.Cast(PlayerRef, near[i])',
+              'BanisherFire.Cast(PlayerRef, near[i])', 'HitBanisherFinish / 100.0', '!a.IsEssential()', 'a.Kill(PlayerRef)'):
+    if _need not in _bn:
+        fail('WAY_GoodChains.Banisher: missing %s' % _need)
+_st = _body(_gcsrc, 'ShockTouch(Actor target)')
+if 'HitShockTouchDrain' not in _st or 'Chance(HitShockTouchStun)' not in _st or 'PlayerRef.RestoreActorValue("Magicka"' not in _st:
+    fail('ShockTouch: drains Magicka to the player and may paralyze')
+if 'RegisterForAnimationEvent(PlayerRef, "JumpUp")' not in _ur or 'UnregisterForAnimationEvent(PlayerRef, "JumpUp")' not in _ur:
+    fail('Down you go: the jump is heard only while the bonus is on')
+if gc.get('BanishEffect') != [sk_id_all.get(e) for e in bonuses.BANISH_EFFECTS] or None in gc.get('BanishEffect', [None]) \
+   or gc.get('BanisherExplosion') != sk_id_all.get(bonuses.BANISHER_EXPLOSION) or not gc.get('BanisherExplosion'):
+    fail('WAY_GoodChains: BanishEffect / BanisherExplosion must be the vanilla banish effects and %s' % bonuses.BANISHER_EXPLOSION)
+_fx = by_edid.get('WAY_FxGoodBurn')
+if not _fx or not _fx.get('KWDA'):
+    fail('WAY_FxGoodBurn: keeps fire\'s keywords (fire perks reach the burn)')
+for _e in ('WAY_FxBanisherFire', 'WAY_FxComebackShock'):
+    _d = by_edid[_e].get('DATA')
+    if struct.unpack_from('<i', _d, 0x10)[0] != -1 or by_edid[_e].get('KWDA'):
+        fail('%s: no keywords and no resistance' % _e)
+if au.get('FoxyRaces') != [sk_id_all.get(r) for r in bonuses.FOXY_ANIMALS] or None in au.get('FoxyRaces', [None]) \
+   or (au.get('HelperFaction') or 0) & 0xFFFFFF != by_edid['WAY_SummonFaction'].formid & 0xFFFFFF \
+   or (au.get('ProvokedFaction') or 0) & 0xFFFFFF != by_edid['WAY_ProvokedFaction'].formid & 0xFFFFFF \
+   or au.get('MagicRestoreHealth') != sk_id_all.get('MagicRestoreHealth'):
+    fail('WAY_ChainAuras: FoxyRaces, HelperFaction, ProvokedFaction and MagicRestoreHealth properties')
+_fj = _body(_ca4, 'FoxyJoin(Actor a, int k)')
+_fr = _body(_ca4, 'FoxyRelease()')
+for _need in ('AddToFaction(ProvokedFaction)', 'AddToFaction(HelperFaction)', 'SetPlayerTeammate(true', 'StartCombat('):
+    if _need not in _fj:
+        fail('FoxyJoin: missing %s' % _need)
+for _need in ('RemoveFromFaction(ProvokedFaction)', 'RemoveFromFaction(HelperFaction)', 'SetPlayerTeammate(false', 'foxyOld[3 * k]'):
+    if _need not in _fr:
+        fail('FoxyRelease: missing %s (helpers go back to normal)' % _need)
+if 'WAY_Native.GetActorsNear(' not in _body(_ca4, 'FoxyRoll()') or 'AuraFoxyHelp' not in _body(_ca4, 'FoxyRoll()'):
+    fail('FoxyRoll: rolls AuraFoxyHelp % for each small animal nearby')
+if 'Actor[] Function GetActorsNear(ObjectReference center, float radius) global native' not in _nat \
+   or '"GetActorsNear"sv' not in _cp:
+    fail('WAY_Native.GetActorsNear: declared and registered in the DLL')
+_cb = _body(_ca4, 'CheckComeback()')
+for _need in ('AuraComebackPct / 100.0', 'AuraComebackEvery', 'AuraComebackMeters * 70.0', 'ChainComeback.Cast(PlayerRef, near[i])'):
+    if _need not in _cb:
+        fail('CheckComeback: missing %s' % _need)
+if _ca4.count('CheckComeback()') < 4:   # the function, OnHit, the timer, the test
+    fail('Shocking Comeback: checked on every hit and every second')
+if 'AuraPulseHeal' not in _body(_ca4, 'HealPulse()') or 'MagicRestoreHealth' not in _body(_ca4, 'IsHealing(Spell s)'):
+    fail('HealPulse: heals allies while a healing spell is cast')
+if 'AuraFireStartHeal * burningNow' not in _ca4:
+    fail('Fire and flame: heal for each burning enemy')
+if ap.get('TestWeakDaedra') != sk_id_all.get(bonuses.TEST_WEAK_DAEDRA) or ap.get('TestFox') != sk_id_all.get(bonuses.TEST_FOX) \
+   or not ap.get('TestWeakDaedra') or not ap.get('TestFox'):
+    fail('WAY_PlayerAlias: TestWeakDaedra / TestFox properties')
+for _id in ('comebackTestId = AddTextOption(', 'spawnDaedraId = AddTextOption(', 'spawnFoxId = AddTextOption(', 'story.TestComeback()'):
+    if _id not in mcm_src:
+        fail('the Testing page: missing %s' % _id)
 
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]

@@ -117,6 +117,10 @@ string[] Property TestCell Auto
 ActorBase Property TestWeakUndead Auto
 {Testing: Good chains (0.16.0): weak foes to try the speed perks on (3 skeletons, 1 fledgling vampire).}
 ActorBase Property TestWeakVampire Auto
+ActorBase Property TestWeakDaedra Auto
+{Testing page (0.19.0): a weak flame atronach, for the Banisher's fireball.}
+ActorBase Property TestFox Auto
+{Testing page (0.19.0): a fox, for Foxy's helpers.}
 Keyword[] Property CastKeyword Auto
 {0.16.0: the spell keywords a casting-speed bonus can name (keyword_cast), with their editor ids.}
 string[] Property CastKeywordName Auto
@@ -214,6 +218,7 @@ bool drinksOn = false
 float castSpeedPct = 0.0      ; % faster spellcasting (the SKSE plugin does it)
 Actor dragonPriestRef         ; Reading the dragon tongue B Mastery's priest (0.18.0)
 bool priestOn = false         ; ...while the player has that part
+string[] startWhats          ; build 4c (0.19.0): the starting bonuses WAY_GoodChains / WAY_ChainAuras run
 float talosChance = 0.0       ; % chance per shout of Talos' ghost warrior
 ; Good moments (Stage 4)
 bool[] summonGood             ; per SummonBoostFear slot: a Good moment gives this summon boost
@@ -577,6 +582,9 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "cast_speed"
 		castSpeedPct += value
 		SendCastSpeed()
+	ElseIf what == "small_animals_help" || what == "heal_pulse" || what == "shock_touch" || what == "shocking_comeback" \
+		|| what == "down_you_go" || what == "fire_touch" || what == "banisher_blast" ; build 4c (0.19.0)
+		AddStartWhat(what)
 	ElseIf what == "talos_ghost"
 		talosChance += value
 		UpdateShoutWatch()
@@ -690,6 +698,8 @@ Function ClearBonuses()
 	SendCastSpeed()
 	talosChance = 0.0
 	UpdateShoutWatch()
+	startWhats = None ; build 4c's passives
+	Chains().UpdateReactions()
 	i = 0
 	While summonGood && i < summonGood.Length
 		summonGood[i] = false
@@ -2154,9 +2164,36 @@ EndFunction
 Function TestSpawnWeak(int which)
 	If which == 0
 		TestSpawnActors(TestWeakUndead, 3)
-	Else
+	ElseIf which == 1
 		TestSpawnActors(TestWeakVampire, 1)
+	ElseIf which == 2
+		TestSpawnActors(TestWeakDaedra, 3)
+	Else
+		TestSpawnActors(TestFox, 3)
 	EndIf
+EndFunction
+
+; Build 4c (0.19.0): a Good moment's passive that WAY_GoodChains or WAY_ChainAuras runs.
+Function AddStartWhat(string what)
+	If !startWhats
+		startWhats = new string[16]
+	EndIf
+	If startWhats.Find(what) < 0
+		int i = startWhats.Find("")
+		If i >= 0
+			startWhats[i] = what
+		EndIf
+	EndIf
+	Chains().UpdateReactions()
+EndFunction
+
+bool Function StartOn(string what)
+	return startWhats && startWhats.Find(what) >= 0
+EndFunction
+
+; Testing page: Health down to 20%, then Shocking Comeback checks at once.
+Function TestComeback()
+	((self as ReferenceAlias) as WAY_ChainAuras).TestComeback()
 EndFunction
 
 Function TestSoulGear()

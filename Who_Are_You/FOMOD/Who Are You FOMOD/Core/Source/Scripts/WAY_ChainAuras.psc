@@ -32,6 +32,25 @@ Spell Property ChainHeartSafe Auto
 {Second Heart on the player: 5 s a ghost, Magicka regenerating 200% faster for 10 s.}
 int Property AuraHeartPct = 10 Auto
 int Property AuraHeartMeters = 10 Auto
+Spell Property ChainComeback Auto
+{Build 4c (0.19.0): Shocking Comeback on each enemy (stun 5 s, 20 shock/s for 10 s).}
+Race[] Property FoxyRaces Auto
+{Foxy's small animals (foxes, hares, chickens, goats).}
+Faction Property HelperFaction Auto
+{WAY_SummonFaction: allied to the player, like the mod's summons.}
+Faction Property ProvokedFaction Auto
+{WAY_ProvokedFaction: Foxy's calm leaves a helping animal alone.}
+Keyword Property MagicRestoreHealth Auto
+int Property AuraFoxyHelp = 10 Auto
+int Property AuraFoxyMeters = 20 Auto
+int Property AuraFoxyEvery = 10 Auto
+int Property AuraComebackPct = 25 Auto
+int Property AuraComebackMeters = 10 Auto
+int Property AuraComebackEvery = 30 Auto
+int Property AuraFireStartHeal = 1 Auto
+int Property AuraPulseHeal = 5 Auto
+int Property AuraPulseEvery = 5 Auto
+int Property AuraPulseMeters = 15 Auto
 GlobalVariable Property LockpickingGlobal Auto
 {1 while picking a lock and a few seconds after: the lockpick perk's detection entry checks it.}
 Keyword Property MagicArmorSpell Auto
@@ -90,6 +109,15 @@ bool argAM = false
 bool argPoison = false   ; The freezing Argonian B or its Mastery (poisons spread)
 bool starHeart = false   ; 0.18.0: The shooting star A or B Mastery (Second Heart)
 float heartAt = -10.0    ; when the Second Heart last beat (game days)
+bool foxyHelp = false    ; build 4c (0.19.0): Foxy's small animals may fight beside you
+bool healPulse = false   ; Heart and soul healing's pulse
+bool comeback = false    ; Struck by lightning's Shocking Comeback
+bool fireTouch = false   ; Fire and flame: burning enemies heal you
+float comebackAt = -1000.0
+float lastHealing = -1000.0
+Actor[] foxyRolled       ; animals that had their roll this fight
+bool[] foxyHelping
+float[] foxyOld          ; their Aggression, Confidence, Assistance before (3 per animal)
 Potion[] armed           ; the poison on the left (0) / right (1) weapon, as last seen (0.15.2)
 bool ticking = false
 bool wasFighting = false
@@ -133,6 +161,14 @@ Function Refresh()
 	If !starHeart
 		heartAt = -10.0 ; a Reset (or no part) starts the day fresh
 	EndIf
+	WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+	foxyHelp = story.StartOn("small_animals_help")
+	healPulse = story.StartOn("heal_pulse")
+	comeback = story.StartOn("shocking_comeback")
+	fireTouch = story.StartOn("fire_touch")
+	If !foxyHelp
+		FoxyRelease()
+	EndIf
 	((self as ReferenceAlias) as WAY_PlayerAlias).SetChainPowers(chains.Reacts("ghostA"), chains.Reacts("snowBM"), chains.Reacts("tongueBM"))
 	If !WatchUndead()
 		UndeadNearGlobal.SetValue(0.0)
@@ -161,7 +197,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -170,7 +206,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch)
 		ticking = false
 		return
 	EndIf
@@ -189,6 +225,13 @@ Event OnUpdate()
 	If snowB && fighting && !wasFighting
 		WAY_GoodChains chains = Chains()
 		chains.SpawnHelper(chains.HelperFrost, PlayerRef) ; One with the snow: a frost atronach joins the fight
+	EndIf
+	If foxyHelp
+		If fighting && (!wasFighting || tick % AuraFoxyEvery == 0)
+			FoxyRoll() ; Foxy: small animals may join the fight
+		ElseIf !fighting && wasFighting
+			FoxyRelease()
+		EndIf
 	EndIf
 	wasFighting = fighting
 	If kinB
@@ -221,6 +264,18 @@ Event OnUpdate()
 		Else
 			PlayerRef.RestoreActorValue("Magicka", AuraSoulRestore as float)
 		EndIf
+	EndIf
+	If fireTouch && fighting
+		int burningNow = BurningNear()
+		If burningNow > 0
+			PlayerRef.RestoreActorValue("Health", (AuraFireStartHeal * burningNow) as float) ; Fire and flame (0.19.0)
+		EndIf
+	EndIf
+	If healPulse
+		HealPulse()
+	EndIf
+	If comeback
+		CheckComeback()
 	EndIf
 	If starHeart
 		CheckHeart() ; damage over time doesn't send a hit
@@ -487,6 +542,9 @@ Event OnHit(ObjectReference akAggressor, Form akSource, Projectile akProjectile,
 	If bendB
 		Thorns(akAggressor as Actor)
 	EndIf
+	If comeback
+		CheckComeback()
+	EndIf
 	If starHeart
 		CheckHeart()
 	EndIf
@@ -520,6 +578,161 @@ Function CheckHeart()
 		WAY_Native.Log("Second Heart: " + hit + " enemies hit")
 	EndIf
 	Debug.Notification("Your second heart beats.")
+EndFunction
+
+; ============================================================ build 4c (0.19.0)
+int Function BurningNear()
+	Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, AuraFireMeters * 70.0)
+	int burning = 0
+	int i = 0
+	While i < near.Length
+		If near[i].HasMagicEffectWithKeyword(MagicDamageFire)
+			burning += 1
+		EndIf
+		i += 1
+	EndWhile
+	return burning
+EndFunction
+
+; Heart and soul healing: while the player casts a healing spell and AuraPulseEvery s after, every
+; AuraPulseEvery s, followers and summons within AuraPulseMeters heal AuraPulseHeal.
+Function HealPulse()
+	float now = Utility.GetCurrentRealTime()
+	If CastingHealing()
+		lastHealing = now
+	EndIf
+	If now < lastHealing || now - lastHealing > AuraPulseEvery as float || tick % AuraPulseEvery != 0
+		return
+	EndIf
+	Actor[] allies = WAY_Native.GetAlliesNear(PlayerRef, AuraPulseMeters * 70.0)
+	int i = 0
+	While i < allies.Length
+		If allies[i] && !allies[i].IsDead()
+			allies[i].RestoreActorValue("Health", AuraPulseHeal as float)
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+bool Function CastingHealing()
+	If PlayerRef.GetAnimationVariableBool("IsCastingRight") && IsHealing(PlayerRef.GetEquippedSpell(1))
+		return true
+	EndIf
+	return PlayerRef.GetAnimationVariableBool("IsCastingLeft") && IsHealing(PlayerRef.GetEquippedSpell(0))
+EndFunction
+
+bool Function IsHealing(Spell s)
+	If !s
+		return false
+	EndIf
+	MagicEffect main = s.GetNthEffectMagicEffect(s.GetCostliestEffectIndex())
+	return main && main.HasKeyword(MagicRestoreHealth)
+EndFunction
+
+; Struck by lightning: below AuraComebackPct % Health, with enemies within AuraComebackMeters, at most
+; every AuraComebackEvery real seconds.
+Function CheckComeback()
+	If PlayerRef.IsDead() || PlayerRef.GetActorValuePercentage("Health") >= AuraComebackPct / 100.0 || !WAY_Native.Loaded()
+		return
+	EndIf
+	float now = Utility.GetCurrentRealTime()
+	If now >= comebackAt && now - comebackAt < AuraComebackEvery as float
+		return
+	EndIf
+	Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, AuraComebackMeters * 70.0)
+	If near.Length == 0
+		return
+	EndIf
+	comebackAt = now
+	int i = 0
+	While i < near.Length
+		ChainComeback.Cast(PlayerRef, near[i])
+		i += 1
+	EndWhile
+	Debug.Notification("Shocking Comeback!")
+	WAY_Native.Log("Shocking Comeback: " + near.Length + " enemies")
+EndFunction
+
+Function TestComeback()
+	float target = PlayerRef.GetActorValue("Health") / PlayerRef.GetActorValuePercentage("Health") * 0.2
+	float now = PlayerRef.GetActorValue("Health")
+	If now > target
+		PlayerRef.DamageActorValue("Health", now - target)
+	EndIf
+	If comeback
+		CheckComeback()
+	Else
+		Debug.Notification("Shocking Comeback needs the Good moment Struck by lightning.")
+	EndIf
+EndFunction
+
+; Foxy: each small animal within AuraFoxyMeters gets one roll per fight; AuraFoxyHelp % join it.
+Function FoxyRoll()
+	If !WAY_Native.Loaded()
+		return
+	EndIf
+	If !foxyRolled
+		foxyRolled = new Actor[16]
+		foxyHelping = new bool[16]
+		foxyOld = new float[48]
+	EndIf
+	Actor[] near = WAY_Native.GetActorsNear(PlayerRef, AuraFoxyMeters * 70.0)
+	int i = 0
+	While i < near.Length
+		Actor a = near[i]
+		If a && FoxyRaces.Find(a.GetRace()) >= 0 && foxyRolled.Find(a) < 0 && !a.IsHostileToActor(PlayerRef)
+			int k = foxyRolled.Find(None)
+			If k >= 0
+				foxyRolled[k] = a
+				If Utility.RandomInt(1, 100) <= AuraFoxyHelp
+					FoxyJoin(a, k)
+				EndIf
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+Function FoxyJoin(Actor a, int k)
+	foxyHelping[k] = true
+	foxyOld[3 * k] = a.GetBaseActorValue("Aggression")
+	foxyOld[3 * k + 1] = a.GetBaseActorValue("Confidence")
+	foxyOld[3 * k + 2] = a.GetBaseActorValue("Assistance")
+	a.AddToFaction(ProvokedFaction) ; Foxy's calm leaves it alone while it helps
+	a.AddToFaction(HelperFaction)
+	a.SetPlayerTeammate(true, false)
+	a.SetActorValue("Aggression", 1.0)
+	a.SetActorValue("Confidence", 3.0)
+	a.SetActorValue("Assistance", 2.0)
+	Actor[] foes = WAY_Native.GetHostilesNear(a, AuraFoxyMeters * 70.0)
+	If foes.Length > 0
+		a.StartCombat(foes[0])
+	EndIf
+	Debug.Notification(a.GetDisplayName() + " fights beside you.")
+	WAY_Native.Log("Foxy: " + a.GetDisplayName() + " joins the fight")
+EndFunction
+
+; The fight is over: helpers go back to being animals, and every animal may roll again next fight.
+Function FoxyRelease()
+	If !foxyRolled
+		return
+	EndIf
+	int k = 0
+	While k < foxyRolled.Length
+		Actor a = foxyRolled[k]
+		If a && foxyHelping[k]
+			a.StopCombat()
+			a.SetPlayerTeammate(false, false)
+			a.RemoveFromFaction(HelperFaction)
+			a.RemoveFromFaction(ProvokedFaction)
+			a.SetActorValue("Aggression", foxyOld[3 * k])
+			a.SetActorValue("Confidence", foxyOld[3 * k + 1])
+			a.SetActorValue("Assistance", foxyOld[3 * k + 2])
+		EndIf
+		foxyRolled[k] = None
+		foxyHelping[k] = false
+		k += 1
+	EndWhile
 EndFunction
 
 Function TestSecondHeart()

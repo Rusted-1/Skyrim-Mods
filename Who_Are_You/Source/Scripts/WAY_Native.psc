@@ -42,6 +42,9 @@ float Function GetPerkSpellDuration(Spell sp, float base) global native
 ; `target` as if `sp` had raised it. Returns its name, or "" for none.
 string Function ApplyPerkReanimateSpell(Spell sp, Actor target) global native
 
+; Build 4c (0.19.0): every living actor within radius (units) of center but the player, hostile or not.
+Actor[] Function GetActorsNear(ObjectReference center, float radius) global native
+
 ; Good chains (0.13.0): living actors hostile to the player within `radius` game units of `center`
 ; (70 units are about 1 meter).
 Actor[] Function GetHostilesNear(ObjectReference center, float radius) global native

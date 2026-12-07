@@ -919,6 +919,26 @@ namespace
 		return extra->GetName();
 	}
 
+	// Build 4c (0.19.0): every living actor within a_radius of a_center but the player, hostile or not
+	// (Foxy's small animals). Read only, like GetHostilesNear.
+	std::vector<RE::Actor*> GetActorsNear(RE::StaticFunctionTag*, RE::TESObjectREFR* a_center, float a_radius)
+	{
+		std::vector<RE::Actor*> out;
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const auto lists = RE::ProcessLists::GetSingleton();
+		if (!player || !lists || !a_center) {
+			return out;
+		}
+		const auto center = a_center->GetPosition();
+		for (const auto& handle : lists->highActorHandles) {
+			const auto actor = handle.get();
+			if (actor && actor.get() != player && !actor->IsDead() && actor->GetPosition().GetDistance(center) <= a_radius) {
+				out.push_back(actor.get());
+			}
+		}
+		return out;
+	}
+
 	// Good chains (0.15.2): the poison the player put on a_target within the last a_maxAge seconds (one of its
 	// effects is still on them, cast by the player), or None. A poisoned weapon hit is reported as a plain
 	// weapon hit and the poison is used up by then, so this is how The freezing Argonian sees it. Read only.
@@ -1130,6 +1150,7 @@ namespace
 		a_vm->RegisterFunction("SetWeaponHandCastSpeed"sv, "WAY_Native"sv, SetWeaponHandCastSpeed);
 		a_vm->RegisterFunction("GetPerkSpellDuration"sv, "WAY_Native"sv, GetPerkSpellDuration);
 		a_vm->RegisterFunction("ApplyPerkReanimateSpell"sv, "WAY_Native"sv, ApplyPerkReanimateSpell);
+		a_vm->RegisterFunction("GetActorsNear"sv, "WAY_Native"sv, GetActorsNear);
 		return true;
 	}
 
@@ -1192,7 +1213,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.18.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.19.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

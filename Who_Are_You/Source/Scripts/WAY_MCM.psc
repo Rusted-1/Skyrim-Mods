@@ -38,8 +38,12 @@ int speedHookId = -1       ; Testing: Good chains (0.16.0): the attack-speed hoo
 int speedInfoId = -1       ; ...the speed factors now
 int spawnUndeadId = -1     ; ...weak undead / a weak vampire to test against
 int spawnVampireId = -1
-int pendingChainSpawn = -1 ; 0 undead, 1 vampire: spawned when the menu closes
+int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes: spawned when the menu closes
 int heartTestId = -1       ; 0.18.0: Second Heart test
+int comebackTestId = -1    ; 0.19.0: Shocking Comeback test
+int spawnDaedraId = -1     ; 0.19.0: three weak flame atronachs
+int spawnFoxId = -1        ; 0.19.0: three foxes
+bool pendingComebackTest = false
 bool pendingHeartTest = false
 int dailyId = -1           ; 0.17.0: the once-a-day powers' limit on/off
 int soulGearId = -1
@@ -237,6 +241,9 @@ Function ClearChainIds()
 	spawnVampireId = -1
 	dailyId = -1
 	heartTestId = -1
+	comebackTestId = -1
+	spawnDaedraId = -1
+	spawnFoxId = -1
 EndFunction
 
 ; Stage 4 step 2 (0.11.0): the Good moments page - each chain in the story with its goal, and the
@@ -311,7 +318,9 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	EndIf
 	dailyId = AddTextOption("Once-a-day limit ", limit, 0)
 	heartTestId = AddTextOption("Second Heart: drop to 9% Health ", "", 0)
-	AddEmptyOption()
+	comebackTestId = AddTextOption("Shocking Comeback: drop to 20% Health ", "", 0)
+	spawnDaedraId = AddTextOption("Spawn 3 weak daedra ", "", 0)
+	spawnFoxId = AddTextOption("Spawn 3 foxes ", "", 0)
 	AddEmptyOption()
 EndFunction
 
@@ -703,6 +712,12 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("When you close the menu, a fledgling vampire appears in front of you, to test A vampire friend.")
 	ElseIf a_option == dailyId
 		SetInfoText("On: Bone Ship, Mechanical Defenders, Vigilants of Stendarr, Return to Rest and Second Heart work once a day, Call of Winter every 12 hours. Off: they can be used again right away, for testing.")
+	ElseIf a_option == comebackTestId
+		SetInfoText("When you close the menu, your Health drops to 20%. With Struck by lightning and an enemy within 10 meters, Shocking Comeback goes off (at most every 30 seconds).")
+	ElseIf a_option == spawnDaedraId
+		SetInfoText("When you close the menu, three hostile flame atronachs appear in front of you, to test the Banisher's fireball.")
+	ElseIf a_option == spawnFoxId
+		SetInfoText("When you close the menu, three foxes appear in front of you, to test Foxy (spawn some enemies too: a fight has to start).")
 	ElseIf a_option == heartTestId
 		SetInfoText("When you close the menu, your Health drops to 9%. With The shooting star's A or B Mastery, the Second Heart beats (unless it already did today).")
 	ElseIf a_option == popupId
@@ -735,6 +750,17 @@ bool Function ChainSelect(int a_option)
 		; refreshed below
 	ElseIf a_option == dailyId
 		Creator.Story().SetTestNoDaily(!Creator.Story().TestNoDaily())
+	ElseIf a_option == comebackTestId
+		pendingComebackTest = true
+		ShowMessage("Your Health drops when you close the menu.", false, "OK", "")
+		return true
+	ElseIf a_option == spawnDaedraId || a_option == spawnFoxId
+		pendingChainSpawn = 2
+		If a_option == spawnFoxId
+			pendingChainSpawn = 3
+		EndIf
+		ShowMessage("They appear when you close the menu.", false, "OK", "")
+		return true
 	ElseIf a_option == heartTestId
 		pendingHeartTest = true
 		ShowMessage("Your Health drops when you close the menu.", false, "OK", "")
@@ -824,6 +850,11 @@ Event OnConfigClose()
 		pendingHeartTest = false
 		Utility.Wait(0.5)
 		story.TestSecondHeart()
+	EndIf
+	If pendingComebackTest
+		pendingComebackTest = false
+		Utility.Wait(0.5)
+		story.TestComeback()
 	EndIf
 EndEvent
 
