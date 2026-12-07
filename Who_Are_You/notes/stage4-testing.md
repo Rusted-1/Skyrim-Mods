@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): all but poisons work (0.15.1); poisons and the Animated Carriage fix: TEST NOW with 0.15.2.**
+**Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): PASSED 2026-12-07 with 0.15.2** (Rusted-1: "It all works now."; poisoned hits seen, Animated Carriage passengers stay friendly).
 
 **Step 3b build 2a (the chain perks: auras and reactions): PASSED 2026-12-07 with 0.14.1** (Rusted-1: "It works."; Rage against the dead's damage reduction made all-around near undead in 0.14.1).
 
@@ -13,16 +13,17 @@
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
 **Still to come in Stage 4** (each gets its own test list here):
-- [ ] Step 3b build 2b: your summons (Kinship, Scamps), potions and poisons (the freezing Argonian),
-      harvests (the ingredient hunter) - built in 0.15.0, testing (list below)
+- [x] Step 3b build 2b: your summons (Kinship, Scamps), potions and poisons (the freezing Argonian),
+      harvests (the ingredient hunter) - PASSED with 0.15.2 (list below)
 - [ ] Step 3b build 3: swing, shooting and casting speed (and enemies attacking slower)
 - [ ] Step 4: powers and spells (Bone Ship, Summon Foxy, Return to Rest, Mechanical Defenders,
       Vigilants, Second Heart, the dragon priest, frost atronachs and ice wraiths, Minor Oblivion Gate,
       the Legion and the Swarm; Breach of Oblivion last, with the optional gate model)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
-      once, spell range, double undead, Magelight, reflecting spells, vampires switching sides)
+      once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
+      and poisons lasting longer)
 
-## Step 3b build 2b: the chain perks - summons, potions, poisons, harvests (build 0.15.1) - TEST NOW
+## Step 3b build 2b: the chain perks - summons, potions, poisons, harvests (build 0.15.2) - PASSED 2026-12-07
 
 Rusted-1 (2026-12-07) with 0.15.1: "It all works except for the poison stuff." Also: the people turning
 hostile are Animated Carriage's passengers and drivers. **0.15.2** fixes both; test the open boxes in D.
@@ -55,26 +56,26 @@ Bending the world's thorns now only ever touch people who are already your enemi
       potion: nothing extra.
 - [x] First perk Mastery: when you drink a potion you made, your followers and summons within 10 m get
       it too (a healing potion heals them).
-- [ ] Poisons: see D (0.15.1: never noticed a poisoned hit).
+- [x] Poisons: see D (0.15.1: never noticed a poisoned hit; fixed in 0.15.2).
 
 **The ingredient hunter**
 - [x] Second perk: plants still give double, and now and then (10%) triple.
 - [x] Second perk Mastery: plants give at least double, often more: 50% triple, 30% four times,
       10% five times. (Green Thumb doubles the extra, like before.)
 
-### D. Build 0.15.2 - TEST NOW
-- [ ] Install `Outputs\Who Are You 0.15.2.zip` (a save from 0.15.1 is fine for these).
-- [ ] **Animated Carriage:** with the perks and auras on (and Kynareth's or Foxy's calm if you have
+### D. Build 0.15.2 - PASSED 2026-12-07 (Rusted-1: "It all works now.")
+- [x] Install `Outputs\Who Are You 0.15.2.zip` (a save from 0.15.1 is fine for these).
+- [x] **Animated Carriage:** with the perks and auras on (and Kynareth's or Foxy's calm if you have
       them), ride along and walk near moving carriages for a while: the driver and passengers never stop
       the cart or turn on you. (Hitting them yourself still does, as that mod intends.)
-- [ ] Nobody else turns hostile by accident: catch your follower and summons in a Fireball or Chain
+- [x] Nobody else turns hostile by accident: catch your follower and summons in a Fireball or Chain
       Lightning; cast Courage or Calm on a guard or townsperson; shout Kyne's Peace at animals; let a
       guard or summon hit you by mistake.
-- [ ] **The freezing Argonian, second perk:** poison your weapon, hit an enemy, kill them within 30 s:
+- [x] **The freezing Argonian, second perk:** poison your weapon, hit an enemy, kill them within 30 s:
       enemies within 5 m get the poison.
-- [ ] **Second perk Mastery:** every poisoned hit is three times as hard and spreads to enemies within
+- [x] **Second perk Mastery:** every poisoned hit is three times as hard and spreads to enemies within
       10 m; when a poisoned enemy dies it spreads to enemies within 20 m (three times as hard).
-- [ ] Afterwards send me `WhoAreYou.log` either way: it now notes "Poison applied", every "Poisoned hit"
+- [x] Afterwards send me `WhoAreYou.log` either way: it now notes "Poison applied", every "Poisoned hit"
       (and how it was seen), "The Plague", "Poison spreads" and each poison cast on someone.
 
 ### C. Not in this build
