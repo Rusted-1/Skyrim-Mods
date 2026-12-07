@@ -332,7 +332,7 @@ shown anywhere yet; these fixes go in when each one is built:
    they're simple), so every Good moment shows "Active" or "Partly active".
 2. **(PASSED 2026-12-06, 0.11.3)** **The goals and the choice:** counting, notifications, the choice pop-up, the Testing page's
    "Good chains" section.
-3. **The chain perks.** **3a (built 2026-12-06, 0.12.0; waiting for the in-game test):** every part a perk or an ability can do, plus the script bonuses the mod already has (62 perk parts). **3b:** the new script parts, chain by chain (`bonuses.CHAIN_LATER` lists what each part still lacks).
+3. **The chain perks.** **3a (PASSED 2026-12-06, 0.12.0):** every part a perk or an ability can do, plus the script bonuses the mod already has (62 perk parts). **3b:** the new script parts, chain by chain (`bonuses.CHAIN_LATER` lists what each part still lacks).
 4. **The powers and spells**, smaller ones first (Bone Ship, Summon Foxy, Return to Rest, Mechanical
    Defenders, Vigilants), then Minor Oblivion Gate, Breach of Oblivion, the Legion and the Swarm.
 5. **The research parts** (R): multiple arrows, item weights and smithing, over-encumbered travel,

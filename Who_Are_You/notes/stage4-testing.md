@@ -1,10 +1,12 @@
 # Who Are You? – Stage 4 testing
 
+**Step 3a (the chain perks: perks and abilities): PASSED 2026-12-06 with 0.12.0** (Rusted-1: "it all works").
+
 **Step 2 (goals and the choice): PASSED 2026-12-06 with 0.11.3** (Rusted-1: "everything works as intended"; raised dead count for Kinship).
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 3a: the chain perks - perks and abilities (build 0.12.0) - TEST NOW
+## Step 3a: the chain perks - perks and abilities (build 0.12.0) - PASSED 2026-12-06
 
 When you choose a perk, and when you reach its Mastery, you now get an ability: it shows in
 **Magic > Active Effects** with its name and text, and it does what the text says. A Mastery is
