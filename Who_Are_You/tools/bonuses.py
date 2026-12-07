@@ -1662,3 +1662,121 @@ def chain_abilities():
         e.append((perk_key(key), 0.0, None))
         out.append((ability_edid(key), name, e, key, 'chain'))
     return out
+
+# ==========================================================================================
+# GOOD CHAINS' PERKS, step 3b build 1 (0.13.0): what happens on a hit or a kill. WAY_GoodChains
+# hears the player's hits (WAY_WatchEffect.OnHit) and kills (OnPlayerKill) and casts these spells
+# itself. They are delivered to a Target Actor, so Spell.Cast reaches the enemy at any distance.
+# ==========================================================================================
+# editor id -> (vanilla template, name, options for named_effect). The damage ones keep vanilla's
+# keywords, so a kill by them counts as a fire / frost / shock kill and fire perks make Pure Burn stronger.
+CHAIN_HIT_EFFECTS = {
+    'WAY_FxChainParalyze': ('ParalysisFFContact', 'Stunned', {}),
+    'WAY_FxChainSlow': ('FrostSlowFFContact', 'Slowed', {}),
+    'WAY_FxChainShockBlast': ('ShockDamageFFAimed', 'Shock Blast', {}),
+    'WAY_FxChainFrostBlast': ('FrostDamageFFAimed', 'Frost Blast', {}),
+    'WAY_FxChainPureBurn': ('FireDamageFFAimed', 'Pure Burn', {}),   # with a duration: damage per second
+    # Stamina damage per second, with frost's look and Frost Resistance; no keywords (not a frost spell)
+    'WAY_FxChainNumbingCold': ('FrostDamageFFAimed', 'Numbing Cold',
+                               {'av': 26, 'flags_off': ('no_duration',), 'drop': ('KSIZ', 'KWDA')}),
+}
+# editor id -> (WAY_GoodChains property, name, [(effect: ours above or vanilla, magnitude, seconds)])
+SCRIPT_SPELLS = {
+    'WAY_SpChainStun5': ('ChainStun5', 'Stunned', [('WAY_FxChainParalyze', 0, 5)]),
+    'WAY_SpChainStun7': ('ChainStun7', 'Stunned', [('WAY_FxChainParalyze', 0, 7)]),
+    'WAY_SpChainChill': ('ChainChill', 'Chilled', [('WAY_FxChainSlow', 15, 10)]),
+    'WAY_SpChainDeepFreeze': ('ChainDeepFreeze', 'Deep Freeze', [('WAY_FxChainSlow', 60, 10),
+                                                                 ('WAY_FxChainNumbingCold', 10, 10)]),
+    'WAY_SpChainShockBlast': ('ChainShockBlast', 'Shock Blast', [('WAY_FxChainShockBlast', 50, 0)]),
+    'WAY_SpChainFrostBlast': ('ChainFrostBlast', 'Frost Blast', [('WAY_FxChainFrostBlast', 50, 0),
+                                                                 ('WAY_FxChainSlow', 20, 10)]),
+    'WAY_SpChainPureBurn': ('ChainPureBurn', 'Pure Burn', [('WAY_FxChainPureBurn', 20, 10)]),
+    # vanilla Dread Zombie's raise, Target Actor version; magnitude = highest level it raises
+    'WAY_SpChainRaise': ('ChainRaise', 'Raise Zombie', [('ReanimateFFTargetActor75', 1000, 30),
+                                                         ('ReanimateSecondayTargetActor', 0, 30)]),
+}
+# Helpers a kill leaves behind: copies of the conjured atronachs, 30 s like the mod's other summons
+# (WAY_SummonedActor); never more than CHAIN_HELPER_MAX at once. editor id -> (template, name, property)
+CHAIN_HELPERS = {'WAY_HelperFlameAtronach': ('SummonAtronachFlame', 'Flame Atronach', 'HelperFlame'),
+                 'WAY_HelperFrostAtronach': ('SummonAtronachFrost', 'Frost Atronach', 'HelperFrost'),
+                 'WAY_HelperStormAtronach': ('SummonAtronachStorm', 'Storm Atronach', 'HelperStorm')}
+CHAIN_HELPER_MAX = 3
+# The numbers WAY_GoodChains uses (property 'Hit' + key; chances in %, distances in meters)
+CHAIN_HIT = {
+    'ShockStunA': 10, 'ShockStunAM': 20, 'ShockDrain': 15, 'ShockBlast': 15, 'ShockKill': 2, 'ShockRise': 5,
+    'FlyChance': 5, 'WhittleHits': 10, 'WhittleSeconds': 5, 'PrankStun': 15, 'FrostExplode': 20,
+    'UndeadHeal': 50, 'BurnJumpMeters': 3, 'BlastMeters': 5, 'KnockdownMeters': 5, 'HelperMax': CHAIN_HELPER_MAX,
+}
+# Arrow Mastery's disarm is a perk hit spell (vanilla shield-bash disarm)
+HIT_SPELLS['WAY_SpChainDisarm'] = ('Disarm', [('PerkDisarmEffect', 99, 0)])
+
+def _chain_set(oid, part, name=None, text=None, add_effs=(), add_entries=(), later=None):
+    key = (oid, part)
+    old = CHAIN_PERKS.get(key, (None, '', [], [], []))
+    CHAIN_PERKS[key] = (name or old[0], text if text is not None else old[1], list(old[2]) + list(add_effs),
+                        list(old[3]) + list(add_entries), old[4])
+    if later is None:
+        CHAIN_LATER.pop(key, None)
+    else:
+        CHAIN_LATER[key] = later
+
+_chain_set('good_struck_by_lightning', 'a', 'Lightning: Stunning Sparks',
+           'Shock spells have a 10% chance to paralyze the enemy for 5 seconds.')
+_chain_set('good_struck_by_lightning', 'am', 'Lightning Mastery: The Living Storm',
+           'Shock spells drain 15 Magicka from the enemy. Each hit has a 20% chance to paralyze them for 5 '
+           'seconds, a 15% chance to explode for 50 shock damage on enemies within 5 meters, and a 2% chance '
+           'to kill them outright (not dragons or essential people). Such a kill has a 5% chance to leave a '
+           'helper for 30 seconds: a zombie if they were a person, a storm atronach if not.')
+_chain_set('good_one_with_the_snow', 'a', 'Snow: Chilling Touch',
+           'Frost spells slow the enemy by 15% for 10 seconds.')
+_chain_set('good_one_with_the_snow', 'am', text='Frost spells cost 30% less, slow the enemy by 60% for 10 '
+           'seconds and drain 10 Stamina per second while they do.', later='casting 20% faster')
+_chain_set('good_one_with_the_snow', 'bm', text='You take 30% less frost damage. A frost kill has a 20% chance to '
+           'explode, dealing 50 frost damage to enemies within 5 meters and slowing them by 20%, and to leave '
+           'a frost atronach for 30 seconds.', later='the atronach and ice wraith power')
+_chain_set('good_the_ice_cream_prank', 'bm', text='Illusion spells cost 25% less again and have a 15% chance to '
+           'paralyze the enemy for 5 seconds.', later='25% more range (research)')
+_chain_set('good_arrow_through_the_window', 'bm', text='Bows deal 30% more damage and arrows 10% more. An arrow '
+           'that hits has a 20% chance to knock the enemy down for 4 seconds, a 15% chance to slow them by 15% '
+           'for 10 seconds, and a 30% chance to disarm them.', add_entries=[on_hit('WAY_SpChainDisarm', 30, BOW)])
+_chain_set('good_watching_the_fighters', 'a', text='Two-handed weapons deal 30% more damage. Each hit has a 15% '
+           'chance to paralyze the enemy for 10 seconds and a 5% chance to send them flying.')
+_chain_set('good_watching_the_fighters', 'am', text='Two-handed weapons deal 20% more damage again, every hit '
+           'slows the enemy by 20% for 10 seconds, and your two-handed power attacks knock down every enemy '
+           'within 5 meters.')
+_chain_set('good_watching_the_fighters', 'bm', 'Fighters Mastery: Whittled',
+           'Ten one-handed hits on the same enemy within 5 seconds whittle them down: they lose all their '
+           'Stamina and are knocked down for 7 seconds. Your Stamina regenerates 15% faster.',
+           add_effs=[('chain_stamina_rate', 15)])
+_chain_set('good_reading_the_dragon_tongue', 'b', text='Shouts deal 25% more damage, recharge 5% faster, and knock '
+           'the enemies they hit down for 5 seconds.')
+_chain_set('good_rage_against_the_dead', 'am', text='You deal 40% more damage to the undead, your attacks ignore '
+           '30% of their armor, and every undead you kill heals you for 50 Health.',
+           later='moving and attacking faster')
+_chain_set('good_fire_and_flame', 'bm', text='Fire spells are 30% stronger and last 25% longer. They set enemies '
+           'alight with Pure Burn (20 fire damage per second for 10 seconds), which jumps to enemies within '
+           '3 meters, and an enemy that dies by fire leaves a flame atronach for 30 seconds.',
+           later='casting 10% faster')
+_chain_set('good_the_shooting_star', 'bm', text='Damage spells deal 25% more damage, and spells last 30% longer. '
+           'A kill with a fire, frost or shock spell leaves an atronach of that element for 30 seconds.',
+           later='the dual-wielding aura, the Second Heart')
+# (re)register every part's carrier with its new text
+for (_oid, _part), (_name, _text, _effs, _entries, _scripts) in CHAIN_PERKS.items():
+    _k = chain_key(_oid, _part)
+    if _entries:
+        SCRIPT_CARRIERS.pop(_k, None)
+        PERKS[_k] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[_k] = (_name, _text)
+# Parts WAY_GoodChains reacts for (oid, part): the script checks them by these names
+CHAIN_REACTS = {
+    'shockA': ('good_struck_by_lightning', 'a'), 'shockAM': ('good_struck_by_lightning', 'am'),
+    'snowA': ('good_one_with_the_snow', 'a'), 'snowAM': ('good_one_with_the_snow', 'am'),
+    'snowBM': ('good_one_with_the_snow', 'bm'), 'prankBM': ('good_the_ice_cream_prank', 'bm'),
+    'fightA': ('good_watching_the_fighters', 'a'), 'fightAM': ('good_watching_the_fighters', 'am'),
+    'fightBM': ('good_watching_the_fighters', 'bm'), 'tongueB': ('good_reading_the_dragon_tongue', 'b'),
+    'rageAM': ('good_rage_against_the_dead', 'am'), 'fireBM': ('good_fire_and_flame', 'bm'),
+    'starBM': ('good_the_shooting_star', 'bm'),
+}
+# chains whose perks react to hits or kills need the watcher from the start
+CHAIN_NEEDS_WATCHER |= {oid for oid, _ in CHAIN_REACTS.values()}

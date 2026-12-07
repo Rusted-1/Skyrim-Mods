@@ -531,6 +531,27 @@ namespace
 		return out;
 	}
 
+	// Good chains (0.13.0): living actors hostile to the player within a_radius game units of a_center
+	// (explosions, burns that jump, knockdowns around you). Loaded actors only. Read only.
+	std::vector<RE::Actor*> GetHostilesNear(RE::StaticFunctionTag*, RE::TESObjectREFR* a_center, float a_radius)
+	{
+		std::vector<RE::Actor*> out;
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const auto lists = RE::ProcessLists::GetSingleton();
+		if (!player || !lists || !a_center) {
+			return out;
+		}
+		const auto center = a_center->GetPosition();
+		for (const auto& handle : lists->highActorHandles) {
+			const auto actor = handle.get();
+			if (actor && actor.get() != player && !actor->IsDead() &&
+				actor->GetPosition().GetDistance(center) <= a_radius && actor->IsHostileToActor(player)) {
+				out.push_back(actor.get());
+			}
+		}
+		return out;
+	}
+
 	// Testing (0.9.1): Papyrus writes a line to WhoAreYou.log, so in-game tests can be checked
 	// without Papyrus logging.
 	void Log(RE::StaticFunctionTag*, RE::BSFixedString a_line)
@@ -590,6 +611,7 @@ namespace
 		a_vm->RegisterFunction("SetSummonCastSpeed"sv, "WAY_Native"sv, SetSummonCastSpeed);
 		a_vm->RegisterFunction("IsPlayerSummon"sv, "WAY_Native"sv, IsPlayerSummon);
 		a_vm->RegisterFunction("GetPlayerSummons"sv, "WAY_Native"sv, GetPlayerSummons);
+		a_vm->RegisterFunction("GetHostilesNear"sv, "WAY_Native"sv, GetHostilesNear);
 		a_vm->RegisterFunction("Log"sv, "WAY_Native"sv, Log);
 		a_vm->RegisterFunction("SetCastSlow"sv, "WAY_Native"sv, SetCastSlow);
 		a_vm->RegisterFunction("SetCraftWatch"sv, "WAY_Native"sv, SetCraftWatch);
@@ -639,7 +661,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.11.3", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.13.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

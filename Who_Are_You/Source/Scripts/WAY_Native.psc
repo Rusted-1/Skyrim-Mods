@@ -34,6 +34,10 @@ bool Function IsPlayerSummon(Actor a) global native
 ; mod that uses Skyrim's summoning).
 Actor[] Function GetPlayerSummons() global native
 
+; Good chains (0.13.0): living actors hostile to the player within `radius` game units of `center`
+; (70 units are about 1 meter).
+Actor[] Function GetHostilesNear(ObjectReference center, float radius) global native
+
 ; Testing (0.9.1): writes `line` to Documents\My Games\Skyrim Special Edition\SKSE\WhoAreYou.log.
 Function Log(string line) global native
 

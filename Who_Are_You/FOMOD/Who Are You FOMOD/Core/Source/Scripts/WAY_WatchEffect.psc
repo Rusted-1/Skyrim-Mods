@@ -35,6 +35,7 @@ Event OnHit(ObjectReference akAggressor, Form akSource, Projectile akProjectile,
 	If akSource as Weapon || akSource as Spell || akSource as Scroll
 		Story.NoteHit(target, akSource)
 	EndIf
+	Story.Chains().PlayerHit(target, akSource, abPowerAttack) ; the Good chains' perks (0.13.0)
 	If target.HasKeyword(ActorTypeAnimal)
 		Provoke()
 	EndIf

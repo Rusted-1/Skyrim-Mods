@@ -61,6 +61,49 @@ int[] Property ChainScriptPart Auto
 string[] Property ChainScriptWhat Auto
 int[] Property ChainScriptValue Auto
 string[] Property ChainScriptWho Auto
+; ---- step 3b build 1: what the perks do on a hit or a kill (bonuses.SCRIPT_SPELLS, CHAIN_HELPERS, CHAIN_HIT)
+Spell Property ChainStun5 Auto
+{Paralysis for 5 s (Target Actor delivery, like every spell here: cast by this script on the enemy).}
+Spell Property ChainStun7 Auto
+Spell Property ChainChill Auto
+{Slowed 15% for 10 s.}
+Spell Property ChainDeepFreeze Auto
+{Slowed 60% and 10 Stamina lost per second, 10 s.}
+Spell Property ChainShockBlast Auto
+Spell Property ChainFrostBlast Auto
+Spell Property ChainPureBurn Auto
+Spell Property ChainRaise Auto
+{Vanilla Dread Zombie's raise for 30 s, on a body.}
+ActorBase Property HelperFlame Auto
+{The atronachs a kill leaves (WAY_SummonedActor: gone after 30 s).}
+ActorBase Property HelperFrost Auto
+ActorBase Property HelperStorm Auto
+Activator Property SummonFX Auto
+Keyword Property ActorTypeNPC Auto
+EquipSlot Property VoiceEquip Auto
+{Shouts' (and powers') equip slot: a hit from a spell in it is a shout.}
+Spell Property WatcherAbility Auto
+{The kill and hit watcher: a perk that reacts needs it, even if the story didn't give it.}
+string[] Property ReactName Auto
+{bonuses.CHAIN_REACTS: the reaction's name, its chain and part (0 A, 1 A Mastery, 2 B, 3 B Mastery).}
+string[] Property ReactChain Auto
+int[] Property ReactPart Auto
+int Property HitShockStunA = 10 Auto
+int Property HitShockStunAM = 20 Auto
+int Property HitShockDrain = 15 Auto
+int Property HitShockBlast = 15 Auto
+int Property HitShockKill = 2 Auto
+int Property HitShockRise = 5 Auto
+int Property HitFlyChance = 5 Auto
+int Property HitWhittleHits = 10 Auto
+int Property HitWhittleSeconds = 5 Auto
+int Property HitPrankStun = 15 Auto
+int Property HitFrostExplode = 20 Auto
+int Property HitUndeadHeal = 50 Auto
+int Property HitBurnJumpMeters = 3 Auto
+int Property HitBlastMeters = 5 Auto
+int Property HitKnockdownMeters = 5 Auto
+int Property HitHelperMax = 3 Auto
 bool Property ChoicePopup = true Auto Hidden
 {MCM setting (decision 1): the choice pop-up opens by itself the next time you're out of combat.}
 
@@ -82,6 +125,27 @@ int[] granted          ; per chain, the perk parts given: 1 A, 2 A Mastery, 4 B,
 Spell lastCast         ; a dual cast fires once from each hand: the second one is skipped
 int lastCastSlot = -1
 float lastCastTime = 0.0
+; step 3b build 1: the reacting perks the player has (UpdateReactions), Whittled's count, the helpers
+bool shockA = false
+bool shockAM = false
+bool snowA = false
+bool snowAM = false
+bool snowBM = false
+bool prankBM = false
+bool fightA = false
+bool fightAM = false
+bool fightBM = false
+bool tongueB = false
+bool rageAM = false
+bool fireBM = false
+bool starBM = false
+bool hitOn = false
+bool killOn = false
+bool chainWatcher = false  ; this script added the watcher (Reset removes it)
+Actor whittleTarget
+float whittleStart = 0.0
+int whittleCount = 0
+Actor[] helpers
 
 ; ============================================================ start, reset, events
 Function Init()
@@ -99,6 +163,9 @@ Function Init()
 	EndIf
 	If !granted
 		granted = new int[32]
+	EndIf
+	If !helpers
+		helpers = new Actor[8]
 	EndIf
 EndFunction
 
@@ -171,6 +238,7 @@ Function ClearAll()
 		EndWhile
 		i += 1
 	EndWhile
+	UpdateReactions()
 	Register()
 EndFunction
 
@@ -333,6 +401,7 @@ Function GrantAll()
 		GrantForStage(i)
 		i += 1
 	EndWhile
+	UpdateReactions() ; a save from before 0.13.0 doesn't know its reacting perks yet
 EndFunction
 
 Spell Function PartAbility(int i, int part)
@@ -358,13 +427,19 @@ string Function PartLater(int i, int part)
 EndFunction
 
 ; Once per part: its ability (Magic > Active Effects) and its script bonuses.
-Function Grant(int i, int part)
+int Function PartBit(int part)
 	int bit = 1
 	int k = 0
 	While k < part
 		bit *= 2
 		k += 1
 	EndWhile
+	return bit
+EndFunction
+
+Function Grant(int i, int part)
+	int bit = PartBit(part)
+	int k = 0
 	If Math.LogicalAnd(granted[i], bit) != 0
 		return
 	EndIf
@@ -382,6 +457,7 @@ Function Grant(int i, int part)
 		EndIf
 		k += 1
 	EndWhile
+	UpdateReactions()
 EndFunction
 
 ; ============================================================ what counts
@@ -391,6 +467,7 @@ Function CountKill(Actor victim, Form source)
 	If !stage || !victim
 		return
 	EndIf
+	KillReact(victim, source)
 	If victim.HasKeyword(ActorTypeDragon)
 		Add("kill_dragon", 1.0)
 	EndIf
@@ -799,4 +876,275 @@ Function TestJump(int i)
 		EndIf
 		CheckChain(i)
 	EndIf
+EndFunction
+
+; ============================================================ hits and kills (step 3b build 1)
+; Which reacting perks the player has (bonuses.CHAIN_REACTS); called whenever a part is given or reset.
+Function UpdateReactions()
+	Init()
+	shockA = Reacts("shockA")
+	shockAM = Reacts("shockAM")
+	snowA = Reacts("snowA")
+	snowAM = Reacts("snowAM")
+	snowBM = Reacts("snowBM")
+	prankBM = Reacts("prankBM")
+	fightA = Reacts("fightA")
+	fightAM = Reacts("fightAM")
+	fightBM = Reacts("fightBM")
+	tongueB = Reacts("tongueB")
+	rageAM = Reacts("rageAM")
+	fireBM = Reacts("fireBM")
+	starBM = Reacts("starBM")
+	hitOn = shockA || shockAM || snowA || snowAM || prankBM || fightA || fightAM || fightBM || tongueB || fireBM
+	killOn = snowBM || rageAM || fireBM || starBM
+	If (hitOn || killOn) && WatcherAbility && !PlayerRef.HasSpell(WatcherAbility)
+		PlayerRef.AddSpell(WatcherAbility, false) ; hits and kills are heard through the watcher
+		chainWatcher = true
+	ElseIf !hitOn && !killOn && chainWatcher
+		chainWatcher = false
+		PlayerRef.RemoveSpell(WatcherAbility)
+	EndIf
+EndFunction
+
+bool Function Reacts(string name)
+	int k = ReactName.Find(name)
+	If k < 0
+		return false
+	EndIf
+	int i = ChainKey.Find(ReactChain[k])
+	return i >= 0 && Math.LogicalAnd(granted[i], PartBit(ReactPart[k])) != 0
+EndFunction
+
+bool Function Chance(int pct)
+	return Utility.RandomInt(1, 100) <= pct
+EndFunction
+
+; The spells this script casts: their own hits never set off another reaction.
+bool Function IsOwnSpell(Form f)
+	return f && (f == ChainStun5 || f == ChainStun7 || f == ChainChill || f == ChainDeepFreeze || f == ChainShockBlast \
+		|| f == ChainFrostBlast || f == ChainPureBurn || f == ChainRaise)
+EndFunction
+
+bool Function IsShout(Form f)
+	If f as Shout
+		return true
+	EndIf
+	Spell sp = f as Spell
+	return sp && sp.GetEquipType() == VoiceEquip
+EndFunction
+
+; A spell or scroll with an effect of this school ("Illusion").
+bool Function IsSchool(Form f, string school)
+	Spell sp = f as Spell
+	Scroll sc = f as Scroll
+	int n = 0
+	If sp
+		n = sp.GetNumEffects()
+	ElseIf sc
+		n = sc.GetNumEffects()
+	EndIf
+	int i = 0
+	While i < n
+		MagicEffect fx
+		If sp
+			fx = sp.GetNthEffectMagicEffect(i)
+		Else
+			fx = sc.GetNthEffectMagicEffect(i)
+		EndIf
+		If fx && fx.GetAssociatedSkill() == school
+			return true
+		EndIf
+		i += 1
+	EndWhile
+	return false
+EndFunction
+
+; From WAY_WatchEffect.OnHit: the player hit target with source (a weapon, spell, scroll or shout).
+; power = a power attack.
+Function PlayerHit(Actor target, Form source, bool power)
+	If !hitOn || !target || IsOwnSpell(source)
+		return
+	EndIf
+	bool alive = !target.IsDead()
+	Weapon w = source as Weapon
+	If w
+		int t = w.GetWeaponType() ; 1-4 one-handed, 5-6 two-handed
+		If t == 5 || t == 6
+			If fightAM && power ; Fighters Mastery: knock down every enemy within 5 m
+				Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, HitKnockdownMeters * 70.0) ; 70 units = 1 m
+				int i = 0
+				While i < near.Length
+					PlayerRef.PushActorAway(near[i], 3.0)
+					i += 1
+				EndWhile
+			ElseIf fightA && alive && Chance(HitFlyChance) ; Fighters: send them flying
+				PlayerRef.PushActorAway(target, 12.0)
+			EndIf
+		ElseIf t >= 1 && t <= 4 && fightBM && alive
+			Whittle(target)
+		EndIf
+		return
+	EndIf
+	If !alive
+		return
+	EndIf
+	If tongueB && IsShout(source)
+		ChainStun5.Cast(PlayerRef, target) ; knocked down: paralysis drops them for 5 s
+		return
+	EndIf
+	If !(source as Spell) && !(source as Scroll)
+		return
+	EndIf
+	If (shockA || shockAM) && HasEffectKeyword(source, MagicDamageShock)
+		ShockHit(target)
+		If target.IsDead()
+			return
+		EndIf
+	EndIf
+	If (snowA || snowAM) && HasEffectKeyword(source, MagicDamageFrost)
+		If snowAM
+			ChainDeepFreeze.Cast(PlayerRef, target)
+		Else
+			ChainChill.Cast(PlayerRef, target)
+		EndIf
+	EndIf
+	If fireBM && HasEffectKeyword(source, MagicDamageFire)
+		ChainPureBurn.Cast(PlayerRef, target) ; Pure Burn, which jumps to enemies within 3 m
+		Actor[] near = WAY_Native.GetHostilesNear(target, HitBurnJumpMeters * 70.0)
+		int i = 0
+		While i < near.Length
+			If near[i] != target
+				ChainPureBurn.Cast(PlayerRef, near[i])
+			EndIf
+			i += 1
+		EndWhile
+	EndIf
+	If prankBM && Chance(HitPrankStun) && IsSchool(source, "Illusion")
+		ChainStun5.Cast(PlayerRef, target)
+	EndIf
+EndFunction
+
+; Struck by lightning: the first perk's paralysis; its Mastery's drain, paralysis, blast and outright kill.
+Function ShockHit(Actor target)
+	int stun = HitShockStunA
+	If shockAM
+		stun = HitShockStunAM
+		target.DamageActorValue("Magicka", HitShockDrain as float)
+		If Chance(HitShockKill) && CanKillOutright(target)
+			target.Kill(PlayerRef)
+			If Chance(HitShockRise)
+				RiseOrStorm(target)
+			EndIf
+			return
+		EndIf
+		If Chance(HitShockBlast)
+			Blast(ChainShockBlast, target, HitBlastMeters)
+		EndIf
+	EndIf
+	If Chance(stun)
+		ChainStun5.Cast(PlayerRef, target)
+	EndIf
+EndFunction
+
+bool Function CanKillOutright(Actor a)
+	return !a.IsEssential() && !a.HasKeyword(ActorTypeDragon) && a.IsHostileToActor(PlayerRef)
+EndFunction
+
+; A person rises as a zombie for 30 s; anything else leaves a storm atronach.
+Function RiseOrStorm(Actor victim)
+	If victim.HasKeyword(ActorTypeNPC)
+		Utility.Wait(1.0) ; the body has to be down before it can rise
+		ChainRaise.Cast(PlayerRef, victim)
+	Else
+		SpawnHelper(HelperStorm, victim)
+	EndIf
+EndFunction
+
+; sp on every enemy within meters of center (center too, if they're alive).
+Function Blast(Spell sp, Actor center, int meters)
+	Actor[] near = WAY_Native.GetHostilesNear(center, meters * 70.0)
+	int i = 0
+	While i < near.Length
+		sp.Cast(PlayerRef, near[i])
+		i += 1
+	EndWhile
+EndFunction
+
+; Fighters Mastery (one-handed): ten hits on the same enemy within 5 seconds.
+Function Whittle(Actor target)
+	float now = Utility.GetCurrentRealTime()
+	If target != whittleTarget || now - whittleStart > HitWhittleSeconds as float
+		whittleTarget = target
+		whittleStart = now
+		whittleCount = 0
+	EndIf
+	whittleCount += 1
+	If whittleCount >= HitWhittleHits
+		whittleTarget = None
+		target.DamageActorValue("Stamina", target.GetActorValue("Stamina"))
+		ChainStun7.Cast(PlayerRef, target) ; knocked down for 7 s
+	EndIf
+EndFunction
+
+; From CountKill: what a kill sets off. source = what the player last hit them with.
+Function KillReact(Actor victim, Form source)
+	If !killOn
+		return
+	EndIf
+	If rageAM && victim.HasKeyword(ActorTypeUndead)
+		PlayerRef.RestoreActorValue("Health", HitUndeadHeal as float)
+	EndIf
+	If !(source as Spell) && !(source as Scroll)
+		return
+	EndIf
+	bool fire = HasEffectKeyword(source, MagicDamageFire)
+	bool frost = HasEffectKeyword(source, MagicDamageFrost)
+	bool shock = HasEffectKeyword(source, MagicDamageShock)
+	ActorBase helper = None
+	If snowBM && frost && !IsOwnSpell(source) && Chance(HitFrostExplode)
+		Blast(ChainFrostBlast, victim, HitBlastMeters) ; One with the snow Mastery: the body explodes
+		helper = HelperFrost
+	ElseIf fireBM && fire
+		helper = HelperFlame
+	EndIf
+	If !helper && starBM
+		If fire
+			helper = HelperFlame
+		ElseIf frost
+			helper = HelperFrost
+		ElseIf shock
+			helper = HelperStorm
+		EndIf
+	EndIf
+	If helper
+		SpawnHelper(helper, victim)
+	EndIf
+EndFunction
+
+; An atronach where the body lies, with the summoning flash; at most HitHelperMax at once.
+Function SpawnHelper(ActorBase who, ObjectReference at)
+	Init()
+	int free = -1
+	int alive = 0
+	int i = 0
+	While i < helpers.Length
+		Actor a = helpers[i]
+		If a && !a.IsDisabled() && !a.IsDead()
+			alive += 1
+		ElseIf free < 0
+			free = i
+		EndIf
+		i += 1
+	EndWhile
+	If alive >= HitHelperMax || free < 0
+		return
+	EndIf
+	helpers[free] = PlayerRef ; keeps the slot taken while we wait (another kill may come in)
+	ObjectReference fx = at.PlaceAtMe(SummonFX, 1, false, true)
+	fx.Enable()
+	Utility.Wait(0.33)
+	Actor helper = fx.PlaceAtMe(who, 1, false, true) as Actor
+	helper.SetAngle(0.0, 0.0, PlayerRef.GetAngleZ())
+	helper.Enable()
+	helpers[free] = helper
 EndFunction

@@ -1,10 +1,70 @@
 # Who Are You? – Stage 4 testing
 
+**Step 3b build 1 (the chain perks: hits and kills): TEST NOW with 0.13.0.**
+
 **Step 3a (the chain perks: perks and abilities): PASSED 2026-12-06 with 0.12.0** (Rusted-1: "it all works").
 
 **Step 2 (goals and the choice): PASSED 2026-12-06 with 0.11.3** (Rusted-1: "everything works as intended"; raised dead count for Kinship).
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
+
+## Step 3b build 1: the chain perks - hits and kills (build 0.13.0) - TEST NOW
+
+The perks that do something when you **hit** or **kill** an enemy now work. Everything else from 3a is
+unchanged. The spells these perks cast show their name on the enemy (Stunned, Slowed, Deep Freeze,
+Shock Blast, Frost Blast, Pure Burn). Atronachs a kill leaves stay 30 seconds, at most 3 at once.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.13.0.zip`, **new game**, write any story.
+- [ ] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
+      again for its Mastery. Then fight (a bandit camp is easiest).
+- [ ] Shock, frost and fire spells: any vanilla spell of that element (Sparks, Frostbite, Flames) works.
+- [ ] Reset my story: none of these happen any more.
+
+### B. Every reaction
+**Struck by lightning**
+- [ ] First perk: shock spells sometimes (10%) paralyze the enemy for 5 seconds.
+- [ ] Mastery: each shock hit takes 15 Magicka from the enemy; paralysis more often (20%); sometimes
+      (15%) a Shock Blast hits every enemy within 5 m; rarely (2%) the enemy just dies (never a dragon or
+      an essential person). Rarer still (5% of those kills): a person rises as a zombie for 30 s, anything
+      else leaves a storm atronach.
+
+**One with the snow**
+- [ ] First perk: frost spells slow the enemy (Slowed) for 10 seconds.
+- [ ] First perk Mastery: instead a Deep Freeze: much slower, and their Stamina drains while it lasts.
+- [ ] Second perk Mastery: a frost kill sometimes (20%) explodes (Frost Blast on enemies within 5 m) and
+      leaves a frost atronach.
+
+**The ice cream prank** (Second perk Mastery)
+- [ ] Illusion spells that hit someone (Fury, Fear, Calm) sometimes (15%) paralyze them for 5 seconds.
+
+**Arrow through the window** (Second perk Mastery)
+- [ ] Arrows sometimes (30%) knock the enemy's weapon out of their hands.
+
+**Watching the fighters**
+- [ ] First perk: two-handed hits sometimes (5%) send the enemy flying.
+- [ ] First perk Mastery: a two-handed **power attack** knocks down every enemy within 5 m.
+- [ ] Second perk Mastery (Whittled): 10 one-handed hits on the same enemy within 5 seconds: their
+      Stamina is gone and they drop for 7 seconds. Your Stamina also regenerates 15% faster.
+
+**Reading the dragon tongue** (Second perk)
+- [ ] Shouts knock the enemies they hit down for 5 seconds.
+
+**Rage against the dead** (First perk Mastery)
+- [ ] Killing an undead heals you 50 Health.
+
+**Fire and flame** (Second perk Mastery)
+- [ ] Fire spells set the enemy alight with Pure Burn (20 damage a second for 10 s), and it jumps to
+      enemies within 3 m.
+- [ ] An enemy that dies by fire leaves a flame atronach.
+
+**The shooting star** (Second perk Mastery)
+- [ ] A kill with a fire, frost or shock spell leaves an atronach of that element.
+
+### C. Not in this build
+- Build 2: auras and timers (Fire and flame's healing from burning enemies, the frost atronach when combat
+  starts, slowing the undead near you, the sun aura, ...). Build 3: swing and casting speed.
+- Staffs don't set these off yet (only spells and scrolls do).
 
 ## Step 3a: the chain perks - perks and abilities (build 0.12.0) - PASSED 2026-12-06
 

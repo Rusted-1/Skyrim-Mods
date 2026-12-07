@@ -255,7 +255,8 @@ HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneClo
              'WAY_FxFoxyCalm', 'WAY_FxFoxyCloak'}  # always hidden
 POWER_FX = {'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge'}             # always shown (0.6.0)
 MOMENT_FX = {'WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed'}   # injuries' timed spells (0.9.2), not bonuses
-if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX | POWER_FX | MOMENT_FX):
+CHAIN_HIT_FX = set(bonuses.CHAIN_HIT_EFFECTS)   # on enemies (0.13.0), not the player's bonuses
+if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX | POWER_FX | MOMENT_FX | CHAIN_HIT_FX):
     fail('hidden patch does not cover every effect')
 
 # ---- scripts (Stage 2 step 3) ---------------------------------------------------------------
@@ -952,6 +953,50 @@ if 'GrantForStage(i)' not in _body(_gcsrc, 'Choose(int i, int which)') or 'Grant
 for _h in ('WAY_SpChainParalyze10', 'WAY_SpChainSlow15', 'WAY_SpChainSlow20'):
     if _h not in by_edid:
         fail('hit spell %s missing' % _h)
+# ---- 0.13.0: the chain perks' hits and kills (Stage 4 step 3b build 1) ---------------------------
+import struct as _st
+def _same(fid, edid):
+    return edid in by_edid and (fid or 0) & 0xFFFFFF == by_edid[edid].formid & 0xFFFFFF
+for _e, (_prop, _n, _effs) in bonuses.SCRIPT_SPELLS.items():
+    _r = by_edid.get(_e)
+    if not _r or _st.unpack_from('<I', _r.get('SPIT'), 20)[0] != 3 or not _same(gc.get(_prop), _e):
+        fail('%s: missing, not a Target Actor spell, or not WAY_GoodChains.%s' % (_e, _prop))
+    for _fx, _m, _d in _effs:
+        if _fx in bonuses.CHAIN_HIT_EFFECTS:
+            _mg = by_edid.get(_fx)
+            if not _mg or _st.unpack_from('<I', _mg.get('DATA'), 0x54)[0] != 3:
+                fail('%s: missing or not delivered to a Target Actor' % _fx)
+for _e, (_t, _n, _prop) in bonuses.CHAIN_HELPERS.items():
+    _r = by_edid.get(_e)
+    if not _r or b'WAY_SummonedActor' not in (_r.get('VMAD') or b'') or not _same(gc.get(_prop), _e):
+        fail('%s: missing, without WAY_SummonedActor, or not WAY_GoodChains.%s' % (_e, _prop))
+for _k, _v in bonuses.CHAIN_HIT.items():
+    if gc.get('Hit' + _k) != _v:
+        fail('WAY_GoodChains.Hit%s is %r, the design says %r' % (_k, gc.get('Hit' + _k), _v))
+if gc.get('ReactName') != list(bonuses.CHAIN_REACTS) \
+   or gc.get('ReactChain') != [o for o, _ in bonuses.CHAIN_REACTS.values()] \
+   or gc.get('ReactPart') != [bonuses.CHAIN_PARTS.index(_p) for _, _p in bonuses.CHAIN_REACTS.values()]:
+    fail('WAY_GoodChains: ReactName / ReactChain / ReactPart differ from bonuses.CHAIN_REACTS')
+for _n, _key in bonuses.CHAIN_REACTS.items():
+    if ('Reacts("%s")' % _n) not in _body(_gcsrc, 'UpdateReactions()'):
+        fail('WAY_GoodChains.UpdateReactions never reads %s' % _n)
+    if _key not in bonuses.CHAIN_PERKS or _key in bonuses.CHAIN_LATER and 'paralyze' in bonuses.CHAIN_LATER[_key]:
+        fail('%s part %s reacts but has no perk (or still lists it as later)' % _key)
+    if _key[0] not in bonuses.CHAIN_NEEDS_WATCHER:
+        fail('%s reacts to hits or kills but its option does not give the watcher' % _key[0])
+if not _same(gc.get('WatcherAbility'), 'WAY_AbWatcher') or 'WAY_SpChainDisarm' not in by_edid:
+    fail('WAY_GoodChains.WatcherAbility / the disarm hit spell')
+_wsrc = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_WatchEffect.psc'), encoding='utf-8').read()
+if 'Story.Chains().PlayerHit(target, akSource, abPowerAttack)' not in _wsrc \
+   or 'KillReact(victim, source)' not in _body(_gcsrc, 'CountKill(Actor victim, Form source)') \
+   or 'UpdateReactions()' not in _body(_gcsrc, 'Grant(int i, int part)') \
+   or 'UpdateReactions()' not in _body(_gcsrc, 'ClearAll()') or 'UpdateReactions()' not in _body(_gcsrc, 'GrantAll()'):
+    fail('WAY_GoodChains: hits come from the watcher, kills from CountKill, and reactions follow every grant and reset')
+_nat = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Native.psc'), encoding='utf-8').read()
+_cp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+if 'Actor[] Function GetHostilesNear(ObjectReference center, float radius) global native' not in _nat \
+   or '"GetHostilesNear"sv' not in _cp:
+    fail('WAY_Native.GetHostilesNear: declared and registered in the DLL')
 for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
               'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
     if _need not in _mcm:

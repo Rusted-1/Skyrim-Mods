@@ -525,6 +525,45 @@ def moment_records(me):
     ]
     return mgef, spel, len(MOMENT_MGEF) + len(MOMENT_SPELLS) + len(shop), props
 
+DELIVERY_TARGET_ACTOR = 3
+CHAIN_HIT_IDS = list(bonuses.CHAIN_HIT_EFFECTS) + list(bonuses.SCRIPT_SPELLS) + list(bonuses.CHAIN_HELPERS)
+
+def chain_hit_records(me):
+    """Stage 4 step 3b build 1: what the chain perks do on a hit or a kill. The effects and spells
+    WAY_GoodChains casts (Target Actor delivery: Spell.Cast reaches the enemy from anywhere) and the
+    atronachs a kill leaves behind. Returns (MGEF bytes, SPEL bytes, NPC_ bytes, record count, chain props)."""
+    ids = {e: me | formids.get(IDS, e) for e in CHAIN_HIT_IDS}
+    mgef = b''
+    for edid, (template, name, opt) in bonuses.CHAIN_HIT_EFFECTS.items():
+        mgef += named_effect(ids[edid], template, edid, name, '', av=opt.get('av'), flags_off=opt.get('flags_off', ()),
+                             cast=1, delivery=DELIVERY_TARGET_ACTOR, keep_vmad=False, drop=opt.get('drop', ()))
+    spel = b''
+    for edid, (_prop, name, effects) in bonuses.SCRIPT_SPELLS.items():
+        sp = struct.pack('<IIIfIIffI', 0, 1, SPELL_TYPE['spell'], 0.0, 1, DELIVERY_TARGET_ACTOR, 0.0, 0.0, 0)
+        subs = [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)), ('SPIT', sp)]
+        for fx, mag, dur in effects:
+            fid = ids[fx] if fx in ids else skyrim_id(fx)
+            if fx not in ids:   # a vanilla effect must already be a Target Actor one
+                d = _sk_record(fx, 'MGEF').get('DATA')
+                assert struct.unpack_from('<I', d, 0x54)[0] == DELIVERY_TARGET_ACTOR, fx
+            subs += [('EFID', struct.pack('<I', fid)), ('EFIT', struct.pack('<fII', float(mag), 0, dur))]
+        spel += record('SPEL', ids[edid], subs)
+    fx = skyrim_id('SummonTargetFXActivator')
+    helper_script = script('WAY_SummonedActor', [prop_object('SummonFX', fx),
+                                                 prop_float('Lifetime', float(bonuses.SUMMON_SECONDS))])
+    npcs = b''.join(summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'], helper_script)
+                    for edid, (template, name, _prop) in bonuses.CHAIN_HELPERS.items())
+    props = [prop_object(prop, ids[edid]) for edid, (prop, _n, _e) in bonuses.SCRIPT_SPELLS.items()]
+    props += [prop_object(prop, ids[edid]) for edid, (_t, _n, prop) in bonuses.CHAIN_HELPERS.items()]
+    props += [prop_int('Hit' + k, v) for k, v in bonuses.CHAIN_HIT.items()]
+    props += [prop_object('SummonFX', fx), prop_object('ActorTypeNPC', skyrim_id('ActorTypeNPC')),
+              prop_object('VoiceEquip', POWER_EQUIP_TYPE),
+              prop_string_array('ReactName', list(bonuses.CHAIN_REACTS)),
+              prop_string_array('ReactChain', [o for o, _ in bonuses.CHAIN_REACTS.values()]),
+              prop_int_array('ReactPart', [bonuses.CHAIN_PARTS.index(p) for _, p in bonuses.CHAIN_REACTS.values()]),
+              prop_object('WatcherAbility', me | HELPER_ID['WAY_AbWatcher'])]
+    return mgef, spel, npcs, len(CHAIN_HIT_IDS), props
+
 def fear_alias_props(me):
     """WAY_PlayerAlias's fear data, one array slot per bonuses.FEARS entry (same order)."""
     F = bonuses.FEARS
@@ -724,6 +763,10 @@ def main_plugin():
     m_mgef, m_spel, m_count, m_props = moment_records(me)
     mgef += m_mgef
     spel += m_spel
+    h_mgef, h_spel, h_npcs, h_count, h_props = chain_hit_records(me)   # Stage 4 step 3b build 1
+    mgef += h_mgef
+    spel += h_spel
+    p_npcs += h_npcs
 
     acti = record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
@@ -815,7 +858,7 @@ def main_plugin():
     chain_props += [prop_int_array('ChainScriptPart', [x[0] for x in chain_scripts]),
                     prop_string_array('ChainScriptWhat', [x[1] for x in chain_scripts]),
                     prop_int_array('ChainScriptValue', [x[2] for x in chain_scripts]),
-                    prop_string_array('ChainScriptWho', [x[3] for x in chain_scripts])]
+                    prop_string_array('ChainScriptWho', [x[3] for x in chain_scripts])] + h_props
 
     creator_props = [prop_object('PlayerRef', PLAYER_REF), prop_object('WAY_JournalBook', bid),
                      prop_object('WAY_StoryWritten', gid), prop_object('WAY_DetailsMsg', me | ID_DETAILS_MSG),
@@ -866,7 +909,8 @@ def main_plugin():
              + len(chain_msg)           # the chains' choice pop-ups (Stage 4 step 2)
              + len(POWER_EDIDS)         # summons: FACT, 3 NPC_, OTFT, 3 MGEF, 3 SPEL
              + len(FEAR_GLOBALS)        # Stage 3 globals
-             + m_count)                 # injuries' moment parts: 3 MGEF, the spells
+             + m_count                  # injuries' moment parts: 3 MGEF, the spells
+             + h_count)                 # the chain perks' hit and kill spells and atronachs (Stage 4 step 3b)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 
