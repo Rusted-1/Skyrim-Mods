@@ -49,8 +49,8 @@ Scamps for chores B gives the spell; its B Mastery lets two gates stay open at o
 Oblivion power (B Mastery's other half) comes in build 4f.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.20.1.zip`. A save from 0.19.x or 0.20.0 is fine (a 0.20.0 gate
-      still open in the save is gone; cast a new one).
+- [ ] Install `Outputs\Who Are You 0.20.1.zip`. A save from 0.19.x or 0.20.0 is fine (if you saved
+      while a 0.20.0 gate was open, its fire pillar may stay there until the area resets).
 - [ ] Testing: Good chains: give **Scamps for chores B**. "Minor Oblivion Gate" is now in your Magic
       menu (Conjuration). The part's description tells the whole spell; B Mastery's says only the
       Breach of Oblivion power is still to come.
