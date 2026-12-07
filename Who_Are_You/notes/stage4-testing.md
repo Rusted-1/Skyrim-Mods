@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 4 build 4c (the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left): TEST NOW with 0.19.1** (0.19.1: the healing pulse didn't start; fixed).
+**Step 4 build 4c (the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left): PASSED 2026-12-07 with 0.19.1** (Rusted-1: "It works!"; 0.19.1 made the healing pulse start on the cast itself).
 
 **Step 4 build 4b (the chain perks' powers: Return to Rest, Call of Winter, the dragon priest, Second Heart): PASSED 2026-12-07 with 0.18.0** (Rusted-1: "It works great.").
 
@@ -30,9 +30,9 @@
         Conjuration perks since 0.17.1/0.17.2) - PASSED with 0.17.2 (list below)
   - [x] 4b: the chain perks' powers: Return to Rest, the frost atronachs and ice wraiths (Call of
         Winter), the dragon priest, Second Heart - PASSED with 0.18.0 (list below)
-  - [ ] 4c: the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left
+  - [x] 4c: the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left
         (Foxy's small animals helping you fight, Heart and soul healing's pulse, the shock spells'
-        paralysis and Magicka drain, fire's 15-second burn and healing) - built in 0.19.0, testing
+        paralysis and Magicka drain, fire's 15-second burn and healing) - PASSED with 0.19.1
         (list below)
   - [ ] 4d: the Minor Oblivion Gate spell
   - [ ] 4e: Summon the Legion and Summon the Swarm
@@ -41,63 +41,63 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4c: the passives (build 0.19.0) - TEST NOW
+## Step 4 build 4c: the passives (build 0.19.1) - PASSED
 
 Six Good moments get the part of their bonus that was still to come. Each works as soon as the moment is
 picked in the creator, and Reset my story takes it away again.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.19.1.zip`. A save from 0.18.x or 0.19.0 is fine.
-- [ ] Start a new story (or use Reset my story) and pick **Foxy**, **Heart and soul healing**, **Struck by
+- [x] Install `Outputs\Who Are You 0.19.1.zip`. A save from 0.18.x or 0.19.0 is fine.
+- [x] Start a new story (or use Reset my story) and pick **Foxy**, **Heart and soul healing**, **Struck by
       lightning**, **Throwing hands**, **Fire and flame** and **Banisher of daedra** (as many as the
       creator lets you; test the rest on a second run).
-- [ ] Each one's description (the MCM's Your story page) tells the whole bonus, with no "still to come".
-- [ ] Testing: Good chains, Speed and powers has three new buttons: **"Shocking Comeback: drop to 20%
+- [x] Each one's description (the MCM's Your story page) tells the whole bonus, with no "still to come".
+- [x] Testing: Good chains, Speed and powers has three new buttons: **"Shocking Comeback: drop to 20%
       Health"**, **"Spawn 3 weak daedra"** (flame atronachs) and **"Spawn 3 foxes"**.
 
 ### B. Foxy: small animals help you fight
-- [ ] Spawn 3 foxes, then start a fight nearby (Spawn 3 weak undead or daedra).
-- [ ] Now and then a fox, hare, chicken or goat within 20 meters joins in: "(name) fights beside you."
+- [x] Spawn 3 foxes, then start a fight nearby (Spawn 3 weak undead or daedra).
+- [x] Now and then a fox, hare, chicken or goat within 20 meters joins in: "(name) fights beside you."
       Each animal rolls once per fight (10%), and new ones nearby roll every 10 seconds. With 3 foxes,
       expect none to join most fights; a few fights in a row should show it.
-- [ ] Foxy's calm doesn't stop a helping animal from fighting.
-- [ ] When the fight ends, the helpers go back to being ordinary animals (they stop following you).
+- [x] Foxy's calm doesn't stop a helping animal from fighting.
+- [x] When the fight ends, the helpers go back to being ordinary animals (they stop following you).
 
 ### C. Heart and soul healing: the healing pulse
-- [ ] With a follower or summon hurt and nearby (Friend-onach works), cast a healing spell: within a
+- [x] With a follower or summon hurt and nearby (Friend-onach works), cast a healing spell: within a
       second, they glow with the healing light and heal 5 Health. The log says "Healing pulse: allies
       healed: 1 (5 Health each)".
-- [ ] Holding Healing or Healing Hands: another pulse every 5 seconds while you cast (and one
+- [x] Holding Healing or Healing Hands: another pulse every 5 seconds while you cast (and one
       more if you stop just before the next one is due).
-- [ ] A quick one (Fast Healing, Heal Other, Close Wounds) also sends a pulse (0.19.0 often missed it).
-- [ ] Allies farther than 15 meters don't heal.
+- [x] A quick one (Fast Healing, Heal Other, Close Wounds) also sends a pulse (0.19.0 often missed it).
+- [x] Allies farther than 15 meters don't heal.
 
 ### D. Struck by lightning
-- [ ] A shock spell on an enemy drains 5 Magicka from them to you (watch your Magicka bar).
-- [ ] Now and then (5%) the enemy is paralyzed for 5 seconds.
-- [ ] **Shocking Comeback:** the Testing button drops you to 20% Health. With enemies within 10 meters,
+- [x] A shock spell on an enemy drains 5 Magicka from them to you (watch your Magicka bar).
+- [x] Now and then (5%) the enemy is paralyzed for 5 seconds.
+- [x] **Shocking Comeback:** the Testing button drops you to 20% Health. With enemies within 10 meters,
       "Shocking Comeback!" shows: they're stunned for 5 seconds and take 20 shock damage a second for
       10 seconds. In a real fight it happens when a hit leaves you under 25% Health.
-- [ ] It waits at least 30 seconds before it can happen again.
+- [x] It waits at least 30 seconds before it can happen again.
 
 ### E. Throwing hands: Down you go
-- [ ] Fists only (no weapon or spell in either hand). Jump and land a power attack while in the air, or
+- [x] Fists only (no weapon or spell in either hand). Jump and land a power attack while in the air, or
       right after landing: the enemy is knocked down and stays down for 15 seconds. The log says
       "Down you go: (name)".
-- [ ] A power attack without jumping, or with a weapon, does nothing extra.
+- [x] A power attack without jumping, or with a weapon, does nothing extra.
 
 ### F. Fire and flame
-- [ ] A fire spell leaves the enemy "Burning" for 15 seconds (2 fire damage a second, in their Active
+- [x] A fire spell leaves the enemy "Burning" for 15 seconds (2 fire damage a second, in their Active
       Effects).
-- [ ] In a fight, every burning enemy within 20 meters heals you 1 Health a second.
+- [x] In a fight, every burning enemy within 20 meters heals you 1 Health a second.
 
 ### G. Banisher of daedra: the fireball
-- [ ] Spawn 3 weak daedra and kill one (or banish it with Banish Daedra / a banishing weapon): it
+- [x] Spawn 3 weak daedra and kill one (or banish it with Banish Daedra / a banishing weapon): it
       explodes in a fireball. The other enemies within 7 meters take 150 damage and then 15 a second for
       10 seconds; daedra take double (300, then 30 a second).
-- [ ] Daedra left under 25% Health after the blast are destroyed. The log says "Banisher's fireball: N
+- [x] Daedra left under 25% Health after the blast are destroyed. The log says "Banisher's fireball: N
       enemies hit, N daedra destroyed".
-- [ ] Killing another daedra within a minute gives no second fireball.
+- [x] Killing another daedra within a minute gives no second fireball.
 
 ## Step 4 build 4b: the chain perks' powers (build 0.18.0) - PASSED 2026-12-07
 

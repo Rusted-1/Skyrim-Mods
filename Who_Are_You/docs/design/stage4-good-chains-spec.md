@@ -339,7 +339,7 @@ shown anywhere yet; these fixes go in when each one is built:
    `GOOD_SUMMONS`, `DEFENDER_BANDS`; WAY_PlayerAlias.UsePower 3-7, once a day kept by the script).
    **4b (0.18.0, PASSED 2026-12-07):** the chain perks' powers (Return to Rest, Call of Winter: the frost atronachs and
    ice wraiths, the dragon priest, Second Heart; `bonuses.CHAIN_POWERS`, powers 8-9 in UsePower, given by
-   WAY_ChainAuras.Refresh; Second Heart in WAY_ChainAuras.CheckHeart). **4c (0.19.0, testing):** the passives (Shocking Comeback, Down you go, the Banisher's
+   WAY_ChainAuras.Refresh; Second Heart in WAY_ChainAuras.CheckHeart). **4c (0.19.1, PASSED 2026-12-07):** the passives (Shocking Comeback, Down you go, the Banisher's
    fireball, step 1's leftovers; `bonuses.START_WHATS` through AddBonus -> StartOn, hits and kills in
    WAY_GoodChains, the timed ones in WAY_ChainAuras). **4d:** Minor Oblivion Gate. **4e:** the Legion and the Swarm. **4f:** Breach of Oblivion.
 5. **The research parts** (R): multiple arrows, item weights and smithing, over-encumbered travel,
