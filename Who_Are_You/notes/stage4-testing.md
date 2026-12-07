@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 4 build 4a (summoning spells and once-a-day powers): TEST NOW with 0.17.1** (0.17.1 gives Bone Ship your Conjuration perks).
+**Step 4 build 4a (summoning spells and once-a-day powers): TEST NOW with 0.17.2** (0.17.1 gives Bone Ship your Conjuration perks, 0.17.2 Summon Foxy and Friend-onach too).
 
 **Step 3b build 3 (the chain perks: swing, draw and casting speed): PASSED 2026-12-07 with 0.16.0** (Rusted-1: "They seem to work from my end."; new names Arrow Mastery: Rapid Fire and Flame: Quick Fire approved).
 
@@ -36,14 +36,14 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4a: summoning spells and once-a-day powers (build 0.17.1) - TEST NOW
+## Step 4 build 4a: summoning spells and once-a-day powers (build 0.17.2) - TEST NOW
 
 Each one places allied copies of vanilla creatures in front of you, like Spider Call, so none of them
 counts toward your summon limit. They leave with the summoning flash when their time is up or they die.
 "Once a day" means 24 in-game hours after the last use.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.17.1.zip`. A save from 0.16.0 or 0.17.0 is fine.
+- [ ] Install `Outputs\Who Are You 0.17.2.zip`. A save from 0.16.0 or 0.17.x is fine.
 - [ ] Testing: Good moments: add **Kinship with the dead**, **Foxy's spirit**, **The atronach returns**,
       **Mechanical defenders** and **Feared by the daedra**. Each gives its spell or power (Magic menu).
 - [ ] Testing: Good chains, Speed and powers: **Once-a-day limit: Off** lets you use them again right
@@ -74,12 +74,23 @@ counts toward your summon limit. They leave with the summoning flash when their 
 - [ ] His bite chills: the enemy takes 5 frost damage over 30 seconds and moves 20% slower (Active
       Effects on them, or watch them slow).
 - [ ] Casting again sends the first Foxy away: only one at a time.
+- [ ] **Your Conjuration perks count** (0.17.2): the log shows "Perks on Summon Foxy: 60 s becomes ... s",
+      and Foxy stays that long. Perks that make familiars last longer (Ordinator's) add to it; with
+      none it stays 60. The log's "Summon Foxy" line ends with the same number of seconds.
+- [ ] This mod's boosts for every summon reach him (a conquered fear of the undead or of daedra:
+      "Conquered ...: Your Summon" in his Active Effects).
 
 **Friend-onach** (The atronach returns; Adept Conjuration)
 - [ ] Costs 15 Stamina and no Magicka. With less than 15 Stamina nothing happens (a note says why).
 - [ ] A flame atronach fights for you for 60 seconds. The log shows its Health (half your maximum
       Stamina) and its extra damage (1 for every 5 Stamina).
 - [ ] Only one at a time.
+- [ ] **Your Conjuration perks count** (0.17.2): the log shows "Perks on Friend-onach: 60 s becomes ...
+      s" (perks for fire atronachs and for summons in general, Ordinator's included), and the
+      Friend-onach line ends with the same number of seconds.
+- [ ] This mod's daedra boosts reach it: Scamps for chores A / A Mastery ("Scamps: Your Daedra"), and
+      the conquered-fear ones, in its Active Effects. Its Health is set first, so a boost that adds a %
+      of Health adds it to the Stamina-based Health.
 
 **Mechanical Defenders** (Mechanical defenders; power)
 - [ ] Three Dwemer constructs fight for you for 120 seconds. Which ones depends on your level (the log

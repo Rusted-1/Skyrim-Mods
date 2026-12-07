@@ -649,7 +649,8 @@ def good_power_records(me):
         npcs += summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'],
                            script('WAY_SummonedActor', props), spells=extra)
     G = bonuses.GOOD_SUMMONS
-    props = [prop_object('BoneShipSkeleton', ids['WAY_BoneShipSkeleton']), prop_object('BoneShipSpell', ids['WAY_SpellBoneShip']), prop_object('FoxyActor', ids['WAY_SummonFoxy']),
+    props = [prop_object('BoneShipSkeleton', ids['WAY_BoneShipSkeleton']), prop_object('BoneShipSpell', ids['WAY_SpellBoneShip']),
+             prop_object('FoxySpell', ids['WAY_SpellSummonFoxy']), prop_object('FriendOnachSpell', ids['WAY_SpellFriendOnach']), prop_object('FoxyActor', ids['WAY_SummonFoxy']),
              prop_object('FriendOnachActor', ids['WAY_FriendOnach']), prop_object('VigilantActor', ids['WAY_SummonVigilant']),
              prop_object_array('DefenderActor', [ids[e] for e in bonuses.DEFENDERS]),
              prop_int_array('DefenderBandLevel', [lv for lv, _ in bonuses.DEFENDER_BANDS]),

@@ -1407,6 +1407,21 @@ for _fn, _ep in (('GetPerkSpellDuration', 'kModSpellDuration, player, a_spell, t
     if ('Function %s(' % _fn) not in native_src or ('"%s"sv, "WAY_Native"sv, %s)' % (_fn, _fn)) not in cpp_src or _ep not in cpp_src:
         fail('WAY_Native.%s: declared, registered, and asks the game\'s %s entry point' % (_fn, _ep.split(',')[0]))
 
+# ---- 0.17.2: Summon Foxy and Friend-onach get the player's Conjuration perks too -------------------
+for _pn, _spe in (('FoxySpell', 'WAY_SpellSummonFoxy'), ('FriendOnachSpell', 'WAY_SpellFriendOnach')):
+    if ap.get(_pn) != by_edid[_spe].formid:
+        fail('WAY_PlayerAlias.%s must be %s' % (_pn, _spe))
+_ps = _body(alias_src, 'PerkSummon(Actor s, Spell sp)')
+for _need in ('WAY_Native.GetPerkSpellDuration(sp, w.Lifetime)', 'w.SetLifetime(life)', 'BoostSummon(s)'):
+    if _need not in _ps:
+        fail('WAY_PlayerAlias.PerkSummon: missing %s' % _need)
+if 'PerkSummon(foxyRef, FoxySpell)' not in _up.split('power == 4')[1].split('ElseIf power ==')[0]:
+    fail('UsePower 4: Foxy must get the perks (PerkSummon)')
+_fo_body = _body(alias_src, 'SummonFriendOnach()')
+if 'PerkSummon(friendOnachRef, FriendOnachSpell)' not in _fo_body \
+   or _fo_body.index('PerkSummon(') < _fo_body.index('friendOnachRef.SetActorValue("Health"'):
+    fail('SummonFriendOnach: PerkSummon after its Health is set (boosts add a % of it)')
+
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]
 for l, oid, req in follow:

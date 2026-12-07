@@ -41,6 +41,10 @@ Activator Property SummonFX Auto
 ActorBase Property BoneShipSkeleton Auto
 Spell Property BoneShipSpell Auto
 {The Bone Ship spell: its skeletons get the player's Conjuration perks as if it had summoned them (0.17.1).}
+Spell Property FoxySpell Auto
+{Summon Foxy: Foxy gets the player's Conjuration perks too (0.17.2).}
+Spell Property FriendOnachSpell Auto
+{Friend-onach: the atronach gets the player's Conjuration perks too (0.17.2).}
 ActorBase Property FoxyActor Auto
 ActorBase Property FriendOnachActor Auto
 ActorBase Property VigilantActor Auto
@@ -954,10 +958,12 @@ Function UsePower(int power)
 	ElseIf power == 4 ; Summon Foxy (Foxy's spirit)
 		Dismiss(foxyRef)
 		foxyRef = Summon(FoxyActor, 0.0)
+		float life = 0.0
 		If foxyRef
 			foxyRef.SetActorValue("Health", FoxyHealth as float)
+			life = PerkSummon(foxyRef, FoxySpell)
 		EndIf
-		PowerLog(power, "Health " + FoxyHealth)
+		PowerLog(power, "Health " + FoxyHealth + ", " + (life as int) + " s")
 	ElseIf power == 5 ; Friend-onach (The atronach returns): costs Stamina, grows with it
 		SummonFriendOnach()
 	ElseIf power == 6 ; Mechanical Defenders: three constructs by your level, once a day
@@ -1010,6 +1016,23 @@ Function BoneShip()
 	PowerLog(3, note)
 EndFunction
 
+; Summon Foxy / Friend-onach (0.17.2): like Bone Ship, a summon placed by script gets the player's
+; Conjuration perks: its time after the duration perks (through the game's own perk function), and
+; this mod's summon boosts that fit it. Returns its time in seconds.
+float Function PerkSummon(Actor s, Spell sp)
+	WAY_SummonedActor w = s as WAY_SummonedActor
+	If !w
+		return 0.0
+	EndIf
+	float life = w.Lifetime
+	If WAY_Native.Loaded() && sp
+		life = WAY_Native.GetPerkSpellDuration(sp, w.Lifetime)
+	EndIf
+	w.SetLifetime(life)
+	BoostSummon(s)
+	return life
+EndFunction
+
 ; Once a day (24 in-game hours since the last use). Too soon: a note, and a spell's Magicka back.
 bool Function DailyReady(int power)
 	If !powerUsedAt
@@ -1057,7 +1080,8 @@ Function SummonFriendOnach()
 		int extra = (maxStamina / FriendOnachPerDamage) as int
 		friendOnachRef.SetActorValue("Health", health as float)
 		friendOnachRef.SetActorValue("Variable09", extra as float)
-		PowerLog(5, "Health " + health + ", " + extra + " more damage (maximum Stamina " + maxStamina as int + ")")
+		float life = PerkSummon(friendOnachRef, FriendOnachSpell)
+		PowerLog(5, "Health " + health + ", " + extra + " more damage (maximum Stamina " + maxStamina as int + "), " + (life as int) + " s")
 	EndIf
 EndFunction
 
