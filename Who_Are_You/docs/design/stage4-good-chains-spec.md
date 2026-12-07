@@ -341,8 +341,9 @@ shown anywhere yet; these fixes go in when each one is built:
    ice wraiths, the dragon priest, Second Heart; `bonuses.CHAIN_POWERS`, powers 8-9 in UsePower, given by
    WAY_ChainAuras.Refresh; Second Heart in WAY_ChainAuras.CheckHeart). **4c (0.19.1, PASSED 2026-12-07):** the passives (Shocking Comeback, Down you go, the Banisher's
    fireball, step 1's leftovers; `bonuses.START_WHATS` through AddBonus -> StartOn, hits and kills in
-   WAY_GoodChains, the timed ones in WAY_ChainAuras). **4d (0.20.0, testing):** Minor Oblivion Gate (power 10 in UsePower, a spell with no daily
-   limit; `bonuses.GATE`; WAY_ChainAuras.OpenGate / GateTick keep the gates on the 1-second timer). **4e:** the Legion and the Swarm. **4f:** Breach of Oblivion.
+   WAY_GoodChains, the timed ones in WAY_ChainAuras). **4d (0.20.1, PASSED 2026-12-07):** Minor Oblivion Gate (power 10 in UsePower, a spell with no
+   daily limit; `bonuses.GATE`, `GATE_SPAWN`; WAY_ChainAuras.OpenGate places WAY_MinorGate, a floating
+   conjuration ball that runs its own timer). **4e:** the Legion and the Swarm. **4f:** Breach of Oblivion.
 5. **The research parts** (R): multiple arrows, item weights and smithing, over-encumbered travel,
    draw speed, lockpicking parts, spell range. I'll report what I find before building each.
 
