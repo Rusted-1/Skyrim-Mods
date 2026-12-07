@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 3b build 2a (the chain perks: auras and reactions): TEST NOW with 0.14.1** (0.14.1: Rage against the dead's damage reduction is all-around while a hostile undead is within 5 m).
+**Step 3b build 2a (the chain perks: auras and reactions): PASSED 2026-12-07 with 0.14.1** (Rusted-1: "It works."; Rage against the dead's damage reduction made all-around near undead in 0.14.1).
 
 **Step 3b build 1 (the chain perks: hits and kills): PASSED 2026-12-07 with 0.13.1** (Rusted-1: "It all works!"; Rage against the dead heals 15 per undead kill, lowered from 50).
 
@@ -10,7 +10,7 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 3b build 2a: the chain perks - auras and reactions (build 0.14.1) - TEST NOW
+## Step 3b build 2a: the chain perks - auras and reactions (build 0.14.1) - PASSED 2026-12-07
 
 Auras work around you all the time and only touch enemies who are hostile to you (never allies or your
 own summons). Everything from builds 1 and 3a is unchanged.
