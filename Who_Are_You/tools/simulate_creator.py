@@ -871,7 +871,7 @@ for _need in ('summonGood[i] = false', 'SetEnemy(PlayerFaction, true, true)', 'v
               'lockpickPct = 0.0', 'harvestDouble = 0.0', 'schoolCast[i] = 0.0'):
     if _need not in _cb:
         fail('WAY_PlayerAlias.ClearBonuses: missing %s' % _need)
-if 'BoostFits(a, k)' not in _body(alias_src, 'NoteSummon(Actor a)') or 'VampireDust' not in _body(alias_src, 'OnPlayerKill(Actor victim)') \
+if 'BoostFits(a, k)' not in _body(alias_src, 'BoostSummon(Actor a)') or 'VampireDust' not in _body(alias_src, 'OnPlayerKill(Actor victim)') \
    or 'Lockpick' not in _body(alias_src, 'FindBonus(Form item)'):
     fail('WAY_PlayerAlias: summon kinds, vampire dust, lockpicks')
 if len(ap.get('SummonBoostKind') or []) != len(ap.get('SummonBoostFear') or []) or \
@@ -1071,8 +1071,8 @@ for _pn, _i in (('SummonBoostHealthPct', 0), ('SummonBoostStaminaPct', 1)):
 for _k in bonuses.SUMMON_BOOST_PCT:
     if _k not in bonuses.SUMMON_BOOST:
         fail('SUMMON_BOOST_PCT: %s is not a summon boost' % _k)
-if 'BoostStats(a, k)' not in _body(_pasrc, 'NoteSummon(Actor a)'):
-    fail('WAY_PlayerAlias.NoteSummon must add the boosted summon\'s Health / Stamina (BoostStats)')
+if 'BoostStats(a, k)' not in _body(_pasrc, 'BoostSummon(Actor a)'):
+    fail('WAY_PlayerAlias.BoostSummon must add the boosted summon\'s Health / Stamina (BoostStats)')
 if not _same(au.get('UndeadAlliesGlobal'), 'WAY_UndeadAlliesGlobal') or not _same(au.get('SummonSkeleton'), 'WAY_SummonSkeleton'):
     fail('WAY_ChainAuras.UndeadAlliesGlobal / SummonSkeleton')
 _kb = by_edid.get(bonuses.ability_edid(bonuses.chain_key('good_kinship_with_the_dead', 'b')))
@@ -1380,6 +1380,32 @@ if ap.get('DefenderBandLevel') != [x for x, _ in bonuses.DEFENDER_BANDS] or len(
     fail('WAY_PlayerAlias: the Mechanical Defenders bands and the power names must match bonuses (powers 3, 4, 5...)')
 if 'dailyId = AddTextOption(' not in mcm_src or 'SetTestNoDaily(' not in mcm_src or 'powerUsedAt = None' not in _body(alias_src, 'ClearBonuses()'):
     fail('the once-a-day limit: Testing switch, and Reset starts it fresh')
+
+# ---- 0.17.1: Bone Ship gets the player's Conjuration perks ---------------------------------------
+for _spe, _kws in bonuses.GOOD_POWER_KEYWORDS.items():
+    _fx = by_edid.get('WAY_Fx' + _spe[4:])
+    _kw = _fx.get('KWDA') if _fx else None
+    _have = list(struct.unpack('<%dI' % (len(_kw) // 4), _kw)) if _kw else []
+    if _have != [sk_id_all[k] for k in _kws] or not _fx.get('KSIZ') or struct.unpack('<I', _fx.get('KSIZ'))[0] != len(_kws):
+        fail('%s: its effect must carry exactly the keywords %s (so perk conditions see it)' % (_spe, _kws))
+if ap.get('BoneShipSpell') != by_edid['WAY_SpellBoneShip'].formid:
+    fail('WAY_PlayerAlias.BoneShipSpell must be the Bone Ship spell')
+_bs = _body(alias_src, 'BoneShip()')
+for _need in ('WAY_Native.GetPerkSpellDuration(BoneShipSpell', '.SetLifetime(life)',
+              'WAY_Native.ApplyPerkReanimateSpell(BoneShipSpell, s)', 'BoostSummon(s)'):
+    if _need not in _bs:
+        fail('WAY_PlayerAlias.BoneShip: missing %s' % _need)
+if 'BoneShip()' not in _up.split('power == 3')[1].split('ElseIf power ==')[0]:
+    fail('UsePower 3 must call BoneShip()')
+if 'BoostSummon(a)' not in _body(alias_src, 'NoteSummon(Actor a)'):
+    fail('NoteSummon must boost through BoostSummon, the same as Bone Ship')
+_sa = open(os.path.join(psc_dir, 'WAY_SummonedActor.psc'), encoding='utf-8').read()
+if 'Function SetLifetime(float seconds)' not in _sa or 'RegisterForSingleUpdate(seconds)' not in _sa:
+    fail('WAY_SummonedActor.SetLifetime: sets Lifetime and re-registers')
+for _fn, _ep in (('GetPerkSpellDuration', 'kModSpellDuration, player, a_spell, target'),
+                 ('ApplyPerkReanimateSpell', 'kApplyReanimateSpell, player, a_spell')):
+    if ('Function %s(' % _fn) not in native_src or ('"%s"sv, "WAY_Native"sv, %s)' % (_fn, _fn)) not in cpp_src or _ep not in cpp_src:
+        fail('WAY_Native.%s: declared, registered, and asks the game\'s %s entry point' % (_fn, _ep.split(',')[0]))
 
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]

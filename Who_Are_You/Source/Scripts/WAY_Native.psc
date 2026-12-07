@@ -34,6 +34,14 @@ bool Function IsPlayerSummon(Actor a) global native
 ; mod that uses Skyrim's summoning).
 Actor[] Function GetPlayerSummons() global native
 
+; Step 4a.1 (0.17.1): `base` seconds of `sp` after the player's perks that change spell duration (the
+; game's own perk function, so vanilla, Ordinator and this mod's perks all count).
+float Function GetPerkSpellDuration(Spell sp, float base) global native
+
+; The spell the player's perks put on a raised or summoned undead (Dark Souls and the like), applied to
+; `target` as if `sp` had raised it. Returns its name, or "" for none.
+string Function ApplyPerkReanimateSpell(Spell sp, Actor target) global native
+
 ; Good chains (0.13.0): living actors hostile to the player within `radius` game units of `center`
 ; (70 units are about 1 meter).
 Actor[] Function GetHostilesNear(ObjectReference center, float radius) global native

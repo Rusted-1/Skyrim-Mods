@@ -2204,3 +2204,9 @@ SUMMON_ABILITY = {'WAY_SummonFoxy': 'summon_foxy', 'WAY_FriendOnach': 'summon_fr
 POWER_DAY = 1.0             # in-game days between uses of a once-a-day power
 for _oid in GOOD_POWERS:
     assert _oid in B, _oid
+
+# ---- Step 4a.1 (0.17.1): Bone Ship gets the player's Conjuration perks
+# Its effect carries the keyword undead summoning has, so perk conditions (vanilla Necromancy,
+# Ordinator, Kinship A's +50% duration) see it as one. The effect copies Conjure Familiar's look, whose
+# own keyword (MagicSummonFamiliar) is replaced.
+GOOD_POWER_KEYWORDS = {'WAY_SpellBoneShip': ['MagicSummonUndead']}

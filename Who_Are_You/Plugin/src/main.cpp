@@ -23,6 +23,7 @@
 
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <cstring>
 #include <format>
 #include <mutex>
@@ -872,6 +873,52 @@ namespace
 		}
 	}
 
+	// Step 4a.1 (0.17.1): perks for the summons the mod places by script (Bone Ship). The game only runs
+	// Conjuration perks on its own summoning, so we ask it the same question it asks there, through its
+	// perk entry point function (no hook): whatever perk mod is installed (vanilla, Ordinator...) answers.
+	// Mod Spell Duration's arguments are (perk owner, spell, target): perk mods put spell conditions on
+	// the second tab and actor conditions on the third.
+	float GetPerkSpellDuration(RE::StaticFunctionTag*, RE::SpellItem* a_spell, float a_base)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player || !a_spell) {
+			return a_base;
+		}
+		float value = a_base;
+		RE::Actor* target = player;
+		RE::BGSEntryPoint::HandleEntryPoint(RE::BGSEntryPoint::ENTRY_POINT::kModSpellDuration, player, a_spell, target,
+			&value);
+		if (!std::isfinite(value) || value < 0.0f) {
+			value = a_base;
+		}
+		SKSE::log::info("Perks on {}: {} s becomes {} s", a_spell->GetName(), a_base, value);
+		return value;
+	}
+
+	// The spell the player's perks put on a raised or summoned undead (vanilla Dark Souls, Ordinator's
+	// version of it): Apply Reanimate Spell, as the game asks when it raises one. An ability goes on
+	// a_target; any other spell is cast on it by the player. Returns its name, or "" for none.
+	RE::BSFixedString ApplyPerkReanimateSpell(RE::StaticFunctionTag*, RE::SpellItem* a_spell, RE::Actor* a_target)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player || !a_spell || !a_target || a_target->IsDead()) {
+			return "";
+		}
+		RE::SpellItem* extra = nullptr;
+		RE::BGSEntryPoint::HandleEntryPoint(RE::BGSEntryPoint::ENTRY_POINT::kApplyReanimateSpell, player, a_spell,
+			a_target, &extra);
+		if (!extra) {
+			return "";
+		}
+		if (extra->GetSpellType() == RE::MagicSystem::SpellType::kAbility) {
+			a_target->AddSpell(extra);
+		} else if (const auto magic = player->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant)) {
+			magic->CastSpellImmediate(extra, false, a_target, 1.0f, false, 0.0f, player);
+		}
+		SKSE::log::info("Perks on {}: {} gets {}", a_spell->GetName(), a_target->GetName(), extra->GetName());
+		return extra->GetName();
+	}
+
 	// Good chains (0.15.2): the poison the player put on a_target within the last a_maxAge seconds (one of its
 	// effects is still on them, cast by the player), or None. A poisoned weapon hit is reported as a plain
 	// weapon hit and the poison is used up by then, so this is how The freezing Argonian sees it. Read only.
@@ -1081,6 +1128,8 @@ namespace
 		a_vm->RegisterFunction("GetAttackSpeedInfo"sv, "WAY_Native"sv, GetAttackSpeedInfo);
 		a_vm->RegisterFunction("SetKeywordCastSpeed"sv, "WAY_Native"sv, SetKeywordCastSpeed);
 		a_vm->RegisterFunction("SetWeaponHandCastSpeed"sv, "WAY_Native"sv, SetWeaponHandCastSpeed);
+		a_vm->RegisterFunction("GetPerkSpellDuration"sv, "WAY_Native"sv, GetPerkSpellDuration);
+		a_vm->RegisterFunction("ApplyPerkReanimateSpell"sv, "WAY_Native"sv, ApplyPerkReanimateSpell);
 		return true;
 	}
 
@@ -1143,7 +1192,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.17.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.17.1", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

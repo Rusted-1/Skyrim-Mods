@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 4 build 4a (summoning spells and once-a-day powers): TEST NOW with 0.17.0.**
+**Step 4 build 4a (summoning spells and once-a-day powers): TEST NOW with 0.17.1** (0.17.1 gives Bone Ship your Conjuration perks).
 
 **Step 3b build 3 (the chain perks: swing, draw and casting speed): PASSED 2026-12-07 with 0.16.0** (Rusted-1: "They seem to work from my end."; new names Arrow Mastery: Rapid Fire and Flame: Quick Fire approved).
 
@@ -36,14 +36,14 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4a: summoning spells and once-a-day powers (build 0.17.0) - TEST NOW
+## Step 4 build 4a: summoning spells and once-a-day powers (build 0.17.1) - TEST NOW
 
 Each one places allied copies of vanilla creatures in front of you, like Spider Call, so none of them
 counts toward your summon limit. They leave with the summoning flash when their time is up or they die.
 "Once a day" means 24 in-game hours after the last use.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.17.0.zip`. A save from 0.16.0 is fine.
+- [ ] Install `Outputs\Who Are You 0.17.1.zip`. A save from 0.16.0 or 0.17.0 is fine.
 - [ ] Testing: Good moments: add **Kinship with the dead**, **Foxy's spirit**, **The atronach returns**,
       **Mechanical defenders** and **Feared by the daedra**. Each gives its spell or power (Magic menu).
 - [ ] Testing: Good chains, Speed and powers: **Once-a-day limit: Off** lets you use them again right
@@ -55,6 +55,17 @@ counts toward your summon limit. They leave with the summoning flash when their 
 ### B. Every spell and power
 **Bone Ship** (Kinship with the dead; Apprentice Conjuration, 50 Magicka)
 - [ ] Five skeletons rise in front of you and fight for you for 60 seconds, then leave.
+- [ ] **Your Conjuration perks count** (0.17.1). `WhoAreYou.log` shows "Perks on Bone Ship: 60 s becomes
+      ... s". With no duration perks it stays 60. Each perk that makes undead summons last longer adds
+      to it: Ordinator's (you run Ordinator, so vanilla Necromancy's x2 is replaced by its own perks)
+      and Kinship with the dead A's +50%. The skeletons should stay that long.
+- [ ] If you have a perk that strengthens raised or summoned undead (Ordinator's Ravenous Dead line,
+      vanilla Dark Souls), the log adds "... gets <its spell>" for each skeleton, and the trip ends
+      with "each with <spell>".
+- [ ] This mod's summon boosts reach them: with Kinship with the dead (+10 Health, +10 damage for
+      undead summons), or its chain's A part (+30% Health and armor, +10% damage), each skeleton has
+      the ability in its Active Effects.
+- [ ] Undead summoning cast-speed bonuses (The undead conquered) now also speed up casting Bone Ship.
 - [ ] With the limit On, a second cast the same day does nothing but give the Magicka back, with a note
       of how many hours are left.
 

@@ -16,6 +16,16 @@ Event OnInit()
 	RegisterForSingleUpdate(Lifetime)
 EndEvent
 
+; Bone Ship (0.17.1): a different time than the record's, e.g. after the player's duration perks.
+; Setting Lifetime first covers OnInit running before or after this.
+Function SetLifetime(float seconds)
+	If gone || seconds <= 0.0
+		return
+	EndIf
+	Lifetime = seconds
+	RegisterForSingleUpdate(seconds)
+EndFunction
+
 Event OnLoad()
 	SetPlayerTeammate(true, false)
 	If GhostShader

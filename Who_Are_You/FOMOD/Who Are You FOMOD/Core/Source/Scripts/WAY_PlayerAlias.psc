@@ -39,6 +39,8 @@ ActorBase Property TalosGhost Auto
 Activator Property SummonFX Auto
 ; Stage 4 step 4a (0.17.0): the Good moments' summoning spells and once-a-day powers (UsePower 3-7)
 ActorBase Property BoneShipSkeleton Auto
+Spell Property BoneShipSpell Auto
+{The Bone Ship spell: its skeletons get the player's Conjuration perks as if it had summoned them (0.17.1).}
 ActorBase Property FoxyActor Auto
 ActorBase Property FriendOnachActor Auto
 ActorBase Property VigilantActor Auto
@@ -947,12 +949,7 @@ Function UsePower(int power)
 		EndIf
 	ElseIf power == 3 ; Bone Ship (Kinship with the dead): five skeletons, once a day
 		If DailyReady(power)
-			int k = 0
-			While k < 5
-				Summon(BoneShipSkeleton, -60.0 + 30.0 * k)
-				k += 1
-			EndWhile
-			PowerLog(power, "five skeletons")
+			BoneShip()
 		EndIf
 	ElseIf power == 4 ; Summon Foxy (Foxy's spirit)
 		Dismiss(foxyRef)
@@ -982,6 +979,35 @@ Function UsePower(int power)
 			PowerLog(power, "two Vigilants")
 		EndIf
 	EndIf
+EndFunction
+
+; Bone Ship (0.17.1): the five skeletons are placed by script (outside the summon limit), so the game
+; doesn't run the player's Conjuration perks on them. They get them here instead: the duration perks
+; (vanilla Necromancy, Ordinator, Kinship A...) through the game's own perk function, the spell
+; perks put on raised undead (Dark Souls and the like), and this mod's summon boosts.
+Function BoneShip()
+	float life = 60.0
+	If WAY_Native.Loaded() && BoneShipSpell
+		life = WAY_Native.GetPerkSpellDuration(BoneShipSpell, 60.0)
+	EndIf
+	string extra = ""
+	int k = 0
+	While k < 5
+		Actor s = Summon(BoneShipSkeleton, -60.0 + 30.0 * k)
+		If s
+			(s as WAY_SummonedActor).SetLifetime(life)
+			If WAY_Native.Loaded() && BoneShipSpell
+				extra = WAY_Native.ApplyPerkReanimateSpell(BoneShipSpell, s)
+			EndIf
+			BoostSummon(s)
+		EndIf
+		k += 1
+	EndWhile
+	string note = "five skeletons for " + (life as int) + " s"
+	If extra != ""
+		note += ", each with " + extra
+	EndIf
+	PowerLog(3, note)
 EndFunction
 
 ; Once a day (24 in-game hours since the last use). Too soon: a note, and a spell's Magicka back.
@@ -1384,7 +1410,13 @@ Function NoteSummon(Actor a)
 	If counting
 		Chains().NoteSummon(a)
 	EndIf
-	If !summonBoostOn
+	BoostSummon(a)
+EndFunction
+
+; Each summon boost that's on and fits `a` puts its ability on it (and its extra Health / Stamina).
+; Also used for the Bone Ship skeletons, which the game doesn't count as summons.
+Function BoostSummon(Actor a)
+	If !summonBoostOn || !a
 		return
 	EndIf
 	int k = 0

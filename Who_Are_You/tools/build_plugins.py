@@ -340,7 +340,8 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
     return record('NPC_', formid, subs)
 
 def named_effect(formid, template, edid, name, desc, archetype=None, av=None, skill=None, min_skill=None,
-                 flags_on=(), flags_off=(), cast=None, delivery=None, scripts=(), keep_vmad=True, drop=()):
+                 flags_on=(), flags_off=(), cast=None, delivery=None, scripts=(), keep_vmad=True, drop=(),
+                 keywords=None):
     """A visible magic effect copied from a vanilla one, with our name, text and (optionally) changed
     archetype, actor value, magic skill, minimum skill level, flags and attached scripts. Our scripts
     are added after the template's own (e.g. vanilla's absorb visuals script)."""
@@ -349,6 +350,11 @@ def named_effect(formid, template, edid, name, desc, archetype=None, av=None, sk
     subs = []
     for sig, d in t.subs:
         if sig in drop:
+            continue
+        if keywords is not None and sig in ('KSIZ', 'KWDA'):
+            if sig == 'KSIZ' and keywords:
+                subs.append(('KSIZ', struct.pack('<I', len(keywords))))
+                subs.append(('KWDA', struct.pack('<%dI' % len(keywords), *[skyrim_id(k) for k in keywords])))
             continue
         if sig == 'EDID':
             subs.append(('EDID', zstr(edid)))
@@ -620,7 +626,8 @@ def good_power_records(me):
             mgef += named_effect(ids[fxid], look, fxid, name, desc, archetype=ARCHETYPE_SCRIPT, av=-1,
                                  skill=AV_CONJURATION, min_skill=bonuses.SCHOOL_LEVEL[level][0],
                                  flags_on=('no_magnitude', 'no_area', 'no_duration'), cast=1, delivery=DELIVERY_SELF,
-                                 scripts=run, keep_vmad=False, drop=('CTDA',))
+                                 scripts=run, keep_vmad=False, drop=('CTDA',),
+                                 keywords=bonuses.GOOD_POWER_KEYWORDS.get(edid))
             sp = struct.pack('<IIIfIIffI', cost, 1, SPELL_TYPE['spell'], 0.5, 1, DELIVERY_SELF, 0.0, 0.0,
                              skyrim_id(bonuses.SCHOOL_LEVEL[level][1]))
             etyp, mdob = EITHER_HAND, hand_mdob
@@ -642,7 +649,7 @@ def good_power_records(me):
         npcs += summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'],
                            script('WAY_SummonedActor', props), spells=extra)
     G = bonuses.GOOD_SUMMONS
-    props = [prop_object('BoneShipSkeleton', ids['WAY_BoneShipSkeleton']), prop_object('FoxyActor', ids['WAY_SummonFoxy']),
+    props = [prop_object('BoneShipSkeleton', ids['WAY_BoneShipSkeleton']), prop_object('BoneShipSpell', ids['WAY_SpellBoneShip']), prop_object('FoxyActor', ids['WAY_SummonFoxy']),
              prop_object('FriendOnachActor', ids['WAY_FriendOnach']), prop_object('VigilantActor', ids['WAY_SummonVigilant']),
              prop_object_array('DefenderActor', [ids[e] for e in bonuses.DEFENDERS]),
              prop_int_array('DefenderBandLevel', [lv for lv, _ in bonuses.DEFENDER_BANDS]),
