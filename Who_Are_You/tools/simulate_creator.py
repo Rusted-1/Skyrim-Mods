@@ -1082,6 +1082,16 @@ if 'WAY_Native.SetHarvestMore(5, harvestMore5)' not in _body(_pasrc, 'SendCastSp
 if 'Auras().PoisonHit(target, source, argBM)' not in _body(_gcsrc, 'PlayerHit(Actor target, Form source, bool power)') \
    or 'Auras().PoisonKill(victim, argBM)' not in _body(_gcsrc, 'KillReact(Actor victim, Form source)'):
     fail('wiring: PlayerHit -> PoisonHit, KillReact -> PoisonKill')
+# ---- 0.15.1: the chain perks' reactions only ever touch enemies (they were turning bystanders hostile)
+_ph = _body(_gcsrc, 'PlayerHit(Actor target, Form source, bool power)')
+_g1 = _ph.find('If alive && !target.IsHostileToActor(PlayerRef)')
+if _g1 < 0 or any(0 <= _ph.find(x) < _g1 for x in ('.Cast(', 'PushActorAway', 'Whittle(', 'ShockHit(', 'PoisonHit(')):
+    fail('WAY_GoodChains.PlayerHit: every reaction must come after the "target is hostile to the player" check')
+if '!attacker.IsHostileToActor(PlayerRef)' not in _body(_ausrc, 'Thorns(Actor attacker)'):
+    fail('WAY_ChainAuras.Thorns: only attackers hostile to the player')
+_ho = _body(_gcsrc, 'IsOwnSpell(Form f)')
+if 'ChainCourage' not in _ho or 'ChainDread' not in _ho:
+    fail('WAY_GoodChains.IsOwnSpell: Courage and Dread must not set off more reactions')
 for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
               'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
     if _need not in _mcm:

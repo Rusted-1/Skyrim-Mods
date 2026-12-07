@@ -947,7 +947,7 @@ EndFunction
 ; The spells this script casts: their own hits never set off another reaction.
 bool Function IsOwnSpell(Form f)
 	return f && (f == ChainStun5 || f == ChainStun7 || f == ChainChill || f == ChainDeepFreeze || f == ChainShockBlast \
-		|| f == ChainFrostBlast || f == ChainPureBurn || f == ChainRaise)
+		|| f == ChainFrostBlast || f == ChainPureBurn || f == ChainRaise || f == ChainCourage || f == ChainDread)
 EndFunction
 
 bool Function IsShout(Form f)
@@ -991,12 +991,15 @@ Function PlayerHit(Actor target, Form source, bool power)
 		return
 	EndIf
 	If prankAM && (source as Spell || source as Scroll)
-		PrankHit(target, source)
+		PrankHit(target, source) ; Courage for your followers, Dread only for enemies
+	EndIf
+	bool alive = !target.IsDead()
+	If alive && !target.IsHostileToActor(PlayerRef)
+		return ; 0.15.1: never on a follower, summon or bystander your hit or spell reached (that made them hostile)
 	EndIf
 	If argB || argBM
 		Auras().PoisonHit(target, source, argBM)
 	EndIf
-	bool alive = !target.IsDead()
 	Weapon w = source as Weapon
 	If w
 		int t = w.GetWeaponType() ; 1-4 one-handed, 5-6 two-handed

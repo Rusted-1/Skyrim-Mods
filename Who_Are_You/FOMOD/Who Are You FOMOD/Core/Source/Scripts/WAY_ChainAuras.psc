@@ -404,6 +404,9 @@ Function Thorns(Actor attacker)
 	If !attacker || attacker == PlayerRef || attacker.IsPlayerTeammate() || attacker.IsDead()
 		return
 	EndIf
+	If !attacker.IsHostileToActor(PlayerRef)
+		return ; 0.15.1: a stray hit from a summon, guard or bystander doesn't earn thorns (that made them hostile)
+	EndIf
 	If !PlayerRef.HasMagicEffectWithKeyword(MagicArmorSpell)
 		return ; only while an Alteration armor spell (Oakflesh and the like) is on you
 	EndIf

@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): TEST NOW with 0.15.0.**
+**Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): TEST NOW with 0.15.1.**
 
 **Step 3b build 2a (the chain perks: auras and reactions): PASSED 2026-12-07 with 0.14.1** (Rusted-1: "It works."; Rage against the dead's damage reduction made all-around near undead in 0.14.1).
 
@@ -22,12 +22,14 @@
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides)
 
-## Step 3b build 2b: the chain perks - summons, potions, poisons, harvests (build 0.15.0) - TEST NOW
+## Step 3b build 2b: the chain perks - summons, potions, poisons, harvests (build 0.15.1) - TEST NOW
 
-Everything from builds 1, 2a and 3a is unchanged.
+0.15.1 also fixes people turning hostile: the hit perks (Struck by lightning, One with the snow, Fire and
+flame, the ice cream prank's stun, the dragon tongue's shout stun, the Fighters' throws and whittling) and
+Bending the world's thorns now only ever touch people who are already your enemies.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.15.0.zip`, **new game**, write any story.
+- [ ] Install `Outputs\Who Are You 0.15.1.zip`, **new game**, write any story.
 - [ ] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
       again for its Mastery.
 - [ ] Reset my story: none of these happen any more.
@@ -53,6 +55,10 @@ Everything from builds 1, 2a and 3a is unchanged.
 - [ ] Second perk: poison an enemy and kill them within 30 seconds: enemies within 5 m get the poison.
 - [ ] Second perk Mastery: every poisoned hit is three times as hard and spreads to enemies within
       10 m; when a poisoned enemy dies it spreads to enemies within 20 m (three times as hard).
+- [ ] Nobody turns hostile by accident (0.15.1): with the hit perks and an armor spell on, fight beside a
+      follower and your summons and catch them in a Fireball or Chain Lightning; cast Courage or Calm on
+      a guard or townsperson; shout Kyne's Peace at animals; let a guard or summon hit you by mistake.
+      None of them turn on you, and no stun, burn or thorns lands on them.
 - [ ] If a poison part doesn't happen, send me `WhoAreYou.log`: it notes "The Plague" and "Poison
       spreads" each time, so we can see whether the poisoned hit was noticed.
 
