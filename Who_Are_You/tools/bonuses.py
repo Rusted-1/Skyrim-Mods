@@ -2348,11 +2348,13 @@ _start_text('good_banisher_of_daedra', 'Daedra deal 5% less damage to you. A dae
 
 # ==========================================================================================
 # Stage 4 step 4 build 4d (0.20.0): Minor Oblivion Gate (Scamps for chores B; B Mastery: two at once).
-# The spell runs UsePower(10); WAY_ChainAuras keeps the gates open on its 1-second timer.
+# The spell runs UsePower(10); WAY_ChainAuras.OpenGate places the gate (WAY_MinorGate), which runs itself
+# (0.20.1: its own timer, a floating ball of conjuration light).
 # ==========================================================================================
 SCHOOL_LEVEL['Expert'] = (75, 'ConjurationExpert75')
-GATE_TEXT = ('A breach into Oblivion opens in front of you for 2 minutes. Every 5 seconds a Dremora or a flame '
-             'atronach comes through to fight for you, up to 5 at a time. When the gate closes, they go back.')
+GATE_TEXT = ('A small gate to Oblivion, a floating ball of conjuration light, opens in front of you for 2 minutes. '
+             'Every 5 seconds a Dremora or a flame atronach comes through to fight for you, up to 5 at a time. '
+             'When the gate closes, they go back.')
 CHAIN_POWERS['scampsB'] = (10, 'spell', 'Minor Oblivion Gate', 'WAY_SpellMinorOblivionGate', 'Expert', 120,
                            'SummonDremoraLord', GATE_TEXT)
 GOOD_POWER_KEYWORDS['WAY_SpellMinorOblivionGate'] = ['MagicSummonFire']   # a daedra summon: Scamps B's cost and speed
@@ -2360,13 +2362,16 @@ ALL_POWERS = sorted(list(GOOD_POWERS.values()) + list(CHAIN_POWERS.values()))
 CHAIN_REACTS.update({'scampsB': ('good_scamps_for_chores', 'b'), 'scampsBM': ('good_scamps_for_chores', 'bm')})
 AURA_REACTS += ['scampsB', 'scampsBM']
 # the design's numbers, plus two picked ones (flagged to Rusted-1)
-GATE = {'Seconds': 120, 'Every': 5, 'Max': 5, 'Meters': 3,
-        'LevelPct': 60,       # picked: "medium powered" = the strongest kind whose level is at most 60% of yours
-        'DremoraPct': 50}     # picked: half Dremora, half flame atronachs
+GATE = {'Seconds': 120, 'Meters': 3,          # WAY_ChainAuras ('Gate' + key)
+        'Height': 100}        # picked (0.20.1): the ball floats 100 units (about 1.4 m) up
+GATE_SPAWN = {'Every': 5, 'Max': 5,           # WAY_MinorGate ('Gate' + key)
+              'LevelPct': 60,     # picked: "medium powered" = the strongest kind whose level is at most 60% of yours
+              'DremoraPct': 50,   # picked: half Dremora, half flame atronachs
+              'ScalePct': 300}    # picked (0.20.1): the hand's summoning ball, three times as big
 GATE_DREMORA = ['EncDremoraMelee01', 'EncDremoraMelee02', 'EncDremoraMelee03', 'EncDremoraMelee04',
                 'EncDremoraMelee05']                                   # levels 6, 12, 19, 27, 36 (never 46 / Lord)
 GATE_ATRONACH = ['SummonAtronachFlame', 'SummonAtronachFlamePotent']   # levels 5, 10
-GATE_LOOK = ['FXFirePillar01', 'FXfireWithEmbersHeavy']                # vanilla: a pillar of fire, flames with sound
+GATE_MODEL = 'Magic\\SummonHandFX01.nif'   # 0.20.1: vanilla's conjuration casting-hand ball, on its own
 GOOD_SUMMONS.update({'WAY_GateDremora%d' % (i + 1): (t, 'Dremora', GATE['Seconds'], False)
                      for i, t in enumerate(GATE_DREMORA)})
 GOOD_SUMMONS.update({'WAY_GateAtronach%d' % (i + 1): (t, 'Flame Atronach', GATE['Seconds'], False)

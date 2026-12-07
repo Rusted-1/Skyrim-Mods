@@ -1,5 +1,5 @@
 {
- "next": "0xBAE",
+ "next": "0xBAF",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -929,7 +929,8 @@
   "WAY_GateDremora5": "0xBAA",
   "WAY_GateAtronach1": "0xBAB",
   "WAY_GateAtronach2": "0xBAC",
-  "WAY_FxSpellMinorOblivionGate": "0xBAD"
+  "WAY_FxSpellMinorOblivionGate": "0xBAD",
+  "WAY_MinorGate": "0xBAE"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

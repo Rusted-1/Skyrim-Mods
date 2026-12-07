@@ -1575,7 +1575,7 @@ for _id in ('comebackTestId = AddTextOption(', 'spawnDaedraId = AddTextOption(',
     if _id not in mcm_src:
         fail('the Testing page: missing %s' % _id)
 
-# ---- 0.20.0: Minor Oblivion Gate (Stage 4 step 4 build 4d) ---------------------------------------
+# ---- 0.20.0: Minor Oblivion Gate (Stage 4 step 4 build 4d; 0.20.1: the gate runs itself) --------
 _g = by_edid.get('WAY_SpellMinorOblivionGate')
 _gsp = struct.unpack('<IIIfIIffI', _g.get('SPIT')) if _g else None
 if not _gsp or _gsp[0] != 120 or _gsp[2] != SPELL_KIND['spell'] or _gsp[8] != sk_id_all.get('ConjurationExpert75'):
@@ -1586,38 +1586,58 @@ if not _gfx or sk_id_all.get('MagicSummonFire') not in _gkw or struct.unpack_fro
    or struct.unpack_from('<I', _gfx.get('DATA'), 0x28)[0] != 75:
     fail('Minor Oblivion Gate: a Conjuration (skill 75) daedra summon effect, so Scamps B makes it cheaper and faster')
 _ca5 = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+_mg = open(os.path.join(psc_dir, 'WAY_MinorGate.psc'), encoding='utf-8').read()
 if 'power == 10' not in _up or 'OpenGate()' not in _up.split('power == 10')[1].split('EndIf')[0]:
     fail('UsePower 10: opens the gate (WAY_ChainAuras.OpenGate)')
 _rf5 = _body(_ca5, 'Refresh()')
 if 'story.GivePower(GateSpell, scampsB)' not in _rf5 or 'CloseGate(0)' not in _rf5 or 'CloseGate(1)' not in _rf5:
     fail('WAY_ChainAuras.Refresh: gives the gate spell with Scamps B, closes the gates when the parts go')
-for _need in ('GateOpen()) && !ticking', 'GateOpen())\n\t\tticking = false', 'GateTick()'):
-    if _need not in _ca5.replace('\r\n', '\n'):
-        fail('WAY_ChainAuras: the timer keeps the gates going (%s)' % _need)
 _og = _body(_ca5, 'OpenGate()')
-for _need in ('If scampsBM', 'CloseGate(k)', 'GetPerkSpellDuration(GateSpell', 'GateSpawn(k)', 'RegisterForSingleUpdate'):
+for _need in ('If scampsBM', 'CloseGate(k)', 'PlaceAtMe(GateActivator', 'GateHeight as float', 'GetPerkSpellDuration(GateSpell',
+              'gate.Open(life as int)'):
     if _need not in _og:
         fail('OpenGate: missing %s' % _need)
-_gs = _body(_ca5, 'GateSpawn(int k)')
-for _need in ('i < GateMax && i < 5', 'GateKind()', 'w.SetLifetime(gateLeft[k] as float)', 'BoostSummon(s)'):
-    if _need not in _gs:
-        fail('GateSpawn: missing %s' % _need)
-if 'gateLeft[k] % GateEvery == 0' not in _body(_ca5, 'GateTick()') or 'w.Banish()' not in _body(_ca5, 'CloseGate(int k)'):
-    fail('the gate: a daedra every GateEvery s; closing sends them back')
-if bonuses.GATE['Max'] > 5:
-    fail('GATE Max: the script keeps room for 5 per gate')
-if au.get('GateSpell') != _g.formid or au.get('GateLook') != [sk_id_all.get(e) for e in bonuses.GATE_LOOK] \
-   or None in au.get('GateLook', [None]) or au.get('SummonFX') != sk_id_all.get('SummonTargetFXActivator'):
-    fail('WAY_ChainAuras: GateSpell, GateLook and SummonFX properties')
-for _pn, _list, _pre in (('GateDremora', bonuses.GATE_DREMORA, 'WAY_GateDremora'), ('GateAtronach', bonuses.GATE_ATRONACH, 'WAY_GateAtronach')):
-    _want = [by_edid['%s%d' % (_pre, i + 1)].formid for i in range(len(_list))]
-    _lv = au.get(_pn + 'Level') or []
-    if au.get(_pn) != _want or len(_lv) != len(_list) or _lv != sorted(_lv) or 0 in _lv:
-        fail('WAY_ChainAuras.%s: the copies, by rising level' % _pn)
-    for i, t in enumerate(_list):
-        _r = by_edid['%s%d' % (_pre, i + 1)]
-        if props_of(_r, 'WAY_SummonedActor') is None:
-            fail('%s%d: an allied copy with WAY_SummonedActor' % (_pre, i + 1))
+if 'g.Close()' not in _body(_ca5, 'CloseGate(int k)'):
+    fail('WAY_ChainAuras.CloseGate: closes the gate object')
+# the gate runs on its own timer (0.20.1: the shared timer never sent a second daedra)
+_ou = _mg.split('Event OnUpdate()')[1].split('EndEvent')[0] if 'Event OnUpdate()' in _mg else ''
+for _need in ('left -= 1', 'Close()', 'left % GateEvery == 0', 'Spawn()', 'RegisterForSingleUpdate(1.0)'):
+    if _need not in _ou:
+        fail('WAY_MinorGate.OnUpdate: missing %s' % _need)
+if 'RegisterForSingleUpdate(1.0)' not in _body(_mg, 'Open(int seconds)') or 'Spawn()' not in _body(_mg, 'Open(int seconds)'):
+    fail('WAY_MinorGate.Open: the first daedra at once, then its own timer')
+_sp5 = _body(_mg, 'Spawn()')
+for _need in ('i < GateMax && i < daedra.Length', 'Kind()', 'w.SetLifetime(left as float)', 'Story.BoostSummon(s)',
+              'daedra[free] = s', 'WAY_Native.Log('):
+    if _need not in _sp5:
+        fail('WAY_MinorGate.Spawn: missing %s' % _need)
+_cl5 = _body(_mg, 'Close()')
+if 'w.Banish()' not in _cl5 or 'UnregisterForUpdate()' not in _cl5 or 'Delete()' not in _cl5:
+    fail('WAY_MinorGate.Close: sends the daedra back, stops, and removes the light')
+if 'GateOpen()' in _ca5 or 'GateTick()' in _ca5:
+    fail('WAY_ChainAuras: the gate no longer rides the shared timer')
+_ga = by_edid.get('WAY_MinorGate')
+_gp = props_of(_ga, 'WAY_MinorGate') if _ga else None
+if not _ga or _ga.type != 'ACTI' or (_ga.get('MODL') or b'').split(b'\0')[0].decode() != bonuses.GATE_MODEL or _ga.get('FULL'):
+    fail('WAY_MinorGate: an unnamed activator with %s' % bonuses.GATE_MODEL)
+elif _gp is None or _gp.get('SummonFX') != sk_id_all.get('SummonTargetFXActivator') or _gp.get('PlayerRef') != 0x14:
+    fail('WAY_MinorGate: SummonFX and PlayerRef properties')
+else:
+    for _pn, _list, _pre in (('GateDremora', bonuses.GATE_DREMORA, 'WAY_GateDremora'), ('GateAtronach', bonuses.GATE_ATRONACH, 'WAY_GateAtronach')):
+        _want = [by_edid['%s%d' % (_pre, i + 1)].formid for i in range(len(_list))]
+        _lv = _gp.get(_pn + 'Level') or []
+        if _gp.get(_pn) != _want or len(_lv) != len(_list) or _lv != sorted(_lv) or 0 in _lv:
+            fail('WAY_MinorGate.%s: the copies, by rising level' % _pn)
+        for i in range(len(_list)):
+            if props_of(by_edid['%s%d' % (_pre, i + 1)], 'WAY_SummonedActor') is None:
+                fail('%s%d: an allied copy with WAY_SummonedActor' % (_pre, i + 1))
+    for _k, _v in bonuses.GATE_SPAWN.items():
+        if _gp.get('Gate' + _k) != _v:
+            fail('WAY_MinorGate.Gate%s must be %s' % (_k, _v))
+if bonuses.GATE_SPAWN['Max'] > 5:
+    fail('GATE_SPAWN Max: the gate keeps room for 5')
+if au.get('GateSpell') != (_g.formid if _g else None) or au.get('GateActivator') != (_ga.formid if _ga else None):
+    fail('WAY_ChainAuras: GateSpell and GateActivator properties')
 for _k, _v in bonuses.GATE.items():
     if au.get('Gate' + _k) != _v:
         fail('WAY_ChainAuras.Gate%s must be %s' % (_k, _v))

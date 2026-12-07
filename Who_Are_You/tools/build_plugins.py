@@ -263,6 +263,23 @@ SUMMON_FOLLOW_PACKAGE = 'HowlSummonedWolfFollowPlayer'   # vanilla: Howl of the 
 
 TPL_SPELLS = 0x8
 
+def gate_records(me):
+    """Build 4d (0.20.1): the Minor Oblivion Gate, an activator with the conjuration hand's ball as its
+    model and WAY_MinorGate, which sends out the daedra on its own timer. Returns (ACTI bytes, count)."""
+    fid = lambda e: me | formids.get(IDS, e)
+    props = [prop_object('Story', me | ID_CREATOR, alias=0), prop_object('PlayerRef', PLAYER_REF),
+             prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
+             prop_object_array('GateDremora', [fid('WAY_GateDremora%d' % (i + 1)) for i in range(len(bonuses.GATE_DREMORA))]),
+             prop_int_array('GateDremoraLevel', [_sk_level(e) for e in bonuses.GATE_DREMORA]),
+             prop_object_array('GateAtronach', [fid('WAY_GateAtronach%d' % (i + 1)) for i in range(len(bonuses.GATE_ATRONACH))]),
+             prop_int_array('GateAtronachLevel', [_sk_level(e) for e in bonuses.GATE_ATRONACH])]
+    props += [prop_int('Gate' + k, v) for k, v in bonuses.GATE_SPAWN.items()]
+    acti = record('ACTI', fid('WAY_MinorGate'), [
+        ('EDID', zstr('WAY_MinorGate')), ('VMAD', vmad([script('WAY_MinorGate', props)])),
+        ('OBND', struct.pack('<6h', -20, -20, -20, 20, 20, 20)),   # no name: nothing to activate
+        ('MODL', zstr(bonuses.GATE_MODEL)), ('FNAM', struct.pack('<H', 0))])
+    return acti, 1
+
 def _sk_level(edid):
     """A vanilla actor's fixed level (ACBS, 0.20.0)."""
     return struct.unpack_from('<h', _sk_record(edid, 'NPC_').get('ACBS'), 8)[0]
@@ -735,12 +752,7 @@ def chain_aura_records(me):
               prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth')),
               prop_object('HealShader', skyrim_id(bonuses.PULSE_SHADER)),                                # 0.19.1
               prop_object('GateSpell', fid('WAY_SpellMinorOblivionGate')),                                # 0.20.0
-              prop_object_array('GateLook', [skyrim_id(e) for e in bonuses.GATE_LOOK]),
-              prop_object_array('GateDremora', [fid('WAY_GateDremora%d' % (i + 1)) for i in range(len(bonuses.GATE_DREMORA))]),
-              prop_int_array('GateDremoraLevel', [_sk_level(e) for e in bonuses.GATE_DREMORA]),
-              prop_object_array('GateAtronach', [fid('WAY_GateAtronach%d' % (i + 1)) for i in range(len(bonuses.GATE_ATRONACH))]),
-              prop_int_array('GateAtronachLevel', [_sk_level(e) for e in bonuses.GATE_ATRONACH]),
-              prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))]
+              prop_object('GateActivator', fid('WAY_MinorGate'))]                                         # 0.20.1
     props += [prop_int('Gate' + k, v) for k, v in bonuses.GATE.items()]
     return mgef, spel, len(AURA_IDS), props
 
@@ -965,7 +977,8 @@ def main_plugin():
     spel += g_spel
     p_npcs += g_npcs
 
-    acti = record('ACTI', aid, [
+    gate_acti, gate_count = gate_records(me)                            # Stage 4 step 4d (0.20.1)
+    acti = gate_acti + record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
         ('VMAD', vmad([script('WAY_Pedestal', [prop_object('Creator', cid), prop_object('PlayerRef', PLAYER_REF)])])),
         ('OBND', obnd_pedestal), ('FULL', zstr('Who Are You?')),
@@ -1110,7 +1123,8 @@ def main_plugin():
              + m_count                  # injuries' moment parts: 3 MGEF, the spells
              + h_count                  # the chain perks' hit and kill spells and atronachs (Stage 4 step 3b)
              + a_count                  # the chain perks' auras and WAY_ChainAuras' spells (step 3b build 2a)
-             + g_count)                 # the Good moments' summoning spells, powers and summons (step 4a)
+             + g_count                  # the Good moments' summoning spells, powers and summons (step 4a)
+             + gate_count)              # the Minor Oblivion Gate's activator (step 4d, 0.20.1)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

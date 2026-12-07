@@ -45,19 +45,11 @@ EffectShader Property HealShader Auto
 {HealFXS: the healing glow on allies the pulse heals (0.19.1).}
 Spell Property GateSpell Auto
 {Build 4d (0.20.0): Minor Oblivion Gate (Scamps for chores B), given and taken here; its duration perks.}
-Form[] Property GateLook Auto
-{The breach: vanilla FXFirePillar01 and FXfireWithEmbersHeavy, placed together.}
-ActorBase[] Property GateDremora Auto
-int[] Property GateDremoraLevel Auto
-ActorBase[] Property GateAtronach Auto
-int[] Property GateAtronachLevel Auto
-Activator Property SummonFX Auto
+Activator Property GateActivator Auto
+{WAY_MinorGate (0.20.1): the floating ball of conjuration light; its script sends out the daedra.}
 int Property GateSeconds = 120 Auto
-int Property GateEvery = 5 Auto
-int Property GateMax = 5 Auto
 int Property GateMeters = 3 Auto
-int Property GateLevelPct = 60 Auto
-int Property GateDremoraPct = 50 Auto
+int Property GateHeight = 100 Auto
 int Property AuraFoxyHelp = 10 Auto
 int Property AuraFoxyMeters = 20 Auto
 int Property AuraFoxyEvery = 10 Auto
@@ -135,9 +127,7 @@ float lastHealing = -1000.0
 float pulseAt = -1000.0  ; 0.19.1: when the healing pulse last went out
 bool scampsB = false     ; build 4d (0.20.0): Minor Oblivion Gate
 bool scampsBM = false    ; ...two at once
-ObjectReference[] gateRef ; the breaches' looks, 2 per gate (2 gates)
-int[] gateLeft           ; seconds each gate stays open (0 = closed)
-Actor[] gateDaedra       ; what came through, GateMax (at most 5) per gate
+ObjectReference[] gateRef ; the open gates (WAY_MinorGate), 2 at most
 Actor[] foxyRolled       ; animals that had their roll this fight
 bool[] foxyHelping
 float[] foxyOld          ; their Aggression, Confidence, Assistance before (3 per animal)
@@ -229,7 +219,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || GateOpen()) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -238,7 +228,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || GateOpen())
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch)
 		ticking = false
 		return
 	EndIf
@@ -311,9 +301,6 @@ Event OnUpdate()
 	EndIf
 	If starHeart
 		CheckHeart() ; damage over time doesn't send a hit
-	EndIf
-	If GateOpen()
-		GateTick()
 	EndIf
 	RegisterForSingleUpdate(1.0)
 EndEvent
@@ -791,155 +778,56 @@ Function FoxyRelease()
 	EndWhile
 EndFunction
 
-; ============================================================ Minor Oblivion Gate (build 4d, 0.20.0)
-bool Function GateOpen()
-	return gateLeft && (gateLeft[0] > 0 || gateLeft[1] > 0)
+; ============================================================ Minor Oblivion Gate (build 4d)
+; 0.20.1: each gate is its own object (WAY_MinorGate) with its own timer; this only places and closes them.
+bool Function GateOpenAt(int k)
+	WAY_MinorGate g = gateRef[k] as WAY_MinorGate
+	return g && g.IsOpen()
 EndFunction
 
-; From WAY_PlayerAlias.UsePower(10): a breach GateMeters in front of the player. One gate at a time (two with
-; the B Mastery); casting another closes the one with the least time left.
+; From WAY_PlayerAlias.UsePower(10): a gate GateMeters in front of the player, floating GateHeight units up.
+; One gate at a time (two with the B Mastery); casting another closes the one with the least time left.
 Function OpenGate()
 	If !gateRef
-		gateRef = new ObjectReference[4]
-		gateLeft = new int[2]
-		gateDaedra = new Actor[10]
-	EndIf
-	int allowed = 1
-	If scampsBM
-		allowed = 2
+		gateRef = new ObjectReference[2]
 	EndIf
 	int k = 0
-	If allowed == 2 && gateLeft[0] > 0 && (gateLeft[1] <= 0 || gateLeft[1] < gateLeft[0])
-		k = 1
+	If scampsBM && GateOpenAt(0)
+		If !GateOpenAt(1)
+			k = 1
+		ElseIf (gateRef[1] as WAY_MinorGate).SecondsLeft() < (gateRef[0] as WAY_MinorGate).SecondsLeft()
+			k = 1
+		EndIf
 	EndIf
 	CloseGate(k)
 	float a = PlayerRef.GetAngleZ()
 	float d = GateMeters * 70.0 ; 70 units = 1 m
-	int j = 0
-	While j < 2 && j < GateLook.Length
-		ObjectReference look = PlayerRef.PlaceAtMe(GateLook[j], 1, false, true)
-		look.MoveTo(PlayerRef, d * Math.Sin(a), d * Math.Cos(a), 0.0)
-		look.Enable()
-		gateRef[2 * k + j] = look
-		j += 1
-	EndWhile
+	ObjectReference g = PlayerRef.PlaceAtMe(GateActivator, 1, false, true)
+	g.MoveTo(PlayerRef, d * Math.Sin(a), d * Math.Cos(a), GateHeight as float)
+	g.Enable()
+	gateRef[k] = g
 	float life = GateSeconds as float
 	If WAY_Native.Loaded() && GateSpell
 		life = WAY_Native.GetPerkSpellDuration(GateSpell, life) ; Conjuration duration perks (Scamps A Mastery, overhauls)
 	EndIf
-	gateLeft[k] = life as int
-	WAY_Native.Log("Minor Oblivion Gate: open for " + gateLeft[k] + " s")
-	GateSpawn(k)
-	If !ticking
-		ticking = true
-		wasFighting = PlayerRef.IsInCombat()
-		RegisterForSingleUpdate(1.0)
+	WAY_MinorGate gate = g as WAY_MinorGate
+	If gate
+		gate.Open(life as int)
+	Else
+		WAY_Native.Log("Minor Oblivion Gate: the gate has no WAY_MinorGate script")
 	EndIf
 EndFunction
 
-Function GateTick()
-	int k = 0
-	While k < 2
-		If gateLeft[k] > 0
-			gateLeft[k] = gateLeft[k] - 1
-			If gateLeft[k] <= 0
-				CloseGate(k)
-			ElseIf gateLeft[k] % GateEvery == 0
-				GateSpawn(k)
-			EndIf
-		EndIf
-		k += 1
-	EndWhile
-EndFunction
-
-; One more daedra through gate k, unless GateMax of its own are still out.
-Function GateSpawn(int k)
-	ObjectReference g = gateRef[2 * k]
-	If !g
-		return
-	EndIf
-	int free = -1
-	int i = 0
-	While i < GateMax && i < 5
-		Actor d = gateDaedra[5 * k + i]
-		If !d || d.IsDead() || d.IsDisabled()
-			If free < 0
-				free = i
-			EndIf
-		EndIf
-		i += 1
-	EndWhile
-	If free < 0
-		return
-	EndIf
-	ActorBase who = GateKind()
-	If !who
-		return
-	EndIf
-	float a = Utility.RandomFloat(0.0, 360.0)
-	ObjectReference fx = g.PlaceAtMe(SummonFX, 1, false, true)
-	fx.MoveTo(g, 120.0 * Math.Sin(a), 120.0 * Math.Cos(a), 0.0)
-	fx.Enable()
-	Utility.Wait(0.33)
-	Actor s = fx.PlaceAtMe(who, 1, false, true) as Actor
-	s.SetAngle(0.0, 0.0, PlayerRef.GetAngleZ())
-	s.Enable()
-	WAY_SummonedActor w = s as WAY_SummonedActor
-	If w
-		w.SetLifetime(gateLeft[k] as float) ; back through the gate when it closes
-	EndIf
-	((self as ReferenceAlias) as WAY_PlayerAlias).BoostSummon(s) ; Scamps A / A Mastery and the like
-	gateDaedra[5 * k + free] = s
-EndFunction
-
-; "Medium powered": the strongest Dremora / flame atronach whose level is at most GateLevelPct % of yours.
-ActorBase Function GateKind()
-	float most = PlayerRef.GetLevel() * GateLevelPct / 100.0
-	If Utility.RandomInt(1, 100) <= GateDremoraPct
-		return PickByLevel(GateDremora, GateDremoraLevel, most)
-	EndIf
-	return PickByLevel(GateAtronach, GateAtronachLevel, most)
-EndFunction
-
-ActorBase Function PickByLevel(ActorBase[] kinds, int[] levels, float most)
-	If !kinds || kinds.Length == 0
-		return None
-	EndIf
-	int i = 0
-	While i + 1 < kinds.Length && levels[i + 1] <= most
-		i += 1
-	EndWhile
-	return kinds[i]
-EndFunction
-
-; Gate k closes: its look goes, and whatever came through goes back.
+; Gate k closes: whatever came through goes back.
 Function CloseGate(int k)
 	If !gateRef
 		return
 	EndIf
-	If gateLeft[k] > 0 || gateRef[2 * k]
-		WAY_Native.Log("Minor Oblivion Gate: closed")
+	WAY_MinorGate g = gateRef[k] as WAY_MinorGate
+	gateRef[k] = None
+	If g
+		g.Close()
 	EndIf
-	gateLeft[k] = 0
-	int j = 0
-	While j < 2
-		ObjectReference look = gateRef[2 * k + j]
-		gateRef[2 * k + j] = None
-		If look
-			look.Disable(true)
-			look.Delete()
-		EndIf
-		j += 1
-	EndWhile
-	int i = 0
-	While i < 5
-		WAY_SummonedActor w = gateDaedra[5 * k + i] as WAY_SummonedActor
-		gateDaedra[5 * k + i] = None
-		If w
-			w.Banish()
-		EndIf
-		i += 1
-	EndWhile
 EndFunction
 
 ; Testing page: a gate without the spell's cost.
