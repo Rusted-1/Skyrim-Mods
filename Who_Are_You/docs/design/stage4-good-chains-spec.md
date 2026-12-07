@@ -367,6 +367,12 @@ Each step gets its own build and test list, like Stage 3.
 14. **Poisons:** option (b) at **3x**, spreading as written.
 15. **Vampire flirting:** they stop fighting, say a line like "Don't be a stranger," and leave.
 16. **Breach of Oblivion:** an MCM setting for the maximum (default 30).
+    **On hold (Rusted-1, 2026-12-07):** it needs a model. The portal is a real Oblivion gate, made
+    small: the Creation Club one (Bethesda's) or one from another mod. Mainly looks: no collision
+    needed, it just has to sit on the ground and appear correctly. Build it after the rest of step 4.
+    Open points: the Creation Club gate only exists for players who own that content (so the mod
+    would need it, or fall back to something else without it), a mod's gate needs its author's
+    permission, and a made-small copy still has its full-size collision unless that is removed.
 
 ## More information for 5, 6 and 14 (2026-12-06)
 
