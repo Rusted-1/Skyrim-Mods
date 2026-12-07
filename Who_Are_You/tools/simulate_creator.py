@@ -273,7 +273,7 @@ alias_src = open(os.path.join(psc_dir, 'WAY_PlayerAlias.psc'), encoding='utf-8')
 handled = set(re.findall(r'what == "(\w+)"', alias_src)) | {'animals_ignore', 'small_animals_calm'}   # calm cloaks
 SK = Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
             types={'KYWD', 'RACE', 'FACT', 'MGEF', 'PERK', 'GLOB', 'SPEL', 'MISC', 'SOUN', 'SNDR', 'ACTI', 'EFSH',
-                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_', 'LCRT', 'EXPL'})
+                   'PACK', 'OTFT', 'WEAP', 'LVLI', 'ARMO', 'CLAS', 'SLGM', 'INGR', 'NPC_', 'LCRT', 'EXPL', 'EFSH'})
 sk_type = {r.formid: r.type for r in SK.records}
 sk_id_all = {r.edid: r.formid for r in SK.records}   # editor id -> form id (0.16.0)
 for name, lst in lists.items():
@@ -1560,6 +1560,11 @@ if _ca4.count('CheckComeback()') < 4:   # the function, OnHit, the timer, the te
     fail('Shocking Comeback: checked on every hit and every second')
 if 'AuraPulseHeal' not in _body(_ca4, 'HealPulse()') or 'MagicRestoreHealth' not in _body(_ca4, 'IsHealing(Spell s)'):
     fail('HealPulse: heals allies while a healing spell is cast')
+_hp = _body(_ca4, 'HealPulse()')
+if 'HealShader.Play(allies[i]' not in _hp or 'WAY_Native.Log("Healing pulse:' not in _hp or 'tick %' in _hp \
+   or 'IsHealing(akSpell as Spell)' not in _ca4.split('Event OnSpellCast(Form akSpell)')[-1].split('EndEvent')[0] \
+   or au.get('HealShader') != sk_id_all.get(bonuses.PULSE_SHADER) or not au.get('HealShader'):
+    fail('0.19.1 healing pulse: starts on the cast itself (OnSpellCast), glows, logs, and HealShader = %s' % bonuses.PULSE_SHADER)
 if 'AuraFireStartHeal * burningNow' not in _ca4:
     fail('Fire and flame: heal for each burning enemy')
 if ap.get('TestWeakDaedra') != sk_id_all.get(bonuses.TEST_WEAK_DAEDRA) or ap.get('TestFox') != sk_id_all.get(bonuses.TEST_FOX) \

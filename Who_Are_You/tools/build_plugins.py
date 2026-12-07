@@ -728,7 +728,8 @@ def chain_aura_records(me):
               prop_object_array('FoxyRaces', [skyrim_id(r) for r in bonuses.FOXY_ANIMALS]),               # 0.19.0
               prop_object('HelperFaction', me | POWER_ID['WAY_SummonFaction']),
               prop_object('ProvokedFaction', me | HELPER_ID['WAY_ProvokedFaction']),
-              prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth'))]
+              prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth')),
+              prop_object('HealShader', skyrim_id(bonuses.PULSE_SHADER))]                                # 0.19.1
     return mgef, spel, len(AURA_IDS), props
 
 def fear_alias_props(me):

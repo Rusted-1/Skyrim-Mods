@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 4 build 4c (the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left): TEST NOW with 0.19.0.**
+**Step 4 build 4c (the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left): TEST NOW with 0.19.1** (0.19.1: the healing pulse didn't start; fixed).
 
 **Step 4 build 4b (the chain perks' powers: Return to Rest, Call of Winter, the dragon priest, Second Heart): PASSED 2026-12-07 with 0.18.0** (Rusted-1: "It works great.").
 
@@ -47,7 +47,7 @@ Six Good moments get the part of their bonus that was still to come. Each works 
 picked in the creator, and Reset my story takes it away again.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.19.0.zip`. A save from 0.18.x is fine.
+- [ ] Install `Outputs\Who Are You 0.19.1.zip`. A save from 0.18.x or 0.19.0 is fine.
 - [ ] Start a new story (or use Reset my story) and pick **Foxy**, **Heart and soul healing**, **Struck by
       lightning**, **Throwing hands**, **Fire and flame** and **Banisher of daedra** (as many as the
       creator lets you; test the rest on a second run).
@@ -64,8 +64,12 @@ picked in the creator, and Reset my story takes it away again.
 - [ ] When the fight ends, the helpers go back to being ordinary animals (they stop following you).
 
 ### C. Heart and soul healing: the healing pulse
-- [ ] With a follower or summon hurt and nearby, cast a healing spell (Healing, Fast Healing...): every
-      5 seconds while you cast, and for 5 seconds after, they heal 5 Health.
+- [ ] With a follower or summon hurt and nearby (Friend-onach works), cast a healing spell: within a
+      second, they glow with the healing light and heal 5 Health. The log says "Healing pulse: allies
+      healed: 1 (5 Health each)".
+- [ ] Holding Healing or Healing Hands: another pulse every 5 seconds while you cast (and one
+      more if you stop just before the next one is due).
+- [ ] A quick one (Fast Healing, Heal Other, Close Wounds) also sends a pulse (0.19.0 often missed it).
 - [ ] Allies farther than 15 meters don't heal.
 
 ### D. Struck by lightning

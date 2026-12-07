@@ -41,6 +41,8 @@ Faction Property HelperFaction Auto
 Faction Property ProvokedFaction Auto
 {WAY_ProvokedFaction: Foxy's calm leaves a helping animal alone.}
 Keyword Property MagicRestoreHealth Auto
+EffectShader Property HealShader Auto
+{HealFXS: the healing glow on allies the pulse heals (0.19.1).}
 int Property AuraFoxyHelp = 10 Auto
 int Property AuraFoxyMeters = 20 Auto
 int Property AuraFoxyEvery = 10 Auto
@@ -115,6 +117,7 @@ bool comeback = false    ; Struck by lightning's Shocking Comeback
 bool fireTouch = false   ; Fire and flame: burning enemies heal you
 float comebackAt = -1000.0
 float lastHealing = -1000.0
+float pulseAt = -1000.0  ; 0.19.1: when the healing pulse last went out
 Actor[] foxyRolled       ; animals that had their roll this fight
 bool[] foxyHelping
 float[] foxyOld          ; their Aggression, Confidence, Assistance before (3 per animal)
@@ -598,21 +601,42 @@ EndFunction
 ; AuraPulseEvery s, followers and summons within AuraPulseMeters heal AuraPulseHeal.
 Function HealPulse()
 	float now = Utility.GetCurrentRealTime()
+	If now < lastHealing || now < pulseAt
+		lastHealing = -1000.0 ; the real-time clock starts again at 0 after a load
+		pulseAt = -1000.0
+	EndIf
 	If CastingHealing()
 		lastHealing = now
 	EndIf
-	If now < lastHealing || now - lastHealing > AuraPulseEvery as float || tick % AuraPulseEvery != 0
+	; 0.19.1: the first pulse goes out as soon as you heal, then every AuraPulseEvery s (the timer ticks about
+	; once a second, hence the half-second slack)
+	If now - lastHealing > AuraPulseEvery as float || now - pulseAt < AuraPulseEvery as float - 0.5
 		return
 	EndIf
+	pulseAt = now
 	Actor[] allies = WAY_Native.GetAlliesNear(PlayerRef, AuraPulseMeters * 70.0)
+	int healed = 0
 	int i = 0
 	While i < allies.Length
 		If allies[i] && !allies[i].IsDead()
 			allies[i].RestoreActorValue("Health", AuraPulseHeal as float)
+			If HealShader
+				HealShader.Play(allies[i], 1.5)
+			EndIf
+			healed += 1
 		EndIf
 		i += 1
 	EndWhile
+	WAY_Native.Log("Healing pulse: allies healed: " + healed + " (" + AuraPulseHeal + " Health each)")
 EndFunction
+
+; 0.19.1: a quick healing spell (Fast Healing, Heal Other) is often over before the next tick looks at
+; the casting animation, so the cast itself starts the pulse too.
+Event OnSpellCast(Form akSpell)
+	If healPulse && IsHealing(akSpell as Spell)
+		lastHealing = Utility.GetCurrentRealTime()
+	EndIf
+EndEvent
 
 bool Function CastingHealing()
 	If PlayerRef.GetAnimationVariableBool("IsCastingRight") && IsHealing(PlayerRef.GetEquippedSpell(1))

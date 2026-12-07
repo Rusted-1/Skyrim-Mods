@@ -2324,6 +2324,7 @@ AURA_SPELLS.update({
                                                                   ('WAY_FxChainParalyze', 0, 5)]),
 })
 TEST_WEAK_DAEDRA = 'EncAtronachFlame'   # level 5
+PULSE_SHADER = 'HealFXS'                 # 0.19.1: vanilla healing glow on allies the pulse heals
 TEST_FOX = 'EncFox'
 
 SCRIPT_CARRIERS['good_foxy'] = ('Foxy', 'Foxes, rabbits, chickens and goats no longer run from you. In a fight, each '
