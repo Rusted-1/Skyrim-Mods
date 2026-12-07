@@ -337,7 +337,7 @@ shown anywhere yet; these fixes go in when each one is built:
    Defenders, Vigilants), then Minor Oblivion Gate, Breach of Oblivion, the Legion and the Swarm.
    **4a (0.17.0-0.17.2, PASSED 2026-12-07; the summons get your Conjuration perks since 0.17.1/0.17.2):** the Good moments' summoning spells and once-a-day powers (`bonuses.GOOD_POWERS`,
    `GOOD_SUMMONS`, `DEFENDER_BANDS`; WAY_PlayerAlias.UsePower 3-7, once a day kept by the script).
-   **4b (0.18.0, testing):** the chain perks' powers (Return to Rest, Call of Winter: the frost atronachs and
+   **4b (0.18.0, PASSED 2026-12-07):** the chain perks' powers (Return to Rest, Call of Winter: the frost atronachs and
    ice wraiths, the dragon priest, Second Heart; `bonuses.CHAIN_POWERS`, powers 8-9 in UsePower, given by
    WAY_ChainAuras.Refresh; Second Heart in WAY_ChainAuras.CheckHeart). **4c:** the passives (Shocking Comeback, Down you go, the Banisher's fireball, step 1's
    leftovers). **4d:** Minor Oblivion Gate. **4e:** the Legion and the Swarm. **4f:** Breach of Oblivion.
