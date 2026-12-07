@@ -1705,7 +1705,7 @@ CHAIN_HELPER_MAX = 3
 CHAIN_HIT = {
     'ShockStunA': 10, 'ShockStunAM': 20, 'ShockDrain': 15, 'ShockBlast': 15, 'ShockKill': 2, 'ShockRise': 5,
     'FlyChance': 5, 'WhittleHits': 10, 'WhittleSeconds': 5, 'PrankStun': 15, 'FrostExplode': 20,
-    'UndeadHeal': 50, 'BurnJumpMeters': 3, 'BlastMeters': 5, 'KnockdownMeters': 5, 'HelperMax': CHAIN_HELPER_MAX,
+    'UndeadHeal': 15, 'BurnJumpMeters': 3, 'BlastMeters': 5, 'KnockdownMeters': 5, 'HelperMax': CHAIN_HELPER_MAX,
 }
 # Arrow Mastery's disarm is a perk hit spell (vanilla shield-bash disarm)
 HIT_SPELLS['WAY_SpChainDisarm'] = ('Disarm', [('PerkDisarmEffect', 99, 0)])
@@ -1751,7 +1751,7 @@ _chain_set('good_watching_the_fighters', 'bm', 'Fighters Mastery: Whittled',
 _chain_set('good_reading_the_dragon_tongue', 'b', text='Shouts deal 25% more damage, recharge 5% faster, and knock '
            'the enemies they hit down for 5 seconds.')
 _chain_set('good_rage_against_the_dead', 'am', text='You deal 40% more damage to the undead, your attacks ignore '
-           '30% of their armor, and every undead you kill heals you for 50 Health.',
+           '30% of their armor, and every undead you kill heals you for 15 Health.',
            later='moving and attacking faster')
 _chain_set('good_fire_and_flame', 'bm', text='Fire spells are 30% stronger and last 25% longer. They set enemies '
            'alight with Pure Burn (20 fire damage per second for 10 seconds), which jumps to enemies within '

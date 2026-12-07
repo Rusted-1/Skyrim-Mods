@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 3b build 1 (the chain perks: hits and kills): TEST NOW with 0.13.0.**
+**Step 3b build 1 (the chain perks: hits and kills): TEST NOW with 0.13.1** (0.13.1: Rage against the dead heals 15 per undead kill, not 50).
 
 **Step 3a (the chain perks: perks and abilities): PASSED 2026-12-06 with 0.12.0** (Rusted-1: "it all works").
 
@@ -8,14 +8,14 @@
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
 
-## Step 3b build 1: the chain perks - hits and kills (build 0.13.0) - TEST NOW
+## Step 3b build 1: the chain perks - hits and kills (build 0.13.1) - TEST NOW
 
 The perks that do something when you **hit** or **kill** an enemy now work. Everything else from 3a is
 unchanged. The spells these perks cast show their name on the enemy (Stunned, Slowed, Deep Freeze,
 Shock Blast, Frost Blast, Pure Burn). Atronachs a kill leaves stay 30 seconds, at most 3 at once.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.13.0.zip`, **new game**, write any story.
+- [ ] Install `Outputs\Who Are You 0.13.1.zip`, **new game**, write any story.
 - [ ] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
       again for its Mastery. Then fight (a bandit camp is easiest).
 - [ ] Shock, frost and fire spells: any vanilla spell of that element (Sparks, Frostbite, Flames) works.
@@ -51,7 +51,7 @@ Shock Blast, Frost Blast, Pure Burn). Atronachs a kill leaves stay 30 seconds, a
 - [ ] Shouts knock the enemies they hit down for 5 seconds.
 
 **Rage against the dead** (First perk Mastery)
-- [ ] Killing an undead heals you 50 Health.
+- [ ] Killing an undead heals you 15 Health (was 50 in 0.13.0).
 
 **Fire and flame** (Second perk Mastery)
 - [ ] Fire spells set the enemy alight with Pure Burn (20 damage a second for 10 s), and it jumps to
