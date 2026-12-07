@@ -101,6 +101,9 @@ DELIVERY_SELF, DELIVERY_AIMED = 0, 2
 ABILITIES = [(formids.get(IDS, edid), edid, name, effs, oid, kind)
              for edid, name, effs, oid, kind in bonuses.all_abilities() + bonuses.conquer_abilities()
              + bonuses.chain_abilities()]
+# Stage 4 step 3b build 2a: an aura is a cloak effect in a perk's ability (see chain_aura_records)
+for _k, (_cloak, _sp, _effs) in bonuses.AURAS.items():
+    EFFECT_ID[_k] = formids.get(IDS, _cloak)
 CHAIN_ABILITY_ID = {key: formids.get(IDS, edid) for edid, _, _, key, _ in bonuses.chain_abilities()}
 CONQUER_ID = {key: formids.get(IDS, edid) for edid, _, _, key, kind in bonuses.conquer_abilities() if kind == 'conquer'}
 SUMMON_BOOST_ID = {key: formids.get(IDS, edid) for edid, _, _, key, kind in bonuses.conquer_abilities() if kind == 'summon'}
@@ -188,7 +191,7 @@ def ctda(cond):
         p1 = (1 << 24 | formids.get(IDS, p1)) if p1.startswith('WAY_') else skyrim_id(p1)
     return struct.pack('<B3xfHHIIIIi', (CTDA_OPS.index(op) << 5) | (1 if OR else 0), value, func, 0, p1, 0, 0, 0, -1)
 
-MGEF_FLAG = {'recover': 0x2, 'no_duration': 0x200, 'no_magnitude': 0x400, 'no_area': 0x800,
+MGEF_FLAG = {'hostile': 0x1, 'detrimental': 0x4, 'recover': 0x2, 'no_duration': 0x200, 'no_magnitude': 0x400, 'no_area': 0x800,
              'hide': MGEF_HIDE_IN_UI, 'no_death_dispel': 0x10000000}
 def helper_effect(formid, edid, archetype, av, cast, delivery, flags, assoc=0, conds=(), script_blob=None):
     """A hidden magic effect built on vanilla NN01PerkEffect (an effect without art, light or sound);
@@ -433,6 +436,8 @@ def power_records(me):
 FEAR_GLOBALS = [bonuses.UNDERGROUND_GLOBAL] + [bonuses.fight_global(f[0]) for f in bonuses.FEARS if f[5]] + \
                [bonuses.DWEMER_GLOBAL]   # injuries (0.9.0): the Dwemer trap
 
+FEAR_GLOBALS += bonuses.CHAIN_GLOBALS   # Stage 4: the lockpicking flag (built with the fear globals)
+
 INJURIES_BUILT = [o for o in bonuses.INJURIES if o in bonuses.B]   # the ones with an ability so far
 
 # ---- Injuries part 2 (0.9.2): the moment parts' spells, cast on the player by WAY_PlayerAlias -----
@@ -535,8 +540,9 @@ def chain_hit_records(me):
     ids = {e: me | formids.get(IDS, e) for e in CHAIN_HIT_IDS}
     mgef = b''
     for edid, (template, name, opt) in bonuses.CHAIN_HIT_EFFECTS.items():
-        mgef += named_effect(ids[edid], template, edid, name, '', av=opt.get('av'), flags_off=opt.get('flags_off', ()),
-                             cast=1, delivery=DELIVERY_TARGET_ACTOR, keep_vmad=False, drop=opt.get('drop', ()))
+        mgef += named_effect(ids[edid], template, edid, name, '', archetype=opt.get('archetype'), av=opt.get('av'),
+                             flags_on=opt.get('flags_on', ()), flags_off=opt.get('flags_off', ()), cast=1,
+                             delivery=opt.get('delivery', DELIVERY_TARGET_ACTOR), keep_vmad=False, drop=opt.get('drop', ()))
     spel = b''
     for edid, (_prop, name, effects) in bonuses.SCRIPT_SPELLS.items():
         sp = struct.pack('<IIIfIIffI', 0, 1, SPELL_TYPE['spell'], 0.0, 1, DELIVERY_TARGET_ACTOR, 0.0, 0.0, 0)
@@ -563,6 +569,50 @@ def chain_hit_records(me):
               prop_int_array('ReactPart', [bonuses.CHAIN_PARTS.index(p) for _, p in bonuses.CHAIN_REACTS.values()]),
               prop_object('WatcherAbility', me | HELPER_ID['WAY_AbWatcher'])]
     return mgef, spel, npcs, len(CHAIN_HIT_IDS), props
+
+AURA_IDS = (list(bonuses.AURA_EFFECTS) + [v[0] for v in bonuses.AURAS.values()] + [v[1] for v in bonuses.AURAS.values()]
+            + list(bonuses.AURA_SPELLS))
+
+def chain_aura_records(me):
+    """Stage 4 step 3b build 2a: the auras (cloak effect -> concentration spell -> conditioned effects on
+    others, like vanilla Flame Cloak) and WAY_ChainAuras' spells. Returns (MGEF, SPEL, count, script props)."""
+    ids = {e: me | formids.get(IDS, e) for e in AURA_IDS}
+    def fid(edid):
+        if edid in ids:
+            return ids[edid]
+        return me | formids.get(IDS, edid) if edid.startswith('WAY_') else skyrim_id(edid)
+    mgef = b''
+    for edid, (arch, av, flags, conds, scr) in bonuses.AURA_EFFECTS.items():
+        blob = None
+        if scr == 'turn':
+            blob = script('WAY_AuraTurnEffect', [prop_object('PlayerRef', PLAYER_REF),
+                                                 prop_object('TurnSpell', ids['WAY_SpChainTurn']),
+                                                 prop_int('Chance', bonuses.AURA_TURN_CHANCE)])
+        mgef += helper_effect(ids[edid], edid, arch, av, CAST_CONCENTRATION, DELIVERY_AIMED,
+                              ['hide', 'no_area', 'no_duration'] + list(flags),
+                              conds=[ctda(cd) for cd in conds], script_blob=blob)
+    spel = b''
+    for key, (cloak, applied, effs) in bonuses.AURAS.items():
+        mgef += helper_effect(ids[cloak], cloak, ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
+                              ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=ids[applied])
+        sp = struct.pack('<IIIfIIffI', 0, 1, 0, 0.0, CAST_CONCENTRATION, DELIVERY_AIMED, 0.0, 0.0, 0)
+        subs = [('EDID', zstr(applied)), ('OBND', bytes(12)), ('FULL', zstr(applied)), ('SPIT', sp)]
+        for e, mag in effs:
+            subs += [('EFID', struct.pack('<I', ids[e])), ('EFIT', struct.pack('<fII', float(mag), 0, 1))]
+        spel += record('SPEL', ids[applied], subs)
+    for edid, (_prop, name, delivery, effs) in bonuses.AURA_SPELLS.items():
+        sp = struct.pack('<IIIfIIffI', 0, 1, SPELL_TYPE['spell'], 0.0, 1, delivery, 0.0, 0.0, 0)
+        subs = [('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)), ('SPIT', sp)]
+        for e, mag, dur in effs:
+            subs += [('EFID', struct.pack('<I', fid(e))), ('EFIT', struct.pack('<fII', float(mag), 0, dur))]
+        spel += record('SPEL', ids[edid], subs)
+    props = [prop_object('PlayerRef', PLAYER_REF)]
+    props += [prop_object(prop, ids[edid]) for edid, (prop, _n, _d, _e) in bonuses.AURA_SPELLS.items() if prop]
+    props += [prop_int('Aura' + k, v) for k, v in bonuses.AURA_NUM.items()]
+    props += [prop_object('LockpickingGlobal', me | formids.get(IDS, 'WAY_LockpickingGlobal')),
+              prop_object('MagicArmorSpell', skyrim_id('MagicArmorSpell')),
+              prop_object('MagicDamageFire', skyrim_id('MagicDamageFire'))]
+    return mgef, spel, len(AURA_IDS), props
 
 def fear_alias_props(me):
     """WAY_PlayerAlias's fear data, one array slot per bonuses.FEARS entry (same order)."""
@@ -766,6 +816,9 @@ def main_plugin():
     h_mgef, h_spel, h_npcs, h_count, h_props = chain_hit_records(me)   # Stage 4 step 3b build 1
     mgef += h_mgef
     spel += h_spel
+    a_mgef, a_spel, a_count, a_props = chain_aura_records(me)           # Stage 4 step 3b build 2a
+    mgef += a_mgef
+    spel += a_spel
     p_npcs += h_npcs
 
     acti = record('ACTI', aid, [
@@ -886,7 +939,8 @@ def main_plugin():
         ('EDID', zstr('WAY_CreatorQuest')),
         ('VMAD', vmad([script('WAY_Creator', creator_props)],
                       quest_aliases=[(cid, 0, [script('WAY_PlayerAlias', alias_props),
-                                                script('WAY_GoodChains', chain_props)])])),
+                                                script('WAY_GoodChains', chain_props),
+                                                script('WAY_ChainAuras', a_props)])])),
         ('FULL', zstr('Who Are You?')), ('DNAM', QUEST_DNAM), ('NEXT', b''), ('ANAM', struct.pack('<I', 1)),
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('Player')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
@@ -910,7 +964,8 @@ def main_plugin():
              + len(POWER_EDIDS)         # summons: FACT, 3 NPC_, OTFT, 3 MGEF, 3 SPEL
              + len(FEAR_GLOBALS)        # Stage 3 globals
              + m_count                  # injuries' moment parts: 3 MGEF, the spells
-             + h_count)                 # the chain perks' hit and kill spells and atronachs (Stage 4 step 3b)
+             + h_count                  # the chain perks' hit and kill spells and atronachs (Stage 4 step 3b)
+             + a_count)                 # the chain perks' auras and WAY_ChainAuras' spells (step 3b build 2a)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

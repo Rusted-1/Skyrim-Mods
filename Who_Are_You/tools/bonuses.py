@@ -1780,3 +1780,142 @@ CHAIN_REACTS = {
 }
 # chains whose perks react to hits or kills need the watcher from the start
 CHAIN_NEEDS_WATCHER |= {oid for oid, _ in CHAIN_REACTS.values()}
+
+# ==========================================================================================
+# GOOD CHAINS' PERKS, step 3b build 2a (0.14.0): auras and reactions.
+# Auras are cloaks, like vanilla Flame Cloak: a cloak effect in the perk's ability applies a
+# concentration spell to everyone within <magnitude> feet; that spell's effects carry conditions
+# (undead / vampire, hostile to the player), so allies and your own summons are left alone.
+# Reactions to the player's own events (timers, crouching, lockpicking, word walls, being hit) run in
+# WAY_ChainAuras, a third script on the player alias.
+# ==========================================================================================
+F['IsHostileToActor'] = 719          # CommonLibSSE-NG TESCondition.h; vanilla Boethiah's poison cloak uses it
+HOSTILE = [c('IsHostileToActor', PLAYER)]
+NEAR_3M = [c('GetDistance', PLAYER, '<=', 210)]   # 3 m (70 units a meter)
+def feet(m):
+    return round(m * 3.281)
+
+# What an aura puts on others (concentration, aimed, never shown):
+# editor id -> (archetype, actor value, flags, conditions on the one it reaches, script key or None)
+AURA_EFFECTS = {
+    'WAY_FxAuraUndeadSlow': (34, 30, ('hostile', 'detrimental', 'recover'), UNDEAD + HOSTILE, None),
+    'WAY_FxAuraSunBurn': (0, 24, ('hostile', 'detrimental'), UNDEAD + HOSTILE, None),
+    'WAY_FxAuraTurnCheck': (1, -1, (), UNDEAD + HOSTILE, 'turn'),
+    'WAY_FxAuraVampireSlow': (34, 30, ('hostile', 'detrimental', 'recover'), VAMPIRES + HOSTILE, None),
+    'WAY_FxAuraDrainHealth': (0, 24, ('hostile', 'detrimental'), HOSTILE, None),
+    'WAY_FxAuraDrainMagicka': (0, 25, ('hostile', 'detrimental'), HOSTILE, None),
+}
+# ability effect key -> (cloak effect, the spell it applies, [(applied effect, magnitude per second)])
+AURAS = {
+    'aura_rage_b': ('WAY_FxCloakRageB', 'WAY_SpAuraRageB', [('WAY_FxAuraUndeadSlow', 5)]),
+    'aura_rage_bm': ('WAY_FxCloakRageBM', 'WAY_SpAuraRageBM', [('WAY_FxAuraUndeadSlow', 15), ('WAY_FxAuraSunBurn', 5),
+                                                               ('WAY_FxAuraTurnCheck', 0)]),
+    'aura_vampire_b': ('WAY_FxCloakVampireB', 'WAY_SpAuraVampireB', [('WAY_FxAuraVampireSlow', 5)]),
+    'aura_star_10': ('WAY_FxCloakStar10', 'WAY_SpAuraStar10', [('WAY_FxAuraDrainHealth', 10), ('WAY_FxAuraDrainMagicka', 10)]),
+    'aura_star_5': ('WAY_FxCloakStar5', 'WAY_SpAuraStar5', [('WAY_FxAuraDrainHealth', 5), ('WAY_FxAuraDrainMagicka', 5)]),
+}
+AURA_TURN_CHANCE = 5          # Rage Mastery: each undead that comes within 3 m, once
+SPELL_HAND = 9                # GetEquippedItemType: a spell
+EFFECT_CONDITIONS.update({
+    'both_spells': [c('GetEquippedItemType', 0, '==', SPELL_HAND), c('GetEquippedItemType', 1, '==', SPELL_HAND)],
+    'right_spell_only': [c('GetEquippedItemType', 1, '==', SPELL_HAND), c('GetEquippedItemType', 0, '!=', SPELL_HAND)],
+    'left_spell_only': [c('GetEquippedItemType', 0, '==', SPELL_HAND), c('GetEquippedItemType', 1, '!=', SPELL_HAND)],
+})
+# Bending the world Mastery: a chance to absorb spells (vanilla Breton's Dragonskin effect, actor value AbsorbChance)
+EFFECTS['chain_absorb'] = ('WAY_FxChainAbsorb', 'RaceBretonAbsorbSpellChance', None, 'Chain Absorb', '')
+ALWAYS_HIDDEN |= {'chain_absorb'}
+
+# More spells cast on others (Target Actor, as in build 1); NN01PerkEffect = an effect without art
+CHAIN_HIT_EFFECTS.update({
+    'WAY_FxChainThorns': ('NN01PerkEffect', 'Thorns', {'archetype': 0, 'av': 24, 'flags_on': ('hostile', 'detrimental'),
+                                                       'flags_off': ('no_magnitude', 'hide')}),
+    'WAY_FxChainCourage': ('NN01PerkEffect', 'Courage', {'archetype': 0, 'av': 1, 'flags_on': ('recover',),
+                                                         'flags_off': ('no_magnitude', 'no_duration', 'hide')}),
+    'WAY_FxChainDread': ('NN01PerkEffect', 'Dread', {'archetype': 0, 'av': 1, 'flags_on': ('recover', 'hostile', 'detrimental'),
+                                                     'flags_off': ('no_magnitude', 'no_duration', 'hide')}),
+    'WAY_FxChainTurn': ('TurnUndeadFFAimed75', 'Turned', {}),
+    # the player's own burst of speed (Self): a Peak Value Modifier on SpeedMult, like the injuries' nudge
+    'WAY_FxChainQuickShadow': ('NN01PerkEffect', 'Quick Shadow', {'archetype': 34, 'av': 30, 'flags_on': ('recover',),
+                                                                  'flags_off': ('no_magnitude', 'no_duration', 'hide'),
+                                                                  'delivery': 0}),
+})
+SCRIPT_SPELLS.update({
+    'WAY_SpChainCourage': ('ChainCourage', 'Courage', [('WAY_FxChainCourage', 1, 30)]),
+    'WAY_SpChainDread': ('ChainDread', 'Dread', [('WAY_FxChainDread', 1, 30)]),
+})
+# WAY_ChainAuras' spells (property or None, name, delivery 0 Self / 3 Target Actor, effects)
+AURA_SPELLS = {
+    'WAY_SpChainThorns': ('ChainThorns', 'Thorns', 3, [('WAY_FxChainThorns', 15, 0)]),
+    'WAY_SpChainTurn': (None, 'Turn Undead', 3, [('WAY_FxChainTurn', 1000, 30)]),   # cast by WAY_AuraTurnEffect
+    'WAY_SpChainQuickShadow': ('ChainQuickShadow', 'Quick Shadow', 0, [('WAY_FxChainQuickShadow', 20, 5),
+                                                                        ('WAY_FxNudgeTimed', 0.1, 5)]),
+    'WAY_SpChainVanish': ('ChainVanish', 'Vanish', 0, [('InvisibillityFFSelf', 0, 5)]),
+}
+CHAIN_GLOBALS = ['WAY_LockpickingGlobal']   # 1 while you pick a lock (and a few seconds after)
+LOCKPICKING = [c('GetGlobalValue', 'WAY_LockpickingGlobal')]
+# WAY_ChainAuras' numbers (property 'Aura' + key)
+AURA_NUM = {'FireHeal': 5, 'FireEvery': 2, 'FireMeters': 20, 'SoulChance': 50, 'SoulRestore': 5, 'SoulEvery': 2,
+            'WordXpPct': 25, 'VanishEvery': 15, 'VanishMeters': 30, 'LockAfter': 5}
+
+_chain_set('good_rage_against_the_dead', 'b', text='The undead deal 10% less damage to you, and hostile undead within '
+           '5 meters move 5% slower.', add_effs=[('aura_rage_b', feet(5))], later='the undead attacking slower')
+_chain_set('good_rage_against_the_dead', 'bm', "Rage Mastery: Dawn's Ward",
+           'Hostile undead within 3 meters take 5 sun damage per second, move 15% slower, deal 30% less damage to '
+           'you and take 10% more from you. Each one that comes that close has a 5% chance to be turned and '
+           'flee for 30 seconds.', add_effs=[('aura_rage_bm', feet(3))],
+           add_entries=damage_from(30, UNDEAD + NEAR_3M) + damage_to(10, UNDEAD + NEAR_3M),
+           later='the undead attacking slower')
+_chain_set('good_a_vampire_friend', 'b', text='Vampires deal 10% less damage to you, and hostile vampires within '
+           '30 meters move 5% slower.', add_effs=[('aura_vampire_b', feet(30))])
+_chain_set('good_the_shooting_star', 'bm', text='Damage spells deal 25% more damage, and spells last 30% longer. '
+           'A kill with a fire, frost or shock spell leaves an atronach of that element for 30 seconds. While you '
+           'hold a spell in each hand, enemies within 5 meters lose 10 Health and 10 Magicka per second (5 each '
+           'with a spell in one hand).',
+           add_effs=[('aura_star_10', feet(5), 'both_spells'), ('aura_star_5', feet(5), 'right_spell_only'),
+                     ('aura_star_5', feet(5), 'left_spell_only')], later='the Second Heart')
+_chain_set('good_bending_the_world', 'b', text='Alteration spells are 20% stronger. While an Alteration armor spell '
+           '(Oakflesh and the like) is on you, anyone who hits you takes 15 damage.')
+_chain_set('good_bending_the_world', 'bm', text='Alteration spells are 30% stronger again, your thorns also hurt '
+           'anyone who hits your allies, and you have a 20% chance to absorb spells that hit you.',
+           add_effs=[('chain_absorb', 20)], later='reflecting spells (research)')
+_chain_set('good_the_ice_cream_prank', 'am', text='Illusion spells last 50% longer again. Your Illusion spells give '
+           'allies a little courage and make enemies more likely to flee, for 30 seconds.')
+_chain_set('good_fire_and_flame', 'b', text='Fire spells cost 15% less. In a fight, every 2 seconds you heal 5 Health '
+           'for each enemy within 20 meters that is on fire.')
+_chain_set('good_one_with_the_snow', 'b', text='Frost spells cost 15% less, and when a fight starts a frost '
+           'atronach comes to fight for you for 30 seconds.')
+_chain_set('good_heart_and_soul_healing', 'a', text='Restoration spells cost 10% less, and healing spells heal 15% '
+           'more. While you cast a Restoration spell, every 2 seconds you have a 50% chance to restore 5 Stamina or '
+           'Magicka (whichever is lower).')
+_chain_set('good_reading_the_dragon_tongue', 'a', text='Shouts recharge 25% faster and deal 5% more damage, and every '
+           'Word of Power you learn from a wall gives you a quarter of a Speech level.')
+_chain_set('good_born_to_sneak', 'am', text='You sneak 35% faster again and are 10% harder to detect again. When you '
+           'crouch, you move 20% faster for 5 seconds.')
+_chain_set('good_born_to_sneak', 'bm', text='You are 30% harder to detect again and sneak 5% faster again. When you '
+           'crouch, you turn invisible for 5 seconds and enemies within 30 meters lose track of you (once every '
+           '15 seconds).')
+_chain_set('good_the_useful_lockpick', 'a', text='Locks are 20% easier to pick, and while you pick a lock (and for '
+           '5 seconds after) you are 50% harder to detect.',
+           add_entries=[E('detection', 50, func='add', t0=LOCKPICKING)])
+_chain_set('good_the_useful_lockpick', 'am', text='Locks are 35% easier to pick again, and picking a lock leaves you '
+           'invisible for 5 seconds.')
+_chain_set('good_bending_the_world', 'am', later='Magelight weakening enemies (research: where the light lands)')
+for (_oid, _part), (_name, _text, _effs, _entries, _scripts) in CHAIN_PERKS.items():
+    _k = chain_key(_oid, _part)
+    if _entries:
+        SCRIPT_CARRIERS.pop(_k, None)
+        PERKS[_k] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[_k] = (_name, _text)
+# new reactions: prankAM and bendBM are heard through the watcher (WAY_GoodChains); the rest run in WAY_ChainAuras
+CHAIN_REACTS.update({
+    'prankAM': ('good_the_ice_cream_prank', 'am'), 'bendB': ('good_bending_the_world', 'b'),
+    'bendBM': ('good_bending_the_world', 'bm'), 'fireB': ('good_fire_and_flame', 'b'),
+    'snowB': ('good_one_with_the_snow', 'b'), 'soulA': ('good_heart_and_soul_healing', 'a'),
+    'tongueA': ('good_reading_the_dragon_tongue', 'a'), 'sneakAM': ('good_born_to_sneak', 'am'),
+    'sneakBM': ('good_born_to_sneak', 'bm'), 'lockA': ('good_the_useful_lockpick', 'a'),
+    'lockAM': ('good_the_useful_lockpick', 'am'),
+})
+AURA_REACTS = ['bendB', 'bendBM', 'fireB', 'snowB', 'soulA', 'tongueA', 'sneakAM', 'sneakBM', 'lockA', 'lockAM']
+WATCHED_REACTS = [n for n in CHAIN_REACTS if n not in AURA_REACTS] + ['bendBM']
+CHAIN_NEEDS_WATCHER |= {CHAIN_REACTS[n][0] for n in WATCHED_REACTS}

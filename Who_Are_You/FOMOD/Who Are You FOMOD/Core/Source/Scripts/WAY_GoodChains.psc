@@ -74,6 +74,10 @@ Spell Property ChainFrostBlast Auto
 Spell Property ChainPureBurn Auto
 Spell Property ChainRaise Auto
 {Vanilla Dread Zombie's raise for 30 s, on a body.}
+Spell Property ChainCourage Auto
+{Build 2a, The ice cream prank Mastery: Confidence +1 for 30 s on an ally.}
+Spell Property ChainDread Auto
+{Confidence -1 for 30 s on an enemy (more likely to flee).}
 ActorBase Property HelperFlame Auto
 {The atronachs a kill leaves (WAY_SummonedActor: gone after 30 s).}
 ActorBase Property HelperFrost Auto
@@ -139,6 +143,8 @@ bool tongueB = false
 bool rageAM = false
 bool fireBM = false
 bool starBM = false
+bool prankAM = false
+bool bendBM = false
 bool hitOn = false
 bool killOn = false
 bool chainWatcher = false  ; this script added the watcher (Reset removes it)
@@ -895,7 +901,10 @@ Function UpdateReactions()
 	rageAM = Reacts("rageAM")
 	fireBM = Reacts("fireBM")
 	starBM = Reacts("starBM")
-	hitOn = shockA || shockAM || snowA || snowAM || prankBM || fightA || fightAM || fightBM || tongueB || fireBM
+	prankAM = Reacts("prankAM")
+	bendBM = Reacts("bendBM")
+	hitOn = shockA || shockAM || snowA || snowAM || prankBM || fightA || fightAM || fightBM || tongueB || fireBM \
+		|| prankAM || bendBM
 	killOn = snowBM || rageAM || fireBM || starBM
 	If (hitOn || killOn) && WatcherAbility && !PlayerRef.HasSpell(WatcherAbility)
 		PlayerRef.AddSpell(WatcherAbility, false) ; hits and kills are heard through the watcher
@@ -903,6 +912,18 @@ Function UpdateReactions()
 	ElseIf !hitOn && !killOn && chainWatcher
 		chainWatcher = false
 		PlayerRef.RemoveSpell(WatcherAbility)
+	EndIf
+	Auras().Refresh() ; build 2a: the timers and the player's own events
+EndFunction
+
+WAY_ChainAuras Function Auras()
+	return (self as ReferenceAlias) as WAY_ChainAuras
+EndFunction
+
+; From WAY_WatchEffect: someone hit the player's follower or summon (Bending the world Mastery's thorns).
+Function AllyHit(Actor ally, Actor attacker)
+	If bendBM
+		Auras().AllyHit(ally, attacker)
 	EndIf
 EndFunction
 
@@ -965,6 +986,9 @@ Function PlayerHit(Actor target, Form source, bool power)
 	If !hitOn || !target || IsOwnSpell(source)
 		return
 	EndIf
+	If prankAM && (source as Spell || source as Scroll)
+		PrankHit(target, source)
+	EndIf
 	bool alive = !target.IsDead()
 	Weapon w = source as Weapon
 	If w
@@ -1021,6 +1045,18 @@ Function PlayerHit(Actor target, Form source, bool power)
 	EndIf
 	If prankBM && Chance(HitPrankStun) && IsSchool(source, "Illusion")
 		ChainStun5.Cast(PlayerRef, target)
+	EndIf
+EndFunction
+
+; The ice cream prank Mastery: the player's Illusion spell reached someone (an ally too).
+Function PrankHit(Actor target, Form source)
+	If !prankAM || !target || target.IsDead() || IsOwnSpell(source) || !IsSchool(source, "Illusion")
+		return
+	EndIf
+	If target.IsPlayerTeammate()
+		ChainCourage.Cast(PlayerRef, target)
+	ElseIf target.IsHostileToActor(PlayerRef)
+		ChainDread.Cast(PlayerRef, target)
 	EndIf
 EndFunction
 
@@ -1141,6 +1177,10 @@ Function SpawnHelper(ActorBase who, ObjectReference at)
 	EndIf
 	helpers[free] = PlayerRef ; keeps the slot taken while we wait (another kill may come in)
 	ObjectReference fx = at.PlaceAtMe(SummonFX, 1, false, true)
+	If at == PlayerRef ; in front of the player, like the mod's summons
+		float a = PlayerRef.GetAngleZ()
+		fx.MoveTo(PlayerRef, 150.0 * Math.Sin(a), 150.0 * Math.Cos(a), 0.0)
+	EndIf
 	fx.Enable()
 	Utility.Wait(0.33)
 	Actor helper = fx.PlaceAtMe(who, 1, false, true) as Actor

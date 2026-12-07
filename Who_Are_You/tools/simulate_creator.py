@@ -193,9 +193,9 @@ sk_kind = {r.formid: r.type for r in Plugin(r'D:\SteamLibrary\steamapps\common\S
 sk_ids = set(sk_kind)
 # form types each condition function accepts (as SSEEdit checks them)
 COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', 'SCRL', 'NPC_', 'MISC', 'BOOK'},
-              501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}}
-FORM_FUNCS = {69, 71, 72, 501, 560, 693, 713}      # condition functions whose first parameter is a form
-KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 430, 500, 597, 673, 681}   # 430 GetHealthPercentage (0.12.0)   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
+              501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}, 74: {'GLOB'}}   # 74 GetGlobalValue (0.14.0)
+FORM_FUNCS = {69, 71, 72, 74, 501, 560, 693, 713}      # condition functions whose first parameter is a form
+KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 430, 500, 597, 673, 681, 719}   # 719 IsHostileToActor (the player; 0.14.0)   # 430 GetHealthPercentage (0.12.0)   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
 reached = set()
 for r in full.records:
     if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
@@ -256,6 +256,7 @@ HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneClo
 POWER_FX = {'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge'}             # always shown (0.6.0)
 MOMENT_FX = {'WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed'}   # injuries' timed spells (0.9.2), not bonuses
 CHAIN_HIT_FX = set(bonuses.CHAIN_HIT_EFFECTS)   # on enemies (0.13.0), not the player's bonuses
+CHAIN_HIT_FX |= set(bonuses.AURA_EFFECTS) | {v[0] for v in bonuses.AURAS.values()}   # auras' cloaks (0.14.0)
 if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX | POWER_FX | MOMENT_FX | CHAIN_HIT_FX):
     fail('hidden patch does not cover every effect')
 
@@ -977,12 +978,15 @@ if gc.get('ReactName') != list(bonuses.CHAIN_REACTS) \
    or gc.get('ReactChain') != [o for o, _ in bonuses.CHAIN_REACTS.values()] \
    or gc.get('ReactPart') != [bonuses.CHAIN_PARTS.index(_p) for _, _p in bonuses.CHAIN_REACTS.values()]:
     fail('WAY_GoodChains: ReactName / ReactChain / ReactPart differ from bonuses.CHAIN_REACTS')
+_ausrc = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_ChainAuras.psc'), encoding='utf-8').read()
 for _n, _key in bonuses.CHAIN_REACTS.items():
-    if ('Reacts("%s")' % _n) not in _body(_gcsrc, 'UpdateReactions()'):
-        fail('WAY_GoodChains.UpdateReactions never reads %s' % _n)
-    if _key not in bonuses.CHAIN_PERKS or _key in bonuses.CHAIN_LATER and 'paralyze' in bonuses.CHAIN_LATER[_key]:
-        fail('%s part %s reacts but has no perk (or still lists it as later)' % _key)
-    if _key[0] not in bonuses.CHAIN_NEEDS_WATCHER:
+    _where = _body(_ausrc, 'Refresh()') if _n in bonuses.AURA_REACTS else _body(_gcsrc, 'UpdateReactions()')
+    if ('Reacts("%s")' % _n) not in _where:
+        fail('%s never reads the reaction %s' % ('WAY_ChainAuras.Refresh' if _n in bonuses.AURA_REACTS
+                                                 else 'WAY_GoodChains.UpdateReactions', _n))
+    if _key not in bonuses.CHAIN_PERKS:
+        fail('%s part %s reacts but has no perk' % _key)
+    if _n in bonuses.WATCHED_REACTS and _key[0] not in bonuses.CHAIN_NEEDS_WATCHER:
         fail('%s reacts to hits or kills but its option does not give the watcher' % _key[0])
 if not _same(gc.get('WatcherAbility'), 'WAY_AbWatcher') or 'WAY_SpChainDisarm' not in by_edid:
     fail('WAY_GoodChains.WatcherAbility / the disarm hit spell')
@@ -997,6 +1001,38 @@ _cp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').re
 if 'Actor[] Function GetHostilesNear(ObjectReference center, float radius) global native' not in _nat \
    or '"GetHostilesNear"sv' not in _cp:
     fail('WAY_Native.GetHostilesNear: declared and registered in the DLL')
+# ---- 0.14.0: auras and reactions (Stage 4 step 3b build 2a) --------------------------------------
+_used = {e[0] for v in bonuses.CHAIN_PERKS.values() for e in v[2]}
+for _k, (_cloak, _applied, _effs) in bonuses.AURAS.items():
+    _cr, _sr = by_edid.get(_cloak), by_edid.get(_applied)
+    if not _cr or not _sr or _st.unpack_from('<I', _cr.get('DATA'), 0x40)[0] != 35 \
+       or _st.unpack_from('<I', _cr.get('DATA'), 8)[0] & 0xFFFFFF != _sr.formid & 0xFFFFFF:
+        fail('aura %s: its cloak must apply %s' % (_k, _applied))
+    if _k not in _used:
+        fail('aura %s is in no perk' % _k)
+for _e, (_a, _av, _fl, _conds, _scr) in bonuses.AURA_EFFECTS.items():
+    _r = by_edid.get(_e)
+    _funcs = [_st.unpack_from('<H', c, 8)[0] for c in (_r.all('CTDA') if _r else [])]
+    if not _r or 719 not in _funcs:
+        fail('aura effect %s: missing, or reaches people who are not hostile to the player' % _e)
+    if _scr == 'turn' and b'WAY_AuraTurnEffect' not in (_r.get('VMAD') or b''):
+        fail('aura effect %s: WAY_AuraTurnEffect missing' % _e)
+au = props_of(by_edid['WAY_CreatorQuest'], 'WAY_ChainAuras') or {}
+for _e, (_prop, _n, _d, _effs) in bonuses.AURA_SPELLS.items():
+    if _e not in by_edid or _prop and not _same(au.get(_prop), _e):
+        fail('%s: missing or not WAY_ChainAuras.%s' % (_e, _prop))
+for _k, _v in bonuses.AURA_NUM.items():
+    if au.get('Aura' + _k) != _v:
+        fail('WAY_ChainAuras.Aura%s is %r, the design says %r' % (_k, au.get('Aura' + _k), _v))
+if not _same(au.get('LockpickingGlobal'), 'WAY_LockpickingGlobal'):
+    fail('WAY_ChainAuras.LockpickingGlobal')
+_lp = by_edid.get('WAY_Perk_' + bonuses.chain_key('good_the_useful_lockpick', 'a'))
+if not _lp or not any(_st.unpack_from('<H', c, 8)[0] == 74 for c in _lp.all('CTDA')):
+    fail('The useful lockpick A: its detection entry must check WAY_LockpickingGlobal')
+if 'Auras().Refresh()' not in _body(_gcsrc, 'UpdateReactions()') \
+   or 'Story.Chains().AllyHit(target, akAggressor as Actor)' not in _wsrc \
+   or 'PrankHit(target, source)' not in _body(_gcsrc, 'PlayerHit(Actor target, Form source, bool power)'):
+    fail('wiring: UpdateReactions -> WAY_ChainAuras.Refresh, the watcher -> AllyHit, PlayerHit -> PrankHit')
 for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
               'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
     if _need not in _mcm:

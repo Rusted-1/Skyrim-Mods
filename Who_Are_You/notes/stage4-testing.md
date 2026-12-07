@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 3b build 2a (the chain perks: auras and reactions): TEST NOW with 0.14.0.**
+
 **Step 3b build 1 (the chain perks: hits and kills): PASSED 2026-12-07 with 0.13.1** (Rusted-1: "It all works!"; Rage against the dead heals 15 per undead kill, lowered from 50).
 
 **Step 3a (the chain perks: perks and abilities): PASSED 2026-12-06 with 0.12.0** (Rusted-1: "it all works").
@@ -7,6 +9,67 @@
 **Step 2 (goals and the choice): PASSED 2026-12-06 with 0.11.3** (Rusted-1: "everything works as intended"; raised dead count for Kinship).
 
 **Step 1 (the Good moments' starting bonuses): PASSED 2026-12-06 with 0.10.0** (Rusted-1: "Other then that it works." Animals fighting is not a worry for him).
+
+## Step 3b build 2a: the chain perks - auras and reactions (build 0.14.0) - TEST NOW
+
+Auras work around you all the time and only touch enemies who are hostile to you (never allies or your
+own summons). Everything from builds 1 and 3a is unchanged.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.14.0.zip`, **new game**, write any story.
+- [ ] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
+      again for its Mastery.
+- [ ] Reset my story: none of these happen any more (auras gone, no thorns, no bursts).
+
+### B. Every part
+**Rage against the dead** (undead: a draugr crypt)
+- [ ] Second perk: hostile undead within 5 m move a little slower (5%).
+- [ ] Second perk Mastery: within 3 m they take 5 sun damage a second, move slower (15%), hit you
+      for less and take more from you. Now and then (5%) one turns and runs for 30 seconds.
+
+**A vampire friend** (Second perk)
+- [ ] Hostile vampires within 30 m move a little slower (5%).
+
+**The shooting star** (Second perk Mastery)
+- [ ] A spell in each hand: enemies within 5 m lose 10 Health and 10 Magicka a second.
+- [ ] A spell in one hand only: 5 each. No spell in hand: nothing.
+
+**Bending the world**
+- [ ] Second perk: with Oakflesh (or another armor spell) on, whoever hits you takes 15 damage.
+      Without it: nothing.
+- [ ] Second perk Mastery: the same when someone hits your follower or summon (your armor spell on);
+      sometimes (20%) a spell that hits you is absorbed.
+
+**The ice cream prank** (First perk Mastery)
+- [ ] An Illusion spell on a follower gives them Courage (shows on them for 30 s); on an enemy, Dread
+      (they run away more easily).
+
+**Fire and flame** (Second perk)
+- [ ] In a fight, every 2 seconds you heal 5 Health for each burning enemy within 20 m.
+
+**One with the snow** (Second perk)
+- [ ] When a fight starts, a frost atronach appears in front of you and fights for 30 seconds.
+
+**Heart and soul healing** (its perk)
+- [ ] While you cast a Restoration spell (Healing, a ward), every 2 seconds you sometimes (50%) get
+      5 Stamina or Magicka back, whichever is lower.
+
+**Reading the dragon tongue** (First perk)
+- [ ] Learning a Word of Power from a wall gives a quarter of a Speech level.
+
+**Born to sneak**
+- [ ] First perk Mastery: crouching gives a 5-second burst of speed (20%).
+- [ ] Second perk Mastery: crouching makes you invisible for 5 seconds and nearby enemies stop
+      fighting you (once every 15 seconds).
+
+**The useful lockpick**
+- [ ] First perk: while you pick a lock and 5 seconds after, you're harder to detect (hard to see
+      directly; try picking a lock with someone nearby).
+- [ ] First perk Mastery: after you pick a lock you're invisible for 5 seconds.
+
+### C. Not in this build
+- Enemies attacking slower (Rage) comes with the speed build. Magelight weakening enemies and
+  reflecting spells need research. Build 2b: your summons, potions and poisons, harvests.
 
 ## Step 3b build 1: the chain perks - hits and kills (build 0.13.1) - PASSED 2026-12-07
 

@@ -29,6 +29,9 @@ Event OnCombatStateChanged(Actor akTarget, int aeCombatState)
 EndEvent
 
 Event OnHit(ObjectReference akAggressor, Form akSource, Projectile akProjectile, bool abPowerAttack, bool abSneakAttack, bool abBashAttack, bool abHitBlocked)
+	If target && akAggressor && akAggressor != PlayerRef && target.IsPlayerTeammate()
+		Story.Chains().AllyHit(target, akAggressor as Actor) ; Bending the world Mastery's thorns (0.14.0)
+	EndIf
 	If akAggressor != PlayerRef || !target
 		return
 	EndIf

@@ -2374,6 +2374,11 @@
      },
      {
       "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     },
+     {
+      "type": "spell",
       "form": "__formData|Skyrim.esm|0x43323"
      }
     ],
