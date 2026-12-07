@@ -73,6 +73,8 @@ bool rageBM = false
 bool kinB = false
 bool argA = false
 bool argAM = false
+bool argPoison = false   ; The freezing Argonian B or its Mastery (poisons spread)
+Potion[] armed           ; the poison on the left (0) / right (1) weapon, as last seen (0.15.2)
 bool ticking = false
 bool wasFighting = false
 int tick = 0
@@ -107,6 +109,7 @@ Function Refresh()
 	kinB = chains.Reacts("kinB")
 	argA = chains.Reacts("argA")
 	argAM = chains.Reacts("argAM")
+	argPoison = chains.Reacts("argB") || chains.Reacts("argBM")
 	If !rageB && !rageBM
 		UndeadNearGlobal.SetValue(0.0)
 	EndIf
@@ -279,6 +282,12 @@ EndEvent
 ; ============================================================ potions (The freezing Argonian A)
 Event OnObjectEquipped(Form akBaseObject, ObjectReference akReference)
 	Potion p = akBaseObject as Potion
+	If p && p.IsPoison() && argPoison
+		Utility.Wait(0.1) ; the poison is on the weapon once you're back in the game
+		ArmedNow()
+		WAY_Native.Log("Poison applied: " + p.GetName() + " (right: " + armed[1] + ", left: " + armed[0] + ")")
+		return
+	EndIf
 	If !(argA || argAM) || !p || p.IsFood() || p.IsPoison()
 		return
 	EndIf
@@ -305,18 +314,35 @@ EndEvent
 ; itself as the source, or a weapon that still has a poison on it. plague = the Mastery.
 Function PoisonHit(Actor target, Form source, bool plague)
 	Potion p = source as Potion
+	string how = "source"
 	If p && !p.IsPoison()
 		p = None
 	EndIf
-	If !p && source as Weapon
-		p = WornObject.GetPoison(PlayerRef, 1, 0)
-		If !p
-			p = WornObject.GetPoison(PlayerRef, 0, 0)
+	Weapon w = source as Weapon
+	If !p && w
+		If !armed
+			ArmedNow()
 		EndIf
+		int hand = 1
+		If PlayerRef.GetEquippedWeapon(false) != w && PlayerRef.GetEquippedWeapon(true) == w
+			hand = 0
+		EndIf
+		p = WornObject.GetPoison(PlayerRef, hand, 0)
+		how = "still on the weapon"
+		If !p && armed[hand]
+			p = armed[hand] ; it was on the weapon before this hit: this hit used it up
+			how = "used up by this hit"
+		EndIf
+		If !p
+			p = WAY_Native.GetPlayerPoisonOn(target, 1.5) ; its effect just landed on them
+			how = "on the target"
+		EndIf
+		armed[hand] = WornObject.GetPoison(PlayerRef, hand, 0)
 	EndIf
 	If !p || !target || target.IsDead()
 		return
 	EndIf
+	WAY_Native.Log("Poisoned hit (" + how + "): " + p.GetName() + " on " + target.GetDisplayName())
 	float now = Utility.GetCurrentRealTime()
 	bool echo = JustPoisoned(target, now) ; the same hit seen twice, or our own spread coming back
 	NotePoisoned(target, p, now)
@@ -332,15 +358,20 @@ EndFunction
 
 ; From WAY_GoodChains.KillReact: victim died; if the player poisoned them lately, the poison spreads.
 Function PoisonKill(Actor victim, bool plague)
-	If !poisonedWho
+	Potion p = None
+	int k = -1
+	If poisonedWho
+		k = poisonedWho.Find(victim)
+	EndIf
+	If k >= 0 && Utility.GetCurrentRealTime() - poisonedAt[k] <= AuraPoisonSeconds as float
+		p = poisonedWith[k]
+		poisonedWho[k] = None
+	Else
+		p = WAY_Native.GetPlayerPoisonOn(victim, AuraPoisonSeconds as float) ; still working on them as they die
+	EndIf
+	If !p
 		return
 	EndIf
-	int k = poisonedWho.Find(victim)
-	If k < 0 || Utility.GetCurrentRealTime() - poisonedAt[k] > AuraPoisonSeconds as float
-		return
-	EndIf
-	Potion p = poisonedWith[k]
-	poisonedWho[k] = None
 	WAY_Native.Log("Poison spreads from " + victim.GetDisplayName() + ": " + p.GetName())
 	If plague
 		Spread(p, victim, AuraPoisonSpreadDeath, AuraPoisonTimes as float)
@@ -367,7 +398,16 @@ bool Function JustPoisoned(Actor a, float now)
 	If poisonedWho
 		k = poisonedWho.Find(a)
 	EndIf
-	return k >= 0 && now - poisonedAt[k] < 1.0
+	return k >= 0 && now - poisonedAt[k] < 1.5
+EndFunction
+
+; What poison each weapon has on it right now.
+Function ArmedNow()
+	If !armed
+		armed = new Potion[2]
+	EndIf
+	armed[0] = WornObject.GetPoison(PlayerRef, 0, 0)
+	armed[1] = WornObject.GetPoison(PlayerRef, 1, 0)
 EndFunction
 
 Function NotePoisoned(Actor a, Potion p, float now)

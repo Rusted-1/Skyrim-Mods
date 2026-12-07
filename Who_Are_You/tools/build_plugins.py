@@ -192,7 +192,12 @@ def ctda(cond):
     return struct.pack('<B3xfHHIIIIi', (CTDA_OPS.index(op) << 5) | (1 if OR else 0), value, func, 0, p1, 0, 0, 0, -1)
 
 MGEF_FLAG = {'hostile': 0x1, 'detrimental': 0x4, 'recover': 0x2, 'no_duration': 0x200, 'no_magnitude': 0x400, 'no_area': 0x800,
-             'hide': MGEF_HIDE_IN_UI, 'no_death_dispel': 0x10000000}
+             'hide': MGEF_HIDE_IN_UI, 'no_death_dispel': 0x10000000,
+             # 0.15.2: the effect reaching someone is not reported as a hit (OnHit) by the player. Vanilla uses it
+             # for what touches everyone around (Detect Life, Aura Whisper, Voice of the Emperor). Our cloaks
+             # need it: other mods' scripts (Animated Carriage's passengers) treat any OnHit from the player as
+             # an attack and turn hostile.
+             'no_hit_event': 0x10}
 def helper_effect(formid, edid, archetype, av, cast, delivery, flags, assoc=0, conds=(), script_blob=None):
     """A hidden magic effect built on vanilla NN01PerkEffect (an effect without art, light or sound);
     only flags, associated item, archetype, actor value, casting type and delivery are changed.
@@ -589,7 +594,7 @@ def chain_aura_records(me):
                                                  prop_object('TurnSpell', ids['WAY_SpChainTurn']),
                                                  prop_int('Chance', bonuses.AURA_TURN_CHANCE)])
         mgef += helper_effect(ids[edid], edid, arch, av, CAST_CONCENTRATION, DELIVERY_AIMED,
-                              ['hide', 'no_area', 'no_duration'] + list(flags),
+                              ['hide', 'no_area', 'no_duration', 'no_hit_event'] + list(flags),
                               conds=[ctda(cd) for cd in conds], script_blob=blob)
     spel = b''
     for key, (cloak, applied, effs) in bonuses.AURAS.items():
@@ -776,18 +781,18 @@ def main_plugin():
     kyne = _sk_record('VoiceKynesPeaceEffect1', 'MGEF')
     calm_conds = kyne.all('CTDA') + [ctda(bonuses.c('GetInFaction', 'WAY_ProvokedFaction', value=0))]
     mgef += helper_effect(H['WAY_FxWatch'], 'WAY_FxWatch', ARCHETYPE_SCRIPT, -1, CAST_CONCENTRATION, DELIVERY_AIMED,
-                          ['hide', 'no_magnitude', 'no_area', 'no_death_dispel'], conds=[not_dead],
+                          ['hide', 'no_magnitude', 'no_area', 'no_death_dispel', 'no_hit_event'], conds=[not_dead],
                           script_blob=script('WAY_WatchEffect', watch_props))
     mgef += helper_effect(H['WAY_FxWatchCloak'], 'WAY_FxWatchCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
                           ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=H['WAY_SpWatch'])
     # Kyne's Peace's calm (archetype Calm, actor value 0 = Aggression, its flags and conditions) + "not provoked"
     mgef += helper_effect(H['WAY_FxKyneCalm'], 'WAY_FxKyneCalm', ARCHETYPE_CALM, 0, CAST_CONCENTRATION, DELIVERY_AIMED,
-                          ['hide', 'recover'], conds=calm_conds)
+                          ['hide', 'recover', 'no_hit_event'], conds=calm_conds)
     mgef += helper_effect(H['WAY_FxKyneCloak'], 'WAY_FxKyneCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
                           ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=H['WAY_SpKyneCalm'])
     foxy_conds = calm_conds + [ctda(cd) for cd in bonuses.any_of('GetIsRace', bonuses.FOXY_ANIMALS)]
     mgef += helper_effect(H['WAY_FxFoxyCalm'], 'WAY_FxFoxyCalm', ARCHETYPE_CALM, 0, CAST_CONCENTRATION, DELIVERY_AIMED,
-                          ['hide', 'recover'], conds=foxy_conds)
+                          ['hide', 'recover', 'no_hit_event'], conds=foxy_conds)
     mgef += helper_effect(H['WAY_FxFoxyCloak'], 'WAY_FxFoxyCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
                           ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=H['WAY_SpFoxyCalm'])
     spel = b''.join(ability(me | fid, edid, name, effs) for fid, edid, name, effs, _, _ in ABILITIES)

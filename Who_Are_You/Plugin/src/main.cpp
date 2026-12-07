@@ -608,6 +608,33 @@ namespace
 		}
 	}
 
+	// Good chains (0.15.2): the poison the player put on a_target within the last a_maxAge seconds (one of its
+	// effects is still on them, cast by the player), or None. A poisoned weapon hit is reported as a plain
+	// weapon hit and the poison is used up by then, so this is how The freezing Argonian sees it. Read only.
+	RE::AlchemyItem* GetPlayerPoisonOn(RE::StaticFunctionTag*, RE::Actor* a_target, float a_maxAge)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player || !a_target) {
+			return nullptr;
+		}
+		const auto magic = a_target->AsMagicTarget();
+		const auto list = magic ? magic->GetActiveEffectList() : nullptr;
+		if (!list) {
+			return nullptr;
+		}
+		for (const auto effect : *list) {
+			if (!effect || !effect->spell || effect->elapsedSeconds > a_maxAge) {
+				continue;
+			}
+			const auto caster = effect->caster.get();
+			const auto item = effect->spell->As<RE::AlchemyItem>();
+			if (caster && caster.get() == player && item && item->IsPoison()) {
+				return item;
+			}
+		}
+		return nullptr;
+	}
+
 	// Testing (0.9.1): Papyrus writes a line to WhoAreYou.log, so in-game tests can be checked
 	// without Papyrus logging.
 	void Log(RE::StaticFunctionTag*, RE::BSFixedString a_line)
@@ -686,6 +713,7 @@ namespace
 		a_vm->RegisterFunction("SetHarvestMore"sv, "WAY_Native"sv, SetHarvestMore);
 		a_vm->RegisterFunction("GetAlliesNear"sv, "WAY_Native"sv, GetAlliesNear);
 		a_vm->RegisterFunction("CastPotion"sv, "WAY_Native"sv, CastPotion);
+		a_vm->RegisterFunction("GetPlayerPoisonOn"sv, "WAY_Native"sv, GetPlayerPoisonOn);
 		return true;
 	}
 
@@ -732,7 +760,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.15.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.15.2", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

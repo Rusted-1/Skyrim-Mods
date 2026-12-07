@@ -1,6 +1,6 @@
 # Who Are You? – Stage 4 testing
 
-**Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): TEST NOW with 0.15.1.**
+**Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): all but poisons work (0.15.1); poisons and the Animated Carriage fix: TEST NOW with 0.15.2.**
 
 **Step 3b build 2a (the chain perks: auras and reactions): PASSED 2026-12-07 with 0.14.1** (Rusted-1: "It works."; Rage against the dead's damage reduction made all-around near undead in 0.14.1).
 
@@ -24,48 +24,58 @@
 
 ## Step 3b build 2b: the chain perks - summons, potions, poisons, harvests (build 0.15.1) - TEST NOW
 
+Rusted-1 (2026-12-07) with 0.15.1: "It all works except for the poison stuff." Also: the people turning
+hostile are Animated Carriage's passengers and drivers. **0.15.2** fixes both; test the open boxes in D.
+
 0.15.1 also fixes people turning hostile: the hit perks (Struck by lightning, One with the snow, Fire and
 flame, the ice cream prank's stun, the dragon tongue's shout stun, the Fighters' throws and whittling) and
 Bending the world's thorns now only ever touch people who are already your enemies.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.15.1.zip`, **new game**, write any story.
-- [ ] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
+- [x] Install `Outputs\Who Are You 0.15.1.zip`, **new game**, write any story.
+- [x] Testing: Good moments: add the moment. Testing: Good chains: **Jump to**, take the perk, **Jump to**
       again for its Mastery.
-- [ ] Reset my story: none of these happen any more.
+- [x] Reset my story: none of these happen any more.
 
 ### B. Every part
 **Kinship with the dead**
-- [ ] First perk: your summoned and raised undead have 30% more Health and more armor (compare a
+- [x] First perk: your summoned and raised undead have 30% more Health and more armor (compare a
       summoned skeleton's Health before and after taking the perk).
-- [ ] Second perk: in a fight, your Magicka comes back faster for each undead summon you have (up to 6).
+- [x] Second perk: in a fight, your Magicka comes back faster for each undead summon you have (up to 6).
       Outside a fight: normal.
-- [ ] Second perk: in a fight, now and then (10% every 10 seconds) a skeleton rises in front of you and
+- [x] Second perk: in a fight, now and then (10% every 10 seconds) a skeleton rises in front of you and
       fights for 30 seconds.
 
 **Scamps for chores**
-- [ ] First perk: your summoned daedra (an atronach) have 25% more Health and Stamina.
-- [ ] First perk Mastery: they have 40% more Health on top of that.
+- [x] First perk: your summoned daedra (an atronach) have 25% more Health and Stamina.
+- [x] First perk Mastery: they have 40% more Health on top of that.
 
 **The freezing Argonian**
-- [ ] First perk: drinking a potion **you made** also restores 5 Health, Stamina and Magicka. A bought
+- [x] First perk: drinking a potion **you made** also restores 5 Health, Stamina and Magicka. A bought
       potion: nothing extra.
-- [ ] First perk Mastery: when you drink a potion you made, your followers and summons within 10 m get
+- [x] First perk Mastery: when you drink a potion you made, your followers and summons within 10 m get
       it too (a healing potion heals them).
-- [ ] Second perk: poison an enemy and kill them within 30 seconds: enemies within 5 m get the poison.
-- [ ] Second perk Mastery: every poisoned hit is three times as hard and spreads to enemies within
-      10 m; when a poisoned enemy dies it spreads to enemies within 20 m (three times as hard).
-- [ ] Nobody turns hostile by accident (0.15.1): with the hit perks and an armor spell on, fight beside a
-      follower and your summons and catch them in a Fireball or Chain Lightning; cast Courage or Calm on
-      a guard or townsperson; shout Kyne's Peace at animals; let a guard or summon hit you by mistake.
-      None of them turn on you, and no stun, burn or thorns lands on them.
-- [ ] If a poison part doesn't happen, send me `WhoAreYou.log`: it notes "The Plague" and "Poison
-      spreads" each time, so we can see whether the poisoned hit was noticed.
+- [ ] Poisons: see D (0.15.1: never noticed a poisoned hit).
 
 **The ingredient hunter**
-- [ ] Second perk: plants still give double, and now and then (10%) triple.
-- [ ] Second perk Mastery: plants give at least double, often more: 50% triple, 30% four times,
+- [x] Second perk: plants still give double, and now and then (10%) triple.
+- [x] Second perk Mastery: plants give at least double, often more: 50% triple, 30% four times,
       10% five times. (Green Thumb doubles the extra, like before.)
+
+### D. Build 0.15.2 - TEST NOW
+- [ ] Install `Outputs\Who Are You 0.15.2.zip` (a save from 0.15.1 is fine for these).
+- [ ] **Animated Carriage:** with the perks and auras on (and Kynareth's or Foxy's calm if you have
+      them), ride along and walk near moving carriages for a while: the driver and passengers never stop
+      the cart or turn on you. (Hitting them yourself still does, as that mod intends.)
+- [ ] Nobody else turns hostile by accident: catch your follower and summons in a Fireball or Chain
+      Lightning; cast Courage or Calm on a guard or townsperson; shout Kyne's Peace at animals; let a
+      guard or summon hit you by mistake.
+- [ ] **The freezing Argonian, second perk:** poison your weapon, hit an enemy, kill them within 30 s:
+      enemies within 5 m get the poison.
+- [ ] **Second perk Mastery:** every poisoned hit is three times as hard and spreads to enemies within
+      10 m; when a poisoned enemy dies it spreads to enemies within 20 m (three times as hard).
+- [ ] Afterwards send me `WhoAreYou.log` either way: it now notes "Poison applied", every "Poisoned hit"
+      (and how it was seen), "The Plague", "Poison spreads" and each poison cast on someone.
 
 ### C. Not in this build
 - Potions and poisons lasting 15% longer, and double undead from Novice and Apprentice spells, need

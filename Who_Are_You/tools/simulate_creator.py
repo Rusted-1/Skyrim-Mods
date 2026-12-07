@@ -1073,7 +1073,8 @@ if _hm != {'3': 50, '4': 30, '5': 10}:
 for _sig, _reg in (('Function SetHarvestMore(int times, float percent) global native', '"SetHarvestMore"sv'),
                    ('Actor[] Function GetAlliesNear(ObjectReference center, float radius) global native', '"GetAlliesNear"sv'),
                    ('Function CastPotion(Potion akPotion, Actor source, Actor target, float effectiveness) global native',
-                    '"CastPotion"sv')):
+                    '"CastPotion"sv'),
+                   ('Potion Function GetPlayerPoisonOn(Actor target, float maxAge) global native', '"GetPlayerPoisonOn"sv')):
     if _sig not in _nat or _reg not in _cp:
         fail('WAY_Native: %s must be declared and registered in the DLL' % _reg)
 if 'WAY_Native.SetHarvestMore(5, harvestMore5)' not in _body(_pasrc, 'SendCastSpeed()') \
@@ -1082,6 +1083,8 @@ if 'WAY_Native.SetHarvestMore(5, harvestMore5)' not in _body(_pasrc, 'SendCastSp
 if 'Auras().PoisonHit(target, source, argBM)' not in _body(_gcsrc, 'PlayerHit(Actor target, Form source, bool power)') \
    or 'Auras().PoisonKill(victim, argBM)' not in _body(_gcsrc, 'KillReact(Actor victim, Form source)'):
     fail('wiring: PlayerHit -> PoisonHit, KillReact -> PoisonKill')
+if 'WAY_Native.GetPlayerPoisonOn(target' not in _body(_ausrc, 'PoisonHit(Actor target, Form source, bool plague)')    or 'armed[hand]' not in _body(_ausrc, 'PoisonHit(Actor target, Form source, bool plague)'):
+    fail('WAY_ChainAuras.PoisonHit: a poisoned weapon hit is seen by the used-up poison or its effect on the target (0.15.2)')
 # ---- 0.15.1: the chain perks' reactions only ever touch enemies (they were turning bystanders hostile)
 _ph = _body(_gcsrc, 'PlayerHit(Actor target, Form source, bool power)')
 _g1 = _ph.find('If alive && !target.IsHostileToActor(PlayerRef)')
@@ -1092,6 +1095,20 @@ if '!attacker.IsHostileToActor(PlayerRef)' not in _body(_ausrc, 'Thorns(Actor at
 _ho = _body(_gcsrc, 'IsOwnSpell(Form f)')
 if 'ChainCourage' not in _ho or 'ChainDread' not in _ho:
     fail('WAY_GoodChains.IsOwnSpell: Courage and Dread must not set off more reactions')
+# ---- 0.15.2: what our cloaks put on everyone around is never reported as a hit by the player
+for _e in ['WAY_FxWatch', 'WAY_FxKyneCalm', 'WAY_FxFoxyCalm'] + list(bonuses.AURA_EFFECTS):
+    _r = by_edid.get(_e)
+    if not _r or not _st.unpack_from('<I', _r.get('DATA'), 0)[0] & 0x10:
+        fail('%s: needs No Hit Event (other mods treat any hit from the player as an attack)' % _e)
+for _r in by_edid.values():
+    if _r.type == 'MGEF' and _st.unpack_from('<I', _r.get('DATA'), 0x40)[0] == 35:
+        _sp = next((x for x in by_edid.values() if x.type == 'SPEL'
+                    and x.formid & 0xFFFFFF == _st.unpack_from('<I', _r.get('DATA'), 8)[0] & 0xFFFFFF), None)
+        for _ef in (_sp.all('EFID') if _sp else []):
+            _m = next((x for x in by_edid.values() if x.type == 'MGEF'
+                       and x.formid & 0xFFFFFF == _st.unpack_from('<I', _ef, 0)[0] & 0xFFFFFF), None)
+            if _m and not _st.unpack_from('<I', _m.get('DATA'), 0)[0] & 0x10:
+                fail('cloak %s applies %s without No Hit Event' % (_r.edid, _m.edid))
 for _need in ('Pages[1] = GOOD_PAGE', 'Pages[4] = CHAIN_TEST_PAGE', 'chains.Choose(i, 1)', 'chains.Choose(i, 2)',
               'chains.SetChoicePopup(', 'chains.TestJump(', 'chains.TestAddToCount('):
     if _need not in _mcm:

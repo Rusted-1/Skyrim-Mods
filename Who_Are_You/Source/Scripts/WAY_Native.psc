@@ -67,3 +67,6 @@ Actor[] Function GetAlliesNear(ObjectReference center, float radius) global nati
 ; A potion takes effect on target as if drunk (target drinks it); a poison is cast on target by source.
 ; effectiveness 1 = as it is, 3 = three times as strong.
 Function CastPotion(Potion akPotion, Actor source, Actor target, float effectiveness) global native
+; The poison the player put on target within the last maxAge seconds (its effect is still on them), or None
+; (0.15.2: a poisoned weapon hit is reported as a plain weapon hit).
+Potion Function GetPlayerPoisonOn(Actor target, float maxAge) global native
