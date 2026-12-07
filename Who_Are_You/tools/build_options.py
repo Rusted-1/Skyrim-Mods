@@ -119,6 +119,9 @@ for oid, items in bonuses.SCRIPTS.items():
 # Powers and spells a choice gives (bonuses.POWERS): listed in the MCM like the abilities.
 for oid, (kind, name, edid, desc) in bonuses.POWERS.items():
     ABILITY_EFFECTS.setdefault(oid, []).append({'type': 'spell', 'form': form(edid)})
+# Stage 4 step 4a: the Good moments' own summoning spells and powers (bonuses.GOOD_POWERS)
+for oid, (_n, _kind, name, edid, *_rest) in bonuses.GOOD_POWERS.items():
+    ABILITY_EFFECTS.setdefault(oid, []).append({'type': 'spell', 'form': form(edid)})
 # Vanilla spells a Good moment gives (Stage 4): the creator adds one only if you don't know it yet,
 # so Reset never takes away a spell you learned yourself.
 for oid, edids in bonuses.VANILLA_SPELLS.items():

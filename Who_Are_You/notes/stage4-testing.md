@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 4 build 4a (summoning spells and once-a-day powers): TEST NOW with 0.17.0.**
+
 **Step 3b build 3 (the chain perks: swing, draw and casting speed): PASSED 2026-12-07 with 0.16.0** (Rusted-1: "They seem to work from my end."; new names Arrow Mastery: Rapid Fire and Flame: Quick Fire approved).
 
 **Step 3b build 2b (the chain perks: summons, potions, poisons, harvests): PASSED 2026-12-07 with 0.15.2** (Rusted-1: "It all works now."; poisoned hits seen, Animated Carriage passengers stay friendly).
@@ -19,12 +21,70 @@
       harvests (the ingredient hunter) - PASSED with 0.15.2 (list below)
 - [x] Step 3b build 3: swing, shooting and casting speed (and enemies attacking slower) - PASSED
       with 0.16.0 (list below)
-- [ ] Step 4: powers and spells (Bone Ship, Summon Foxy, Return to Rest, Mechanical Defenders,
-      Vigilants, Second Heart, the dragon priest, frost atronachs and ice wraiths, Minor Oblivion Gate,
-      the Legion and the Swarm; Breach of Oblivion last, with the optional gate model)
+- [ ] Step 4: powers and spells, in builds:
+  - [ ] 4a: Bone Ship, Summon Foxy, Friend-onach, Mechanical Defenders, Vigilants of Stendarr - built in
+        0.17.0, testing (list below)
+  - [ ] 4b: the chain perks' powers: Return to Rest, the frost atronachs and ice wraiths, the dragon
+        priest, Second Heart
+  - [ ] 4c: the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left
+        (Foxy's small animals helping you fight, Heart and soul healing's pulse, the shock spells'
+        paralysis and Magicka drain, fire's 15-second burn and healing)
+  - [ ] 4d: the Minor Oblivion Gate spell
+  - [ ] 4e: Summon the Legion and Summon the Swarm
+  - [ ] 4f: Breach of Oblivion, with the optional gate model (last)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
+
+## Step 4 build 4a: summoning spells and once-a-day powers (build 0.17.0) - TEST NOW
+
+Each one places allied copies of vanilla creatures in front of you, like Spider Call, so none of them
+counts toward your summon limit. They leave with the summoning flash when their time is up or they die.
+"Once a day" means 24 in-game hours after the last use.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.17.0.zip`. A save from 0.16.0 is fine.
+- [ ] Testing: Good moments: add **Kinship with the dead**, **Foxy's spirit**, **The atronach returns**,
+      **Mechanical defenders** and **Feared by the daedra**. Each gives its spell or power (Magic menu).
+- [ ] Testing: Good chains, Speed and powers: **Once-a-day limit: Off** lets you use them again right
+      away. Turn it back **On** to test the limit itself.
+- [ ] `WhoAreYou.log` notes each use: what came, and why when nothing did ("too soon", "not enough
+      Stamina").
+- [ ] Reset my story: the spells and powers are gone.
+
+### B. Every spell and power
+**Bone Ship** (Kinship with the dead; Apprentice Conjuration, 50 Magicka)
+- [ ] Five skeletons rise in front of you and fight for you for 60 seconds, then leave.
+- [ ] With the limit On, a second cast the same day does nothing but give the Magicka back, with a note
+      of how many hours are left.
+
+**Summon Foxy** (Foxy's spirit; Novice Conjuration, 5 Magicka)
+- [ ] A ghostly fox fights for you for 60 seconds. He has 15 Health and bites for 3.
+- [ ] His bite chills: the enemy takes 5 frost damage over 30 seconds and moves 20% slower (Active
+      Effects on them, or watch them slow).
+- [ ] Casting again sends the first Foxy away: only one at a time.
+
+**Friend-onach** (The atronach returns; Adept Conjuration)
+- [ ] Costs 15 Stamina and no Magicka. With less than 15 Stamina nothing happens (a note says why).
+- [ ] A flame atronach fights for you for 60 seconds. The log shows its Health (half your maximum
+      Stamina) and its extra damage (1 for every 5 Stamina).
+- [ ] Only one at a time.
+
+**Mechanical Defenders** (Mechanical defenders; power)
+- [ ] Three Dwemer constructs fight for you for 120 seconds. Which ones depends on your level (the log
+      names them): 1-10 two spider workers and a spider; 11-20 two spiders and a spider guardian; 21-30
+      two spider guardians and a sphere; 31-45 two spheres and a sphere guardian; 46-55 two sphere
+      guardians and a sphere master; 56 and up three sphere masters.
+- [ ] Once a day (limit On).
+
+**Vigilants of Stendarr** (Feared by the daedra; power)
+- [ ] Two Vigilants of Stendarr of about your level fight for you for 120 seconds.
+- [ ] Once a day (limit On).
+
+### C. Not in this build
+- Dawnguard's ballistas for Mechanical Defenders at level 56 and up (with the DLC support); until then
+  that band gets a third sphere master.
+- The rest of step 4 (4b to 4f above).
 
 ## Step 3b build 3: the chain perks - swing, draw and casting speed (build 0.16.0) - PASSED 2026-12-07
 

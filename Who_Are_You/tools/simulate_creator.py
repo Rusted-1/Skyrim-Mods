@@ -258,6 +258,7 @@ for r in hidden.records:
 HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneCloak',
              'WAY_FxFoxyCalm', 'WAY_FxFoxyCloak'}  # always hidden
 POWER_FX = {'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge'}             # always shown (0.6.0)
+POWER_FX |= {'WAY_Fx' + v[3][4:] for v in bonuses.GOOD_POWERS.values()}   # step 4a's spells and powers (0.17.0)
 MOMENT_FX = {'WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed'}   # injuries' timed spells (0.9.2), not bonuses
 CHAIN_HIT_FX = set(bonuses.CHAIN_HIT_EFFECTS)   # on enemies (0.13.0), not the player's bonuses
 CHAIN_HIT_FX |= set(bonuses.AURA_EFFECTS) | {v[0] for v in bonuses.AURAS.values()}   # auras' cloaks (0.14.0)
@@ -1322,6 +1323,63 @@ for _key, _func, _p in ((('good_rage_against_the_dead', 'am'), 74, 'WAY_UndeadNe
 for _n in ('_stricmp(ATTACK_KIND_NAMES[k].data(), a_kind.c_str())', 'g_attackOn.load('):
     if _n not in cpp_src:
         fail('WhoAreYou.dll: %s' % _n)
+
+# ---- 0.17.0: the Good moments' summoning spells and once-a-day powers (Stage 4 step 4a) -----------
+_sumfac = by_edid['WAY_SummonFaction'].formid
+for _oid, (_pw, _kind, _name, _edid, _level, _cost, _look, _desc) in bonuses.GOOD_POWERS.items():
+    _o = find(everything, _oid)
+    _sp = by_edid.get(_edid)
+    _fx = by_edid.get('WAY_Fx' + _edid[4:])
+    if not _o or not _sp or not _fx or not any(e['type'] == 'spell' and not e.get('hidden')
+                                               and int(e['form'].split('|')[2], 16) == _sp.formid & 0xFFFFFF for e in _o['effects']):
+        fail('%s: %s is missing or not given by the option' % (_oid, _edid))
+        continue
+    _spit = struct.unpack('<IIIfIIffI', _sp.get('SPIT'))
+    _d = _fx.get('DATA')
+    _pr = props_of(_fx, 'WAY_PowerEffect')
+    if not _pr or _pr.get('Power') != _pw or _pr.get('Story') is None:
+        fail('%s: its effect must run WAY_PowerEffect with Power %d' % (_edid, _pw))
+    if _spit[2] != SPELL_KIND[_kind] or _spit[0] != _cost or _fx.get('FULL') != (_name + '\0').encode()        or struct.unpack_from('<I', _d, 0)[0] & 0x8000 or struct.unpack_from('<I', _d, 0x40)[0] != 1:
+        fail('%s: type %s, cost %d, a visible script effect named %s' % (_edid, _kind, _cost, _name))
+    if _kind == 'spell':
+        _lvl, _perk = bonuses.SCHOOL_LEVEL[_level]
+        if (struct.unpack_from('<i', _d, 0xC)[0], struct.unpack_from('<I', _d, 0x28)[0]) != (19, _lvl)            or sk_edid.get(_spit[8]) != _perk or not _spit[1] & 1:
+            fail('%s: a %s Conjuration spell (skill 19, level %d, perk %s, manual cost)' % (_edid, _level, _lvl, _perk))
+    if ('power == %d' % _pw) not in _body(alias_src, 'UsePower(int power)'):
+        fail('WAY_PlayerAlias.UsePower: no branch for power %d (%s)' % (_pw, _name))
+_up = _body(alias_src, 'UsePower(int power)')
+for _pw in (3, 6, 7):
+    _branch = _up.split('power == %d' % _pw)[1].split('ElseIf power ==')[0]
+    if 'If DailyReady(power)' not in _branch:
+        fail('UsePower %d: once a day (DailyReady)' % _pw)
+for _edid, (_tpl, _name, _secs, _ghost) in bonuses.GOOD_SUMMONS.items():
+    _r = by_edid.get(_edid)
+    _ps = props_of(_r, 'WAY_SummonedActor') if _r else None
+    if not _r or not _ps or abs(_ps.get('Lifetime', 0) - _secs) > 0.01 or bool(_ps.get('GhostShader')) != _ghost:
+        fail('%s: WAY_SummonedActor with %d seconds%s' % (_edid, _secs, ' and the ghost look' if _ghost else ''))
+        continue
+    if not any(struct.unpack_from('<I', d, 0)[0] == _sumfac for s2, d in _r.subs if s2 == 'SNAM'):
+        fail('%s: must be in WAY_SummonFaction (allied to you)' % _edid)
+    _splo = [struct.unpack('<I', d)[0] for s2, d in _r.subs if s2 == 'SPLO']
+    _spct = _r.get('SPCT')
+    if _edid in bonuses.SUMMON_ABILITY:
+        _ab = by_edid.get(bonuses.ability_edid(bonuses.summon_key(bonuses.SUMMON_ABILITY[_edid])))
+        if not _ab or _ab.formid not in _splo or not _spct or struct.unpack('<I', _spct)[0] != len(_splo)            or struct.unpack_from('<H', _r.get('ACBS'), 18)[0] & 0x8:
+            fail('%s: its ability must be in its own spell list (SPCT counts it, spell-list template flag off)' % _edid)
+_fo = by_edid.get('WAY_Perk_' + bonuses.summon_key('summon_friend_onach'))
+_fo_ok = False
+if _fo:
+    _subs = _fo.subs
+    _fo_ok = sum(1 for i, (s2, d) in enumerate(_subs) if s2 == 'EPFT' and d == bytes([2])
+                 and _subs[i + 1][0] == 'EPFD' and struct.unpack('<ff', _subs[i + 1][1]) == (76.0, 1.0)) == 2
+if not _fo_ok:
+    fail('Friend-onach: two perk entries (attacks, spells) adding Variable09 (76) x 1')
+if 'friendOnachRef.SetActorValue("Variable09"' not in _body(alias_src, 'SummonFriendOnach()')    or 'PlayerRef.DamageActorValue("Stamina", FriendOnachStamina' not in _body(alias_src, 'SummonFriendOnach()'):
+    fail('Friend-onach: costs Stamina, sets its Health and Variable09')
+if ap.get('DefenderBandLevel') != [x for x, _ in bonuses.DEFENDER_BANDS] or len(ap.get('DefenderActor', [])) != len(bonuses.DEFENDERS)    or ap.get('GoodPowerName') != [v[2] + ' ' for v in sorted(bonuses.GOOD_POWERS.values())]    or [v[0] for v in sorted(bonuses.GOOD_POWERS.values())] != list(range(3, 3 + len(bonuses.GOOD_POWERS))):
+    fail('WAY_PlayerAlias: the Mechanical Defenders bands and the power names must match bonuses (powers 3, 4, 5...)')
+if 'dailyId = AddTextOption(' not in mcm_src or 'SetTestNoDaily(' not in mcm_src or 'powerUsedAt = None' not in _body(alias_src, 'ClearBonuses()'):
+    fail('the once-a-day limit: Testing switch, and Reset starts it fresh')
 
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]

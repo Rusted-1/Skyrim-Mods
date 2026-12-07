@@ -2139,3 +2139,68 @@ AURA_REACTS += ['rageA', 'rageAM', 'vampAM']
 # Testing: Good chains page's weak foes (as the fear tests' skeletons; the lowest vampire)
 TEST_WEAK_UNDEAD = 'EncSkeleton01Melee1H'
 TEST_WEAK_VAMPIRE = 'EncVampire00NordF'
+
+# ==========================================================================================
+# STAGE 4 STEP 4, build 4a (0.17.0): the Good moments' summoning spells and once-a-day powers.
+# Like Spider Call, WAY_PlayerAlias places allied copies of vanilla actors in front of you
+# (WAY_SummonedActor sends them away after their time), so none counts toward your summon limit.
+# "Once a day" is kept by the script (24 in-game hours), not the game's greater-power timer, so the
+# Testing page can reset it. A once-a-day spell (Bone Ship) gives its Magicka back when it's too soon.
+#   option id -> (power number for WAY_PlayerAlias.UsePower, kind, name, spell editor id, school level
+#                 (None for powers), Magicka cost, vanilla effect whose look the spell copies, text)
+# ==========================================================================================
+GOOD_POWERS = {
+    'good_kinship_with_the_dead': (3, 'spell', 'Bone Ship', 'WAY_SpellBoneShip', 'Apprentice', 50, 'SummonFamiliar',
+        'Five skeletons rise to fight for you for 60 seconds. Once a day.'),
+    'good_foxy_s_spirit': (4, 'spell', 'Summon Foxy', 'WAY_SpellSummonFoxy', 'Novice', 5, 'SummonFamiliar',
+        "Foxy's spirit fights for you for 60 seconds. His bite chills the enemy: 5 frost damage over 30 seconds "
+        'and 20% slower.'),
+    'good_the_atronach_returns': (5, 'spell', 'Friend-onach', 'WAY_SpellFriendOnach', 'Adept', 0, 'SummonFlameAtronach',
+        'Costs 15 Stamina instead of Magicka. A flame atronach fights for you for 60 seconds, with half your '
+        'Stamina as Health and 1 more damage for every 5 Stamina you have.'),
+    'good_mechanical_defenders': (6, 'lesser', 'Mechanical Defenders', 'WAY_PowerMechanicalDefenders', None, 0, None,
+        'Three Dwemer constructs fight for you for 120 seconds; stronger ones come as you level up. Once a day.'),
+    'good_feared_by_the_daedra': (7, 'lesser', 'Vigilants of Stendarr', 'WAY_PowerVigilants', None, 0, None,
+        'Two Vigilants of Stendarr of about your level fight for you for 120 seconds. Once a day.'),
+}
+SCHOOL_LEVEL = {'Novice': (0, 'ConjurationNovice00'), 'Apprentice': (25, 'ConjurationApprentice25'),
+                'Adept': (50, 'ConjurationAdept50')}
+FRIEND_ONACH = {'stamina': 15, 'per_damage': 5}     # Stamina cost; +1 damage per this much Stamina
+FRIEND_ONACH_AV = 'Variable09'                     # the atronach's extra damage (its perk reads it)
+FOXY_HEALTH = 15
+# Summoned actors: editor id -> (vanilla template, name, seconds, ghost look)
+GOOD_SUMMONS = {
+    'WAY_BoneShipSkeleton': ('dunSummonedSkeleton01Melee1HShield', 'Skeleton', 60, False),
+    'WAY_SummonFoxy': ('EncFox', 'Foxy', 60, True),
+    'WAY_FriendOnach': ('SummonAtronachFlame', 'Friend-onach', 60, False),
+    'WAY_DefenderSpiderWorker': ('EncDwarvenSpider01', 'Dwarven Spider Worker', 120, False),
+    'WAY_DefenderSpider': ('EncDwarvenSpider02', 'Dwarven Spider', 120, False),
+    'WAY_DefenderSpiderGuardian': ('EncDwarvenSpider03', 'Dwarven Spider Guardian', 120, False),
+    'WAY_DefenderSphere': ('EncDwarvenSphere01', 'Dwarven Sphere', 120, False),
+    'WAY_DefenderSphereGuardian': ('EncDwarvenSphere02', 'Dwarven Sphere Guardian', 120, False),
+    'WAY_DefenderSphereMaster': ('EncDwarvenSphere03', 'Dwarven Sphere Master', 120, False),
+    'WAY_SummonVigilant': ('LvlVigilantOfStendarr', 'Vigilant of Stendarr', 120, False),
+}
+# Mechanical Defenders by your level (the design's bands). Levels 56+ add Dawnguard's ballistas in the
+# design; until DLC support they get a third Sphere Master. (from level, [three GOOD_SUMMONS])
+DEFENDERS = ['WAY_DefenderSpiderWorker', 'WAY_DefenderSpider', 'WAY_DefenderSpiderGuardian', 'WAY_DefenderSphere',
+             'WAY_DefenderSphereGuardian', 'WAY_DefenderSphereMaster']
+DEFENDER_BANDS = [(1, [0, 0, 1]), (11, [1, 1, 2]), (21, [2, 2, 3]), (31, [3, 3, 4]), (46, [4, 4, 5]), (56, [5, 5, 5])]
+# Foxy's bite and the Friend-onach's damage: perks on the summon, through abilities in their spell list
+FUNC['add_av'] = 5          # Add Actor Value Mult: value = (actor value index, multiplier), as vanilla AlchemySkillBoosts
+AV_INDEX = {'Variable09': 76}
+EFFECTS['foxy_frost'] = ('WAY_FxFoxyFrost', 'AlchDamageHealthDuration', None, "Foxy's Bite",
+                         'Frost bite: <mag> frost damage per second.')
+EFFECT_DATA['foxy_frost'] = {'flags_on': 0, 'flags_off': 0, 'resist': 43, 'delivery': 1}   # FrostResist, contact
+HIT_SPELLS['WAY_SpFoxyBite'] = ("Foxy's Bite", [('foxy_frost', round(5 / 30.0, 4), 30), ('FrostSlowFFContact', 20, 30)])
+SUMMON_BOOST.update({
+    'summon_foxy': ("Foxy's Bite", [], [E('attack_damage', 3, func='set'), E('hit_spell', 'WAY_SpFoxyBite', func='spell')]),
+    'summon_friend_onach': ('Friend-onach', [], [E('attack_damage', (AV_INDEX[FRIEND_ONACH_AV], 1.0), func='add_av'),
+                                                 E('spell_magnitude', (AV_INDEX[FRIEND_ONACH_AV], 1.0), func='add_av')]),
+})
+for _k in ('summon_foxy', 'summon_friend_onach'):
+    PERKS[summon_key(_k)] = (SUMMON_BOOST[_k][0], '', SUMMON_BOOST[_k][2])
+SUMMON_ABILITY = {'WAY_SummonFoxy': 'summon_foxy', 'WAY_FriendOnach': 'summon_friend_onach'}
+POWER_DAY = 1.0             # in-game days between uses of a once-a-day power
+for _oid in GOOD_POWERS:
+    assert _oid in B, _oid

@@ -1819,6 +1819,10 @@
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x918",
       "hidden": 1
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xB7A"
      }
     ],
     "status": "part",
@@ -2443,6 +2447,10 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x9FD"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xB7C"
      }
     ],
     "status": "part",
@@ -2460,6 +2468,10 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x9FE"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xB7B"
      }
     ],
     "status": "part",
@@ -2477,6 +2489,10 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x9FF"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xB7D"
      }
     ],
     "status": "part",
@@ -2514,6 +2530,10 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0xA01"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xB7E"
      }
     ],
     "status": "part",

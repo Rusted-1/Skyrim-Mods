@@ -37,6 +37,25 @@ ActorBase Property SummonSpider Auto
 ActorBase Property SummonSkeleton Auto
 ActorBase Property TalosGhost Auto
 Activator Property SummonFX Auto
+; Stage 4 step 4a (0.17.0): the Good moments' summoning spells and once-a-day powers (UsePower 3-7)
+ActorBase Property BoneShipSkeleton Auto
+ActorBase Property FoxyActor Auto
+ActorBase Property FriendOnachActor Auto
+ActorBase Property VigilantActor Auto
+ActorBase[] Property DefenderActor Auto
+{Mechanical Defenders: spider worker, spider, spider guardian, sphere, sphere guardian, sphere master.}
+int[] Property DefenderBandLevel Auto
+{From this level on, the three constructs are DefenderActor[DefenderBandA/B/C].}
+int[] Property DefenderBandA Auto
+int[] Property DefenderBandB Auto
+int[] Property DefenderBandC Auto
+string[] Property GoodPowerName Auto
+{Powers 3-7 (index = power - 3): Bone Ship, Summon Foxy, Friend-onach, Mechanical Defenders, Vigilants.}
+int[] Property GoodPowerCost Auto
+{Their Magicka cost (given back when a once-a-day spell is used too soon).}
+int Property FriendOnachStamina = 15 Auto
+int Property FriendOnachPerDamage = 5 Auto
+int Property FoxyHealth = 15 Auto
 {Vanilla SummonTargetFXActivator: the flash and sound of a summon.}
 
 ; ---- Stage 3: fears. One slot per Tools/bonuses.py FEARS entry, in that order.
@@ -228,6 +247,10 @@ Actor spiderA
 Actor spiderB
 Actor lichSkeleton
 Actor talosGhostRef
+Actor foxyRef               ; 0.17.0: one Foxy and one Friend-onach at a time (casting again replaces them)
+Actor friendOnachRef
+float[] powerUsedAt         ; game time each once-a-day power (3, 6, 7) was last used
+bool testNoDaily = false    ; Testing page: once-a-day powers can be used again right away
 
 ; persuasion: the difficulties as they were before the conversation
 bool speechChanged = false
@@ -660,6 +683,7 @@ Function ClearBonuses()
 	harvestMore3 = 0.0
 	harvestMore4 = 0.0
 	harvestMore5 = 0.0
+	powerUsedAt = None ; the once-a-day powers start fresh (0.17.0)
 	Chains().ClearAll()
 	i = 0
 	While schoolCast && i < 5
@@ -921,7 +945,116 @@ Function UsePower(int power)
 		If !StillOut(lichSkeleton)
 			lichSkeleton = Summon(SummonSkeleton, 0.0)
 		EndIf
+	ElseIf power == 3 ; Bone Ship (Kinship with the dead): five skeletons, once a day
+		If DailyReady(power)
+			int k = 0
+			While k < 5
+				Summon(BoneShipSkeleton, -60.0 + 30.0 * k)
+				k += 1
+			EndWhile
+			PowerLog(power, "five skeletons")
+		EndIf
+	ElseIf power == 4 ; Summon Foxy (Foxy's spirit)
+		Dismiss(foxyRef)
+		foxyRef = Summon(FoxyActor, 0.0)
+		If foxyRef
+			foxyRef.SetActorValue("Health", FoxyHealth as float)
+		EndIf
+		PowerLog(power, "Health " + FoxyHealth)
+	ElseIf power == 5 ; Friend-onach (The atronach returns): costs Stamina, grows with it
+		SummonFriendOnach()
+	ElseIf power == 6 ; Mechanical Defenders: three constructs by your level, once a day
+		If DailyReady(power)
+			int band = 0
+			int lvl = PlayerRef.GetLevel()
+			While band + 1 < DefenderBandLevel.Length && lvl >= DefenderBandLevel[band + 1]
+				band += 1
+			EndWhile
+			Summon(DefenderActor[DefenderBandA[band]], -35.0)
+			Summon(DefenderActor[DefenderBandB[band]], 35.0)
+			Summon(DefenderActor[DefenderBandC[band]], 0.0)
+			PowerLog(power, "level " + lvl + ", from level " + DefenderBandLevel[band] + ": " + DefenderActor[DefenderBandA[band]].GetName() + ", " 				+ DefenderActor[DefenderBandB[band]].GetName() + ", " + DefenderActor[DefenderBandC[band]].GetName())
+		EndIf
+	ElseIf power == 7 ; Vigilants of Stendarr (Feared by the daedra): two, once a day
+		If DailyReady(power)
+			Summon(VigilantActor, -35.0)
+			Summon(VigilantActor, 35.0)
+			PowerLog(power, "two Vigilants")
+		EndIf
 	EndIf
+EndFunction
+
+; Once a day (24 in-game hours since the last use). Too soon: a note, and a spell's Magicka back.
+bool Function DailyReady(int power)
+	If !powerUsedAt
+		powerUsedAt = new float[8]
+		int i = 0
+		While i < 8
+			powerUsedAt[i] = -10.0
+			i += 1
+		EndWhile
+	EndIf
+	float now = Utility.GetCurrentGameTime()
+	float wait = powerUsedAt[power] + 1.0 - now
+	If wait > 0.0 && !testNoDaily
+		int hours = Math.Ceiling(wait * 24.0)
+		Debug.Notification(GoodPowerName[power - 3] + "can be used again in " + hours + " hours.")
+		If GoodPowerCost[power - 3] > 0
+			PlayerRef.RestoreActorValue("Magicka", GoodPowerCost[power - 3] as float)
+		EndIf
+		PowerLog(power, "too soon (" + hours + " hours to go)")
+		return false
+	EndIf
+	powerUsedAt[power] = now
+	return true
+EndFunction
+
+; Friend-onach: 15 Stamina; Health = half your maximum Stamina; +1 damage per 5 Stamina (its perk adds
+; Variable09 to its attacks and spells).
+Function SummonFriendOnach()
+	float stamina = PlayerRef.GetActorValue("Stamina")
+	If stamina < FriendOnachStamina as float
+		Debug.Notification("You need " + FriendOnachStamina + " Stamina to summon the Friend-onach.")
+		PowerLog(5, "not enough Stamina")
+		return
+	EndIf
+	float maxStamina = stamina
+	float pct = PlayerRef.GetActorValuePercentage("Stamina")
+	If pct > 0.0
+		maxStamina = stamina / pct
+	EndIf
+	PlayerRef.DamageActorValue("Stamina", FriendOnachStamina as float)
+	Dismiss(friendOnachRef)
+	friendOnachRef = Summon(FriendOnachActor, 0.0)
+	If friendOnachRef
+		int health = (maxStamina / 2.0) as int
+		int extra = (maxStamina / FriendOnachPerDamage) as int
+		friendOnachRef.SetActorValue("Health", health as float)
+		friendOnachRef.SetActorValue("Variable09", extra as float)
+		PowerLog(5, "Health " + health + ", " + extra + " more damage (maximum Stamina " + maxStamina as int + ")")
+	EndIf
+EndFunction
+
+; The one already out leaves (with the summoning flash) before a new one comes.
+Function Dismiss(Actor a)
+	If StillOut(a)
+		(a as WAY_SummonedActor).Banish()
+	EndIf
+EndFunction
+
+Function PowerLog(int power, string what)
+	If WAY_Native.Loaded()
+		WAY_Native.Log(GoodPowerName[power - 3] + ": " + what)
+	EndIf
+EndFunction
+
+; Testing page: once-a-day powers can be used again right away (until turned back on).
+bool Function TestNoDaily()
+	return testNoDaily
+EndFunction
+
+Function SetTestNoDaily(bool on)
+	testNoDaily = on
 EndFunction
 
 Event OnActorAction(int actionType, Actor akActor, Form source, int slot)

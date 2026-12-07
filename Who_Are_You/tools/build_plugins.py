@@ -242,6 +242,8 @@ def perk_record(formid, edid, name, entries, me):
                 subs += [('CTDA', ctda(cnd)) for cnd in conds]
         if e['func'] == 'spell':
             subs += [('EPFT', bytes([5])), ('EPFD', struct.pack('<I', me | HIT_SPELL_ID[e['value']]))]
+        elif e['func'] == 'add_av':     # (actor value, multiplier), as vanilla AlchemySkillBoosts writes it
+            subs += [('EPFT', bytes([2])), ('EPFD', struct.pack('<ff', float(e['value'][0]), float(e['value'][1])))]
         else:
             subs += [('EPFT', bytes([1])), ('EPFD', struct.pack('<f', e['value']))]
         subs.append(('PRKF', b''))
@@ -259,15 +261,21 @@ TALOS_GHOST_OUTFIT = ['ArmorDraugrHelmet', 'ArmorDraugrCuirass', 'ArmorDraugrGau
 TALOS_GHOST_WEAPON = 'DraugrSword'   # Ancient Nord Sword
 SUMMON_FOLLOW_PACKAGE = 'HowlSummonedWolfFollowPlayer'   # vanilla: Howl of the Pack's wolves follow the player
 
+TPL_SPELLS = 0x8
+
 def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, pc_level=False,
-               outfit=None, items=()):
+               outfit=None, items=(), spells=()):
     """A copy of a vanilla actor that fights for the player, like vanilla HowlSummonWolf: the mod's
     summon faction (allied to the player), unaggressive but helps allies, follows the player
     (Howl's follow package), no respawn, and WAY_SummonedActor attached (30 s, then banished)."""
     t = _sk_record(src_edid, 'NPC_')
     assert t, src_edid
     pack = skyrim_id(SUMMON_FOLLOW_PACKAGE)
-    subs, did_faction, did_items = [], False, False
+    subs, did_faction, did_items, did_spells = [], False, False, False
+    has_snam = any(sig == 'SNAM' for sig, _ in t.subs)
+    has_spct = any(sig == 'SPCT' for sig, _ in t.subs)
+    if spells:
+        tpl_clear |= TPL_SPELLS                         # 0.17.0: its own spell list (abilities we add)
     for sig, d in t.subs:
         if sig == 'EDID':
             subs += [('EDID', zstr(edid)), ('VMAD', vmad([script_blob]))]
@@ -286,6 +294,10 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
             struct.pack_into('<I', d, 0, flags)
             struct.pack_into('<H', d, 18, tpl & ~(TPL_FACTIONS | TPL_AI_DATA | TPL_AI_PACKS | TPL_SCRIPT | tpl_clear))
             d = bytes(d)
+            if not has_snam:                            # a leveled template with no factions of its own
+                subs += [('ACBS', d), ('SNAM', struct.pack('<IB3x', faction, 0))]
+                did_faction = True
+                continue
         if sig == 'SNAM':
             if not did_faction:
                 subs.append(('SNAM', struct.pack('<IB3x', faction, 0)))
@@ -296,6 +308,15 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
                 subs.append(('COCT', struct.pack('<I', len(items))))
                 subs += [('CNTO', struct.pack('<Ii', skyrim_id(i), 1)) for i in items]
                 did_items = True
+            continue
+        if sig == 'SPCT' and spells:
+            subs += [('SPCT', struct.pack('<I', struct.unpack('<I', d)[0] + len(spells)))]
+            subs += [('SPLO', struct.pack('<I', x)) for x in spells]
+            did_spells = True
+            continue
+        if sig == 'RNAM' and spells and not has_spct:
+            subs += [('RNAM', d), ('SPCT', struct.pack('<I', len(spells)))] + [('SPLO', struct.pack('<I', x)) for x in spells]
+            did_spells = True
             continue
         if sig == 'AIDT':
             if items and not did_items:
@@ -312,7 +333,7 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
         if sig == 'DOFT' and outfit:
             d = struct.pack('<I', outfit)
         subs.append((sig, d))
-    assert did_faction and (did_items or not items), edid
+    assert did_faction and (did_items or not items) and (did_spells or not spells), edid
     for sig, d in subs:                                  # every reference must point at Skyrim.esm or us
         if sig in ('SNAM', 'PKID', 'DOFT', 'TPLT', 'CNTO', 'CNAM', 'RNAM') and len(d) >= 4:
             assert d[3] in (0, 1), (edid, sig)
@@ -579,6 +600,62 @@ def chain_hit_records(me):
               prop_object('WatcherAbility', me | HELPER_ID['WAY_AbWatcher'])]
     return mgef, spel, npcs, len(CHAIN_HIT_IDS), props
 
+# ---- Stage 4 step 4a (0.17.0): the Good moments' summoning spells and once-a-day powers --------
+GOOD_POWER_IDS = ([v[3] for v in bonuses.GOOD_POWERS.values()] + ['WAY_Fx' + v[3][4:] for v in bonuses.GOOD_POWERS.values()]
+                  + list(bonuses.GOOD_SUMMONS))
+AV_CONJURATION = 19
+
+def good_power_records(me):
+    """(MGEF bytes, SPEL bytes, NPC_ bytes, record count, WAY_PlayerAlias props)."""
+    ids = {e: me | formids.get(IDS, e) for e in GOOD_POWER_IDS}
+    story = prop_object('Story', me | ID_CREATOR, alias=0)
+    fx = skyrim_id('SummonTargetFXActivator')
+    hand_mdob = struct.unpack('<I', _sk_record('ConjureFamiliar', 'SPEL').get('MDOB'))[0]
+    mgef = spel = npcs = b''
+    for oid, (power, kind, name, edid, level, cost, look, desc) in bonuses.GOOD_POWERS.items():
+        fxid = 'WAY_Fx' + edid[4:]
+        run = [script('WAY_PowerEffect', [story, prop_int('Power', power)])]
+        if kind == 'spell':
+            # a vanilla Conjuration effect's look and sounds, as a script effect on yourself
+            mgef += named_effect(ids[fxid], look, fxid, name, desc, archetype=ARCHETYPE_SCRIPT, av=-1,
+                                 skill=AV_CONJURATION, min_skill=bonuses.SCHOOL_LEVEL[level][0],
+                                 flags_on=('no_magnitude', 'no_area', 'no_duration'), cast=1, delivery=DELIVERY_SELF,
+                                 scripts=run, keep_vmad=False, drop=('CTDA',))
+            sp = struct.pack('<IIIfIIffI', cost, 1, SPELL_TYPE['spell'], 0.5, 1, DELIVERY_SELF, 0.0, 0.0,
+                             skyrim_id(bonuses.SCHOOL_LEVEL[level][1]))
+            etyp, mdob = EITHER_HAND, hand_mdob
+        else:
+            mgef += named_effect(ids[fxid], 'NN01PerkEffect', fxid, name, desc, archetype=ARCHETYPE_SCRIPT, av=-1,
+                                 flags_on=('no_magnitude', 'no_area', 'no_duration'), cast=1, delivery=DELIVERY_SELF,
+                                 scripts=run)
+            sp = struct.pack('<IIIfIIffI', 0, 0, SPELL_TYPE[kind], 0.0, 1, DELIVERY_SELF, 0.0, 0.0, 0)
+            etyp, mdob = POWER_EQUIP_TYPE, SPELL_MENU_OBJ
+        spel += record('SPEL', ids[edid], [
+            ('EDID', zstr(edid)), ('OBND', bytes(12)), ('FULL', zstr(name)), ('MDOB', struct.pack('<I', mdob)),
+            ('ETYP', struct.pack('<I', etyp)), ('DESC', zstr('')), ('SPIT', sp),
+            ('EFID', struct.pack('<I', ids[fxid])), ('EFIT', struct.pack('<fII', 0.0, 0, 0))])
+    for edid, (template, name, seconds, ghost) in bonuses.GOOD_SUMMONS.items():
+        props = [prop_object('SummonFX', fx), prop_float('Lifetime', float(seconds))]
+        if ghost:
+            props.append(prop_object('GhostShader', skyrim_id('GhostFXShader')))
+        extra = [me | SUMMON_BOOST_ID[bonuses.SUMMON_ABILITY[edid]]] if edid in bonuses.SUMMON_ABILITY else []
+        npcs += summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'],
+                           script('WAY_SummonedActor', props), spells=extra)
+    G = bonuses.GOOD_SUMMONS
+    props = [prop_object('BoneShipSkeleton', ids['WAY_BoneShipSkeleton']), prop_object('FoxyActor', ids['WAY_SummonFoxy']),
+             prop_object('FriendOnachActor', ids['WAY_FriendOnach']), prop_object('VigilantActor', ids['WAY_SummonVigilant']),
+             prop_object_array('DefenderActor', [ids[e] for e in bonuses.DEFENDERS]),
+             prop_int_array('DefenderBandLevel', [lv for lv, _ in bonuses.DEFENDER_BANDS]),
+             prop_int_array('DefenderBandA', [x[0] for _, x in bonuses.DEFENDER_BANDS]),
+             prop_int_array('DefenderBandB', [x[1] for _, x in bonuses.DEFENDER_BANDS]),
+             prop_int_array('DefenderBandC', [x[2] for _, x in bonuses.DEFENDER_BANDS]),
+             prop_string_array('GoodPowerName', [v[2] + ' ' for v in sorted(bonuses.GOOD_POWERS.values())]),
+             prop_int_array('GoodPowerCost', [v[5] for v in sorted(bonuses.GOOD_POWERS.values())]),
+             prop_int('FriendOnachStamina', bonuses.FRIEND_ONACH['stamina']),
+             prop_int('FriendOnachPerDamage', bonuses.FRIEND_ONACH['per_damage']),
+             prop_int('FoxyHealth', bonuses.FOXY_HEALTH)]
+    return mgef, spel, npcs, len(GOOD_POWER_IDS), props
+
 AURA_IDS = (list(bonuses.AURA_EFFECTS) + [v[0] for v in bonuses.AURAS.values()] + [v[1] for v in bonuses.AURAS.values()]
             + list(bonuses.AURA_SPELLS))
 
@@ -844,6 +921,10 @@ def main_plugin():
     mgef += a_mgef
     spel += a_spel
     p_npcs += h_npcs
+    g_mgef, g_spel, g_npcs, g_count, g_props = good_power_records(me)   # Stage 4 step 4a
+    mgef += g_mgef
+    spel += g_spel
+    p_npcs += g_npcs
 
     acti = record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
@@ -956,7 +1037,7 @@ def main_plugin():
                    prop_object('SummonSpider', me | POWER_ID['WAY_SummonSpider']),
                    prop_object('SummonSkeleton', me | POWER_ID['WAY_SummonSkeleton']),
                    prop_object('TalosGhost', me | POWER_ID['WAY_TalosGhost']),
-                   prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))] + fear_alias_props(me) + m_props
+                   prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))] + fear_alias_props(me) + m_props + g_props
     # Alias 0 = the player, running WAY_PlayerAlias: on every save load it re-applies the family-tree
     # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
     creator = record('QUST', cid, [
@@ -989,7 +1070,8 @@ def main_plugin():
              + len(FEAR_GLOBALS)        # Stage 3 globals
              + m_count                  # injuries' moment parts: 3 MGEF, the spells
              + h_count                  # the chain perks' hit and kill spells and atronachs (Stage 4 step 3b)
-             + a_count)                 # the chain perks' auras and WAY_ChainAuras' spells (step 3b build 2a)
+             + a_count                  # the chain perks' auras and WAY_ChainAuras' spells (step 3b build 2a)
+             + g_count)                 # the Good moments' summoning spells, powers and summons (step 4a)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

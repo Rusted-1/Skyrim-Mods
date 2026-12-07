@@ -335,6 +335,11 @@ shown anywhere yet; these fixes go in when each one is built:
 3. **The chain perks.** **3a (PASSED 2026-12-06, 0.12.0):** every part a perk or an ability can do, plus the script bonuses the mod already has (62 perk parts). **3b:** the new script parts, chain by chain (`bonuses.CHAIN_LATER` lists what each part still lacks): **build 1 (PASSED 2026-12-07, 0.13.1):** hits and kills (`bonuses.CHAIN_REACTS`, `SCRIPT_SPELLS`, `CHAIN_HELPERS`, `CHAIN_HIT`; enemies near a spot from the DLL's `WAY_Native.GetHostilesNear`); **build 2a (PASSED 2026-12-07, 0.14.1):** auras (cloaks: `bonuses.AURAS`, `AURA_EFFECTS`) and reactions (`WAY_ChainAuras`: timers, crouching, lockpicking, word walls, thorns); **build 2b (PASSED 2026-12-07, 0.15.2):** your summons (Health/Stamina in `bonuses.SUMMON_BOOST_PCT`, Kinship's regeneration through `WAY_UndeadAlliesGlobal`), potions and poisons (`WAY_ChainAuras`; the DLL's `GetAlliesNear` and `CastPotion`), harvests (the DLL's `SetHarvestMore`); **build 3 (PASSED 2026-12-07, 0.16.0):** swing, draw and casting speed (the DLL: attack speed through the animation's weapon-speed channels, `bonuses.SPEED_WHATS`; casting speed by keyword in the casting hook; Cut Fingers and Quick Hands moved into it).
 4. **The powers and spells**, smaller ones first (Bone Ship, Summon Foxy, Return to Rest, Mechanical
    Defenders, Vigilants), then Minor Oblivion Gate, Breach of Oblivion, the Legion and the Swarm.
+   **4a (0.17.0, testing):** the Good moments' summoning spells and once-a-day powers (`bonuses.GOOD_POWERS`,
+   `GOOD_SUMMONS`, `DEFENDER_BANDS`; WAY_PlayerAlias.UsePower 3-7, once a day kept by the script).
+   **4b:** the chain perks' powers (Return to Rest, frost atronachs and ice wraiths, the dragon priest,
+   Second Heart). **4c:** the passives (Shocking Comeback, Down you go, the Banisher's fireball, step 1's
+   leftovers). **4d:** Minor Oblivion Gate. **4e:** the Legion and the Swarm. **4f:** Breach of Oblivion.
 5. **The research parts** (R): multiple arrows, item weights and smithing, over-encumbered travel,
    draw speed, lockpicking parts, spell range. I'll report what I find before building each.
 

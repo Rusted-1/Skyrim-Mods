@@ -39,6 +39,7 @@ int speedInfoId = -1       ; ...the speed factors now
 int spawnUndeadId = -1     ; ...weak undead / a weak vampire to test against
 int spawnVampireId = -1
 int pendingChainSpawn = -1 ; 0 undead, 1 vampire: spawned when the menu closes
+int dailyId = -1           ; 0.17.0: the once-a-day powers' limit on/off
 int soulGearId = -1
 int atronachId = -1
 int pendingSpawn = -1
@@ -232,6 +233,7 @@ Function ClearChainIds()
 	speedInfoId = -1
 	spawnUndeadId = -1
 	spawnVampireId = -1
+	dailyId = -1
 EndFunction
 
 ; Stage 4 step 2 (0.11.0): the Good moments page - each chain in the story with its goal, and the
@@ -286,7 +288,7 @@ EndFunction
 
 ; Testing: Good chains (0.16.0): attack and casting speed through WhoAreYou.dll, and foes to try it on.
 Function AddSpeedTests(WAY_PlayerAlias story)
-	AddHeaderOption("Speed ", 0)
+	AddHeaderOption("Speed and powers ", 0)
 	AddEmptyOption()
 	string onOff = "On "
 	If story.AttackHookOff()
@@ -300,6 +302,12 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	speedInfoId = AddTextOption("Speed now ", info, 0)
 	spawnUndeadId = AddTextOption("Spawn 3 weak undead ", "", 0)
 	spawnVampireId = AddTextOption("Spawn a weak vampire ", "", 0)
+	string limit = "On "
+	If story.TestNoDaily()
+		limit = "Off "
+	EndIf
+	dailyId = AddTextOption("Once-a-day limit ", limit, 0)
+	AddEmptyOption()
 	AddEmptyOption()
 	AddEmptyOption()
 EndFunction
@@ -690,6 +698,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("When you close the menu, three skeletons appear in front of you, to test Rage against the dead.")
 	ElseIf a_option == spawnVampireId
 		SetInfoText("When you close the menu, a fledgling vampire appears in front of you, to test A vampire friend.")
+	ElseIf a_option == dailyId
+		SetInfoText("On: Bone Ship, Mechanical Defenders and Vigilants of Stendarr work once a day. Off: they can be used again right away, for testing.")
 	ElseIf a_option == popupId
 		SetInfoText("On: when a Good moment lets you choose a perk, a pop-up asks you the next time you're out of combat. Off: choose on this page. Either way your pick can't be changed later.")
 	ElseIf chainRowIds.Find(a_option) >= 0
@@ -718,6 +728,8 @@ bool Function ChainSelect(int a_option)
 		Creator.Story().SetAttackHookOff(!Creator.Story().AttackHookOff())
 	ElseIf a_option == speedInfoId
 		; refreshed below
+	ElseIf a_option == dailyId
+		Creator.Story().SetTestNoDaily(!Creator.Story().TestNoDaily())
 	ElseIf a_option == spawnUndeadId || a_option == spawnVampireId
 		pendingChainSpawn = 0
 		If a_option == spawnVampireId
