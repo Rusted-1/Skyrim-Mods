@@ -1,4 +1,4 @@
-r"""Who Are You? 0.21.2: armor meshes the Legion's skeletons can wear.
+r"""Who Are You? 0.21.2 / 0.22.1: armor meshes the armies' skeletons can wear.
 
     py -I Tools/skeleton_meshes.py
 
@@ -10,6 +10,12 @@ out of vanilla's own archives (Skyrim - Meshes0/1.bsa, never another mod's repla
 bone, and writes it to Meshes\WhoAreYou\Skeleton\<vanilla path>. Tools/skeleton_meshes.json lists them;
 build_plugins.py points the fitted armatures at them. Reads the game's Data folder only; writes only into
 the project. Run again when the Legion's (or the Swarm's) armor changes.
+
+0.22.1 (Rusted-1's first Swarm test: "some of them just straight up have human skin/parts on them"): many
+vanilla armor meshes carry the bare human skin they leave showing (arms, hands, the body under a robe) as
+shapes drawn with the skin-tint shader and the human body texture. A skeleton's own bones are one mesh in
+the head slot (SkinSkeleton), drawn under any armor, so those human parts were drawn over its bones. Each
+mesh with such shapes is copied too, with them hidden (the shape's Hidden flag), so the bones show through.
 """
 import os, sys, struct, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,7 +27,8 @@ DATA = r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data'
 OUT = os.path.join(ROOT, 'Meshes', 'WhoAreYou', 'Skeleton')
 MAP = os.path.join(ROOT, 'Tools', 'skeleton_meshes.json')
 HUMAN, SKELETON = b'NPC L Foot [Lft ]', b'NPC L Foot [LLft ]'
-import sys, os, struct
+SKIN_TINT = 5          # BSLightingShaderProperty shader type: skin (drawn with the human body texture)
+HIDDEN = 0x1           # NiAVObject flag: not drawn
 
 def lz4_block(src, out):
     i = 0
@@ -115,6 +122,58 @@ def rename_bone(nif):
     body = struct.pack('<II', nstr, max(longest, max(len(s) for s in table))) + b''.join(struct.pack('<I', len(s)) + s for s in table)
     return nif[:p] + body + nif[q:]
 
+def blocks(nif):
+    """[(type, offset, size)] of a Skyrim SE nif's blocks (0.22.1)."""
+    p = nif.index(b'\n') + 1 + 9
+    nblocks = struct.unpack_from('<I', nif, p)[0]; p += 4
+    bsver = struct.unpack_from('<I', nif, p)[0]; p += 4
+    for _ in range(3 if bsver < 131 else 2):
+        p += 1 + nif[p]
+    ntypes = struct.unpack_from('<H', nif, p)[0]; p += 2
+    types = []
+    for _ in range(ntypes):
+        n = struct.unpack_from('<I', nif, p)[0]; types.append(nif[p + 4:p + 4 + n].decode()); p += 4 + n
+    tidx = struct.unpack_from('<%dH' % nblocks, nif, p); p += 2 * nblocks
+    sizes = struct.unpack_from('<%dI' % nblocks, nif, p); p += 4 * nblocks
+    nstr = struct.unpack_from('<I', nif, p)[0]; p += 8
+    for _ in range(nstr):
+        p += 4 + struct.unpack_from('<I', nif, p)[0]
+    p += 4 + 4 * struct.unpack_from('<I', nif, p)[0]          # groups
+    out = []
+    for i in range(nblocks):
+        out.append((types[tidx[i]], p, sizes[i])); p += sizes[i]
+    assert p <= len(nif), (p, len(nif))
+    return out
+
+def skin_shapes(nif):
+    """[(offset of the shape's flags, flags)] for each BSTriShape drawn with the skin-tint shader (0.22.1).
+    BSTriShape (Skyrim SE): name, extra data, controller, flags, translation, rotation, scale, collision,
+    bounding sphere, skin, shader property; BSLightingShaderProperty starts with its shader type."""
+    bl, out = blocks(nif), []
+    for t, off, size in bl:
+        if t not in ('BSTriShape', 'BSSubIndexTriShape'):
+            continue
+        p = off + 4                                             # name
+        p += 4 + 4 * struct.unpack_from('<I', nif, p)[0]        # extra data
+        p += 4                                                  # controller
+        flags_at = p
+        p += 4 + 12 + 36 + 4 + 4 + 16 + 4                       # flags .. skin
+        shader = struct.unpack_from('<i', nif, p)[0]
+        if 0 <= shader < len(bl) and bl[shader][0] == 'BSLightingShaderProperty' \
+           and struct.unpack_from('<I', nif, bl[shader][1])[0] == SKIN_TINT:
+            out.append((flags_at, struct.unpack_from('<I', nif, flags_at)[0]))
+    return out
+
+def hide_skin(nif):
+    """(the nif with every skin-tint shape hidden, how many) (0.22.1)."""
+    shapes = skin_shapes(nif)
+    if not shapes:
+        return nif, 0
+    b = bytearray(nif)
+    for at, flags in shapes:
+        struct.pack_into('<I', b, at, flags | HIDDEN)
+    return bytes(b), len(shapes)
+
 def armor_models():
     """The male model of each armor piece the skeletons wear (the human armature, as build_plugins picks)."""
     sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'ARMO', 'ARMA', 'RACE'})
@@ -141,22 +200,27 @@ def main():
     for bsa in ('Skyrim - Meshes0.bsa', 'Skyrim - Meshes1.bsa'):
         found.update(bsa_files(os.path.join(DATA, bsa), set(wanted)))
     changed = {}
+    if os.path.isdir(OUT):
+        import shutil
+        shutil.rmtree(OUT)                                      # 0.22.1: no stale copies left to package
     for full in sorted(wanted):
         if full not in found:
             continue
-        nif = rename_bone(found[full])
-        if nif is None:
+        renamed = rename_bone(found[full])
+        nif, hidden = hide_skin(renamed or found[full])
+        if renamed is None and not hidden:
             continue
         rel = full[len('meshes\\'):]
         dst = os.path.join(OUT, *rel.split('\\'))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         open(dst, 'wb').write(nif)
         changed[wanted[full]] = 'WhoAreYou\\Skeleton\\' + wanted[full]
-        print('fixed', rel)
+        print('fixed', rel, '(foot bone)' if renamed else '', '(%d skin shapes hidden)' % hidden if hidden else '')
     missing = sorted(m for m in models if ('meshes\\' + m).lower() not in found)
     if missing:
         print('not in the archives:', missing)
     json.dump(dict(sorted(changed.items())), open(MAP, 'w'), indent=1)
     print('%d models, %d need the fix, written to %s' % (len(models), len(changed), MAP))
 
-main()
+if __name__ == '__main__':
+    main()

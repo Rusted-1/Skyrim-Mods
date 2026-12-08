@@ -47,13 +47,25 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4e-2: Summon the Swarm (build 0.22.0)
+## Step 4 build 4e-2: Summon the Swarm (build 0.22.1)
 
 Kinship with the dead B Mastery gives the Summon the Swarm power. It runs on the same army system as the
 Legion, with everything 0.21.2 fixed (following, strength, attacking enemies near you, armor fit).
 
+**0.22.1 fixes from Rusted-1's first Swarm test** ("some of them just straight up have human skin/parts on
+them"; "they won't attack someone right away, or if they do they run around a lot"):
+- The human skin is gone: vanilla armor draws bare arms, hands and the body under a robe with the human
+  skin; our copies of those meshes hide those parts, so the skeleton's own bones show there instead.
+- The army's thinking is done by WhoAreYou.dll in one call per tick (before, the script asked each of the
+  31 soldiers one question at a time, and each question waits about a frame, so a tick took seconds).
+- A soldier is only given a new order when it has no living enemy, or (archers and mages, or anyone not
+  already at arm's length) when its squad picks a new one, so nobody runs off from an enemy it is hitting.
+  Squads prefer an enemy near them.
+- How the Swarm arrives is unchanged ("Don't speed it up").
+
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.22.0.zip`. A save from 0.21.x is fine (a Legion that is out keeps going).
+- [ ] Install `Outputs\Who Are You 0.22.1.zip` (over 0.22.0). A save from 0.21.x or 0.22.0 is fine (an army
+      that is out keeps going).
 - [ ] Testing: Good chains: give **Kinship with the dead B Mastery**. "Summon the Swarm" is now in your
       powers. The part's description tells the whole power.
 - [ ] Testing: Good chains, Speed and powers: **"Summon or send back the Swarm"** brings it (or sends it
@@ -63,7 +75,8 @@ Legion, with everything 0.21.2 fixed (following, strength, attacking enemies nea
 - [ ] Spawn enemies to fight with the Testing page's spawn buttons, or find a bandit camp. A camp with
       several bandits and a boss is the best test.
 - [ ] `WhoAreYou.log` has "Summon the Swarm:" lines for each wave, each squad's target, soldiers rising
-      or staying down, and the Swarm going back; "Army haste:" lines for the commander's aura.
+      or staying down, and the Swarm going back; "Army haste:" lines for the commander's aura. 0.22.1: a
+      squad's line names its enemy's FormID, how many squads are on it and how many enemies are near.
 
 ### B. Arriving
 - [ ] Using the power: the Swarm arrives in five waves about 1.5 s apart, each soldier with the summoning
@@ -75,6 +88,8 @@ Legion, with everything 0.21.2 fixed (following, strength, attacking enemies nea
       in leather armor with hunting bows and iron daggers, mages in Novice robes and a mage's hood with
       iron daggers, guardians in steel armor with steel shields and war axes, the commander in Orcish
       armor with an Orcish greatsword. Boots sit on the feet; no armor floats or is missing.
+- [ ] 0.22.1: no human skin anywhere: bones show at the arms (iron, steel and leather armor), the hands
+      (steel gauntlets, leather gloves) and under the robes.
 - [ ] They are your level and on your side. Before your summon boosts, a warrior has 60% of your Health,
       archers and mages half, guardians all of it, the commander one and a half times it. Their weapon,
       armor, block and Destruction skills are your level + 15 (at least 30, at most 100).
@@ -88,10 +103,14 @@ Legion, with everything 0.21.2 fixed (following, strength, attacking enemies nea
 - [ ] The guardians stay by the commander.
 
 ### D. Hunting
-- [ ] An enemy within 25 m of you is hunted at once, before it hits anyone.
+- [ ] An enemy within 25 m of you is hunted at once, before it hits anyone (0.22.1: within a second or
+      two of it showing up, not after several seconds).
+- [ ] 0.22.1: warriors close in and keep hitting their enemy; they don't run around it or run off to
+      another one while it's alive.
 - [ ] In a fight the Swarm splits into 7 squads of 4 (four of warriors, two of archers, one of mages).
-      Each squad goes after its own enemy: the weakest (lowest Health) first, spread over the enemies
-      before two squads share one. The log names each squad's target.
+      Each squad goes after its own enemy: spread over the enemies before two squads share one, an enemy
+      near the squad (within 15 m) before one far away, the weakest (lowest Health) first. The log names
+      each squad's target.
 - [ ] A boss or a dragon is left to you while other enemies stand (the squads take it only when nothing
       else is left).
 - [ ] The archers shoot; the fire mages cast Firebolt and the frost mages Ice Spike.
@@ -125,6 +144,14 @@ Legion, with everything 0.21.2 fixed (following, strength, attacking enemies nea
 - [ ] Testing only: calling the Swarm while the Legion is out (or the other way round) sends the first
       army back. In a real story you have one Kinship Mastery.
 - [ ] The Legion still works as in 0.21.2 (quick check: summon it, a fight, Rally, send it back).
+
+### I. The Legion re-check (0.22.1)
+- [ ] No human skin on the Legion either: the guardians' arms (Orcish armor), the champions (Ebony
+      armor) and under the mages' robes show bones.
+- [ ] The Legion reacts as quickly as the Swarm now: an enemy near you is attacked within a second or two.
+- [ ] Soldiers already fighting keep their enemy until the Legion picks a new target (it no longer
+      re-sends everyone every few seconds). Targets are picked as in 0.21.2 (big groups and strong enemies
+      first when rallied to the commander, the nearest otherwise).
 
 ## Step 4 build 4e-1: Summon the Legion (build 0.21.2) - PASSED
 

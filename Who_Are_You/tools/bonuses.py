@@ -2574,7 +2574,8 @@ SWARM = {'Hours': 5.0,            # the design: 5 in-game hours
          'RisePct': 30,           # the design: "a chance to rise once more"
          'RiseHealthPct': 50,     # the design: "as a weaker skeleton": half its Health
          'AuraMeters': 35,        # the design
-         'AuraPct': 10}           # the design: +10% movement and attack speed
+         'AuraPct': 10,           # the design: +10% movement and attack speed
+         'SquadNearMeters': 15}   # 0.22.1: a squad picks among enemies within 15 m of it before those further away
 # Health as % of your base Health (warrior, archer, mage, guardian, commander) and skills: your level + 15
 # (at least 30, at most 100). Weaker one by one than the Legion (iron and leather), but nearly twice as many.
 SWARM_HEALTH_PCT = [60, 50, 50, 100, 150]

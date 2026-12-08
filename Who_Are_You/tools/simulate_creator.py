@@ -186,6 +186,7 @@ for name, lst in lists.items():
 
 # ---- perks (Stage 2 step 2): structure, links and conditions ------------------------------------
 import bonuses
+import skeleton_meshes          # 0.22.1: its nif reader (skin shapes)
 full = Plugin(esp_path)
 mine = {r.formid: r for r in full.records}
 sk_kind = {r.formid: r.type for r in Plugin(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data\Skyrim.esm',
@@ -1782,16 +1783,25 @@ for _army, _a in bonuses.ARMIES.items():
                 fail('%s: should wear %s' % (_aa.edid, _skmesh[_vpath]))
             for _w in ([_m2[:-6] + '_0.nif', _m2[:-6] + '_1.nif'] if _orig and _m2.lower().endswith(('_0.nif', '_1.nif')) else [_m2] if _orig else []):
                 _mf = os.path.join(ROOT, 'Meshes', *_w.split('\\'))
-                if not os.path.exists(_mf) or b'NPC L Foot [LLft ]' not in open(_mf, 'rb').read() or b'NPC L Foot [Lft ]' in open(_mf, 'rb').read():
+                _nb = open(_mf, 'rb').read() if os.path.exists(_mf) else b''
+                if not _nb or b'NPC L Foot [Lft ]' in _nb:
                     fail('%s: the skeleton-fitted mesh is missing or still uses the human foot bone' % _w)
+                elif any(not _fl & skeleton_meshes.HIDDEN for _at, _fl in skeleton_meshes.skin_shapes(_nb)):
+                    fail('%s: a human skin shape is still drawn (0.22.1)' % _w)
             # 0.21.1: copies keep vanilla's form version (the game reads model data by it; 44 crashed)
             _sa = SK.by_edid(_src, 'ARMO')
             if struct.unpack_from('<H', _ao.raw_header, 20)[0] != struct.unpack_from('<H', _sa.raw_header, 20)[0] \
                or struct.unpack_from('<H', _aa.raw_header, 20)[0] != struct.unpack_from('<H', _vm[0].raw_header, 20)[0]:
                 fail('WAY_Sk_%s: the armor and armature copies keep the vanilla form version' % _src)
 # 0.22.0: every vanilla piece whose human mesh uses the human foot bone has its fixed copy listed
-if len(_skmesh) != 15:
-    fail('Tools/skeleton_meshes.json: 15 fixed models expected (9 for the Legion, 6 more for the Swarm), found %d' % len(_skmesh))
+# 0.22.1: the foot bone (boots, cuirasses, robes) or bare human skin (cuirasses, robes, the steel and leather
+# gauntlets): 9 for the Legion, 8 more for the Swarm, as Tools/skeleton_meshes.py found them in vanilla
+if len(_skmesh) != 17:
+    fail('Tools/skeleton_meshes.json: 17 fixed models expected, found %d (run Tools/skeleton_meshes.py)' % len(_skmesh))
+for _v in ('Armor' + chr(92) + 'Steel' + chr(92) + 'Gauntlets_1.nif', 'Armor' + chr(92) + 'Studded' + chr(92) + 'Male' + chr(92) + 'gloves_1.nif',
+           'Armor' + chr(92) + 'Orcish' + chr(92) + 'cuirassM_1.nif', 'Armor' + chr(92) + 'Steel' + chr(92) + 'CuirassLight_1.nif'):
+    if _v not in _skmesh:
+        fail('Tools/skeleton_meshes.json: %s (bare human skin) must have its skeleton copy' % _v)
 _ou6 = _ar.split('Event OnUpdate()')[1].split('EndEvent')[0] if 'Event OnUpdate()' in _ar else ''
 for _need in ('If !uBase', 'Load(army)', 'SpawnWave(wave)', 'RegisterForSingleUpdate(uWaveSeconds)', 'FormUp()',
               'Dismiss("its time is up")', 'Tick()', 'RegisterForSingleUpdate(uTickSeconds)'):
@@ -1801,19 +1811,20 @@ for _fn, _needs in (('Load(int which)', ('uBase = SwarmUnit', 'uSquad = SwarmSqu
                     ('Summon(int which)', ('Dismiss("the other army was called")', 'Load(which)', 'Story.GivePower(RallyPower, true)', 'hours / 24.0', 'RegisterForSingleUpdate(')),
                     ('SummonLegion()', ('Summon(0)',)), ('SummonSwarm()', ('Summon(1)',)),
                     ('SpawnWave(int w)', ('PlaceAtMe(SummonFX', 'Strengthen(s, uRole[i], 100)', 'Story.BoostSummon(s)', 'uWave[i] == w', 'Haste()')),
-                    ('Tick()', ('Fall()', 'Rise()', 'Haste()', 'Release()', 'PickTarget()', 'Hunt(SwarmSeekMeters)', 'Hunt(uAlert)', 'Alert()', 'CatchUp()')),
-                    ('FormUp()', ('KeepOffsetFromActor(cmd', 'ClearKeepOffsetFromActor()')),
+                    ('Tick()', ('Refresh()', '!Up(commanderAt)', 'Fall()', 'Rise()', 'Haste()', 'Release()', 'PickTarget()', 'Hunt(SwarmSeekMeters)', 'Hunt(uAlert)', 'Alert()', 'CatchUp()')),
+                    ('Refresh()', ('st = WAY_Native.ArmyStatus(unit, uLeash * 70.0)', 'u.GetCombatTarget()', 'u.Is3DLoaded()')),
+                    ('Up(int i)', ('st[i] % 4 == 1',)), ('Dead(int i)', ('st[i] % 4 == 2',)),
+                    ('HasFoe(int i)', ('(st[i] / 8) % 2 == 1',)), ('InCombat(int i)', ('(st[i] / 4) % 2 == 1',)), ('Behind(int i)', ('st[i] >= 16',)),
+                    ('FormUp()', ('KeepOffsetFromActor(cmd', 'ClearKeepOffsetFromActor()', 'uRole[i] == 3 && Up(i)')),
                     ('Strengthen(Actor s, int role, int share)', ('uHealthPct[role]', 'PlayerRef.GetBaseActorValue("Health")', 'share / 10000.0', 'uSkillPlus', 'uSkillMin', '"HeavyArmor"', '"Marksman"', '"Destruction"')),
                     ('Haste()', ('WAY_Native.SetArmyHaste(cmd, SwarmAuraMeters', 'WAY_Native.SetArmyHaste(None')),
-                    ('Alert()', ('GetHostilesNear(PlayerRef, uAlert', 'StartCombat(foe)', 'uRole[i] == 3 && guards')),
-                    ('Release()', ('ClearKeepOffsetFromActor()', 'uRole[i] == 3 && guards')),
-                    ('PickTarget()', ('WAY_Native.GetHostilesNear(PlayerRef', 'StartCombat(best)', 'uRole[i] == 3 && guards', 'LegionSeekMeters', 'LegionDefendMeters', 'LegionFallenMeters')),
-                    ('Pick(Actor[] foes, bool nearest)', ('Story.IsBoss(a)', 'ActorTypeDragon', 'GroupSize(a, foes)')),
-                    ('Hunt(int meters)', ('GetHostilesNear(PlayerRef, reach)', 'Weakest(foes, n, load)', 'SquadAlive(s)', 'squadTarget[sq]', 'SwarmDefendMeters', 'StartCombat(want)', 'uRole[i] == 3 && guards')),
-                    ('Weakest(Actor[] foes, int n, int[] load)', ('load[i] * 100000000.0', 'GetActorValue("Health")', 'Story.IsBoss(a)', 'ActorTypeDragon')),
-                    ('Rise()', ('uRole[i] != 4', 'risen[i] = true', 'Utility.RandomInt(1, 100) <= SwarmRisePct', 'Strengthen(s, uRole[i], SwarmRiseHealthPct)', 'w.Banish()')),
+                    ('Alert()', ('WAY_Native.PickFoe(uAlert * 70.0, 0,', 'StartCombat(foe)', 'uRole[i] == 3 && guards', '(changed || !HasFoe(i))')),
+                    ('Release()', ('ClearKeepOffsetFromActor()', 'uRole[i] == 3 && Up(i)')),
+                    ('PickTarget()', ('WAY_Native.PickFoe(meters * 70.0, mode, LegionGroupMeters * 70.0, BossRefType, DragonPriestRace, ActorTypeDragon)', 'StartCombat(best)', 'uRole[i] == 3 && guards', '(changed || !HasFoe(i))', 'LegionSeekMeters', 'LegionDefendMeters', 'LegionFallenMeters', 'mode = 1')),
+                    ('Hunt(int meters)', ('WAY_Native.SwarmOrders(unit, uSquad, uRole, squadTarget, meters * 70.0, SwarmDefendMeters * 70.0, SwarmSquadNearMeters * 70.0, BossRefType, DragonPriestRace, ActorTypeDragon)', 'unit[i].StartCombat(orders[i])', 'squadTarget[s] = orders[n + s]')),
+                    ('Rise()', ('Dead(i)', 'st[i] = 1', 'uRole[i] != 4', 'risen[i] = true', 'Utility.RandomInt(1, 100) <= SwarmRisePct', 'Strengthen(s, uRole[i], SwarmRiseHealthPct)', 'w.Banish()')),
                     ('Fall()', ('Story.GivePower(RallyPower, false)', 'Haste()', 'Debug.Notification(')),
-                    ('CatchUp()', ('Is3DLoaded()', 'uLeash', 'MoveTo(PlayerRef')),
+                    ('CatchUp()', ('Behind(i)', 'MoveTo(PlayerRef')),
                     ('DismissArmy(int which, string why)', ('out && army == which', 'Dismiss(why)')),
                     ('Dismiss(string why)', ('UnregisterForUpdate()', 'Story.GivePower(RallyPower, false)', 'SetArmyHaste(None', 'w.Banish()', 'Log('))):
     _b6 = _body(_ar, _fn)
@@ -1823,8 +1834,17 @@ for _fn, _needs in (('Load(int which)', ('uBase = SwarmUnit', 'uSquad = SwarmSqu
 _nat = open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read()
 _cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
 if 'Function SetArmyHaste(Actor center, float meters, float percent) global native' not in _nat \
-   or 'RegisterFunction("SetArmyHaste"sv' not in _cpp or 'HasteFactor(a_actor, player)' not in _cpp:
-    fail('WhoAreYou.dll: SetArmyHaste (the Swarm commander\'s attack speed, in the attack-speed hook)')
+   or 'RegisterFunction("SetArmyHaste"sv' not in _cpp or 'HasteFactor(a_actor, player)' not in _cpp \
+   or any('RegisterFunction("%s"sv' % _f not in _cpp or ' Function %s(' % _f not in _nat for _f in ('ArmyStatus', 'PickFoe', 'SwarmOrders')):
+    fail('WhoAreYou.dll: SetArmyHaste (the Swarm commander\'s attack speed, in the attack-speed hook), ArmyStatus, PickFoe, SwarmOrders (0.22.1)')
+if _am.get('BossRefType') != sk_id_all.get('Boss') or _am.get('DragonPriestRace') != sk_id_all.get('DragonPriestRace'):
+    fail('WAY_Army: BossRefType and DragonPriestRace (the DLL\'s boss test, as WAY_PlayerAlias.IsBoss)')
+for _gone in ('Function Pick(', 'Function GroupSize(', 'Function Weakest(', 'Function SquadAlive(', 'GetHostilesNear('):
+    if _gone in _ar:
+        fail('WAY_Army: %s is the DLL\'s now (0.22.1: Papyrus calls on actors made ticks take seconds)' % _gone)
+_sp0 = _body(_ar, 'SpawnWave(int w)')
+if 'Strengthen(s, uRole[i], 100)' not in _sp0 or 'PlaceAtMe(SummonFX' not in _sp0:
+    fail('WAY_Army.SpawnWave: the arrival stays as it was (Rusted-1 2026-12-08: "Don\'t speed it up")')
 # the Legion commander's aura: a cloak applying the aura perk to everyone within 20 m who isn't hostile to you
 _ab6 = by_edid.get('WAY_AbLegionAura')
 _ck6 = mine.get(_u(_ab6, 'EFID'))

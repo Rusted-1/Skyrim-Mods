@@ -867,6 +867,266 @@ namespace
 		return out;
 	}
 
+	// ------------------------------------------------------------------ the armies (0.22.1)
+	// Docs/Undead_Powers_Design.md. Each Papyrus call on an actor waits for a frame, so WAY_Army's ticks took
+	// seconds with 31 soldiers (Rusted-1's first Swarm test: waves 5-7 s apart, late and scattered attacks).
+	// These do the per-soldier and per-enemy work in one call each. Read only.
+
+	// a and b in the same worldspace (outdoors) or the same cell (indoors)
+	bool SameSpace(RE::TESObjectREFR* a_a, RE::TESObjectREFR* a_b)
+	{
+		const auto world = a_a->GetWorldspace();
+		return world ? world == a_b->GetWorldspace() : a_a->GetParentCell() == a_b->GetParentCell();
+	}
+
+	bool IsBossLike(RE::Actor* a_actor, RE::BGSLocationRefType* a_boss, RE::TESRace* a_priest, RE::BGSKeyword* a_dragon)
+	{
+		// as WAY_PlayerAlias.IsBoss (boss ref type, unique, dragon priest), and dragons
+		const auto refType = a_actor->extraList.GetByType<RE::ExtraLocationRefType>();
+		if (a_boss && refType && refType->locRefType == a_boss) {
+			return true;
+		}
+		const auto base = a_actor->GetActorBase();
+		if (base && base->IsUnique()) {
+			return true;
+		}
+		const auto race = a_actor->GetRace();
+		return (a_priest && race == a_priest) || (a_dragon && (a_actor->HasKeyword(a_dragon) || (race && race->HasKeyword(a_dragon))));
+	}
+
+	struct Foe
+	{
+		RE::Actor* actor;
+		float      health;
+		float      dist;   // from the player
+		bool       boss;
+		int        load;   // squads on it
+	};
+
+	// living actors hostile to the player within a_radius game units of the player, where the player is
+	std::vector<Foe> FoesNear(RE::Actor* a_player, float a_radius, RE::BGSLocationRefType* a_boss, RE::TESRace* a_priest, RE::BGSKeyword* a_dragon)
+	{
+		std::vector<Foe> out;
+		const auto lists = RE::ProcessLists::GetSingleton();
+		if (!lists) {
+			return out;
+		}
+		const auto here = a_player->GetPosition();
+		for (const auto& handle : lists->highActorHandles) {
+			const auto actor = handle.get();
+			if (!actor || actor.get() == a_player || actor->IsDead() || actor->IsDisabled() || !SameSpace(actor.get(), a_player)) {
+				continue;
+			}
+			const float d = actor->GetPosition().GetDistance(here);
+			if (d <= a_radius && actor->IsHostileToActor(a_player)) {
+				out.push_back({ actor.get(), actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth), d,
+					IsBossLike(actor.get(), a_boss, a_priest, a_dragon), 0 });
+			}
+		}
+		return out;
+	}
+
+	bool LiveFoe(RE::Actor* a_actor, RE::Actor* a_player, float a_reach)
+	{
+		return a_actor && !a_actor->IsDead() && !a_actor->IsDisabled() && SameSpace(a_actor, a_player) &&
+		       a_actor->GetPosition().GetDistance(a_player->GetPosition()) <= a_reach && a_actor->IsHostileToActor(a_player);
+	}
+
+	bool Standing(RE::Actor* a_actor)
+	{
+		return a_actor && !a_actor->IsDead() && !a_actor->IsDisabled() && !a_actor->IsDeleted();
+	}
+
+	RE::Actor* CombatTarget(RE::Actor* a_actor)
+	{
+		const auto t = a_actor->GetActorRuntimeData().currentCombatTarget.get();
+		return t && !t->IsDead() ? t.get() : nullptr;
+	}
+
+	// Per soldier: 0 gone (None, disabled or deleted), 1 standing, 2 dead; +4 in combat, +8 has a living combat
+	// target, +16 left behind (not loaded, elsewhere, or further than a_leash game units from the player).
+	std::vector<std::int32_t> ArmyStatus(RE::StaticFunctionTag*, std::vector<RE::Actor*> a_units, float a_leash)
+	{
+		std::vector<std::int32_t> out;
+		out.reserve(a_units.size());
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		for (const auto u : a_units) {
+			std::int32_t f = 0;
+			if (u && !u->IsDisabled() && !u->IsDeleted()) {
+				f = u->IsDead() ? 2 : 1;
+				if (f == 1) {
+					if (u->IsInCombat()) {
+						f |= 4;
+					}
+					if (CombatTarget(u)) {
+						f |= 8;
+					}
+					if (player && (!u->Is3DLoaded() || !SameSpace(u, player) ||
+									  u->GetPosition().GetDistance(player->GetPosition()) > a_leash)) {
+						f |= 16;
+					}
+				}
+			}
+			out.push_back(f);
+		}
+		return out;
+	}
+
+	// The Legion's target among the enemies within a_radius game units of the player (None if none). a_mode 0:
+	// the nearest. 1 (with its commander): a strong enemy first (a boss, a dragon, or anyone at least the
+	// player's level; the highest level wins), otherwise the biggest group (the most enemies within a_group
+	// game units of it); the nearer one on a tie.
+	RE::Actor* PickFoe(RE::StaticFunctionTag*, float a_radius, std::int32_t a_mode, float a_group,
+		RE::BGSLocationRefType* a_boss, RE::TESRace* a_priest, RE::BGSKeyword* a_dragon)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player) {
+			return nullptr;
+		}
+		const auto foes = FoesNear(player, a_radius, a_boss, a_priest, a_dragon);
+		const int  mine = player->GetLevel();
+		RE::Actor* best = nullptr;
+		double     bestScore = -1.0e12;
+		for (const auto& f : foes) {
+			double score = -f.dist;
+			if (a_mode == 1) {
+				if (f.boss || f.actor->GetLevel() >= mine) {
+					score += 1.0e6 + f.actor->GetLevel() * 1000.0;
+				} else {
+					int n = 0;
+					for (const auto& g : foes) {
+						if (g.actor->GetPosition().GetDistance(f.actor->GetPosition()) <= a_group) {
+							++n;
+						}
+					}
+					score += n * 10000.0;
+				}
+			}
+			if (score > bestScore) {
+				bestScore = score;
+				best = f.actor;
+			}
+		}
+		return best;
+	}
+
+	// The Swarm's targeting. a_units / a_squad / a_role: WAY_Army's soldiers, their squads (-1 none) and roles
+	// (1 archer, 2 mage, 3 guardian, 4 commander); a_targets: each squad's enemy so far. Squads keep a living
+	// enemy within 1.5 x a_seek; a squad without one takes the enemy the fewest squads hunt, not a boss or dragon
+	// while anything else stands, near the squad (within a_near of its soldiers' middle) before far, the lowest
+	// Health first. The commander (and his guardians once he has fallen) take the nearest enemy within a_defend.
+	// A soldier is given an order only if it has no living enemy of its own, or (archers and mages, or anyone
+	// not at arm's length from its enemy) when its squad has a new one. Returns the orders (None = leave it),
+	// one per soldier, then the squads' enemies; empty when no enemy is within a_seek.
+	std::vector<RE::Actor*> SwarmOrders(RE::StaticFunctionTag*, std::vector<RE::Actor*> a_units, std::vector<std::int32_t> a_squad,
+		std::vector<std::int32_t> a_role, std::vector<RE::Actor*> a_targets, float a_seek, float a_defend, float a_near,
+		RE::BGSLocationRefType* a_boss, RE::TESRace* a_priest, RE::BGSKeyword* a_dragon)
+	{
+		std::vector<RE::Actor*> out;
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player) {
+			return out;
+		}
+		auto foes = FoesNear(player, a_seek, a_boss, a_priest, a_dragon);
+		if (foes.empty()) {
+			return out;
+		}
+		const std::size_t n = a_units.size();
+		const std::size_t squads = a_targets.size();
+		out.assign(n + squads, nullptr);
+		std::vector<RE::Actor*> target(a_targets);
+		std::vector<bool>       fresh(squads, false);
+		for (std::size_t s = 0; s < squads; ++s) {
+			if (!LiveFoe(target[s], player, a_seek * 1.5f)) {
+				target[s] = nullptr;
+				continue;
+			}
+			for (auto& f : foes) {
+				if (f.actor == target[s]) {
+					++f.load;
+				}
+			}
+		}
+		for (std::size_t s = 0; s < squads; ++s) {
+			if (target[s]) {
+				continue;
+			}
+			RE::NiPoint3 mid{};
+			int          alive = 0;
+			for (std::size_t i = 0; i < n && i < a_squad.size(); ++i) {
+				if (a_squad[i] == static_cast<std::int32_t>(s) && Standing(a_units[i])) {
+					const auto p = a_units[i]->GetPosition();
+					mid.x += p.x;
+					mid.y += p.y;
+					mid.z += p.z;
+					++alive;
+				}
+			}
+			if (alive == 0) {
+				continue;
+			}
+			mid.x /= alive;
+			mid.y /= alive;
+			mid.z /= alive;
+			Foe* best = nullptr;
+			auto key = [&](const Foe& f) {
+				return std::make_tuple(f.load, f.boss, f.actor->GetPosition().GetDistance(mid) > a_near, f.health);
+			};
+			for (auto& f : foes) {
+				if (!best || key(f) < key(*best)) {
+					best = &f;
+				}
+			}
+			target[s] = best->actor;
+			fresh[s] = true;
+			++best->load;
+			SKSE::log::info("[script] Summon the Swarm: squad {} hunts {} ({:08X}, Health {:.0f}, {:.0f} m from you; {} squad(s) on it, {} enemies within {:.0f} m)",
+				s + 1, best->actor->GetDisplayFullName(), best->actor->GetFormID(), best->health, best->dist / 70.0f, best->load,
+				foes.size(), a_seek / 70.0f);
+		}
+		RE::Actor* nearest = nullptr;
+		float      nearestDist = a_defend;
+		for (const auto& f : foes) {
+			if (f.dist <= nearestDist) {
+				nearestDist = f.dist;
+				nearest = f.actor;
+			}
+		}
+		bool commander = false;
+		for (std::size_t i = 0; i < n && i < a_role.size(); ++i) {
+			if (a_role[i] == 4 && Standing(a_units[i])) {
+				commander = true;
+			}
+		}
+		for (std::size_t i = 0; i < n; ++i) {
+			const auto u = a_units[i];
+			if (!Standing(u) || i >= a_squad.size() || i >= a_role.size()) {
+				continue;
+			}
+			const std::int32_t sq = a_squad[i];
+			const std::int32_t role = a_role[i];
+			RE::Actor*         want = nearest;
+			if (sq >= 0 && static_cast<std::size_t>(sq) < squads) {
+				want = target[sq];
+			} else if (role == 3 && commander) {
+				want = nullptr;  // the guardians stay by the commander
+			}
+			if (!want) {
+				continue;
+			}
+			const auto now = CombatTarget(u);
+			const bool ranged = role == 1 || role == 2;
+			if (!now || (sq >= 0 && fresh[sq] && now != want &&
+							(ranged || u->GetPosition().GetDistance(now->GetPosition()) > 280.0f))) {  // 4 m
+				out[i] = want;
+			}
+		}
+		for (std::size_t s = 0; s < squads; ++s) {
+			out[n + s] = target[s];
+		}
+		return out;
+	}
+
 	// Good chains (0.15.0): the player's followers and summons within a_radius game units of a_center
 	// (The freezing Argonian shares potions with them). Loaded, living actors only. Read only.
 	std::vector<RE::Actor*> GetAlliesNear(RE::StaticFunctionTag*, RE::TESObjectREFR* a_center, float a_radius)
@@ -1190,6 +1450,9 @@ namespace
 		a_vm->RegisterFunction("GetPlayerSummons"sv, "WAY_Native"sv, GetPlayerSummons);
 		a_vm->RegisterFunction("GetHostilesNear"sv, "WAY_Native"sv, GetHostilesNear);
 		a_vm->RegisterFunction("SetArmyHaste"sv, "WAY_Native"sv, SetArmyHaste);
+		a_vm->RegisterFunction("ArmyStatus"sv, "WAY_Native"sv, ArmyStatus);          // 0.22.1
+		a_vm->RegisterFunction("PickFoe"sv, "WAY_Native"sv, PickFoe);
+		a_vm->RegisterFunction("SwarmOrders"sv, "WAY_Native"sv, SwarmOrders);
 		a_vm->RegisterFunction("Log"sv, "WAY_Native"sv, Log);
 		a_vm->RegisterFunction("SetCastSlow"sv, "WAY_Native"sv, SetCastSlow);
 		a_vm->RegisterFunction("SetCraftWatch"sv, "WAY_Native"sv, SetCraftWatch);
@@ -1278,7 +1541,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.22.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.22.1", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

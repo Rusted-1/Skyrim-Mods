@@ -91,6 +91,16 @@ Function SetUndeadAttackSlow(int slot, float meters, float percent) global nativ
 ; Summon the Swarm (0.22.0): the player and everyone not hostile to the player within meters of center (the
 ; Swarm's commander) attack percent faster. center None ends it. Reset on every load; WAY_Army resends it.
 Function SetArmyHaste(Actor center, float meters, float percent) global native
+; The armies (0.22.1): one call each for what WAY_Army needs about every soldier and enemy (each Papyrus call on an
+; actor waits for a frame). ArmyStatus, per soldier: 0 gone, 1 standing, 2 dead; +4 in combat, +8 has a living
+; enemy, +16 left behind (not loaded, elsewhere, or further than leash game units from the player).
+int[] Function ArmyStatus(Actor[] units, float leash) global native
+; The Legion's target within radius game units of the player: mode 0 the nearest; 1 a strong enemy (boss, dragon,
+; at least the player's level), else the biggest group (enemies within groupRadius of each other). None if none.
+Actor Function PickFoe(float radius, int mode, float groupRadius, LocationRefType boss, Race priest, Keyword dragon) global native
+; The Swarm's squads: the soldiers' orders (an enemy to StartCombat on, or None), then each squad's enemy.
+; Empty when no enemy is within seek game units of the player. Distances in game units.
+Actor[] Function SwarmOrders(Actor[] units, int[] squad, int[] role, Actor[] squadTarget, float seek, float defend, float squadNear, LocationRefType boss, Race priest, Keyword dragon) global native
 ; kind "undead" / "vampire": a hostile one is within 5 m right now.
 Function SetFoeNear(string kind, bool isNear) global native
 ; The Testing page: the attack-speed hook on/off, and the player's two hands' speed factors now.

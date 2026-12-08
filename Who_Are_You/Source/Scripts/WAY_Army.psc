@@ -14,6 +14,9 @@ movement speed, the DLL for attack speed) lasts while he stands. A fallen soldie
 SwarmRisePct % to rise once more with SwarmRiseHealthPct % of its Health.
 0.21.2 (Rusted-1's first Legion test): follow packages instead of slots that turned with the player; Health and
 skills from the player on arrival; enemies within AlertMeters of the player are attacked at once.
+0.22.1 (Rusted-1's first Swarm test): a tick reads every soldier in one DLL call (ArmyStatus) and the targets
+come from the DLL (PickFoe for the Legion, SwarmOrders for the Swarm's squads), so orders are no longer
+seconds late; soldiers already fighting an enemy are left to it. The arrival (SpawnWave) is unchanged.
 Docs/Undead_Powers_Design.md.}
 
 WAY_PlayerAlias Property Story Auto
@@ -23,6 +26,9 @@ Activator Property SummonFX Auto
 Spell Property RallyPower Auto
 {Rally the Legion: given while the Legion is out (and its commander stands).}
 Keyword Property ActorTypeDragon Auto
+LocationRefType Property BossRefType Auto
+{0.22.1: with DragonPriestRace and ActorTypeDragon, what the DLL counts as a boss (as WAY_PlayerAlias.IsBoss).}
+Race Property DragonPriestRace Auto
 
 ; ---- the Legion (4e-1)
 ActorBase[] Property LegionUnit Auto
@@ -74,6 +80,8 @@ int Property SwarmSkillPlus = 15 Auto
 int Property SwarmSkillMin = 30 Auto
 int Property SwarmAuraMeters = 35 Auto
 int Property SwarmAuraPct = 10 Auto
+int Property SwarmSquadNearMeters = 15 Auto
+{0.22.1: a squad picks among the enemies within this of its soldiers before those further away.}
 
 Actor[] unit             ; the soldiers, same slots as the army's Unit list
 bool out = false
@@ -107,6 +115,7 @@ int waves = 4
 int squads = 0
 bool[] risen             ; the Swarm: this soldier's fall has been dealt with (it rose, or it didn't)
 Actor[] squadTarget      ; the Swarm: each squad's enemy
+int[] st                 ; 0.22.1: this tick's WAY_Native.ArmyStatus, one per soldier (see Up, Dead, HasFoe)
 
 bool Function LegionOut()
 	return out && army == 0
@@ -225,6 +234,7 @@ Event OnUpdate()
 			RegisterForSingleUpdate(uWaveSeconds)
 			return
 		EndIf
+		Refresh()
 		FormUp()
 	ElseIf Utility.GetCurrentGameTime() >= endAt
 		Dismiss("its time is up")
@@ -336,7 +346,7 @@ int Function CountAlive()
 	int n = 0
 	int i = 0
 	While unit && i < unit.Length
-		If Alive(unit[i])
+		If Up(i)
 			n += 1
 		EndIf
 		i += 1
@@ -344,10 +354,65 @@ int Function CountAlive()
 	return n
 EndFunction
 
+; 0.22.1 (Rusted-1's first Swarm test: late attacks, running around): each Papyrus call on an actor waits for a
+; frame, and a tick made several per soldier, so with 31 soldiers a tick took seconds. Now one call to the DLL
+; reads them all (WAY_Native.ArmyStatus); without the DLL, the same from Papyrus.
+Function Refresh()
+	If WAY_Native.Loaded()
+		st = WAY_Native.ArmyStatus(unit, uLeash * 70.0)
+		return
+	EndIf
+	st = new int[32]
+	float leash = uLeash * 70.0
+	int i = 0
+	While unit && i < unit.Length && i < 32
+		Actor u = unit[i]
+		If u && !u.IsDisabled()
+			If u.IsDead()
+				st[i] = 2
+			Else
+				st[i] = 1
+				If u.IsInCombat()
+					st[i] = st[i] + 4
+				EndIf
+				Actor t = u.GetCombatTarget()
+				If t && !t.IsDead()
+					st[i] = st[i] + 8
+				EndIf
+				If !u.Is3DLoaded() || u.GetDistance(PlayerRef) > leash
+					st[i] = st[i] + 16
+				EndIf
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+; From this tick's status: standing / dead / has a living enemy of its own / in combat / left behind.
+bool Function Up(int i)
+	return st && i >= 0 && i < st.Length && st[i] % 4 == 1
+EndFunction
+
+bool Function Dead(int i)
+	return st && i >= 0 && i < st.Length && st[i] % 4 == 2
+EndFunction
+
+bool Function HasFoe(int i)
+	return Up(i) && (st[i] / 8) % 2 == 1
+EndFunction
+
+bool Function InCombat(int i)
+	return Up(i) && (st[i] / 4) % 2 == 1
+EndFunction
+
+bool Function Behind(int i)
+	return Up(i) && st[i] >= 16
+EndFunction
+
 bool Function AnyFighting()
 	int i = 0
 	While unit && i < unit.Length
-		If Alive(unit[i]) && unit[i].IsInCombat()
+		If InCombat(i)
 			return true
 		EndIf
 		i += 1
@@ -357,7 +422,8 @@ EndFunction
 
 ; Every TickSeconds once all the waves are here.
 Function Tick()
-	If !fallen && commanderAt >= 0 && !Alive(Commander())
+	Refresh()
+	If !fallen && commanderAt >= 0 && !Up(commanderAt)
 		Fall()
 	EndIf
 	If army == 1
@@ -409,21 +475,20 @@ bool Function Alert()
 	If !WAY_Native.Loaded()
 		return false
 	EndIf
-	Actor[] foes = WAY_Native.GetHostilesNear(PlayerRef, uAlert * 70.0)
-	Actor foe = Pick(foes, true)
+	Actor foe = WAY_Native.PickFoe(uAlert * 70.0, 0, 0.0, BossRefType, DragonPriestRace, ActorTypeDragon)
 	If !foe
 		return false
 	EndIf
-	If foe != target
-		Log(foe.GetDisplayName() + " is near, attack (" + foes.Length + " enemies within " + uAlert + " m)")
+	bool changed = foe != target
+	If changed
+		Log(foe.GetDisplayName() + " is near, attack (within " + uAlert + " m)")
 	EndIf
 	target = foe
-	bool guards = !fallen && Alive(Commander())
+	bool guards = !fallen && Up(commanderAt)
 	int i = 0
 	While unit && i < unit.Length
-		Actor u = unit[i]
-		If Alive(u) && !(uRole[i] == 3 && guards)
-			u.StartCombat(foe)
+		If Up(i) && !(uRole[i] == 3 && guards) && (changed || !HasFoe(i))
+			unit[i].StartCombat(foe)
 		EndIf
 		i += 1
 	EndWhile
@@ -432,223 +497,109 @@ EndFunction
 
 ; Out of a fight (0.21.2): each soldier follows the player with his kind's own follow package, as a loose
 ; group (slots that turned with the player made them walk into each other). Only the guardians keep their
-; places, by the commander; once he has fallen they follow the player like the rest.
+; places, by the commander; once he has fallen they follow the player like the rest. (0.22.1: nobody else
+; ever gets a place, so only the guardians are touched.)
 Function FormUp()
 	Actor cmd = Commander()
-	bool guards = !fallen && Alive(cmd)
+	bool guards = !fallen && Up(commanderAt)
 	int i = 0
 	While unit && i < unit.Length
-		Actor u = unit[i]
-		If Alive(u)
-			If uRole[i] == 3 && guards
-				u.KeepOffsetFromActor(cmd, (uX[i] - uX[commanderAt]) as float, (uY[i] - uY[commanderAt]) as float, 0.0, 0.0, 0.0, 0.0, 150.0, 50.0)
+		If uRole[i] == 3 && Up(i)
+			If guards
+				unit[i].KeepOffsetFromActor(cmd, (uX[i] - uX[commanderAt]) as float, (uY[i] - uY[commanderAt]) as float, 0.0, 0.0, 0.0, 0.0, 150.0, 50.0)
 			Else
-				u.ClearKeepOffsetFromActor()
+				unit[i].ClearKeepOffsetFromActor()
 			EndIf
 		EndIf
 		i += 1
 	EndWhile
 EndFunction
 
-; Into a fight: everyone leaves the formation, except the guardians, who stay by their commander.
+; Into a fight: the guardians stay by their commander; once he has fallen they leave him too.
 Function Release()
-	bool guards = !fallen && Alive(Commander())
+	If !fallen && Up(commanderAt)
+		return
+	EndIf
 	int i = 0
 	While unit && i < unit.Length
-		Actor u = unit[i]
-		If Alive(u) && !(uRole[i] == 3 && guards)
-			u.ClearKeepOffsetFromActor()
+		If uRole[i] == 3 && Up(i)
+			unit[i].ClearKeepOffsetFromActor()
 		EndIf
 		i += 1
 	EndWhile
 EndFunction
 
 ; The Legion in a fight: one target for the whole Legion (the guardians stay with the commander). A new
-; target goes to everyone; otherwise only soldiers without a living target get it.
+; target goes to everyone; otherwise only soldiers without a living target get it. The target (0.22.1: the
+; DLL's PickFoe): around the player or once the commander has fallen, the nearest enemy; with the commander,
+; a strong enemy first (a boss, a dragon, or anyone at least the player's level; the highest level wins),
+; otherwise the biggest group (the enemy with the most others within LegionGroupMeters); the nearer on a tie.
 Function PickTarget()
 	If !WAY_Native.Loaded()
 		return ; without WhoAreYou.dll they fight on their own
 	EndIf
 	float meters = LegionDefendMeters as float
+	int mode = 0
 	If fallen
 		meters = LegionFallenMeters as float
 	ElseIf rallyCommander
 		meters = LegionSeekMeters as float
+		mode = 1
 	EndIf
-	Actor[] foes = WAY_Native.GetHostilesNear(PlayerRef, meters * 70.0)
-	Actor best = Pick(foes, fallen || !rallyCommander)
+	Actor best = WAY_Native.PickFoe(meters * 70.0, mode, LegionGroupMeters * 70.0, BossRefType, DragonPriestRace, ActorTypeDragon)
 	If !best
 		return
 	EndIf
 	bool changed = best != target
 	If changed
 		target = best
-		Log("target " + best.GetDisplayName() + " (level " + best.GetLevel() + ", " + foes.Length + " enemies within " + (meters as int) + " m)")
+		Log("target " + best.GetDisplayName() + " (level " + best.GetLevel() + ", within " + (meters as int) + " m)")
 	EndIf
-	bool guards = !fallen && Alive(Commander())
+	bool guards = !fallen && Up(commanderAt)
 	int i = 0
 	While unit && i < unit.Length
-		Actor u = unit[i]
-		If Alive(u) && !(uRole[i] == 3 && guards)
-			Actor now = u.GetCombatTarget()
-			If changed || !now || now.IsDead()
-				u.StartCombat(best)
-			EndIf
+		If Up(i) && !(uRole[i] == 3 && guards) && (changed || !HasFoe(i))
+			unit[i].StartCombat(best)
 		EndIf
 		i += 1
 	EndWhile
-EndFunction
-
-; Around the player (or once the commander has fallen): the nearest enemy. With the commander: a strong
-; enemy first (a boss, a dragon, or anyone at least the player's level; the highest level wins), otherwise
-; the biggest group (the enemy with the most others within LegionGroupMeters); the nearer one on a tie.
-Actor Function Pick(Actor[] foes, bool nearest)
-	Actor best = None
-	float bestScore = -1000000.0
-	int mine = PlayerRef.GetLevel()
-	int i = 0
-	While foes && i < foes.Length
-		Actor a = foes[i]
-		If a && !a.IsDead()
-			float score = 0.0 - a.GetDistance(PlayerRef)
-			If !nearest
-				If Story.IsBoss(a) || a.HasKeyword(ActorTypeDragon) || a.GetLevel() >= mine
-					score += 1000000.0 + a.GetLevel() * 1000.0
-				Else
-					score += GroupSize(a, foes) * 10000.0
-				EndIf
-			EndIf
-			If score > bestScore
-				bestScore = score
-				best = a
-			EndIf
-		EndIf
-		i += 1
-	EndWhile
-	return best
-EndFunction
-
-int Function GroupSize(Actor a, Actor[] foes)
-	float reach = LegionGroupMeters * 70.0
-	int n = 0
-	int i = 0
-	While i < foes.Length
-		If foes[i] && !foes[i].IsDead() && foes[i].GetDistance(a) <= reach
-			n += 1
-		EndIf
-		i += 1
-	EndWhile
-	return n
 EndFunction
 
 ; The Swarm (0.22.0), in or out of a fight: each squad keeps its enemy while it lives (and stays within half
-; as far again); a squad without one takes the enemy the fewest squads hunt, the weakest (lowest Health)
-; first, bosses and dragons last, so the squads spread over the enemies before they gang up. The commander
-; (and his guardians once he has fallen) fight the nearest enemy within SwarmDefendMeters of the player.
+; as far again); a squad without one takes the enemy the fewest squads hunt, bosses and dragons last, near the
+; squad (within SwarmSquadNearMeters) before far, the weakest (lowest Health) first, so the squads spread over
+; the enemies before they gang up. The commander (and his guardians once he has fallen) fight the nearest enemy
+; within SwarmDefendMeters of the player. 0.22.1: worked out by the DLL (WAY_Native.SwarmOrders) in one call,
+; and a soldier is only given an order when it has no living enemy of its own, or (archers and mages, or anyone
+; not at arm's length) when its squad has a new one, so nobody runs off from an enemy it is hitting.
 ; Returns false when no enemy is within meters.
 bool Function Hunt(int meters)
 	If !WAY_Native.Loaded()
 		return false ; without WhoAreYou.dll they fight on their own
 	EndIf
-	float reach = meters * 70.0
-	Actor[] foes = WAY_Native.GetHostilesNear(PlayerRef, reach)
-	If !foes || foes.Length == 0
+	Actor[] orders = WAY_Native.SwarmOrders(unit, uSquad, uRole, squadTarget, meters * 70.0, SwarmDefendMeters * 70.0, SwarmSquadNearMeters * 70.0, BossRefType, DragonPriestRace, ActorTypeDragon)
+	If !orders || orders.Length == 0
 		return false
 	EndIf
-	int n = foes.Length
-	If n > 64
-		n = 64
-	EndIf
-	int[] load = new int[64]
-	bool[] fresh = new bool[16]
+	int n = unit.Length
+	int given = 0
+	int i = 0
+	While i < n && i < orders.Length
+		If orders[i]
+			unit[i].StartCombat(orders[i])
+			given += 1
+		EndIf
+		i += 1
+	EndWhile
 	int s = 0
-	While s < squads
-		Actor t = squadTarget[s]
-		If t && (t.IsDead() || t.GetDistance(PlayerRef) > reach * 1.5)
-			squadTarget[s] = None
-		ElseIf t
-			int at = foes.Find(t)
-			If at >= 0 && at < n
-				load[at] = load[at] + 1
-			EndIf
-		EndIf
+	While s < squadTarget.Length && n + s < orders.Length
+		squadTarget[s] = orders[n + s]
 		s += 1
 	EndWhile
-	s = 0
-	While s < squads
-		If !squadTarget[s] && SquadAlive(s)
-			int k = Weakest(foes, n, load)
-			If k >= 0
-				squadTarget[s] = foes[k]
-				load[k] = load[k] + 1
-				fresh[s] = true
-				Log("squad " + (s + 1) + " hunts " + foes[k].GetDisplayName() + " (Health " + (foes[k].GetActorValue("Health") as int) + ", " + foes.Length + " enemies within " + meters + " m)")
-			EndIf
-		EndIf
-		s += 1
-	EndWhile
-	Actor near = Pick(foes, true)
-	If near && near.GetDistance(PlayerRef) > SwarmDefendMeters * 70.0
-		near = None
+	If given > 0
+		Log(given + " soldiers sent after their squad's enemy (within " + meters + " m)")
 	EndIf
-	bool guards = !fallen && Alive(Commander())
-	int i = 0
-	While unit && i < unit.Length
-		Actor u = unit[i]
-		If Alive(u)
-			int sq = -1
-			If uSquad && i < uSquad.Length
-				sq = uSquad[i]
-			EndIf
-			Actor want = near
-			If sq >= 0
-				want = squadTarget[sq]
-			ElseIf uRole[i] == 3 && guards
-				want = None ; the guardians stay by the commander
-			EndIf
-			If want
-				Actor now = u.GetCombatTarget()
-				If (sq >= 0 && fresh[sq]) || !now || now.IsDead()
-					u.StartCombat(want)
-				EndIf
-			EndIf
-		EndIf
-		i += 1
-	EndWhile
 	return true
-EndFunction
-
-bool Function SquadAlive(int s)
-	int i = 0
-	While unit && uSquad && i < unit.Length && i < uSquad.Length
-		If uSquad[i] == s && Alive(unit[i])
-			return true
-		EndIf
-		i += 1
-	EndWhile
-	return false
-EndFunction
-
-; The enemy for a squad: the fewest squads on it, then not a boss or dragon, then the lowest Health.
-int Function Weakest(Actor[] foes, int n, int[] load)
-	int best = -1
-	float bestScore = 0.0
-	int i = 0
-	While i < n
-		Actor a = foes[i]
-		If a && !a.IsDead()
-			float score = load[i] * 100000000.0 + a.GetActorValue("Health")
-			If Story.IsBoss(a) || a.HasKeyword(ActorTypeDragon)
-				score += 10000000.0
-			EndIf
-			If best < 0 || score < bestScore
-				bestScore = score
-				best = i
-			EndIf
-		EndIf
-		i += 1
-	EndWhile
-	return best
 EndFunction
 
 ; The Swarm (0.22.0): each fallen soldier but the commander gets one roll to rise once more, weaker, where
@@ -656,8 +607,8 @@ EndFunction
 Function Rise()
 	int i = 0
 	While unit && risen && i < unit.Length
-		Actor u = unit[i]
-		If u && u.IsDead() && !risen[i] && uRole[i] != 4
+		If Dead(i) && !risen[i] && uRole[i] != 4
+			Actor u = unit[i]
 			risen[i] = true
 			If Utility.RandomInt(1, 100) <= SwarmRisePct
 				u.PlaceAtMe(SummonFX)
@@ -669,6 +620,7 @@ Function Rise()
 					Strengthen(s, uRole[i], SwarmRiseHealthPct)
 					Story.BoostSummon(s)
 					unit[i] = s
+					st[i] = 1
 					WAY_SummonedActor w = u as WAY_SummonedActor
 					If w
 						w.Banish()
@@ -706,14 +658,12 @@ EndFunction
 
 ; Out of a fight: a soldier left behind (behind a door, or further than LeashMeters) catches up.
 Function CatchUp()
-	float leash = uLeash * 70.0
 	float a = PlayerRef.GetAngleZ()
 	int moved = 0
 	int i = 0
 	While unit && i < unit.Length
-		Actor u = unit[i]
-		If Alive(u) && (!u.Is3DLoaded() || u.GetDistance(PlayerRef) > leash)
-			u.MoveTo(PlayerRef, SlotX(uX[i], uY[i], a), SlotY(uX[i], uY[i], a), 0.0)
+		If Behind(i)
+			unit[i].MoveTo(PlayerRef, SlotX(uX[i], uY[i], a), SlotY(uX[i], uY[i], a), 0.0)
 			moved += 1
 		EndIf
 		i += 1
@@ -762,7 +712,9 @@ Function Dismiss(string why)
 		Actor u = unit[i]
 		unit[i] = None
 		If Alive(u)
-			u.ClearKeepOffsetFromActor()
+			If uRole[i] == 3
+				u.ClearKeepOffsetFromActor()
+			EndIf
 			gone += 1
 		EndIf
 		WAY_SummonedActor w = u as WAY_SummonedActor

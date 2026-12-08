@@ -332,7 +332,9 @@ def army_records(me):
     props = [prop_object('Story', me | ID_CREATOR, alias=0), prop_object('PlayerRef', PLAYER_REF),
              prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
              prop_object('RallyPower', fid('WAY_PowerRallyTheLegion')),
-             prop_object('ActorTypeDragon', skyrim_id('ActorTypeDragon'))]
+             prop_object('ActorTypeDragon', skyrim_id('ActorTypeDragon')),
+             prop_object('BossRefType', skyrim_id('Boss')),                         # 0.22.1: the DLL's boss test
+             prop_object('DragonPriestRace', skyrim_id('DragonPriestRace'))]
     for army, a_ in bonuses.ARMIES.items():
         for kind, (n, name, style, outfit, items, spells, magicka) in a_['units'].items():
             for a in outfit:
