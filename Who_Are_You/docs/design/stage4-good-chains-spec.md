@@ -396,6 +396,12 @@ Each step gets its own build and test list, like Stage 3.
     Gate's ball fills the opening; they fade in and out (no animation of their own). The MCM's Settings
     pick the look: Automatic (The Cause, then s6o6t, then Gates Remade, then the ball) or any installed one.
     Picked: s6o6t at 90% (about 4.9 m), Gates Remade at 43% (about 5 m), the ball at 500% in both.
+    **Decided 2026-12-08 (0.23.2):** See Through Portals and Oblivion Gates as an optional look when installed
+    (its see-through version of The Cause's gate; needs The Cause too), first for Automatic; the gate look is an
+    installer (FOMOD) choice too, usable only with its mods active, until the player picks one in the MCM.
+    Saving froze once with the gate open (right after the beam first burned an enemy): the beam now stops
+    while the pause or wait menu is open, and the Testing page can switch the beam and the fire ring off to
+    find the cause for sure.
     **The gate is optional but recommended (Rusted-1, 2026-12-07).** The FOMOD gets a page "Oblivion
     gate" listing the gate mods it supports; it shows the ones the player has installed and lets them
     pick one, or none. None (or no gate mod) still works: the power runs without the gate model. Rusted-1

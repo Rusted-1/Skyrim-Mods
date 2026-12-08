@@ -57,15 +57,20 @@ Spell Property SwarmPower Auto
 Spell Property BreachPower Auto
 {Build 4f (0.23.0): Breach of Oblivion (Scamps for chores B Mastery), given and taken here.}
 Activator[] Property BreachGates Auto
-{0.23.1: WAY_Breach with each look, in the order Automatic tries them: The Cause's Oblivion gate, s6o6t Lore's,
-Oblivion Gates Remade's (each used only when its plugin is loaded; see LookPlugin) and the Minor Gate's
-conjuration ball, bigger (always there, last).}
+{0.23.1: WAY_Breach with each look, in the order Automatic tries them: The Cause's Oblivion gate with See Through
+Portals' portal (0.23.2), The Cause's, s6o6t Lore's, Oblivion Gates Remade's (each used only when its plugins are
+loaded; see LookPlugin) and the Minor Gate's conjuration ball, bigger (always there, last).}
 int Property BreachMeters = 8 Auto
 int Property BreachMax = 30 Auto
 {The MCM setting: the most daedra out at once (the design: 30).}
 int[] Property BreachMaxChoices Auto
 int Property BreachLook = 0 Auto
 {0.23.1, the MCM setting: 0 Automatic (the first installed look), otherwise look BreachLook - 1 while it's installed.}
+bool Property BreachLookPicked = false Auto
+{0.23.2: the player picked the look in the MCM; until then the installer's choice (InstallLook) counts.}
+bool Property BreachTestNoBeam = false Auto
+bool Property BreachTestNoRing = false Auto
+{0.23.2, Testing page: the Breach without its beam or its fire ring (to find what froze saving).}
 int Property AuraFoxyHelp = 10 Auto
 int Property AuraFoxyMeters = 20 Auto
 int Property AuraFoxyEvery = 10 Auto
@@ -870,46 +875,93 @@ bool Function BreachOpen()
 	return b && b.IsOpen()
 EndFunction
 
-; 0.23.1: the plugin each look's model comes from ("" for the ball, always there). Their models are only pointed
-; at while it's loaded; none of their files are shipped and none is required.
+; 0.23.1: the plugins each look's model comes from ("" for the ball, always there). Their models are only pointed
+; at while they're loaded; none of their files are shipped and none is required.
 string Function LookPlugin(int i)
 	If i == 0
-		return "ccBGSSSE067-DaedInv.esm" ; The Cause (Creation Club)
+		return "ccBGSSSE067-DaedInv.esm" ; The Cause (Creation Club): See Through Portals uses its textures
 	ElseIf i == 1
-		return "s6o6t Lore - Oblivion Gates.esp"
+		return "ccBGSSSE067-DaedInv.esm" ; The Cause (Creation Club)
 	ElseIf i == 2
+		return "s6o6t Lore - Oblivion Gates.esp"
+	ElseIf i == 3
 		return "Oblivion Gates Remade.esp"
+	EndIf
+	return ""
+EndFunction
+
+; 0.23.2: a second plugin a look needs ("" for none).
+string Function LookPlugin2(int i)
+	If i == 0
+		return "Creation Club better cubemaps.esp" ; See Through Portals and Oblivion Gates
 	EndIf
 	return ""
 EndFunction
 
 string Function BreachLookName(int i)
 	If i == 0
-		return "The Cause"
+		return "The Cause, see-through"
 	ElseIf i == 1
-		return "s6o6t Lore"
+		return "The Cause"
 	ElseIf i == 2
+		return "s6o6t Lore"
+	ElseIf i == 3
 		return "Gates Remade"
 	EndIf
 	return "Conjuration ball"
 EndFunction
 
-; The look can be used: its plugin is loaded (as a full or a light plugin).
+; 0.23.2: the name of the small file the installer (FOMOD) puts in SKSE\Plugins\WhoAreYou for each look.
+string Function LookFile(int i)
+	If i == 0
+		return "breach_look_cause_see_through.json"
+	ElseIf i == 1
+		return "breach_look_cause.json"
+	ElseIf i == 2
+		return "breach_look_s6o6t.json"
+	ElseIf i == 3
+		return "breach_look_remade.json"
+	EndIf
+	return "breach_look_ball.json"
+EndFunction
+
+bool Function PluginLoaded(string p)
+	return p == "" || Game.GetModByName(p) != 255 || Game.GetLightModByName(p) != 65535
+EndFunction
+
+; The look can be used: its plugins are loaded (as full or light plugins).
 bool Function LookInstalled(int i)
 	If !BreachGates || i < 0 || i >= BreachGates.Length
 		return false
 	EndIf
-	string p = LookPlugin(i)
-	If p == ""
-		return true
-	EndIf
-	return Game.GetModByName(p) != 255 || Game.GetLightModByName(p) != 65535
+	return PluginLoaded(LookPlugin(i)) && PluginLoaded(LookPlugin2(i))
 EndFunction
 
-; The look the next gate uses: the MCM's choice while it's installed, otherwise the first installed one.
-int Function BreachLookNow()
-	If BreachLook > 0 && LookInstalled(BreachLook - 1)
+; 0.23.2: the look picked in the installer (its file is there), or -1 (Automatic, or an older install).
+int Function InstallLook()
+	int i = 0
+	While BreachGates && i < BreachGates.Length
+		If JContainers.fileExistsAtPath("Data/SKSE/Plugins/WhoAreYou/" + LookFile(i))
+			return i
+		EndIf
+		i += 1
+	EndWhile
+	return -1
+EndFunction
+
+; The look chosen: in the MCM once the player has picked one there, otherwise in the installer; -1 for Automatic.
+int Function ChosenLook()
+	If BreachLookPicked
 		return BreachLook - 1
+	EndIf
+	return InstallLook()
+EndFunction
+
+; The look the next gate uses: the chosen one while it's installed, otherwise the first installed one.
+int Function BreachLookNow()
+	int pick = ChosenLook()
+	If pick >= 0 && LookInstalled(pick)
+		return pick
 	EndIf
 	int i = 0
 	While BreachGates && i < BreachGates.Length - 1 && !LookInstalled(i)
@@ -920,16 +972,22 @@ EndFunction
 
 ; The MCM setting's text: the chosen look, or "Automatic (the look it picks)".
 string Function BreachLookText()
-	If BreachLook > 0 && LookInstalled(BreachLook - 1)
-		return BreachLookName(BreachLook - 1)
+	int pick = ChosenLook()
+	If pick >= 0 && LookInstalled(pick)
+		return BreachLookName(pick)
 	EndIf
 	return "Automatic (" + BreachLookName(BreachLookNow()) + ")"
 EndFunction
 
-; The MCM setting: the next installed look (Automatic, then each installed look, then Automatic again). It
-; applies to the next gate.
+; The MCM setting: the next installed look after the one shown (Automatic, then each installed look, then
+; Automatic again). It applies to the next gate. From then on the MCM's choice counts, not the installer's.
 Function NextBreachLook()
-	int i = BreachLook + 1
+	int pick = ChosenLook()
+	If pick < 0 || !LookInstalled(pick)
+		pick = -1
+	EndIf
+	BreachLookPicked = true
+	int i = pick + 2
 	While BreachGates && i <= BreachGates.Length
 		If LookInstalled(i - 1)
 			BreachLook = i
@@ -938,6 +996,16 @@ Function NextBreachLook()
 		i += 1
 	EndWhile
 	BreachLook = 0
+EndFunction
+
+; 0.23.2, Testing page: switch the Breach's beam or fire ring off (for the gate that's open and the next ones).
+Function SetBreachTest(bool noBeam, bool noRing)
+	BreachTestNoBeam = noBeam
+	BreachTestNoRing = noRing
+	WAY_Breach b = breachRef as WAY_Breach
+	If b
+		b.SetTest(noBeam, noRing)
+	EndIf
 EndFunction
 
 ; From WAY_PlayerAlias.UsePower(14): the gate opens BreachMeters in front of the player, facing them.
@@ -952,6 +1020,7 @@ Function OpenBreach()
 	breachRef = g
 	WAY_Breach b = g as WAY_Breach
 	If b
+		b.SetTest(BreachTestNoBeam, BreachTestNoRing)
 		b.Open(BreachMax)
 	Else
 		WAY_Native.Log("Breach of Oblivion: the gate has no WAY_Breach script")

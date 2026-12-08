@@ -1869,9 +1869,21 @@ if au.get('BreachPower') is None or au.get('BreachPower') != _brfid('WAY_PowerBr
 _looks = list(bonuses.BREACH_LOOKS)
 if au.get('BreachGates') != [_brfid('WAY_BreachGate' + k) for k in _looks] or None in au.get('BreachGates', [None]):
     fail('WAY_ChainAuras.BreachGates: WAY_BreachGate<look> for each look, in order')
-if _looks[0] != 'Cause' or _looks[-1] != 'Vanilla' or bonuses.BREACH_LOOKS['Vanilla'][0] != '' \
-   or any(bonuses.BREACH_LOOKS[k][0] == '' for k in _looks[:-1]):
-    fail('Breach looks: The Cause first (Rusted-1), the ball last and the only one without a plugin')
+if _looks[:2] != ['CauseSeeThrough', 'Cause'] or _looks[-1] != 'Vanilla' or bonuses.BREACH_LOOKS['Vanilla'][0] != () \
+   or any(not bonuses.BREACH_LOOKS[k][0] for k in _looks[:-1]) \
+   or bonuses.BREACH_LOOKS['CauseSeeThrough'][0] != (bonuses.BREACH_CAUSE_PLUGIN, bonuses.BREACH_STP_PLUGIN):
+    fail('Breach looks: The Cause first (Rusted-1; see-through before plain when See Through Portals is there, which '
+         'needs The Cause too), the ball last and the only one without a plugin')
+if set(bonuses.BREACH_LOOK_FILES) != set(_looks) or len(set(bonuses.BREACH_LOOK_FILES.values())) != len(_looks):
+    fail('bonuses.BREACH_LOOK_FILES: one installer file per look')
+def _case(body, i):
+    """What a Papyrus 'If i == 0 ... ElseIf i == 1 ...' function returns for i (its last return otherwise)."""
+    for line_no, line in enumerate(body.split('\n')):
+        if line.strip() in ('If i == %d' % i, 'ElseIf i == %d' % i):
+            nxt = body.split('\n')[line_no + 1].strip().split(' ;')[0]
+            return nxt[len('return '):].strip('"') if nxt.startswith('return "') else None
+    last = [l.strip() for l in body.split('\n') if l.strip().startswith('return "')]
+    return last[-1][len('return '):].strip('"') if last else None
 if au.get('BreachMeters') != _BR['Meters'] or au.get('BreachMax') != _BR['Max'] or au.get('BreachMaxChoices') != bonuses.BREACH_MAX_CHOICES:
     fail('WAY_ChainAuras: BreachMeters, BreachMax and BreachMaxChoices')
 _bx = {r.edid: r for r in full.records if r.edid.startswith('WAY_FxBreach') or r.edid.startswith('WAY_SpBreach')}
@@ -1891,7 +1903,7 @@ for _li, (_look, (_plug, _name, _model, _scale, _lift, _bh, _rh, _rs, _solid, _p
     _gp = props_of(_g, 'WAY_Breach') if _g is not None else None
     if _g is None or _gp is None or _g.get('MODL').split(b'\0')[0].decode() != _model:
         fail('WAY_BreachGate%s: an activator with WAY_Breach and its model' % _look); continue
-    _want = {'LookIndex': _li, 'IsCause': int(_look == 'Cause'), 'Solid': _solid, 'ScalePct': _scale, 'Lift': _lift,
+    _want = {'LookIndex': _li, 'IsCause': int(_look in ('Cause', 'CauseSeeThrough')), 'Solid': _solid, 'ScalePct': _scale, 'Lift': _lift,
              'BeamHeight': _bh, 'RingHeight': _rh, 'RingScalePct': _rs, 'PortalHeight': _ph, 'PortalScalePct': _ps,
              'Portal': _brfid('WAY_BreachPortal'), 'BeamSpell': _brfid('WAY_SpBreachBeam'), 'RingSpell': _brfid('WAY_SpBreachRing'),
              'BeamSource': _brfid('WAY_BreachBeamSource'), 'FireRing': _brfid('WAY_BreachFireRing'),
@@ -1902,14 +1914,20 @@ for _li, (_look, (_plug, _name, _model, _scale, _lift, _bh, _rh, _rs, _solid, _p
             fail('WAY_BreachGate%s.%s must be %s (is %s)' % (_look, _k, _v, _gp.get(_k)))
     # the plugin and the MCM name, as WAY_ChainAuras has them
     _ca0 = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
-    _lp, _ln = _body(_ca0, 'LookPlugin(int i)'), _body(_ca0, 'BreachLookName(int i)')
-    if _plug and ('If i == %d' % _li not in _lp and 'ElseIf i == %d' % _li not in _lp
-                  or _lp.split('i == %d' % _li)[1].split('\n')[1].strip().split(' ;')[0] != 'return "%s"' % _plug):
-        fail('WAY_ChainAuras.LookPlugin(%d) must be "%s"' % (_li, _plug))
-    if _li < len(_looks) - 1 and _ln.split('i == %d' % _li)[1].split('\n')[1].strip() != 'return "%s"' % _name:
+    _want_plugs = tuple(_plug) + ('', '')
+    for _fnp, _k in (('LookPlugin(int i)', 0), ('LookPlugin2(int i)', 1)):
+        if _case(_body(_ca0, _fnp), _li) != _want_plugs[_k]:
+            fail('WAY_ChainAuras.%s for look %d (%s) must be "%s"' % (_fnp, _li, _look, _want_plugs[_k]))
+    if _case(_body(_ca0, 'BreachLookName(int i)'), _li) != _name:
         fail('WAY_ChainAuras.BreachLookName(%d) must be "%s"' % (_li, _name))
-    if _li == len(_looks) - 1 and not _ln.rstrip().endswith('return "%s"' % _name):
-        fail('WAY_ChainAuras.BreachLookName: the last look is "%s"' % _name)
+    if _case(_body(_ca0, 'LookFile(int i)'), _li) != bonuses.BREACH_LOOK_FILES[_look]:
+        fail('WAY_ChainAuras.LookFile(%d) must be "%s"' % (_li, bonuses.BREACH_LOOK_FILES[_look]))
+    # the installer's option for this look: its own folder, usable only with its plugins active
+    _opt = module.split('<plugin name="%s">' % _name.replace("'", '&apos;'))[1].split('</plugin>')[0] if '<plugin name="%s">' % _name in module else ''
+    if '<folder source="BreachLook%s" destination="" />' % _look not in _opt \
+       or any('<fileDependency file="%s" state="Active" />' % _pp not in _opt for _pp in _plug) \
+       or (_plug and '<defaultType name="NotUsable" />' not in _opt) or "'BreachLook%s/SKSE/Plugins/WhoAreYou/%s'" % ('%s', '%s') not in pack:
+        fail('FOMOD: the "%s" gate option (its folder, and only usable with %s active)' % (_name, ', '.join(_plug) or 'nothing'))
     if _solid != int(_look != 'Vanilla') or (_ps > 0) != (_look in ('S6o6t', 'Remade')):
         fail('Breach look %s: the gate models are solid; only the frames get the portal ball' % _look)
 _pt = by_edid.get('WAY_BreachPortal')
@@ -1931,24 +1949,34 @@ _br = open(os.path.join(psc_dir, 'WAY_Breach.psc'), encoding='utf-8').read()
 for _fn, _needs in (('Open(int maxOut)', ('SetScale(ScalePct / 100.0)', 'NoCollision()', 'PlayAnimation("Open")',
                                           'BreachHours / 24.0', 'PlaceAtMe(FireRing, 1, false, true)', 'PlaceAtMe(BeamSource, 1, false, true)',
                                           'PlaceAtMe(Portal, 1, false, true)', 'SetScale(PortalScalePct / 100.0)',
-                                          'Enable(PortalScalePct > 0)', 'SendAnimationEvent(ball,')),
+                                          'Enable(PortalScalePct > 0)', 'SendAnimationEvent(ball,',
+                                          'RegisterForMenu("Journal Menu")', 'RegisterForMenu("Sleep/Wait Menu")')),
                     ('NoCollision()', ('WAY_Native.SetNoCollision(self)', 'If Solid')),
-                    ('Burn()', ('WAY_Native.GetHostilesNear(self, BreachRingMeters * 70.0)', 'RingSpell.Cast(self, near[i])',
+                    ('StopBeam()', ('beamFrom.InterruptCast()', 'beamAt = None')),
+                    ('SetTest(bool noBeam, bool noRing)', ('StopBeam()', 'ring.Disable()')),
+                    ('Burn()', ('|| paused', 'If !ringOff', 'If beamOff', 'WAY_Native.GetHostilesNear(self, BreachRingMeters * 70.0)', 'RingSpell.Cast(self, near[i])',
                                 'WAY_Native.NearestHostile(self, BreachBeamMeters * 70.0)', 'BeamSpell.Cast(beamFrom, foe)', 'beamFrom.InterruptCast()')),
                     ('Spawn()', ('WAY_Native.ArmyStatus(daedra', 'out >= most', 'SetActorValue("Confidence", 4.0)', 'Story.BoostSummon(s)', 'SetLifetime(')),
                     ('Kind()', ('roll <= BreachLordPct && BreachLord', 'roll <= BreachLordPct + BreachDremoraPct', 'BreachLevelPct')),
                     ('Close(string why)', ('w.BanishSoon()', 'InterruptCast()', 'PlayAnimation("ForceClosed")', 'Delete()',
-                                           'ball.Disable()', 'Disable(true)'))):
+                                           'ball.Disable()', 'Disable(true)', 'UnregisterForAllMenus()'))):
     for _need in _needs:
         if _need not in _body(_br, _fn):
             fail('WAY_Breach.%s: missing %s' % (_fn, _need))
+_mo = _br.split('Event OnMenuOpen(string menuName)')[1].split('EndEvent')[0] if 'Event OnMenuOpen(string menuName)' in _br else ''
+if 'paused = true' not in _mo or 'StopBeam()' not in _mo or 'paused = false' not in _br.split('Event OnMenuClose')[-1].split('EndEvent')[0]:
+    fail('WAY_Breach: the beam stops while a menu where the game can be saved is open (0.23.2)')
 if 'BreachEvery == 0' not in _br or 'BreachSpawnMeters * 70.0' not in _br:
     fail('WAY_Breach.OnUpdate: a daedra every BreachEvery seconds while the player is within BreachSpawnMeters')
 _ca = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
-for _fn, _needs in (('LookInstalled(int i)', ('GetModByName(p) != 255', 'GetLightModByName(p) != 65535', 'If p == ""')),
-                    ('BreachLookNow()', ('BreachLook > 0 && LookInstalled(BreachLook - 1)', 'i < BreachGates.Length - 1 && !LookInstalled(i)')),
-                    ('NextBreachLook()', ('LookInstalled(i - 1)', 'BreachLook = 0')),
-                    ('OpenBreach()', ('CloseBreach(', 'BreachGates[BreachLookNow()]', 'b.Open(BreachMax)', 'BreachMeters * 70.0')),
+for _fn, _needs in (('PluginLoaded(string p)', ('GetModByName(p) != 255', 'GetLightModByName(p) != 65535', 'p == ""')),
+                    ('LookInstalled(int i)', ('PluginLoaded(LookPlugin(i)) && PluginLoaded(LookPlugin2(i))',)),
+                    ('InstallLook()', ('JContainers.fileExistsAtPath("Data/SKSE/Plugins/WhoAreYou/" + LookFile(i))',)),
+                    ('ChosenLook()', ('If BreachLookPicked', 'return BreachLook - 1', 'return InstallLook()')),
+                    ('BreachLookNow()', ('pick >= 0 && LookInstalled(pick)', 'i < BreachGates.Length - 1 && !LookInstalled(i)')),
+                    ('NextBreachLook()', ('BreachLookPicked = true', 'LookInstalled(i - 1)', 'BreachLook = 0', 'pick + 2')),
+                    ('SetBreachTest(bool noBeam, bool noRing)', ('b.SetTest(noBeam, noRing)',)),
+                    ('OpenBreach()', ('CloseBreach(', 'BreachGates[BreachLookNow()]', 'b.SetTest(BreachTestNoBeam, BreachTestNoRing)', 'b.Open(BreachMax)', 'BreachMeters * 70.0')),
                     ('NextBreachMax()', ('BreachMaxChoices', 'b.SetMost(BreachMax)')),
                     ('TestBreach()', ('BreachOpen()', 'scampsBM'))):
     for _need in _needs:
@@ -1961,7 +1989,8 @@ for _need in ('auras.BreachOpen()', 'auras.CloseBreach(', 'DailyReady(power)', '
     if _need not in _up14:
         fail('WAY_PlayerAlias.UsePower(14): missing %s' % _need)
 for _need in ('breachTestId = AddTextOption(', 'breachMaxId = AddTextOption(', 'Auras().BreachLookText()', 'story.TestBreach()',
-              'Auras().NextBreachMax()', 'Auras().NextBreachLook()'):
+              'Auras().NextBreachMax()', 'Auras().NextBreachLook()', 'breachBeamId = AddTextOption(', 'breachRingId = AddTextOption(',
+              'ab.SetBreachTest(!ab.BreachTestNoBeam, ab.BreachTestNoRing)', 'ar.SetBreachTest(ar.BreachTestNoBeam, !ar.BreachTestNoRing)'):
     if _need not in mcm_src:
         fail('the MCM: missing %s' % _need)
 for _fn in ('NearestHostile', 'SetNoCollision'):

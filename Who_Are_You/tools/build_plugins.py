@@ -325,7 +325,7 @@ def breach_records(me):
     props += [prop_int('Breach' + k, v) for k, v in B.items() if k not in ('Max', 'Meters')]
     for i, (look, (plugin, name, model, scale, lift, beam_h, ring_h, ring_scale, solid, portal_h, portal_scale))             in enumerate(bonuses.BREACH_LOOKS.items()):
         edid = 'WAY_BreachGate' + look
-        mine = [prop_int('LookIndex', i), prop_int('IsCause', 1 if look == 'Cause' else 0), prop_int('Solid', solid),
+        mine = [prop_int('LookIndex', i), prop_int('IsCause', 1 if look in ('Cause', 'CauseSeeThrough') else 0), prop_int('Solid', solid),
                 prop_int('ScalePct', scale), prop_int('Lift', lift), prop_int('BeamHeight', beam_h),
                 prop_int('RingHeight', ring_h), prop_int('RingScalePct', ring_scale), prop_int('PortalHeight', portal_h),
                 prop_int('PortalScalePct', portal_scale)]

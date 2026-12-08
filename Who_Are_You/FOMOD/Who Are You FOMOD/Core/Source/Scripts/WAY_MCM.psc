@@ -53,6 +53,8 @@ int swarmTestId = -1      ; 0.22.0: Summon the Swarm test
 int swarmFallId = -1      ; 0.22.0: six Swarm warriors fall
 int breachMaxId = -1      ; 0.23.0: Breach of Oblivion's most daedra at once (a setting)
 int breachTestId = -1     ; 0.23.0: open or close the Breach
+int breachBeamId = -1     ; 0.23.2: the Breach's beam on or off (testing)
+int breachRingId = -1     ; 0.23.2: the Breach's fire ring on or off (testing)
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
 bool pendingHeartTest = false
@@ -262,6 +264,8 @@ Function ClearChainIds()
 	swarmFallId = -1
 	breachMaxId = -1
 	breachTestId = -1
+	breachBeamId = -1
+	breachRingId = -1
 	breachLookId = -1
 EndFunction
 
@@ -346,6 +350,16 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	swarmTestId = AddTextOption("Summon or send back the Swarm ", "", 0)
 	swarmFallId = AddTextOption("Six Swarm warriors fall ", "", 0)
 	breachTestId = AddTextOption("Open or close the Breach of Oblivion ", "", 0)
+	WAY_ChainAuras auras = story.Auras()
+	breachBeamId = AddTextOption("Breach of Oblivion: the beam ", OnOff(!auras.BreachTestNoBeam), 0)
+	breachRingId = AddTextOption("Breach of Oblivion: the fire ring ", OnOff(!auras.BreachTestNoRing), 0)
+EndFunction
+
+string Function OnOff(bool on)
+	If on
+		return "On "
+	EndIf
+	return "Off "
 EndFunction
 
 ; The Testing page (0.8.1; only with the "Testing tools" install option). Every fear has a row,
@@ -750,6 +764,10 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("When you close the menu, six Swarm warriors die. Each has a 30% chance to rise again with half its Health (look for the summoning flash, or the log).")
 	ElseIf a_option == breachMaxId
 		SetInfoText("Breach of Oblivion: the most daedra out at once (30, 25, 20, 15, 10 or 5). Lower it if the game slows down with many of them fighting.")
+	ElseIf a_option == breachBeamId
+		SetInfoText("Testing: switch the Breach of Oblivion's fire beam off or on (the open gate and the next ones). With it off, save during a fight near the gate to see whether the beam is what froze saving.")
+	ElseIf a_option == breachRingId
+		SetInfoText("Testing: switch the Breach of Oblivion's fire ring (its fire and its burn) off or on, the same way.")
 	ElseIf a_option == breachTestId
 		SetInfoText("When you close the menu, the Breach of Oblivion opens in front of you, free of the once-a-day limit (or, if it is open, it closes). Needs Scamps for chores B Mastery, and WhoAreYou.dll for the beam, the fire cloak and no collision.")
 	ElseIf a_option == breachLookId
@@ -801,6 +819,12 @@ bool Function ChainSelect(int a_option)
 		EndIf
 		ShowMessage("This happens when you close the menu.", false, "OK", "")
 		return true
+	ElseIf a_option == breachBeamId
+		WAY_ChainAuras ab = Creator.Story().Auras()
+		ab.SetBreachTest(!ab.BreachTestNoBeam, ab.BreachTestNoRing)
+	ElseIf a_option == breachRingId
+		WAY_ChainAuras ar = Creator.Story().Auras()
+		ar.SetBreachTest(ar.BreachTestNoBeam, !ar.BreachTestNoRing)
 	ElseIf a_option == breachTestId
 		pendingBreachTest = true
 		ShowMessage("This happens when you close the menu.", false, "OK", "")

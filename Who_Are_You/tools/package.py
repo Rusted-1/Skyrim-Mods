@@ -57,6 +57,18 @@ with open(os.path.join(F, TESTING), 'w', encoding='utf-8') as f:
     f.write('{"testingTools": true, "note": "Installed by the Testing tools option: Who Are You? shows its '
             'testing tools in the MCM while this file exists."}\n')
 
+# The Breach of Oblivion gate-look install options (0.23.2): one small file per look, read by WAY_ChainAuras.InstallLook.
+sys.path.insert(0, os.path.join(ROOT, 'Tools'))
+import bonuses
+BREACH_FILES = []
+for look, name in bonuses.BREACH_LOOK_FILES.items():
+    dst = 'BreachLook%s/SKSE/Plugins/WhoAreYou/%s' % (look, name)
+    os.makedirs(os.path.dirname(os.path.join(F, dst)), exist_ok=True)
+    with open(os.path.join(F, dst), 'w', encoding='utf-8') as f:
+        f.write('{"breachLook": "%s", "note": "Installed by the Breach of Oblivion gate option: the gate this install '
+                'picked, until you pick one in the MCM."}\n' % look)
+    BREACH_FILES.append(dst)
+
 info = os.path.join(F, 'fomod', 'info.xml')
 s = open(info, encoding='utf-8').read()
 s = re.sub(r'<Version MachineVersion="[^"]*">[^<]*</Version>', '<Version MachineVersion="%s">%s</Version>' % (V, V), s)
@@ -70,7 +82,7 @@ with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED) as z:
 
 z = zipfile.ZipFile(OUT)
 names = set(z.namelist())
-bad = [d for d in list(copies.values()) + [NOTE, TESTING] if d not in names]
+bad = [d for d in list(copies.values()) + [NOTE, TESTING] + BREACH_FILES if d not in names]
 bad += ['differs: ' + d for s_, d in copies.items()
         if d in names and hashlib.md5(open(s_, 'rb').read()).digest() != hashlib.md5(z.read(d)).digest()]
 print('%s  %d bytes, %d files' % (OUT, os.path.getsize(OUT), len(names)))

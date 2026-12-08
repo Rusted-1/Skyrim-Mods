@@ -84,6 +84,126 @@ Installs "WhoAreYou - Hidden Bonuses.esp". Load it after WhoAreYou.esp.</descrip
         </group>
       </optionalFileGroups>
     </installStep>
+    <installStep name="Breach of Oblivion">
+      <optionalFileGroups order="Explicit">
+        <group name="Breach of Oblivion: the gate" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="Automatic">
+              <description>The Breach of Oblivion power (Scamps for chores B Mastery) opens the best gate you have installed: The Cause's with See Through Portals, The Cause's, s6o6t Lore's, Oblivion Gates Remade's, or else a big ball of conjuration light.
+
+You can change it any time in the MCM: Who Are You? &gt; Good moments &gt; Settings &gt; "Breach of Oblivion: gate look".</description>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="The Cause, see-through">
+              <description>The Cause's Oblivion gate with See Through Portals and Oblivion Gates' portal: you see the Deadlands through it.
+
+Needs The Cause (Creation Club) and See Through Portals and Oblivion Gates (&quot;Creation Club better cubemaps.esp&quot;). Nothing of theirs is included.
+
+You can change it any time in the MCM: Who Are You? &gt; Good moments &gt; Settings &gt; "Breach of Oblivion: gate look".</description>
+              <files>
+                <folder source="BreachLookCauseSeeThrough" destination="" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="NotUsable" />
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="ccBGSSSE067-DaedInv.esm" state="Active" />
+                        <fileDependency file="Creation Club better cubemaps.esp" state="Active" />
+                      </dependencies>
+                      <type name="Optional" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+            <plugin name="The Cause">
+              <description>The Cause's Oblivion gate (Creation Club), about 5 m tall, with its own opening and closing.
+
+Needs The Cause. Nothing of it is included.
+
+You can change it any time in the MCM: Who Are You? &gt; Good moments &gt; Settings &gt; "Breach of Oblivion: gate look".</description>
+              <files>
+                <folder source="BreachLookCause" destination="" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="NotUsable" />
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="ccBGSSSE067-DaedInv.esm" state="Active" />
+                      </dependencies>
+                      <type name="Optional" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+            <plugin name="s6o6t Lore">
+              <description>s6o6t Lore - Oblivion Gates' gate, about 5 m tall, with a spinning ball of conjuration light as its portal.
+
+Needs s6o6t Lore - Oblivion Gates. Nothing of it is included.
+
+You can change it any time in the MCM: Who Are You? &gt; Good moments &gt; Settings &gt; "Breach of Oblivion: gate look".</description>
+              <files>
+                <folder source="BreachLookS6o6t" destination="" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="NotUsable" />
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="s6o6t Lore - Oblivion Gates.esp" state="Active" />
+                      </dependencies>
+                      <type name="Optional" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Gates Remade">
+              <description>Oblivion Gates Remade's full gate, made about 5 m tall, with a spinning ball of conjuration light as its portal.
+
+Needs Oblivion Gates Remade. Nothing of it is included.
+
+You can change it any time in the MCM: Who Are You? &gt; Good moments &gt; Settings &gt; "Breach of Oblivion: gate look".</description>
+              <files>
+                <folder source="BreachLookRemade" destination="" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="NotUsable" />
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="Oblivion Gates Remade.esp" state="Active" />
+                      </dependencies>
+                      <type name="Optional" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Conjuration ball">
+              <description>A big floating ball of conjuration light, with no other mod needed.
+
+You can change it any time in the MCM: Who Are You? &gt; Good moments &gt; Settings &gt; "Breach of Oblivion: gate look".</description>
+              <files>
+                <folder source="BreachLookVanilla" destination="" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
     <installStep name="Testing tools">
       <optionalFileGroups order="Explicit">
         <group name="Testing tools in the MCM" type="SelectExactlyOne">

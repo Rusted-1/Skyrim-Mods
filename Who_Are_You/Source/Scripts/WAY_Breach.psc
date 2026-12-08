@@ -63,6 +63,9 @@ ObjectReference beamFrom
 ObjectReference ring
 ObjectReference ball ; 0.23.1: the portal in a frame's opening
 Actor beamAt
+bool beamOff = false ; 0.23.2, Testing page: no beam
+bool ringOff = false ; 0.23.2, Testing page: no fire ring
+bool paused = false ; 0.23.2: a menu where the game can be saved is open
 bool shown = false ; Open is done (OnLoad handles the gate's later loads only)
 
 ; Opens until hours in-game hours from now, with at most maxOut daedra out at once. The gate was placed
@@ -100,10 +103,14 @@ Function Open(int maxOut)
 	ring = PlaceAtMe(FireRing, 1, false, true)
 	ring.MoveTo(self, 0.0, 0.0, RingHeight as float)
 	ring.SetScale(RingScalePct / 100.0)
-	ring.Enable()
+	If !ringOff
+		ring.Enable()
+	EndIf
 	beamFrom = PlaceAtMe(BeamSource, 1, false, true)
 	beamFrom.MoveTo(self, 0.0, 0.0, BeamHeight as float)
 	beamFrom.Enable()
+	RegisterForMenu("Journal Menu") ; 0.23.2: where saves are made (see OnMenuOpen)
+	RegisterForMenu("Sleep/Wait Menu") ; sleeping can save too
 	Log("open for " + BreachHours + " in-game hours (" + Story.Auras().BreachLookName(LookIndex) + ", up to " + most + " daedra)")
 	shown = true
 	RegisterForSingleUpdate(1.0)
@@ -129,6 +136,44 @@ Event OnLoad()
 		EndIf
 	EndIf
 EndEvent
+
+; 0.23.2 (Rusted-1: the game froze while saving with the gate open, right after the beam had first burned an
+; enemy): the beam is a concentration spell kept going from an object, which the save may not handle. It stops
+; as soon as a menu where the game can be saved opens, and starts again on the next tick after it closes.
+Event OnMenuOpen(string menuName)
+	If closed
+		return
+	EndIf
+	paused = true
+	StopBeam()
+EndEvent
+
+Event OnMenuClose(string menuName)
+	paused = false
+EndEvent
+
+Function StopBeam()
+	If beamFrom
+		beamFrom.InterruptCast()
+	EndIf
+	beamAt = None
+EndFunction
+
+; 0.23.2, Testing page: no beam or no fire ring, to find what froze saving.
+Function SetTest(bool noBeam, bool noRing)
+	beamOff = noBeam
+	ringOff = noRing
+	If beamOff
+		StopBeam()
+	EndIf
+	If ring ; the ring's fire goes with its burn (both could matter)
+		If ringOff
+			ring.Disable()
+		Else
+			ring.Enable()
+		EndIf
+	EndIf
+EndFunction
 
 bool Function IsOpen()
 	return !closed && endAt > 0.0
@@ -156,8 +201,7 @@ Event OnUpdate()
 			Spawn()
 		EndIf
 	ElseIf beamAt
-		beamFrom.InterruptCast()
-		beamAt = None
+		StopBeam()
 	EndIf
 	If !closed
 		RegisterForSingleUpdate(1.0)
@@ -166,15 +210,20 @@ EndEvent
 
 ; The beam and the fire cloak, once a second. Needs WhoAreYou.dll (without it, the daedra still come).
 Function Burn()
-	If !WAY_Native.Loaded()
+	If !WAY_Native.Loaded() || paused
 		return
 	EndIf
-	Actor[] near = WAY_Native.GetHostilesNear(self, BreachRingMeters * 70.0)
-	int i = 0
-	While i < near.Length
-		RingSpell.Cast(self, near[i])
-		i += 1
-	EndWhile
+	If !ringOff
+		Actor[] near = WAY_Native.GetHostilesNear(self, BreachRingMeters * 70.0)
+		int i = 0
+		While i < near.Length
+			RingSpell.Cast(self, near[i])
+			i += 1
+		EndWhile
+	EndIf
+	If beamOff
+		return
+	EndIf
 	Actor foe = WAY_Native.NearestHostile(self, BreachBeamMeters * 70.0)
 	If foe != beamAt
 		If foe
@@ -275,6 +324,7 @@ Function Close(string why)
 	EndIf
 	closed = true
 	UnregisterForUpdate()
+	UnregisterForAllMenus()
 	int gone = 0
 	int i = 0
 	While daedra && i < daedra.Length

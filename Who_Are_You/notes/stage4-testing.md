@@ -44,29 +44,36 @@
   - [x] 4e: Summon the Legion and Summon the Swarm, in two builds - PASSED:
     - [x] 4e-1: the army system and Summon the Legion - PASSED with 0.21.2 (list below)
     - [x] 4e-2: Summon the Swarm - PASSED with 0.22.2 (list below)
-  - [ ] 4f: Breach of Oblivion, with The Cause's, s6o6t's or Gates Remade's gate when installed (list below)
+  - [ ] 4f: Breach of Oblivion, with The Cause's (see-through with See Through Portals), s6o6t's or Gates
+        Remade's gate when installed (list below)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4f: Breach of Oblivion (build 0.23.1)
+## Step 4 build 4f: Breach of Oblivion (build 0.23.2)
 
 Scamps for chores B Mastery gives the Breach of Oblivion power (with the second Minor Oblivion Gate it
 already gave). Decided with Rusted-1: the gate is The Cause's Oblivion gate (Creation Club) when that's
 installed, never shipped and not required; without it a vanilla conjuration portal stands in. About 5 m
 tall, no collision, the beam burns one enemy at a time, and a fire cloak burns enemies who come close.
 0.23.1 adds Rusted-1's other gate mods as looks: s6o6t Lore - Oblivion Gates and Oblivion Gates Remade (each
-used only when installed, never shipped), picked in the MCM's Settings.
+used only when installed, never shipped), picked in the MCM's Settings. 0.23.2 adds See Through Portals and
+Oblivion Gates' see-through version of The Cause's gate, a gate choice in the installer, and a guard against
+the freeze while saving with the gate open (Rusted-1's 0.23.1 test).
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.23.1.zip` over 0.22.2 or 0.23.0. Any save is fine.
+- [ ] Install `Outputs\Who Are You 0.23.2.zip` over 0.23.1. Any save is fine.
+- [ ] The installer has a new **Breach of Oblivion** page: Automatic, The Cause (see-through), The Cause,
+      s6o6t Lore, Gates Remade, Conjuration ball. Only the gates whose mods are active can be picked. The
+      MCM's "gate look" shows the installer's pick until you change it there.
 - [ ] Testing: Good chains: give **Scamps for chores B Mastery**. "Breach of Oblivion" is now in your
       powers. The perk's description tells the whole power.
 - [ ] Testing: Good chains, Speed and powers: **"Open or close the Breach of Oblivion"** opens it (or
       closes it) when you close the menu, free of the once-a-day limit.
 - [ ] Good moments page, Settings: **"Breach of Oblivion: gate look"** picks the gate for the next one
       (close it and open it again to see the change). It cycles Automatic, then only the looks installed:
-      The Cause, s6o6t Lore, Gates Remade, Conjuration ball. Automatic shows which it will use.
+      The Cause, see-through; The Cause; s6o6t Lore; Gates Remade; Conjuration ball. Automatic shows which it
+      will use (the see-through one first when See Through Portals is installed).
 - [ ] Spawn enemies with the spawn buttons, or open it near a bandit camp.
 - [ ] `WhoAreYou.log` has "Breach of Oblivion:" lines: the gate opening (which look), the gate having no
       collision, each daedra coming through, whom the beam burns, and the gate closing.
@@ -75,6 +82,8 @@ used only when installed, never shipped), picked in the MCM's Settings.
 - [ ] With The Cause installed: an Oblivion gate (The Cause's) opens 8 m in front of you, facing you,
       about 5 m tall, standing on the ground, and plays its opening animation.
 - [ ] You can walk straight through it: no collision. Arrows and spells pass through too.
+- [ ] Gate look **The Cause, see-through**: The Cause's gate as above, but you can see the Deadlands through
+      its portal (See Through Portals and Oblivion Gates). It opens and closes the same way.
 - [ ] Gate look **s6o6t Lore**: s6o6t's gate, about 5 m tall, fades in, with a spinning ball of
       conjuration light filling its opening. You can walk through the frame too.
 - [ ] Gate look **Gates Remade**: Oblivion Gates Remade's full gate, about 5 m tall, fades in, with the
@@ -84,6 +93,22 @@ used only when installed, never shipped), picked in the MCM's Settings.
       starts near its top.
 - [ ] Gate look **Conjuration ball**: a big floating ball of conjuration light instead, about 3.5 m up.
 - [ ] Leave the area and come back (or save and load): the gate is still there and open (the ball spins).
+
+### B2. Saving with the gate open (0.23.1 froze here)
+- [ ] With the gate open and the beam burning an enemy, open the pause menu and save. It saves. Do it
+      several times, in and out of fights. The log says nothing new; the beam just stops while the menu is
+      open and starts again a second after it closes.
+- [ ] Quick save (F5) and sleeping/waiting with the gate open: say if either freezes.
+- [ ] If saving still freezes: Testing page, Good chains, **"Breach of Oblivion: the beam"** Off, then save
+      in a fight again. If that saves, the beam is the cause; if not, switch **"the fire ring"** Off too and
+      try again. Say which switch made the difference.
+
+### B3. The Dremora's voices (0.23.1: they said nothing)
+- [ ] Console: `player.placeatme 16ff8` (a vanilla Dremora, hostile) and fight it. Does it taunt you?
+- [ ] Cast vanilla Conjure Dremora Lord (console `player.addspell 10ddec`). Does the Lord say anything
+      in a fight?
+- [ ] Do the Breach's or Minor Gate's Dremora say anything now? (Nothing in 0.23.2 changes them: these
+      answers tell whether it's the mod's copies or something in the load order.)
 
 ### C. Fire
 - [ ] A cloak of fire (vanilla Flame Cloak's fire, made big) swirls around the gate.
