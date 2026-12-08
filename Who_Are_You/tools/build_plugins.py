@@ -290,6 +290,10 @@ def _sk_by_id(formid, type_):
 
 ARMOR_NON_PLAYABLE = 0x4
 
+def _form_version(r):
+    """A record's form version (record header, u16 at 20)."""
+    return struct.unpack_from('<H', r.raw_header, 20)[0]
+
 def army_records(me):
     """Build 4e-1 (0.21.0): Summon the Legion. Fitted armor (copies of each piece's first armature, made
     for SkeletonRace, which vanilla armor doesn't fit; and non-playable copies of the armor that use
@@ -318,7 +322,9 @@ def army_records(me):
                 elif s == 'MODL' and len(d) == 4:
                     continue                            # no other races: it's the skeletons' own
                 subs.append((s, d))
-            out['ARMA'] += record('ARMA', fid(aa_edid), subs, flags=aa.flags)
+            # 0.21.1: keep vanilla's form version (39/40 for these): the model and texture data is read by
+            # it, and calling it 44 crashed the game while loading the mesh
+            out['ARMA'] += record('ARMA', fid(aa_edid), subs, flags=aa.flags, version=_form_version(aa))
             edid, subs, first = 'WAY_Sk_' + a, [], True
             for s, d in t.subs:
                 if s == 'EDID':
@@ -333,7 +339,7 @@ def army_records(me):
             for s, d in subs:
                 if s in ('RNAM', 'ETYP', 'KWDA', 'BIDS', 'BAMT', 'YNAM', 'ZNAM') and len(d) >= 4:
                     assert d[3] == 0, (edid, s)
-            out['ARMO'] += record('ARMO', fid(edid), subs, flags=t.flags | ARMOR_NON_PLAYABLE)
+            out['ARMO'] += record('ARMO', fid(edid), subs, flags=t.flags | ARMOR_NON_PLAYABLE, version=_form_version(t))
             fitted[a] = fid(edid)
             count += 2
         otft = 'WAY_LegionOutfit' + kind

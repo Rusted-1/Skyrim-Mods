@@ -45,13 +45,14 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4e-1: Summon the Legion (build 0.21.0)
+## Step 4 build 4e-1: Summon the Legion (build 0.21.1)
 
 Kinship with the dead A Mastery gives the Summon the Legion power. While the Legion is out you also have a
 small power, Rally the Legion. Summon the Swarm (B Mastery) comes in build 4e-2.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.21.0.zip`. A save from 0.20.x is fine.
+- [ ] Install `Outputs\Who Are You 0.21.1.zip`. A save from 0.20.x or 0.21.0 is fine. (0.21.0 crashed the
+      game while loading the Legion's armor: its fitted armor copies had the wrong record format.)
 - [ ] Testing: Good chains: give **Kinship with the dead A Mastery**. "Summon the Legion" is now in your
       powers. The part's description tells the whole power; B Mastery's still says the Summon the Swarm
       power is to come.

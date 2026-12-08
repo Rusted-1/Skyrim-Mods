@@ -1745,6 +1745,11 @@ for _k, (_n, _name, _style, _outfit, _items, _spells, _mag) in bonuses.LEGION_UN
         if _ao is None or _ao.edid != 'WAY_Sk_' + _src or not _ao.flags & 0x4 or _aa is None or _aa.type != 'ARMA' \
            or _u(_aa, 'RNAM') != _skel or any(s == 'MODL' and len(d) == 4 for s, d in _aa.subs) or _ao.get('FULL'):
             fail('WAY_Sk_%s: a non-playable copy whose one armature is made for SkeletonRace' % _src)
+        else:   # 0.21.1: copies keep vanilla's form version (the game reads model data by it; 44 crashed)
+            _sa = SK.by_edid(_src, 'ARMO')
+            _saa = [x for x in SK.records if x.type == 'ARMA' and x.edid == _aa.edid[len('WAY_SkAA_'):]]
+            if struct.unpack_from('<H', _ao.raw_header, 20)[0] != struct.unpack_from('<H', _sa.raw_header, 20)[0]                or not _saa or struct.unpack_from('<H', _aa.raw_header, 20)[0] != struct.unpack_from('<H', _saa[0].raw_header, 20)[0]:
+                fail('WAY_Sk_%s: the armor and armature copies keep the vanilla form version' % _src)
 # the commander's aura: a cloak applying the aura perk to everyone within 20 m who isn't hostile to you
 _ab6 = by_edid.get('WAY_AbLegionAura')
 _ck6 = mine.get(_u(_ab6, 'EFID'))
