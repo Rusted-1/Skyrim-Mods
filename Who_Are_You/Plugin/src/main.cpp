@@ -218,6 +218,12 @@ namespace
 	std::array<std::atomic<float>, 2> g_slowMeters{};
 	std::array<std::atomic<float>, 2> g_slowPct{};
 	std::atomic<RE::BGSKeyword*>      g_undeadKeyword{ nullptr };
+	// Summon the Swarm (0.22.0): everyone on the player's side within g_hasteMeters of the Swarm's commander
+	// attacks g_hastePct faster (his aura; its movement speed is a cloak in the plugin)
+	std::shared_mutex     g_hasteLock;
+	RE::ActorHandle       g_hasteCenter;
+	std::atomic<float>    g_hasteMeters{ 0.0f };
+	std::atomic<float>    g_hastePct{ 0.0f };
 
 	struct ChannelOwner
 	{
@@ -238,7 +244,8 @@ namespace
 				return true;
 			}
 		}
-		return g_slowPct[0].load(std::memory_order_relaxed) > 0.0f || g_slowPct[1].load(std::memory_order_relaxed) > 0.0f;
+		return g_slowPct[0].load(std::memory_order_relaxed) > 0.0f || g_slowPct[1].load(std::memory_order_relaxed) > 0.0f ||
+		       g_hastePct.load(std::memory_order_relaxed) > 0.0f;
 	}
 
 	float PlayerAttackFactor(RE::Actor* a_player, bool a_left)
@@ -292,13 +299,44 @@ namespace
 		return (std::max)(1.0f - pct / 100.0f, 0.1f);
 	}
 
+	// The Swarm commander's aura (0.22.0): the player, or anyone alive not hostile to the player, within
+	// g_hasteMeters of the living commander, in the same cell or worldspace.
+	float HasteFactor(RE::Actor* a_actor, RE::Actor* a_player)
+	{
+		const float pct = g_hastePct.load(std::memory_order_relaxed);
+		if (pct <= 0.0f) {
+			return 1.0f;
+		}
+		RE::ActorHandle center;
+		{
+			std::shared_lock lock(g_hasteLock);
+			center = g_hasteCenter;
+		}
+		const auto c = center.get();
+		if (!c || c->IsDead() || a_actor->IsDead()) {
+			return 1.0f;
+		}
+		const auto world = c->GetWorldspace();
+		if (world ? world != a_actor->GetWorldspace() : c->GetParentCell() != a_actor->GetParentCell()) {
+			return 1.0f;
+		}
+		if (a_actor->GetPosition().GetDistance(c->GetPosition()) > g_hasteMeters.load(std::memory_order_relaxed) * 70.0f) {
+			return 1.0f;
+		}
+		if (a_actor != a_player && a_actor->IsHostileToActor(a_player)) {
+			return 1.0f;
+		}
+		return 1.0f + pct / 100.0f;
+	}
+
 	float AttackFactor(RE::Actor* a_actor, bool a_left)
 	{
 		const auto player = RE::PlayerCharacter::GetSingleton();
 		if (!player || !a_actor) {
 			return 1.0f;
 		}
-		return a_actor == player ? PlayerAttackFactor(player, a_left) : OtherAttackFactor(a_actor, player);
+		const float own = a_actor == player ? PlayerAttackFactor(player, a_left) : OtherAttackFactor(a_actor, player);
+		return own * HasteFactor(a_actor, player);
 	}
 
 	template <bool LEFT>
@@ -996,6 +1034,27 @@ namespace
 		}
 	}
 
+	// Summon the Swarm (0.22.0): the commander's aura. a_center None (or a_percent 0) ends it.
+	void SetArmyHaste(RE::StaticFunctionTag*, RE::Actor* a_center, float a_meters, float a_percent)
+	{
+		const RE::ActorHandle handle = a_center && a_percent > 0.0f ? a_center->GetHandle() : RE::ActorHandle();
+		bool changed;
+		{
+			std::unique_lock lock(g_hasteLock);
+			changed = g_hasteCenter != handle;
+			g_hasteCenter = handle;
+		}
+		g_hasteMeters.store(a_meters, std::memory_order_relaxed);
+		changed = g_hastePct.exchange(handle ? a_percent : 0.0f, std::memory_order_relaxed) != (handle ? a_percent : 0.0f) || changed;
+		if (changed) {
+			if (handle) {
+				SKSE::log::info("Army haste: allies within {} m of {} attack {}% faster", a_meters, a_center->GetDisplayFullName(), a_percent);
+			} else {
+				SKSE::log::info("Army haste: off");
+			}
+		}
+	}
+
 	// WAY_ChainAuras says when a hostile undead / vampire is within 5 m ("undead" / "vampire").
 	void SetFoeNear(RE::StaticFunctionTag*, RE::BSFixedString a_kind, bool a_near)
 	{
@@ -1130,6 +1189,7 @@ namespace
 		a_vm->RegisterFunction("IsPlayerSummon"sv, "WAY_Native"sv, IsPlayerSummon);
 		a_vm->RegisterFunction("GetPlayerSummons"sv, "WAY_Native"sv, GetPlayerSummons);
 		a_vm->RegisterFunction("GetHostilesNear"sv, "WAY_Native"sv, GetHostilesNear);
+		a_vm->RegisterFunction("SetArmyHaste"sv, "WAY_Native"sv, SetArmyHaste);
 		a_vm->RegisterFunction("Log"sv, "WAY_Native"sv, Log);
 		a_vm->RegisterFunction("SetCastSlow"sv, "WAY_Native"sv, SetCastSlow);
 		a_vm->RegisterFunction("SetCraftWatch"sv, "WAY_Native"sv, SetCraftWatch);
@@ -1191,6 +1251,11 @@ namespace
 			g_undeadNear.store(false, std::memory_order_relaxed);
 			g_vampireNear.store(false, std::memory_order_relaxed);
 			g_attackOn.store(true, std::memory_order_relaxed);
+			g_hastePct.store(0.0f, std::memory_order_relaxed);  // 0.22.0: WAY_Army sends it again on its next tick
+			{
+				std::unique_lock lock(g_hasteLock);
+				g_hasteCenter = RE::ActorHandle();
+			}
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESActivateEvent>(&g_activateSink);
@@ -1213,7 +1278,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.21.2", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.22.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

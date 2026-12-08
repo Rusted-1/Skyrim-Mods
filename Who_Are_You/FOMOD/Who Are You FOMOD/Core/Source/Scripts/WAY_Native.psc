@@ -88,6 +88,9 @@ Potion Function GetPlayerPoisonOn(Actor target, float maxAge) global native
 Function SetAttackSpeed(string kind, float percent) global native
 ; Hostile undead within meters of the player attack percent slower (slot 0 or 1; the strongest applies).
 Function SetUndeadAttackSlow(int slot, float meters, float percent) global native
+; Summon the Swarm (0.22.0): the player and everyone not hostile to the player within meters of center (the
+; Swarm's commander) attack percent faster. center None ends it. Reset on every load; WAY_Army resends it.
+Function SetArmyHaste(Actor center, float meters, float percent) global native
 ; kind "undead" / "vampire": a hostile one is within 5 m right now.
 Function SetFoeNear(string kind, bool isNear) global native
 ; The Testing page: the attack-speed hook on/off, and the player's two hands' speed factors now.

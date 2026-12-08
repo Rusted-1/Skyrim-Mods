@@ -2400,7 +2400,7 @@ for (_oid, _part) in (('good_scamps_for_chores', 'b'), ('good_scamps_for_chores'
 # Rusted-1 (2026-12-07): fitted armor copies (the skeletons wear real armor), Rally as a small extra power.
 # ==========================================================================================
 LEGION_TEXT = ('Seventeen armored skeletons fight for you for 5 in-game hours: 8 warriors, 4 archers, 2 battle mages, '
-               'and a commander with 2 guardians. They arrive in waves and march in formation. Within 20 meters '
+               'and a commander with 2 guardians. They arrive in waves and fight as one, going after big groups and strong enemies first. Within 20 meters '
                'of the commander, you and your allies deal 25% more damage and take 25% less. Once a day; using '
                'it again while they are out sends them back without using up the day.')
 RALLY_TEXT = ('While the Legion is out: switch between following its commander into the fight (going after big '
@@ -2494,3 +2494,107 @@ LEGION_AURA_ENTRIES = [E('attack_damage', up(LEGION_AURA['Pct'])),
                        E('spell_magnitude', up(LEGION_AURA['Pct']), t1=DAMAGE_SPELL),
                        E('incoming_damage', down(LEGION_AURA['Pct'])),
                        E('incoming_spell', down(LEGION_AURA['Pct']), t1=DAMAGE_EFFECT)]
+
+# ==========================================================================================
+# Stage 4 step 4 build 4e-2 (0.22.0): Summon the Swarm (Kinship with the dead B Mastery).
+# Docs/Undead_Powers_Design.md. The power runs UsePower(13); the same WAY_Army runs it (one Kinship Mastery,
+# so one army at a time). The Swarm arrives in the formation like the Legion, then breaks into squads of 4
+# that each hunt their own enemy, the weakest first (bosses and dragons only when nothing else is left), so
+# the player can take the big one. The commander stays near the player with his 2 guardians; within 35 m
+# of him everyone on the player's side moves and attacks 10% faster. A fallen soldier (not the commander)
+# may rise once more, weaker. Everything 0.21.2 gave the Legion (follow packages, Health and skills from
+# the player, aggressive, attacking enemies near the player at once, the skeleton-fitted meshes) is used.
+# ==========================================================================================
+SWARM_TEXT = ('Thirty-one skeletons fight for you for 5 in-game hours: 16 warriors, 8 archers, 4 mages, and a '
+              'commander with 2 guardians. They arrive in waves, then split into small groups that hunt the '
+              'weakest enemies first. Within 35 meters of the commander, you and your allies move and attack '
+              '10% faster. A fallen skeleton has a 30% chance to rise once more, weaker. Once a day; using it '
+              'again while they are out sends them back without using up the day.')
+CHAIN_POWERS['kinBM'] = (13, 'lesser', 'Summon the Swarm', 'WAY_PowerSummonTheSwarm', None, 0, 'NN01PerkEffect',
+                         SWARM_TEXT)
+ALL_POWERS = sorted(list(GOOD_POWERS.values()) + list(CHAIN_POWERS.values()) + list(ARMY_POWERS.values()))
+CHAIN_REACTS.update({'kinBM': ('good_kinship_with_the_dead', 'bm')})
+AURA_REACTS += ['kinBM']
+CHAIN_PERKS[('good_kinship_with_the_dead', 'bm')] = (
+    'Kinship Mastery: The Swarm',    # picked name, like the Legion's
+    'You know the Summon the Swarm power: ' + SWARM_TEXT[0].lower() + SWARM_TEXT[1:], [], [], [])
+CHAIN_LATER.pop(('good_kinship_with_the_dead', 'bm'), None)
+for (_oid, _part) in (('good_kinship_with_the_dead', 'bm'),):
+    _name, _text, _effs, _entries, _scripts_ = CHAIN_PERKS[(_oid, _part)]
+    SCRIPT_CARRIERS[chain_key(_oid, _part)] = (_name, _text)
+
+# kind -> (how many, name, combat style, outfit, items, spells, Magicka added), as LEGION_UNITS
+SWARM_UNITS = {
+    'Warrior': (16, 'Swarm Warrior', 'csDraugrOffensive',
+                ['ArmorIronCuirass', 'ArmorIronGauntlets', 'ArmorIronBoots', 'ArmorIronHelmet', 'ArmorIronShield'],
+                [('IronSword', 1)], [], 0),
+    'Archer': (8, 'Swarm Archer', 'csDraugrMissile',
+               ['ArmorLeatherCuirass', 'ArmorLeatherGauntlets', 'ArmorLeatherBoots', 'ArmorLeatherHelmet'],
+               [('HuntingBow', 1), ('IronDagger', 1), ('IronArrow', 50)], [], 0),
+    # the design: novice mages. Picked: Novice robes with vanilla's skeleton mage hood (as the Legion's), and
+    # vanilla's left-handed Firebolt / Ice Spike (Flames and Frostbite only reach a few meters)
+    'FireMage': (2, 'Swarm Mage', 'csDraugrMagic', ['TemplateClothesRobesMageNovice', 'ClothesWarlockHoodUnplayable'],
+                 [('IronDagger', 1)], ['FireboltLeftHand'], 150),
+    'FrostMage': (2, 'Swarm Mage', 'csDraugrMagic', ['TemplateClothesRobesMageNovice', 'ClothesWarlockHoodUnplayable'],
+                  [('IronDagger', 1)], ['IceSpikeLeftHand'], 150),
+    'Guardian': (2, 'Swarm Guardian', 'csDraugrTank',
+                 ['ArmorSteelCuirassA', 'ArmorSteelGauntletsA', 'ArmorSteelBootsA', 'ArmorSteelHelmetA', 'ArmorSteelShield'],
+                 [('SteelWarAxe', 1)], [], 0),
+    'Commander': (1, 'Swarm Commander', 'csDraugrBoss',
+                  ['ArmorOrcishCuirass', 'ArmorOrcishGauntlets', 'ArmorOrcishBoots', 'ArmorOrcishHelmet'],
+                  [('OrcishGreatsword', 1)], ['aura'], 0),
+}
+SWARM_ROLE = LEGION_ROLE
+# Formation (the design's square, wider): (right, forward, wave, squad) in game units from you, facing your
+# way. Waves of at most 8: front warriors, the other warriors, archers, mages, the commander and guardians.
+# Squads of 4 (picked): warriors 0-3, archers 4-5, mages 6; -1 = the commander and his guardians.
+#      [ warriors: four squads, front line and wings ]
+#   [archers]  [ archers ]  [archers]
+#             [ four mages ]
+#        [guard] [commander] [guard]
+SWARM_SLOTS = {
+    'Warrior': [(-490, 280, 0, 0), (-350, 280, 0, 0), (-210, 280, 0, 0), (-70, 280, 0, 0),
+                (70, 280, 0, 1), (210, 280, 0, 1), (350, 280, 0, 1), (490, 280, 0, 1),
+                (-770, 280, 1, 2), (-630, 280, 1, 2), (-700, 140, 1, 2), (-560, 140, 1, 2),
+                (630, 280, 1, 3), (770, 280, 1, 3), (560, 140, 1, 3), (700, 140, 1, 3)],
+    'Archer': [(-420, 0, 2, 4), (-280, 0, 2, 4), (-210, 140, 2, 4), (-70, 140, 2, 4),
+               (70, 140, 2, 5), (210, 140, 2, 5), (280, 0, 2, 5), (420, 0, 2, 5)],
+    'FireMage': [(-210, -140, 3, 6), (210, -140, 3, 6)], 'FrostMage': [(-70, -140, 3, 6), (70, -140, 3, 6)],
+    'Guardian': [(-105, -280, 4, -1), (105, -280, 4, -1)], 'Commander': [(0, -280, 4, -1)],
+}
+# WAY_Army's numbers for the Swarm (property 'Swarm' + key; meters unless named otherwise). All picked
+# unless the design gave them.
+SWARM = {'Hours': 5.0,            # the design: 5 in-game hours
+         'WaveSeconds': 1.5,      # as the Legion
+         'TickSeconds': 2.0,      # as the Legion
+         'SeekMeters': 40,        # in a fight, squads hunt enemies up to 40 m from you
+         'DefendMeters': 15,      # the commander (and his guardians once he falls) only fight enemies within 15 m of you
+         'AlertMeters': 25,       # out of a fight, enemies within 25 m of you are hunted at once (as the Legion)
+         'LeashMeters': 60,       # out of a fight, a soldier further than 60 m (or behind a door) catches up
+         'RisePct': 30,           # the design: "a chance to rise once more"
+         'RiseHealthPct': 50,     # the design: "as a weaker skeleton": half its Health
+         'AuraMeters': 35,        # the design
+         'AuraPct': 10}           # the design: +10% movement and attack speed
+# Health as % of your base Health (warrior, archer, mage, guardian, commander) and skills: your level + 15
+# (at least 30, at most 100). Weaker one by one than the Legion (iron and leather), but nearly twice as many.
+SWARM_HEALTH_PCT = [60, 50, 50, 100, 150]
+SWARM_SKILL = {'Plus': 15, 'Min': 30}
+# Follow distances (min, max game units): spread wider than the Legion; the commander and guardians close.
+SWARM_FOLLOW = {'Warrior': (300, 700), 'Archer': (500, 900), 'FireMage': (450, 800), 'FrostMage': (450, 800),
+                'Guardian': (150, 350), 'Commander': (150, 350)}
+SWARM_AGGRESSION = 1
+SWARM_LIFETIME = LEGION_LIFETIME
+# The commander's aura: movement speed by a cloak (SpeedMult +10 on top of 100 is relative, and the hidden
+# carry-weight nudge makes it apply at once); attack speed by the DLL's attack-speed hook (x1.10 on top of
+# whatever the game and other mods worked out), for the player and everyone not hostile to the player
+# within 35 m of him.
+
+# Both armies, for the record builder and the checker
+ARMIES = {
+    'Legion': dict(units=LEGION_UNITS, role=LEGION_ROLE, wave=LEGION_WAVE, slots=LEGION_SLOTS, nums=LEGION,
+                   health=LEGION_HEALTH_PCT, skill=LEGION_SKILL, follow=LEGION_FOLLOW, aggression=LEGION_AGGRESSION,
+                   lifetime=LEGION_LIFETIME),
+    'Swarm': dict(units=SWARM_UNITS, role=SWARM_ROLE, wave=None, slots=SWARM_SLOTS, nums=SWARM,
+                  health=SWARM_HEALTH_PCT, skill=SWARM_SKILL, follow=SWARM_FOLLOW, aggression=SWARM_AGGRESSION,
+                  lifetime=SWARM_LIFETIME),
+}

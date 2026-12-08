@@ -319,113 +319,132 @@ def _form_version(r):
     return struct.unpack_from('<H', r.raw_header, 20)[0]
 
 def army_records(me):
-    """Build 4e-1 (0.21.0): Summon the Legion. Fitted armor (copies of each piece's first armature, made
-    for SkeletonRace, which vanilla armor doesn't fit; and non-playable copies of the armor that use
-    them), the outfits, the soldiers, the commander's aura (cloak -> concentration spell -> an effect
-    that applies the aura perk to allies) and WAY_Army's properties.
+    """Builds 4e-1 (0.21.0) and 4e-2 (0.22.0): Summon the Legion and Summon the Swarm. Fitted armor (copies
+    of each piece's human armature, made for SkeletonRace, which vanilla armor doesn't fit; and
+    non-playable copies of the armor that use them; shared by both armies), each kind's outfit, follow
+    package and soldier, the commanders' auras and WAY_Army's properties.
     Returns ({group: bytes}, record count, WAY_Army props)."""
     fid = lambda e: me | formids.get(IDS, e)
     skeleton, default_race = skyrim_id('SkeletonRace'), skyrim_id('DefaultRace')
     out = {k: b'' for k in ('ARMA', 'ARMO', 'OTFT', 'NPC_', 'MGEF', 'SPEL', 'PERK', 'PACK')}
     count = 0
     fitted = {}
-    for kind, (n, name, style, outfit, items, spells, magicka) in bonuses.LEGION_UNITS.items():
-        for a in outfit:
-            if a in fitted:
-                continue
-            t = _sk_record(a, 'ARMO')
-            assert t, a
-            aas = [_sk_by_id(struct.unpack('<I', d)[0], 'ARMA') for s, d in t.subs if s == 'MODL' and len(d) == 4]
-            # 0.21.2: the human armature (vanilla lists the Khajiit or Argonian one first for some helmets)
-            aa = next((x for x in aas if struct.unpack('<I', x.get('RNAM'))[0] == default_race), aas[0])
-            if skeleton in _armature_races(aa):
-                fitted[a] = skyrim_id(a)                # vanilla made it for skeletons too: use it as it is
-                continue
-            aa_edid = 'WAY_SkAA_' + aa.edid
-            subs = []
-            for s, d in aa.subs:
-                if s == 'EDID':
-                    d = zstr(aa_edid)
-                elif s == 'RNAM':
-                    d = struct.pack('<I', skeleton)
-                elif s == 'MODL' and len(d) == 4:
-                    continue                            # no other races: it's the skeletons' own
-                elif s == 'MOD2' and d.split(b'\0')[0].decode() in SKELETON_MESHES:
-                    # 0.21.2: the copy with the skeleton rig's left-foot bone (Tools/skeleton_meshes.py)
-                    d = zstr(SKELETON_MESHES[d.split(b'\0')[0].decode()])
-                subs.append((s, d))
-            # 0.21.1: keep vanilla's form version (39/40 for these): the model and texture data is read by
-            # it, and calling it 44 crashed the game while loading the mesh
-            out['ARMA'] += record('ARMA', fid(aa_edid), subs, flags=aa.flags, version=_form_version(aa))
-            edid, subs, first = 'WAY_Sk_' + a, [], True
-            for s, d in t.subs:
-                if s == 'EDID':
-                    d = zstr(edid)
-                elif s in ('FULL', 'DESC'):
-                    continue                            # vanilla's are localized-string IDs
-                elif s == 'MODL' and len(d) == 4:
-                    if not first:
-                        continue                        # other races' helmets
-                    first, d = False, struct.pack('<I', fid(aa_edid))   # the one armature: ours
-                subs.append((s, d))
-            for s, d in subs:
-                if s in ('RNAM', 'ETYP', 'KWDA', 'BIDS', 'BAMT', 'YNAM', 'ZNAM') and len(d) >= 4:
-                    assert d[3] == 0, (edid, s)
-            out['ARMO'] += record('ARMO', fid(edid), subs, flags=t.flags | ARMOR_NON_PLAYABLE, version=_form_version(t))
-            fitted[a] = fid(edid)
-            count += 2
-        otft = 'WAY_LegionOutfit' + kind
-        out['OTFT'] += record('OTFT', fid(otft), [('EDID', zstr(otft)),
-                                                  ('INAM', b''.join(struct.pack('<I', fitted[a]) for a in outfit))])
-        blob = script('WAY_SummonedActor', [prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
-                                            prop_float('Lifetime', bonuses.LEGION_LIFETIME)])
-        near, far = bonuses.LEGION_FOLLOW[kind]
-        out['PACK'] += follow_package(fid('WAY_LegionFollow' + kind), 'WAY_LegionFollow' + kind, near, far)
-        out['NPC_'] += summon_npc(fid('WAY_Legion' + kind), bonuses.LEGION_TEMPLATE, 'WAY_Legion' + kind, name,
-                                  me | POWER_ID['WAY_SummonFaction'], blob, pc_level=True, outfit=fid(otft),
-                                  items=[(skyrim_id(i), c) for i, c in items],
-                                  spells=[fid('WAY_AbLegionAura') if s == 'aura' else skyrim_id(s) for s in spells],
-                                  combat_style=skyrim_id(style), magicka=magicka,
-                                  aggression=bonuses.LEGION_AGGRESSION, package=fid('WAY_LegionFollow' + kind))
-        count += 3
-    # the commander's aura: like vanilla Flame Cloak, applied to everyone within 20 m who isn't hostile to you
+    props = [prop_object('Story', me | ID_CREATOR, alias=0), prop_object('PlayerRef', PLAYER_REF),
+             prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
+             prop_object('RallyPower', fid('WAY_PowerRallyTheLegion')),
+             prop_object('ActorTypeDragon', skyrim_id('ActorTypeDragon'))]
+    for army, a_ in bonuses.ARMIES.items():
+        for kind, (n, name, style, outfit, items, spells, magicka) in a_['units'].items():
+            for a in outfit:
+                if a in fitted:
+                    continue
+                t = _sk_record(a, 'ARMO')
+                assert t, a
+                aas = [_sk_by_id(struct.unpack('<I', d)[0], 'ARMA') for s, d in t.subs if s == 'MODL' and len(d) == 4]
+                # 0.21.2: the human armature (vanilla lists the Khajiit or Argonian one first for some helmets)
+                aa = next((x for x in aas if struct.unpack('<I', x.get('RNAM'))[0] == default_race), aas[0])
+                if skeleton in _armature_races(aa):
+                    fitted[a] = skyrim_id(a)                # vanilla made it for skeletons too: use it as it is
+                    continue
+                aa_edid = 'WAY_SkAA_' + aa.edid
+                subs = []
+                for s, d in aa.subs:
+                    if s == 'EDID':
+                        d = zstr(aa_edid)
+                    elif s == 'RNAM':
+                        d = struct.pack('<I', skeleton)
+                    elif s == 'MODL' and len(d) == 4:
+                        continue                            # no other races: it's the skeletons' own
+                    elif s == 'MOD2' and d.split(b'\0')[0].decode() in SKELETON_MESHES:
+                        # 0.21.2: the copy with the skeleton rig's left-foot bone (Tools/skeleton_meshes.py)
+                        d = zstr(SKELETON_MESHES[d.split(b'\0')[0].decode()])
+                    subs.append((s, d))
+                # 0.21.1: keep vanilla's form version (39/40 for these): the model and texture data is read by
+                # it, and calling it 44 crashed the game while loading the mesh
+                out['ARMA'] += record('ARMA', fid(aa_edid), subs, flags=aa.flags, version=_form_version(aa))
+                edid, subs, first = 'WAY_Sk_' + a, [], True
+                for s, d in t.subs:
+                    if s == 'EDID':
+                        d = zstr(edid)
+                    elif s in ('FULL', 'DESC'):
+                        continue                            # vanilla's are localized-string IDs
+                    elif s == 'MODL' and len(d) == 4:
+                        if not first:
+                            continue                        # other races' helmets
+                        first, d = False, struct.pack('<I', fid(aa_edid))   # the one armature: ours
+                    subs.append((s, d))
+                for s, d in subs:
+                    if s in ('RNAM', 'ETYP', 'KWDA', 'BIDS', 'BAMT', 'YNAM', 'ZNAM') and len(d) >= 4:
+                        assert d[3] == 0, (edid, s)
+                out['ARMO'] += record('ARMO', fid(edid), subs, flags=t.flags | ARMOR_NON_PLAYABLE, version=_form_version(t))
+                fitted[a] = fid(edid)
+                count += 2
+            otft = 'WAY_%sOutfit%s' % (army, kind)
+            out['OTFT'] += record('OTFT', fid(otft), [('EDID', zstr(otft)),
+                                                      ('INAM', b''.join(struct.pack('<I', fitted[a]) for a in outfit))])
+            blob = script('WAY_SummonedActor', [prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
+                                                prop_float('Lifetime', a_['lifetime'])])
+            near, far = a_['follow'][kind]
+            pack = 'WAY_%sFollow%s' % (army, kind)
+            out['PACK'] += follow_package(fid(pack), pack, near, far)
+            out['NPC_'] += summon_npc(fid('WAY_' + army + kind), bonuses.LEGION_TEMPLATE, 'WAY_' + army + kind, name,
+                                      me | POWER_ID['WAY_SummonFaction'], blob, pc_level=True, outfit=fid(otft),
+                                      items=[(skyrim_id(i), c) for i, c in items],
+                                      spells=[fid('WAY_Ab%sAura' % army) if s == 'aura' else skyrim_id(s) for s in spells],
+                                      combat_style=skyrim_id(style), magicka=magicka,
+                                      aggression=a_['aggression'], package=fid(pack))
+            count += 3
+        # WAY_Army: one entry per soldier, in wave order
+        unit, role, wave, sx, sy, squad = [], [], [], [], [], []
+        for kind, (n, *_rest) in a_['units'].items():
+            for slot in a_['slots'][kind]:
+                x, y = slot[:2]
+                unit.append(fid('WAY_' + army + kind)); role.append(a_['role'][kind])
+                wave.append(slot[2] if len(slot) > 2 else a_['wave'][kind]); squad.append(slot[3] if len(slot) > 3 else -1)
+                sx.append(x); sy.append(y)
+        order = sorted(range(len(unit)), key=lambda i: wave[i])
+        assert len(unit) <= 32, army                    # WAY_Army's unit array
+        props += [prop_object_array(army + 'Unit', [unit[i] for i in order]),
+                  prop_int_array(army + 'Role', [role[i] for i in order]), prop_int_array(army + 'Wave', [wave[i] for i in order]),
+                  prop_int_array(army + 'X', [sx[i] for i in order]), prop_int_array(army + 'Y', [sy[i] for i in order])]
+        if army == 'Swarm':
+            props += [prop_int_array('SwarmSquad', [squad[i] for i in order])]
+        props += [(prop_float if isinstance(v, float) else prop_int)(army + k, v) for k, v in a_['nums'].items()]
+        props += [prop_int_array(army + 'HealthPct', a_['health'])]                       # 0.21.2
+        props += [prop_int(army + 'Skill' + k, v) for k, v in a_['skill'].items()]
+    # the Legion commander's aura: like vanilla Flame Cloak, applied to everyone within 20 m who isn't hostile to you
     out['PERK'] += perk_record(fid('WAY_Perk_LegionAura'), 'WAY_Perk_LegionAura', 'Legion Commander',
                                bonuses.LEGION_AURA_ENTRIES, me)
     out['MGEF'] += helper_effect(fid('WAY_FxLegionAura'), 'WAY_FxLegionAura', ARCHETYPE_SCRIPT, -1, CAST_CONCENTRATION,
                                  DELIVERY_AIMED, ['hide', 'no_area', 'no_duration', 'no_hit_event'],
                                  conds=[ctda(bonuses.c('IsHostileToActor', PLAYER_REF, '==', 0))],
                                  perk=fid('WAY_Perk_LegionAura'))
-    out['MGEF'] += helper_effect(fid('WAY_FxCloakLegion'), 'WAY_FxCloakLegion', ARCHETYPE_CLOAK, -1, CAST_CONSTANT,
-                                 DELIVERY_SELF, ['hide', 'no_duration', 'no_area', 'no_death_dispel'],
-                                 assoc=fid('WAY_SpLegionAura'))
-    sp = struct.pack('<IIIfIIffI', 0, 1, 0, 0.0, CAST_CONCENTRATION, DELIVERY_AIMED, 0.0, 0.0, 0)
-    out['SPEL'] += record('SPEL', fid('WAY_SpLegionAura'), [
-        ('EDID', zstr('WAY_SpLegionAura')), ('OBND', bytes(12)), ('FULL', zstr('WAY_SpLegionAura')), ('SPIT', sp),
-        ('EFID', struct.pack('<I', fid('WAY_FxLegionAura'))), ('EFIT', struct.pack('<fII', 0.0, 0, 1))])
-    ab = struct.pack('<IIIfIIffI', 0, 0, 4, 0.0, 0, 0, 0.0, 0.0, 0)   # an ability: constant, self
-    out['SPEL'] += record('SPEL', fid('WAY_AbLegionAura'), [
-        ('EDID', zstr('WAY_AbLegionAura')), ('OBND', bytes(12)), ('FULL', zstr("Commander's Aura")),
-        ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)), ('DESC', zstr('')),
-        ('SPIT', ab), ('EFID', struct.pack('<I', fid('WAY_FxCloakLegion'))),
-        ('EFIT', struct.pack('<fII', float(bonuses.feet(bonuses.LEGION_AURA['Meters'])), 0, 0))])
-    count += 5                                     # PERK, 2 MGEF, 2 SPEL
-    # WAY_Army: one entry per soldier, in wave order
-    unit, role, wave, sx, sy = [], [], [], [], []
-    for kind, (n, *_rest) in bonuses.LEGION_UNITS.items():
-        for x, y in bonuses.LEGION_SLOTS[kind]:
-            unit.append(fid('WAY_Legion' + kind))
-            role.append(bonuses.LEGION_ROLE[kind]); wave.append(bonuses.LEGION_WAVE[kind]); sx.append(x); sy.append(y)
-    order = sorted(range(len(unit)), key=lambda i: wave[i])
-    props = [prop_object('Story', me | ID_CREATOR, alias=0), prop_object('PlayerRef', PLAYER_REF),
-             prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
-             prop_object('RallyPower', fid('WAY_PowerRallyTheLegion')),
-             prop_object('ActorTypeDragon', skyrim_id('ActorTypeDragon')),
-             prop_object_array('LegionUnit', [unit[i] for i in order]),
-             prop_int_array('LegionRole', [role[i] for i in order]), prop_int_array('LegionWave', [wave[i] for i in order]),
-             prop_int_array('LegionX', [sx[i] for i in order]), prop_int_array('LegionY', [sy[i] for i in order])]
-    props += [(prop_float if isinstance(v, float) else prop_int)('Legion' + k, v) for k, v in bonuses.LEGION.items()]
-    props += [prop_int_array('LegionHealthPct', bonuses.LEGION_HEALTH_PCT)]                       # 0.21.2
-    props += [prop_int('LegionSkill' + k, v) for k, v in bonuses.LEGION_SKILL.items()]
+    # 0.22.0: the Swarm commander's aura: +10% movement speed (SpeedMult, with the carry-weight nudge that
+    # makes a speed change apply at once) for everyone within 35 m who isn't hostile to you. Its +10% attack
+    # speed is the DLL's (WAY_Army sends WAY_Native.SetArmyHaste).
+    allies = [ctda(bonuses.c('IsHostileToActor', PLAYER_REF, '==', 0))]
+    out['MGEF'] += helper_effect(fid('WAY_FxSwarmSpeed'), 'WAY_FxSwarmSpeed', 0, AV_SPEED, CAST_CONCENTRATION,
+                                 DELIVERY_AIMED, ['hide', 'recover', 'no_area', 'no_duration', 'no_hit_event'], conds=allies)
+    out['MGEF'] += helper_effect(fid('WAY_FxSwarmNudge'), 'WAY_FxSwarmNudge', ARCHETYPE_PEAK, AV_CARRY, CAST_CONCENTRATION,
+                                 DELIVERY_AIMED, ['hide', 'recover', 'no_area', 'no_duration', 'no_hit_event'], conds=allies)
+    for army, eff in (('Legion', [('WAY_FxLegionAura', 0.0)]),
+                      ('Swarm', [('WAY_FxSwarmSpeed', float(bonuses.SWARM['AuraPct'])), ('WAY_FxSwarmNudge', 0.1)])):
+        meters = bonuses.LEGION_AURA['Meters'] if army == 'Legion' else bonuses.SWARM['AuraMeters']
+        out['MGEF'] += helper_effect(fid('WAY_FxCloak' + army), 'WAY_FxCloak' + army, ARCHETYPE_CLOAK, -1, CAST_CONSTANT,
+                                     DELIVERY_SELF, ['hide', 'no_duration', 'no_area', 'no_death_dispel'],
+                                     assoc=fid('WAY_Sp%sAura' % army))
+        sp = struct.pack('<IIIfIIffI', 0, 1, 0, 0.0, CAST_CONCENTRATION, DELIVERY_AIMED, 0.0, 0.0, 0)
+        subs = [('EDID', zstr('WAY_Sp%sAura' % army)), ('OBND', bytes(12)), ('FULL', zstr('WAY_Sp%sAura' % army)), ('SPIT', sp)]
+        for e, mag in eff:
+            subs += [('EFID', struct.pack('<I', fid(e))), ('EFIT', struct.pack('<fII', mag, 0, 1))]
+        out['SPEL'] += record('SPEL', fid('WAY_Sp%sAura' % army), subs)
+        ab = struct.pack('<IIIfIIffI', 0, 0, 4, 0.0, 0, 0, 0.0, 0.0, 0)   # an ability: constant, self
+        out['SPEL'] += record('SPEL', fid('WAY_Ab%sAura' % army), [
+            ('EDID', zstr('WAY_Ab%sAura' % army)), ('OBND', bytes(12)), ('FULL', zstr("Commander's Aura")),
+            ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)), ('DESC', zstr('')),
+            ('SPIT', ab), ('EFID', struct.pack('<I', fid('WAY_FxCloak' + army))),
+            ('EFIT', struct.pack('<fII', float(bonuses.feet(meters)), 0, 0))])
+    count += 5 + 5                                 # Legion: PERK, 2 MGEF, 2 SPEL; Swarm: 3 MGEF, 2 SPEL
     return out, count, props
 
 def _sk_level(edid):
@@ -665,6 +684,7 @@ INJURIES_BUILT = [o for o in bonuses.INJURIES if o in bonuses.B]   # the ones wi
 # ---- Injuries part 2 (0.9.2): the moment parts' spells, cast on the player by WAY_PlayerAlias -----
 M = bonuses.INJURY_MOMENTS
 AV_CARRY = 32
+AV_SPEED = 30   # SpeedMult (0.22.0: the Swarm commander's aura)
 ARCHETYPE_PEAK = 34
 def alch_shop_effects():
     """[(effect edid, Skyrim.esm id, weakest magnitude, seconds)]: every effect an ingredient can give
@@ -917,7 +937,8 @@ def chain_aura_records(me):
               prop_object('HealShader', skyrim_id(bonuses.PULSE_SHADER)),                                # 0.19.1
               prop_object('GateSpell', fid('WAY_SpellMinorOblivionGate')),                                # 0.20.0
               prop_object('GateActivator', fid('WAY_MinorGate')),                                         # 0.20.1
-              prop_object('LegionPower', fid('WAY_PowerSummonTheLegion'))]                                # 0.21.0
+              prop_object('LegionPower', fid('WAY_PowerSummonTheLegion')),                                # 0.21.0
+              prop_object('SwarmPower', fid('WAY_PowerSummonTheSwarm'))]                                  # 0.22.0
     props += [prop_int('Gate' + k, v) for k, v in bonuses.GATE.items()]
     return mgef, spel, len(AURA_IDS), props
 
@@ -1143,7 +1164,7 @@ def main_plugin():
     p_npcs += g_npcs
 
     gate_acti, gate_count = gate_records(me)                            # Stage 4 step 4d (0.20.1)
-    army, army_count, army_props = army_records(me)                     # Stage 4 step 4e-1 (0.21.0)
+    army, army_count, army_props = army_records(me)                     # Stage 4 step 4e-1 (0.21.0), 4e-2 (0.22.0)
     mgef += army['MGEF']
     spel += army['SPEL']
     p_npcs += army['NPC_']
@@ -1299,7 +1320,7 @@ def main_plugin():
              + a_count                  # the chain perks' auras and WAY_ChainAuras' spells (step 3b build 2a)
              + g_count                  # the Good moments' summoning spells, powers and summons (step 4a)
              + gate_count               # the Minor Oblivion Gate's activator (step 4d, 0.20.1)
-             + army_count)              # the Legion: fitted armor, outfits, soldiers, aura (step 4e-1, 0.21.0)
+             + army_count)              # the Legion and the Swarm: fitted armor, outfits, soldiers, auras (4e-1, 4e-2)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

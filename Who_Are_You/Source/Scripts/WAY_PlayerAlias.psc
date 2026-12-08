@@ -1030,6 +1030,13 @@ Function UsePower(int power)
 		EndIf
 	ElseIf power == 12 ; Rally the Legion (given while the Legion is out): with its commander, or around you
 		(GetOwningQuest() as WAY_Army).ToggleRally()
+	ElseIf power == 13 ; Summon the Swarm (Kinship with the dead B Mastery, 0.22.0): as the Legion
+		WAY_Army swarm = GetOwningQuest() as WAY_Army
+		If swarm.SwarmOut()
+			swarm.Dismiss("sent back")
+		ElseIf DailyReady(power)
+			swarm.SummonSwarm()
+		EndIf
 	EndIf
 EndFunction
 
@@ -2219,6 +2226,15 @@ EndFunction
 
 Function TestLegionCommander()
 	(GetOwningQuest() as WAY_Army).TestCommanderFalls()
+EndFunction
+
+; Testing page (0.22.0): the Swarm without the daily limit (or send it back) / six of its warriors fall.
+Function TestSwarm()
+	(GetOwningQuest() as WAY_Army).TestSwarm()
+EndFunction
+
+Function TestSwarmFall()
+	(GetOwningQuest() as WAY_Army).TestSwarmFall()
 EndFunction
 
 Function TestSoulGear()

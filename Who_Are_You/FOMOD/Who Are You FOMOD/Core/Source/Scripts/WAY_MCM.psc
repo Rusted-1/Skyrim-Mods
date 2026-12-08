@@ -48,7 +48,9 @@ int gateTestId = -1       ; 0.20.0: Minor Oblivion Gate test
 bool pendingGateTest = false
 int legionTestId = -1     ; 0.21.0: Summon the Legion test
 int legionFallId = -1     ; 0.21.0: the Legion's commander falls
-int pendingLegionTest = 0 ; 1 summon / send back, 2 the commander falls
+int pendingLegionTest = 0 ; 1 summon / send back, 2 the commander falls, 3 / 4 the Swarm (0.22.0)
+int swarmTestId = -1      ; 0.22.0: Summon the Swarm test
+int swarmFallId = -1      ; 0.22.0: six Swarm warriors fall
 bool pendingHeartTest = false
 int dailyId = -1           ; 0.17.0: the once-a-day powers' limit on/off
 int soulGearId = -1
@@ -331,7 +333,9 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	spawnFoxId = AddTextOption("Spawn 3 foxes ", "", 0)
 	gateTestId = AddTextOption("Open a Minor Oblivion Gate ", "", 0)
 	legionTestId = AddTextOption("Summon or send back the Legion ", "", 0)
-	legionFallId = AddTextOption("The Legion's commander falls ", "", 0)
+	legionFallId = AddTextOption("The commander falls (Legion or Swarm) ", "", 0)
+	swarmTestId = AddTextOption("Summon or send back the Swarm ", "", 0)
+	swarmFallId = AddTextOption("Six Swarm warriors fall ", "", 0)
 EndFunction
 
 ; The Testing page (0.8.1; only with the "Testing tools" install option). Every fear has a row,
@@ -721,7 +725,7 @@ bool Function ChainHighlight(int a_option)
 	ElseIf a_option == spawnVampireId
 		SetInfoText("When you close the menu, a fledgling vampire appears in front of you, to test A vampire friend.")
 	ElseIf a_option == dailyId
-		SetInfoText("On: Bone Ship, Mechanical Defenders, Vigilants of Stendarr, Return to Rest, Summon the Legion and Second Heart work once a day, Call of Winter every 12 hours. Off: they can be used again right away, for testing.")
+		SetInfoText("On: Bone Ship, Mechanical Defenders, Vigilants of Stendarr, Return to Rest, Summon the Legion, Summon the Swarm and Second Heart work once a day, Call of Winter every 12 hours. Off: they can be used again right away, for testing.")
 	ElseIf a_option == comebackTestId
 		SetInfoText("When you close the menu, your Health drops to 20%. With Struck by lightning and an enemy within 10 meters, Shocking Comeback goes off (at most every 30 seconds).")
 	ElseIf a_option == spawnDaedraId
@@ -729,7 +733,11 @@ bool Function ChainHighlight(int a_option)
 	ElseIf a_option == legionTestId
 		SetInfoText("When you close the menu, the Legion comes in its waves, free of the once-a-day limit (or, if it is out, it goes back). Needs WhoAreYou.dll for target picking.")
 	ElseIf a_option == legionFallId
-		SetInfoText("When you close the menu, the Legion's commander dies: his aura ends, Rally the Legion goes away, and the Legion forms a ring around you.")
+		SetInfoText("When you close the menu, the commander of the army that is out dies. The Legion's: his aura ends, Rally the Legion goes away, and the Legion follows you, fighting only enemies near you. The Swarm's: his aura ends, his guardians join the fight.")
+	ElseIf a_option == swarmTestId
+		SetInfoText("When you close the menu, the Swarm comes in its waves, free of the once-a-day limit (or, if it is out, it goes back; the Legion goes back if it is out). Needs WhoAreYou.dll for the squads and the attack-speed aura.")
+	ElseIf a_option == swarmFallId
+		SetInfoText("When you close the menu, six Swarm warriors die. Each has a 30% chance to rise again with half its Health (look for the summoning flash, or the log).")
 	ElseIf a_option == gateTestId
 		SetInfoText("When you close the menu, a Minor Oblivion Gate opens in front of you, free of Magicka. Needs Scamps for chores B (two gates at once with its Mastery).")
 	ElseIf a_option == spawnFoxId
@@ -766,10 +774,14 @@ bool Function ChainSelect(int a_option)
 		; refreshed below
 	ElseIf a_option == dailyId
 		Creator.Story().SetTestNoDaily(!Creator.Story().TestNoDaily())
-	ElseIf a_option == legionTestId || a_option == legionFallId
+	ElseIf a_option == legionTestId || a_option == legionFallId || a_option == swarmTestId || a_option == swarmFallId
 		pendingLegionTest = 1
 		If a_option == legionFallId
 			pendingLegionTest = 2
+		ElseIf a_option == swarmTestId
+			pendingLegionTest = 3
+		ElseIf a_option == swarmFallId
+			pendingLegionTest = 4
 		EndIf
 		ShowMessage("This happens when you close the menu.", false, "OK", "")
 		return true
@@ -894,8 +906,12 @@ Event OnConfigClose()
 		Utility.Wait(0.5)
 		If which == 1
 			story.TestLegion()
-		Else
+		ElseIf which == 2
 			story.TestLegionCommander()
+		ElseIf which == 3
+			story.TestSwarm()
+		Else
+			story.TestSwarmFall()
 		EndIf
 	EndIf
 EndEvent

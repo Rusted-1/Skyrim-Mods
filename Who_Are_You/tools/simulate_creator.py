@@ -260,7 +260,8 @@ for r in hidden.records:
         fail('hidden patch: %s differs from the main effect beyond the hide flag' % r.edid)
 HELPER_FX = {'WAY_FxWatch', 'WAY_FxWatchCloak', 'WAY_FxKyneCalm', 'WAY_FxKyneCloak',
              'WAY_FxFoxyCalm', 'WAY_FxFoxyCloak',
-             'WAY_FxLegionAura', 'WAY_FxCloakLegion'}  # always hidden (0.21.0: the Legion commander's aura)
+             'WAY_FxLegionAura', 'WAY_FxCloakLegion',
+             'WAY_FxSwarmSpeed', 'WAY_FxSwarmNudge', 'WAY_FxCloakSwarm'}  # 0.22.0: the Swarm commander's aura  # always hidden (0.21.0: the Legion commander's aura)
 POWER_FX = {'WAY_FxSpiderCall', 'WAY_FxRaiseBones', 'WAY_FxDrainKnowledge'}             # always shown (0.6.0)
 POWER_FX |= {'WAY_Fx' + v[3][4:] for v in bonuses.ALL_POWERS}   # step 4a's spells and powers (0.17.0), 4b's (0.18.0)
 MOMENT_FX = {'WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed'}   # injuries' timed spells (0.9.2), not bonuses
@@ -1652,125 +1653,130 @@ for _id in ('gateTestId = AddTextOption(', 'story.TestGate()'):
     if _id not in mcm_src:
         fail('the Testing page: missing %s' % _id)
 
-# ---- 0.21.0: Summon the Legion (Stage 4 step 4 build 4e-1) --------------------------------------
+# ---- 0.21.0 / 0.22.0: Summon the Legion and Summon the Swarm (Stage 4 step 4 builds 4e-1, 4e-2) ----------
 _u = lambda r, sig, off=0: struct.unpack_from('<I', r.get(sig), off)[0] if r is not None and r.get(sig) else None
-_legion_branch = _up.split('power == 11')[1].split('ElseIf power ==')[0] if 'power == 11' in _up else ''
-if 'legion.LegionOut()' not in _legion_branch or 'legion.Dismiss(' not in _legion_branch \
-   or _legion_branch.index('legion.Dismiss(') > _legion_branch.index('DailyReady(power)'):
-    fail('UsePower 11: using Summon the Legion again sends it back before (without) DailyReady')
-if 'ToggleRally()' not in (_up.split('power == 12')[1].split('EndIf')[0] if 'power == 12' in _up else ''):
+for _pw, _var, _out, _call in ((11, 'legion', 'LegionOut()', 'SummonLegion()'), (13, 'swarm', 'SwarmOut()', 'SummonSwarm()')):
+    _br = _up.split('power == %d' % _pw)[1].split('ElseIf power ==')[0].split('EndFunction')[0] if 'power == %d' % _pw in _up else ''
+    if '%s.%s' % (_var, _out) not in _br or '%s.Dismiss(' % _var not in _br or '%s.%s' % (_var, _call) not in _br \
+       or _br.index('%s.Dismiss(' % _var) > _br.index('DailyReady(power)'):
+        fail('UsePower %d: using the power again sends the army back before (without) DailyReady, else %s' % (_pw, _call))
+if 'ToggleRally()' not in (_up.split('power == 12')[1].split('ElseIf power ==')[0] if 'power == 12' in _up else ''):
     fail('UsePower 12: Rally the Legion toggles the rally point')
 _rl = by_edid.get('WAY_PowerRallyTheLegion')
 _rlfx = by_edid.get('WAY_FxPowerRallyTheLegion')
 if not _rl or struct.unpack('<IIIfIIffI', _rl.get('SPIT'))[2] != SPELL_KIND['lesser'] \
    or (props_of(_rlfx, 'WAY_PowerEffect') or {}).get('Power') != 12:
     fail('Rally the Legion: a lesser power running UsePower(12)')
+_sw = by_edid.get('WAY_PowerSummonTheSwarm')
+if not _sw or struct.unpack('<IIIfIIffI', _sw.get('SPIT'))[2] != SPELL_KIND['lesser'] \
+   or (props_of(by_edid.get('WAY_FxPowerSummonTheSwarm'), 'WAY_PowerEffect') or {}).get('Power') != 13:
+    fail('Summon the Swarm: a lesser power running UsePower(13)')
 _ca6 = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
 _rf6 = _body(_ca6, 'Refresh()')
-if 'story.GivePower(LegionPower, kinAM)' not in _rf6 or 'as WAY_Army).Dismiss(' not in _rf6:
-    fail('WAY_ChainAuras.Refresh: gives Summon the Legion with Kinship A Mastery, sends the Legion back without it')
-if au.get('LegionPower') != by_edid['WAY_PowerSummonTheLegion'].formid:
-    fail('WAY_ChainAuras.LegionPower must be WAY_PowerSummonTheLegion')
-if ('good_kinship_with_the_dead', 'am') in bonuses.CHAIN_LATER \
-   or bonuses.CHAIN_LATER.get(('good_kinship_with_the_dead', 'bm')) != 'the Summon the Swarm power':
-    fail('Kinship with the dead: A Mastery is whole now; B Mastery waits for the Summon the Swarm power')
-# the army: a script on the creator quest (it keeps running through doors), its numbers and soldiers
-_am = props_of(by_edid['WAY_CreatorQuest'], 'WAY_Army')
-_ar = open(os.path.join(psc_dir, 'WAY_Army.psc'), encoding='utf-8').read()
-_kinds = [k for k in bonuses.LEGION_UNITS for _s in bonuses.LEGION_SLOTS[k]]
-if sum(v[0] for v in bonuses.LEGION_UNITS.values()) != 17 or any(len(bonuses.LEGION_SLOTS[k]) != v[0] for k, v in bonuses.LEGION_UNITS.items()):
-    fail('LEGION_UNITS: 8 warriors, 4 archers, 2 mages, 2 guardians and a commander, each with a formation slot')
-if _am is None:
-    fail('WAY_CreatorQuest: WAY_Army script missing')
-else:
-    _order = sorted(range(len(_kinds)), key=lambda i: bonuses.LEGION_WAVE[_kinds[i]])
-    if _am.get('LegionUnit') != [by_edid['WAY_Legion' + _kinds[i]].formid for i in _order] \
-       or _am.get('LegionWave') != sorted(_am.get('LegionWave') or [-1]) or len(_am.get('LegionX') or []) != 17 \
-       or len(_am.get('LegionY') or []) != 17 or (_am.get('LegionRole') or []).count(4) != 1 or (_am.get('LegionRole') or []).count(3) != 2:
-        fail('WAY_Army: the 17 soldiers in wave order, with roles and formation slots')
-    if _am.get('RallyPower') != (_rl.formid if _rl else None) or _am.get('PlayerRef') != 0x14 \
-       or _am.get('SummonFX') != sk_id_all.get('SummonTargetFXActivator') or _am.get('ActorTypeDragon') != sk_id_all.get('ActorTypeDragon'):
-        fail('WAY_Army: RallyPower, PlayerRef, SummonFX and ActorTypeDragon properties')
-    if _am.get('LegionHealthPct') != bonuses.LEGION_HEALTH_PCT or len(bonuses.LEGION_HEALTH_PCT) != 5        or any(_am.get('LegionSkill' + _k) != _v for _k, _v in bonuses.LEGION_SKILL.items()):
-        fail('WAY_Army: LegionHealthPct (by role) and LegionSkillPlus / LegionSkillMin')
-    if 'KeepOffsetFromActor(PlayerRef' in _ar:
-        fail('WAY_Army: no slots kept around the player any more (0.21.2: they walked into each other)')
-    for _k, _v in bonuses.LEGION.items():
-        _got = _am.get('Legion' + _k)
-        if _got is None or abs(_got - _v) > 1e-6:
-            fail('WAY_Army.Legion%s must be %s' % (_k, _v))
-_ou6 = _ar.split('Event OnUpdate()')[1].split('EndEvent')[0] if 'Event OnUpdate()' in _ar else ''
-for _need in ('SpawnWave(wave)', 'RegisterForSingleUpdate(LegionWaveSeconds)', 'FormUp()', 'Dismiss("its time is up")',
-              'Tick()', 'RegisterForSingleUpdate(LegionTickSeconds)'):
-    if _need not in _ou6:
-        fail('WAY_Army.OnUpdate: missing %s' % _need)
-for _fn, _needs in (('SummonLegion()', ('Story.GivePower(RallyPower, true)', 'LegionHours / 24.0', 'RegisterForSingleUpdate(')),
-                    ('SpawnWave(int w)', ('PlaceAtMe(SummonFX', 'Strengthen(s, LegionRole[i])', 'Story.BoostSummon(s)', 'LegionWave[i] == w', 'WAY_Native.Log(')),
-                    ('Tick()', ('Fall()', 'Release()', 'PickTarget()', 'CatchUp()', 'If !Alert()')),
-                    ('FormUp()', ('KeepOffsetFromActor(cmd', 'ClearKeepOffsetFromActor()')),
-                    ('Strengthen(Actor s, int role)', ('LegionHealthPct[role]', 'PlayerRef.GetBaseActorValue("Health")', 'LegionSkillPlus', 'LegionSkillMin', '"HeavyArmor"', '"Marksman"', '"Destruction"')),
-                    ('Alert()', ('GetHostilesNear(PlayerRef, LegionAlertMeters', 'StartCombat(foe)', 'LegionRole[i] == 3 && guards')),
-                    ('Release()', ('ClearKeepOffsetFromActor()', 'LegionRole[i] == 3 && guards')),
-                    ('PickTarget()', ('WAY_Native.GetHostilesNear(PlayerRef', 'StartCombat(best)', 'LegionRole[i] == 3 && guards', 'LegionSeekMeters', 'LegionDefendMeters', 'LegionFallenMeters')),
-                    ('Pick(Actor[] foes, bool nearest)', ('Story.IsBoss(a)', 'ActorTypeDragon', 'GroupSize(a, foes)')),
-                    ('Fall()', ('Story.GivePower(RallyPower, false)', 'Debug.Notification(')),
-                    ('CatchUp()', ('Is3DLoaded()', 'LegionLeashMeters', 'MoveTo(PlayerRef')),
-                    ('Dismiss(string why)', ('UnregisterForUpdate()', 'Story.GivePower(RallyPower, false)', 'w.Banish()', 'WAY_Native.Log('))):
-    _b6 = _body(_ar, _fn)
-    for _need in _needs:
-        if _need not in _b6:
-            fail('WAY_Army.%s: missing %s' % (_fn, _need))
-# the soldiers: skeletons in fitted armor, at your level, with their combat style, gear and spells
+for _m, _p, _w in (('kinAM', 'LegionPower', 0), ('kinBM', 'SwarmPower', 1)):
+    if 'story.GivePower(%s, %s)' % (_p, _m) not in _rf6 or 'as WAY_Army).DismissArmy(%d,' % _w not in _rf6:
+        fail('WAY_ChainAuras.Refresh: gives %s with its Kinship Mastery (%s), sends that army back without it' % (_p, _m))
+if au.get('LegionPower') != by_edid['WAY_PowerSummonTheLegion'].formid or au.get('SwarmPower') != (_sw.formid if _sw else None):
+    fail('WAY_ChainAuras.LegionPower / SwarmPower must be WAY_PowerSummonTheLegion / WAY_PowerSummonTheSwarm')
+if ('good_kinship_with_the_dead', 'am') in bonuses.CHAIN_LATER or ('good_kinship_with_the_dead', 'bm') in bonuses.CHAIN_LATER:
+    fail('Kinship with the dead: both Masteries are whole now (the Legion and the Swarm)')
 _skel = sk_id_all.get('SkeletonRace')
 _skmesh = json.load(open(os.path.join(ROOT, 'Tools', 'skeleton_meshes.json'))) if os.path.exists(os.path.join(ROOT, 'Tools', 'skeleton_meshes.json')) else {}
 if not _skmesh:
     fail('Tools/skeleton_meshes.json missing: run Tools/skeleton_meshes.py')
-for _k, (_n, _name, _style, _outfit, _items, _spells, _mag) in bonuses.LEGION_UNITS.items():
-    _np = by_edid.get('WAY_Legion' + _k)
-    if _np is None:
-        fail('WAY_Legion%s missing' % _k)
-        continue
-    _acbs = _np.get('ACBS')
-    _ok = (_u(_np, 'RNAM') == _skel and _np.get('FULL') == (_name + '\0').encode() and _u(_np, 'ZNAM') == sk_id_all.get(_style)
-           and struct.unpack_from('<I', _acbs, 0)[0] & 0x80 and struct.unpack_from('<h', _acbs, 4)[0] == _mag
-           and (props_of(_np, 'WAY_SummonedActor') or {}).get('Lifetime') == bonuses.LEGION_LIFETIME)
-    _cnto = {struct.unpack_from('<I', d)[0]: struct.unpack_from('<i', d, 4)[0] for s, d in _np.subs if s == 'CNTO'}
-    if not _ok or _cnto != {sk_id_all[i]: c for i, c in _items}:
-        fail('WAY_Legion%s: a skeleton at your level named %s, %s, Magicka +%d, carrying %s' % (_k, _name, _style, _mag, _items))
-    _splo = [struct.unpack('<I', d)[0] for s, d in _np.subs if s == 'SPLO']
-    for _s in _spells:
-        _want = by_edid['WAY_AbLegionAura'].formid if _s == 'aura' else sk_id_all.get(_s)
-        if _want not in _splo:
-            fail('WAY_Legion%s: knows %s' % (_k, _s))
-    # 0.21.2: aggressive, and its kind's own follow package (vanilla's wolf one with its own distance)
-    _pk = mine.get(_u(_np, 'PKID'))
-    _pf = [struct.unpack('<f', d)[0] for s, d in _pk.subs if s == 'CNAM' and len(d) == 4] if _pk is not None else []
-    if _np.get('AIDT')[0] != bonuses.LEGION_AGGRESSION or _pk is None or _pk.edid != 'WAY_LegionFollow' + _k        or _pf[:2] != [float(x) for x in bonuses.LEGION_FOLLOW[_k]]:
-        fail('WAY_Legion%s: aggressive, following you with WAY_LegionFollow%s %s' % (_k, _k, bonuses.LEGION_FOLLOW[_k]))
-    _of = mine.get(_u(_np, 'DOFT'))
-    _inam = struct.unpack('<%dI' % (len(_of.get('INAM')) // 4), _of.get('INAM')) if _of is not None else ()
-    if _of is None or _of.type != 'OTFT' or len(_inam) != len(_outfit):
-        fail('WAY_Legion%s: its own outfit of %d pieces' % (_k, len(_outfit)))
-        continue
-    for _a, _src in zip(_inam, _outfit):
-        if _a == sk_id_all.get(_src):
-            # 0.21.2: a vanilla piece already made for skeletons, worn as it is
-            _vaa = [struct.unpack('<I', d)[0] for s, d in SK.by_edid(_src, 'ARMO').subs if s == 'MODL' and len(d) == 4]
-            _vr = [x for x in SK.records if x.formid == _vaa[0]]
-            if not _vr or _skel not in [struct.unpack('<I', _vr[0].get('RNAM'))[0]] + [struct.unpack('<I', d)[0] for s, d in _vr[0].subs if s == 'MODL' and len(d) == 4]:
-                fail('%s: worn as it is, so vanilla must have made it for skeletons' % _src)
+# the army script: on the creator quest (it keeps running through doors), its numbers and soldiers
+_am = props_of(by_edid['WAY_CreatorQuest'], 'WAY_Army') or {}
+_ar = open(os.path.join(psc_dir, 'WAY_Army.psc'), encoding='utf-8').read()
+if not _am:
+    fail('WAY_CreatorQuest: WAY_Army script missing')
+if _am.get('RallyPower') != (_rl.formid if _rl else None) or _am.get('PlayerRef') != 0x14 \
+   or _am.get('SummonFX') != sk_id_all.get('SummonTargetFXActivator') or _am.get('ActorTypeDragon') != sk_id_all.get('ActorTypeDragon'):
+    fail('WAY_Army: RallyPower, PlayerRef, SummonFX and ActorTypeDragon properties')
+if 'KeepOffsetFromActor(PlayerRef' in _ar:
+    fail('WAY_Army: no slots kept around the player any more (0.21.2: they walked into each other)')
+_want_n = {'Legion': (17, {'Warrior': 8, 'Archer': 4, 'FireMage': 1, 'FrostMage': 1, 'Guardian': 2, 'Commander': 1}),
+           'Swarm': (31, {'Warrior': 16, 'Archer': 8, 'FireMage': 2, 'FrostMage': 2, 'Guardian': 2, 'Commander': 1})}
+for _army, _a in bonuses.ARMIES.items():
+    _total, _per = _want_n[_army]
+    if {k: v[0] for k, v in _a['units'].items()} != _per or any(len(_a['slots'][k]) != v[0] for k, v in _a['units'].items()):
+        fail('%s: %s, each with a formation slot (the design)' % (_army, _per))
+    _kinds, _waves, _squads = [], [], []
+    for k in _a['units']:
+        for _sl in _a['slots'][k]:
+            _kinds.append(k); _waves.append(_sl[2] if len(_sl) > 2 else _a['wave'][k]); _squads.append(_sl[3] if len(_sl) > 3 else -1)
+    _order = sorted(range(len(_kinds)), key=lambda i: _waves[i])
+    if _am.get(_army + 'Unit') != [by_edid['WAY_' + _army + _kinds[i]].formid for i in _order] \
+       or _am.get(_army + 'Wave') != sorted(_waves) or len(_am.get(_army + 'X') or []) != _total \
+       or len(_am.get(_army + 'Y') or []) != _total or (_am.get(_army + 'Role') or []).count(4) != 1 \
+       or (_am.get(_army + 'Role') or []).count(3) != 2:
+        fail('WAY_Army: the %d %s soldiers in wave order, with roles and formation slots' % (_total, _army))
+    if any(_waves.count(w) > 16 for w in set(_waves)) or _total > 32:
+        fail('%s: at most 16 soldiers a wave (SpawnWave) and 32 in all (WAY_Army.unit)' % _army)
+    if _army == 'Swarm':
+        _sq = _am.get('SwarmSquad') or []
+        _sizes = [_sq.count(s) for s in range(max(_sq) + 1)] if _sq else []
+        if _sq != [_squads[i] for i in _order] or _sizes != [4] * 7 or any(_sq[i] != -1 for i, r in enumerate(_am.get('SwarmRole') or []) if r >= 3):
+            fail('WAY_Army.SwarmSquad: 7 squads of 4 (warriors, archers, mages); the commander and guardians in none')
+        if max(_waves.count(w) for w in set(_waves)) > 8:
+            fail('Swarm: waves of at most 8 (the design: spacing them out spares the game)')
+    if _am.get(_army + 'HealthPct') != _a['health'] or len(_a['health']) != 5 \
+       or any(_am.get(_army + 'Skill' + _k) != _v for _k, _v in _a['skill'].items()):
+        fail('WAY_Army: %sHealthPct (by role) and %sSkillPlus / %sSkillMin' % (_army, _army, _army))
+    for _k, _v in _a['nums'].items():
+        _got = _am.get(_army + _k)
+        if _got is None or abs(_got - _v) > 1e-6:
+            fail('WAY_Army.%s%s must be %s' % (_army, _k, _v))
+    # the soldiers: skeletons in fitted armor, at your level, with their combat style, gear and spells
+    for _k, (_n, _name, _style, _outfit, _items, _spells, _mag) in _a['units'].items():
+        _ed = 'WAY_' + _army + _k
+        _np = by_edid.get(_ed)
+        if _np is None:
+            fail('%s missing' % _ed)
             continue
-        _ao = mine.get(_a)
-        _aas = [struct.unpack('<I', d)[0] for s, d in _ao.subs if s == 'MODL' and len(d) == 4] if _ao is not None else []
-        _aa = mine.get(_aas[0]) if len(_aas) == 1 else None
-        if _ao is None or _ao.edid != 'WAY_Sk_' + _src or not _ao.flags & 0x4 or _aa is None or _aa.type != 'ARMA' \
-           or _u(_aa, 'RNAM') != _skel or any(s == 'MODL' and len(d) == 4 for s, d in _aa.subs) or _ao.get('FULL'):
-            fail('WAY_Sk_%s: a non-playable copy whose one armature is made for SkeletonRace' % _src)
-        else:
+        _acbs = _np.get('ACBS')
+        _ok = (_u(_np, 'RNAM') == _skel and _np.get('FULL') == (_name + '\0').encode() and _u(_np, 'ZNAM') == sk_id_all.get(_style)
+               and struct.unpack_from('<I', _acbs, 0)[0] & 0x80 and struct.unpack_from('<h', _acbs, 4)[0] == _mag
+               and (props_of(_np, 'WAY_SummonedActor') or {}).get('Lifetime') == _a['lifetime'])
+        _cnto = {struct.unpack_from('<I', d)[0]: struct.unpack_from('<i', d, 4)[0] for s, d in _np.subs if s == 'CNTO'}
+        if not _ok or _cnto != {sk_id_all[i]: c for i, c in _items}:
+            fail('%s: a skeleton at your level named %s, %s, Magicka +%d, carrying %s' % (_ed, _name, _style, _mag, _items))
+        _splo = [struct.unpack('<I', d)[0] for s, d in _np.subs if s == 'SPLO']
+        for _s in _spells:
+            _want = by_edid['WAY_Ab%sAura' % _army].formid if _s == 'aura' else sk_id_all.get(_s)
+            if _want not in _splo:
+                fail('%s: knows %s' % (_ed, _s))
+        # 0.21.2: aggressive, and its kind's own follow package (vanilla's wolf one with its own distance)
+        _pk = mine.get(_u(_np, 'PKID'))
+        _pf = [struct.unpack('<f', d)[0] for s, d in _pk.subs if s == 'CNAM' and len(d) == 4] if _pk is not None else []
+        if _np.get('AIDT')[0] != _a['aggression'] or _pk is None or _pk.edid != 'WAY_%sFollow%s' % (_army, _k) \
+           or _pf[:2] != [float(x) for x in _a['follow'][_k]]:
+            fail('%s: aggressive, following you with WAY_%sFollow%s %s' % (_ed, _army, _k, _a['follow'][_k]))
+        _of = mine.get(_u(_np, 'DOFT'))
+        _inam = struct.unpack('<%dI' % (len(_of.get('INAM')) // 4), _of.get('INAM')) if _of is not None else ()
+        if _of is None or _of.type != 'OTFT' or len(_inam) != len(_outfit):
+            fail('%s: its own outfit of %d pieces' % (_ed, len(_outfit)))
+            continue
+        for _a2, _src in zip(_inam, _outfit):
+            if _a2 == sk_id_all.get(_src):
+                # 0.21.2: a vanilla piece already made for skeletons, worn as it is
+                _vaa = [struct.unpack('<I', d)[0] for s, d in SK.by_edid(_src, 'ARMO').subs if s == 'MODL' and len(d) == 4]
+                _vr = [x for x in SK.records if x.formid in _vaa]
+                if not any(_skel in [struct.unpack('<I', x.get('RNAM'))[0]] + [struct.unpack('<I', d)[0] for s, d in x.subs if s == 'MODL' and len(d) == 4] for x in _vr):
+                    fail('%s: worn as it is, so vanilla must have made it for skeletons' % _src)
+                continue
+            _ao = mine.get(_a2)
+            _aas = [struct.unpack('<I', d)[0] for s, d in _ao.subs if s == 'MODL' and len(d) == 4] if _ao is not None else []
+            _aa = mine.get(_aas[0]) if len(_aas) == 1 else None
+            if _ao is None or _ao.edid != 'WAY_Sk_' + _src or not _ao.flags & 0x4 or _aa is None or _aa.type != 'ARMA' \
+               or _u(_aa, 'RNAM') != _skel or any(s == 'MODL' and len(d) == 4 for s, d in _aa.subs) or _ao.get('FULL'):
+                fail('WAY_Sk_%s: a non-playable copy whose one armature is made for SkeletonRace' % _src)
+                continue
+            _vm = [x for x in SK.records if x.type == 'ARMA' and x.edid == _aa.edid[len('WAY_SkAA_'):]]
+            if not _vm or struct.unpack('<I', _vm[0].get('RNAM'))[0] != sk_id_all.get('DefaultRace'):
+                fail('%s: copied from the human armature (vanilla lists beast races first for some helmets)' % _aa.edid)
             # 0.21.2: a mesh using the human left-foot bone is our copy with the skeleton rig's bone name
             _m2 = _aa.get('MOD2').split(b'\0')[0].decode()
             _orig = next((k for k, v in _skmesh.items() if v == _m2), None)
-            _vm = [x for x in SK.records if x.type == 'ARMA' and x.edid == _aa.edid[len('WAY_SkAA_'):]]
             _vpath = _vm[0].get('MOD2').split(b'\0')[0].decode() if _vm else None
             if _vpath in _skmesh and _orig != _vpath:
                 fail('%s: should wear %s' % (_aa.edid, _skmesh[_vpath]))
@@ -1778,12 +1784,48 @@ for _k, (_n, _name, _style, _outfit, _items, _spells, _mag) in bonuses.LEGION_UN
                 _mf = os.path.join(ROOT, 'Meshes', *_w.split('\\'))
                 if not os.path.exists(_mf) or b'NPC L Foot [LLft ]' not in open(_mf, 'rb').read() or b'NPC L Foot [Lft ]' in open(_mf, 'rb').read():
                     fail('%s: the skeleton-fitted mesh is missing or still uses the human foot bone' % _w)
-        if _ao is not None and _aa is not None:   # 0.21.1: copies keep vanilla's form version (the game reads model data by it; 44 crashed)
+            # 0.21.1: copies keep vanilla's form version (the game reads model data by it; 44 crashed)
             _sa = SK.by_edid(_src, 'ARMO')
-            _saa = [x for x in SK.records if x.type == 'ARMA' and x.edid == _aa.edid[len('WAY_SkAA_'):]]
-            if struct.unpack_from('<H', _ao.raw_header, 20)[0] != struct.unpack_from('<H', _sa.raw_header, 20)[0]                or not _saa or struct.unpack_from('<H', _aa.raw_header, 20)[0] != struct.unpack_from('<H', _saa[0].raw_header, 20)[0]:
+            if struct.unpack_from('<H', _ao.raw_header, 20)[0] != struct.unpack_from('<H', _sa.raw_header, 20)[0] \
+               or struct.unpack_from('<H', _aa.raw_header, 20)[0] != struct.unpack_from('<H', _vm[0].raw_header, 20)[0]:
                 fail('WAY_Sk_%s: the armor and armature copies keep the vanilla form version' % _src)
-# the commander's aura: a cloak applying the aura perk to everyone within 20 m who isn't hostile to you
+# 0.22.0: every vanilla piece whose human mesh uses the human foot bone has its fixed copy listed
+if len(_skmesh) != 15:
+    fail('Tools/skeleton_meshes.json: 15 fixed models expected (9 for the Legion, 6 more for the Swarm), found %d' % len(_skmesh))
+_ou6 = _ar.split('Event OnUpdate()')[1].split('EndEvent')[0] if 'Event OnUpdate()' in _ar else ''
+for _need in ('If !uBase', 'Load(army)', 'SpawnWave(wave)', 'RegisterForSingleUpdate(uWaveSeconds)', 'FormUp()',
+              'Dismiss("its time is up")', 'Tick()', 'RegisterForSingleUpdate(uTickSeconds)'):
+    if _need not in _ou6:
+        fail('WAY_Army.OnUpdate: missing %s' % _need)
+for _fn, _needs in (('Load(int which)', ('uBase = SwarmUnit', 'uSquad = SwarmSquad', 'uBase = LegionUnit', 'uHealthPct = LegionHealthPct', 'waves = uWave[i] + 1')),
+                    ('Summon(int which)', ('Dismiss("the other army was called")', 'Load(which)', 'Story.GivePower(RallyPower, true)', 'hours / 24.0', 'RegisterForSingleUpdate(')),
+                    ('SummonLegion()', ('Summon(0)',)), ('SummonSwarm()', ('Summon(1)',)),
+                    ('SpawnWave(int w)', ('PlaceAtMe(SummonFX', 'Strengthen(s, uRole[i], 100)', 'Story.BoostSummon(s)', 'uWave[i] == w', 'Haste()')),
+                    ('Tick()', ('Fall()', 'Rise()', 'Haste()', 'Release()', 'PickTarget()', 'Hunt(SwarmSeekMeters)', 'Hunt(uAlert)', 'Alert()', 'CatchUp()')),
+                    ('FormUp()', ('KeepOffsetFromActor(cmd', 'ClearKeepOffsetFromActor()')),
+                    ('Strengthen(Actor s, int role, int share)', ('uHealthPct[role]', 'PlayerRef.GetBaseActorValue("Health")', 'share / 10000.0', 'uSkillPlus', 'uSkillMin', '"HeavyArmor"', '"Marksman"', '"Destruction"')),
+                    ('Haste()', ('WAY_Native.SetArmyHaste(cmd, SwarmAuraMeters', 'WAY_Native.SetArmyHaste(None')),
+                    ('Alert()', ('GetHostilesNear(PlayerRef, uAlert', 'StartCombat(foe)', 'uRole[i] == 3 && guards')),
+                    ('Release()', ('ClearKeepOffsetFromActor()', 'uRole[i] == 3 && guards')),
+                    ('PickTarget()', ('WAY_Native.GetHostilesNear(PlayerRef', 'StartCombat(best)', 'uRole[i] == 3 && guards', 'LegionSeekMeters', 'LegionDefendMeters', 'LegionFallenMeters')),
+                    ('Pick(Actor[] foes, bool nearest)', ('Story.IsBoss(a)', 'ActorTypeDragon', 'GroupSize(a, foes)')),
+                    ('Hunt(int meters)', ('GetHostilesNear(PlayerRef, reach)', 'Weakest(foes, n, load)', 'SquadAlive(s)', 'squadTarget[sq]', 'SwarmDefendMeters', 'StartCombat(want)', 'uRole[i] == 3 && guards')),
+                    ('Weakest(Actor[] foes, int n, int[] load)', ('load[i] * 100000000.0', 'GetActorValue("Health")', 'Story.IsBoss(a)', 'ActorTypeDragon')),
+                    ('Rise()', ('uRole[i] != 4', 'risen[i] = true', 'Utility.RandomInt(1, 100) <= SwarmRisePct', 'Strengthen(s, uRole[i], SwarmRiseHealthPct)', 'w.Banish()')),
+                    ('Fall()', ('Story.GivePower(RallyPower, false)', 'Haste()', 'Debug.Notification(')),
+                    ('CatchUp()', ('Is3DLoaded()', 'uLeash', 'MoveTo(PlayerRef')),
+                    ('DismissArmy(int which, string why)', ('out && army == which', 'Dismiss(why)')),
+                    ('Dismiss(string why)', ('UnregisterForUpdate()', 'Story.GivePower(RallyPower, false)', 'SetArmyHaste(None', 'w.Banish()', 'Log('))):
+    _b6 = _body(_ar, _fn)
+    for _need in _needs:
+        if _need not in _b6:
+            fail('WAY_Army.%s: missing %s' % (_fn, _need))
+_nat = open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read()
+_cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+if 'Function SetArmyHaste(Actor center, float meters, float percent) global native' not in _nat \
+   or 'RegisterFunction("SetArmyHaste"sv' not in _cpp or 'HasteFactor(a_actor, player)' not in _cpp:
+    fail('WhoAreYou.dll: SetArmyHaste (the Swarm commander\'s attack speed, in the attack-speed hook)')
+# the Legion commander's aura: a cloak applying the aura perk to everyone within 20 m who isn't hostile to you
 _ab6 = by_edid.get('WAY_AbLegionAura')
 _ck6 = mine.get(_u(_ab6, 'EFID'))
 _sp6 = mine.get(_u(_ck6, 'DATA', 0x8)) if _ck6 is not None else None
@@ -1804,9 +1846,33 @@ else:
     _ev6 = [struct.unpack('<f', d)[0] for s, d in _pk6.subs if s == 'EPFD']
     if sorted(round(x, 4) for x in _ev6) != [0.75, 0.75, 1.25, 1.25]:
         fail('WAY_Perk_LegionAura: +25% damage (weapons, damage spells), 25% less taken (weapons, fire/frost/shock)')
-for _id in ('legionTestId = AddTextOption(', 'legionFallId = AddTextOption(', 'story.TestLegion()', 'story.TestLegionCommander()'):
+# 0.22.0: the Swarm commander's aura: a 35 m cloak whose spell raises SpeedMult by 10 (with the carry nudge)
+# for those not hostile to you; the attack speed is the DLL's
+_ab7 = by_edid.get('WAY_AbSwarmAura')
+_ck7 = mine.get(_u(_ab7, 'EFID'))
+_sp7 = mine.get(_u(_ck7, 'DATA', 0x8)) if _ck7 is not None else None
+_ef7 = [(mine.get(struct.unpack('<I', d)[0]), ) for s, d in _sp7.subs if s == 'EFID'] if _sp7 is not None else []
+_mg7 = [struct.unpack_from('<f', d)[0] for s, d in _sp7.subs if s == 'EFIT'] if _sp7 is not None else []
+if _ab7 is None or struct.unpack('<IIIfIIffI', _ab7.get('SPIT'))[2] != 4 or struct.unpack_from('<f', _ab7.get('EFIT'))[0] != bonuses.feet(35) \
+   or _ck7 is None or _ck7.edid != 'WAY_FxCloakSwarm' or struct.unpack_from('<I', _ck7.get('DATA'), 0x40)[0] != 35 \
+   or _sp7 is None or _sp7.edid != 'WAY_SpSwarmAura' or [e[0].edid if e[0] is not None else None for e in _ef7] != ['WAY_FxSwarmSpeed', 'WAY_FxSwarmNudge'] \
+   or _mg7 != [10.0, struct.unpack('<f', struct.pack('<f', 0.1))[0]]:
+    fail("The Swarm commander's aura: an ability with a 35 m cloak applying WAY_SpSwarmAura (+10 SpeedMult, the carry nudge)")
+else:
+    for (_e7,), _av7 in zip(_ef7, (30, 32)):
+        _d7 = _e7.get('DATA')
+        _cd7 = [d for s, d in _e7.subs if s == 'CTDA']
+        if struct.unpack_from('<i', _d7, 0x44)[0] != _av7 or not struct.unpack_from('<I', _d7, 0)[0] & 0x8002 == 0x8002 \
+           or len(_cd7) != 1 or struct.unpack_from('<H', _cd7[0], 8)[0] != 719 or struct.unpack_from('<I', _cd7[0], 12)[0] != 0x14:
+            fail('%s: hidden, recovering, on actor value %d, only on those not hostile to you' % (_e7.edid, _av7))
+if 'WAY_AbSwarmAura' not in [mine[struct.unpack('<I', d)[0]].edid for s, d in (by_edid.get('WAY_SwarmCommander') or by_edid['WAY_CreatorQuest']).subs if s == 'SPLO' and struct.unpack('<I', d)[0] in mine]:
+    fail('WAY_SwarmCommander: has the aura')
+for _id in ('legionTestId = AddTextOption(', 'legionFallId = AddTextOption(', 'story.TestLegion()', 'story.TestLegionCommander()',
+            'swarmTestId = AddTextOption(', 'swarmFallId = AddTextOption(', 'story.TestSwarm()', 'story.TestSwarmFall()'):
     if _id not in mcm_src:
         fail('the Testing page: missing %s' % _id)
+if 'forms a ring' in mcm_src:
+    fail('the Testing page: the Legion forms no ring any more (0.21.2)')
 
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]

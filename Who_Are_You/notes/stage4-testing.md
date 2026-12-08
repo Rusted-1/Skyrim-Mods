@@ -41,11 +41,90 @@
   - [x] 4d: the Minor Oblivion Gate spell - PASSED with 0.20.1 (list below)
   - [ ] 4e: Summon the Legion and Summon the Swarm, in two builds:
     - [x] 4e-1: the army system and Summon the Legion - PASSED with 0.21.2 (list below)
-    - [ ] 4e-2: Summon the Swarm
+    - [ ] 4e-2: Summon the Swarm (list below)
   - [ ] 4f: Breach of Oblivion, with the optional gate model (last)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
+
+## Step 4 build 4e-2: Summon the Swarm (build 0.22.0)
+
+Kinship with the dead B Mastery gives the Summon the Swarm power. It runs on the same army system as the
+Legion, with everything 0.21.2 fixed (following, strength, attacking enemies near you, armor fit).
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.22.0.zip`. A save from 0.21.x is fine (a Legion that is out keeps going).
+- [ ] Testing: Good chains: give **Kinship with the dead B Mastery**. "Summon the Swarm" is now in your
+      powers. The part's description tells the whole power.
+- [ ] Testing: Good chains, Speed and powers: **"Summon or send back the Swarm"** brings it (or sends it
+      back) when you close the menu, free of the once-a-day limit. **"The commander falls (Legion or
+      Swarm)"** kills the commander of the army that's out. **"Six Swarm warriors fall"** kills six warriors,
+      to watch some rise again.
+- [ ] Spawn enemies to fight with the Testing page's spawn buttons, or find a bandit camp. A camp with
+      several bandits and a boss is the best test.
+- [ ] `WhoAreYou.log` has "Summon the Swarm:" lines for each wave, each squad's target, soldiers rising
+      or staying down, and the Swarm going back; "Army haste:" lines for the commander's aura.
+
+### B. Arriving
+- [ ] Using the power: the Swarm arrives in five waves about 1.5 s apart, each soldier with the summoning
+      flash: 8 warriors (front line), 8 more warriors (the wings), 8 archers, 4 mages, then the commander
+      and his 2 guardians.
+- [ ] They arrive in the formation, facing your way: a wide front line of warriors, archers in front of you
+      and at your sides, the mages behind you, the commander and his guardians at the back.
+- [ ] Each is a skeleton in armor that fits: warriors in iron armor with iron shields and swords, archers
+      in leather armor with hunting bows and iron daggers, mages in Novice robes and a mage's hood with
+      iron daggers, guardians in steel armor with steel shields and war axes, the commander in Orcish
+      armor with an Orcish greatsword. Boots sit on the feet; no armor floats or is missing.
+- [ ] They are your level and on your side. Before your summon boosts, a warrior has 60% of your Health,
+      archers and mages half, guardians all of it, the commander one and a half times it. Their weapon,
+      armor, block and Destruction skills are your level + 15 (at least 30, at most 100).
+- [ ] No freeze or long stall while 31 skeletons arrive or when the first fight starts. If the game
+      slows down a lot with all of them out, say so (the design allows a cap).
+
+### C. Following you
+- [ ] Out of a fight they follow you loosely: the commander and his guardians close to you, warriors
+      a bit further, mages and archers furthest back. They don't jam into each other.
+- [ ] Go through a door, or run far ahead: within a few seconds the soldiers left behind catch up.
+- [ ] The guardians stay by the commander.
+
+### D. Hunting
+- [ ] An enemy within 25 m of you is hunted at once, before it hits anyone.
+- [ ] In a fight the Swarm splits into 7 squads of 4 (four of warriors, two of archers, one of mages).
+      Each squad goes after its own enemy: the weakest (lowest Health) first, spread over the enemies
+      before two squads share one. The log names each squad's target.
+- [ ] A boss or a dragon is left to you while other enemies stand (the squads take it only when nothing
+      else is left).
+- [ ] The archers shoot; the fire mages cast Firebolt and the frost mages Ice Spike.
+- [ ] The commander stays near you and fights enemies within 15 m of you; his guardians stay with him.
+- [ ] When the fight is over, they follow you again.
+
+### E. The commander's aura
+- [ ] Within 35 m of the commander, you and your allies move 10% faster: compare running speed near him
+      and far from him.
+- [ ] Within 35 m of him, you and your allies attack 10% faster. The log shows "Attack speed (right hand):
+      x1.10" when you walk into range.
+- [ ] People who aren't on your side don't get it; enemies never do.
+
+### F. Rising again
+- [ ] When a soldier (not the commander) falls, there's a 30% chance that, a moment later, the summoning
+      flash comes and he stands up again where he fell, with half his Health; his body goes. The log
+      says "... rises again" or "... stays down".
+- [ ] A soldier who rose and falls again stays down.
+- [ ] "Six Swarm warriors fall" shows it quickly (about two of the six should rise).
+
+### G. If the commander falls
+- [ ] "The Swarm's commander has fallen. His aura is gone." The speed bonuses end; his guardians join
+      the fight; the squads hunt on.
+
+### H. Going back
+- [ ] Use Summon the Swarm again while it's out: the Swarm goes back with the summoning flash, and the
+      power can be used again the same day. Bodies of the fallen go too.
+- [ ] Otherwise it goes back after 5 in-game hours. Once used, it says it can be used again in so many
+      hours.
+- [ ] Taking Kinship B Mastery away (Testing: Good chains) removes the power and sends the Swarm back.
+- [ ] Testing only: calling the Swarm while the Legion is out (or the other way round) sends the first
+      army back. In a real story you have one Kinship Mastery.
+- [ ] The Legion still works as in 0.21.2 (quick check: summon it, a fight, Rally, send it back).
 
 ## Step 4 build 4e-1: Summon the Legion (build 0.21.2) - PASSED
 
