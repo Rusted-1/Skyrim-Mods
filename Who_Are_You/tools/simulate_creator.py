@@ -1844,7 +1844,7 @@ for _gone in ('Function Pick(', 'Function GroupSize(', 'Function Weakest(', 'Fun
         fail('WAY_Army: %s is the DLL\'s now (0.22.1: Papyrus calls on actors made ticks take seconds)' % _gone)
 _sp0 = _body(_ar, 'SpawnWave(int w)')
 if 'Strengthen(s, uRole[i], 100)' not in _sp0 or 'PlaceAtMe(SummonFX' not in _sp0:
-    fail('WAY_Army.SpawnWave: the arrival stays as it was (Rusted-1 2026-12-08: "Don\'t speed it up")')
+    fail('WAY_Army.SpawnWave: the arrival stays as it was (0.22.1 changed only the orders)')
 # the Legion commander's aura: a cloak applying the aura perk to everyone within 20 m who isn't hostile to you
 _ab6 = by_edid.get('WAY_AbLegionAura')
 _ck6 = mine.get(_u(_ab6, 'EFID'))

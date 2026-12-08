@@ -61,7 +61,7 @@ them"; "they won't attack someone right away, or if they do they run around a lo
 - A soldier is only given a new order when it has no living enemy, or (archers and mages, or anyone not
   already at arm's length) when its squad picks a new one, so nobody runs off from an enemy it is hitting.
   Squads prefer an enemy near them.
-- How the Swarm arrives is unchanged ("Don't speed it up").
+- How the Swarm arrives is unchanged.
 
 ### A. How to test fast
 - [ ] Install `Outputs\Who Are You 0.22.1.zip` (over 0.22.0). A save from 0.21.x or 0.22.0 is fine (an army
