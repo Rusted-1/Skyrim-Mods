@@ -56,6 +56,7 @@ int breachTestId = -1     ; 0.23.0: open or close the Breach
 int breachBeamId = -1     ; 0.23.2: the Breach's beam on or off (testing)
 int breachRingId = -1     ; 0.23.2: the Breach's fire ring on or off (testing)
 int researchId = -1       ; 0.24.0: the step 5 research log on or off
+int vampTestId = -1       ; 0.24.1: every vampire who can give up does (testing)
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
 bool pendingHeartTest = false
@@ -268,6 +269,7 @@ Function ClearChainIds()
 	breachBeamId = -1
 	breachRingId = -1
 	researchId = -1
+	vampTestId = -1
 	breachLookId = -1
 EndFunction
 
@@ -356,6 +358,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	breachBeamId = AddTextOption("Breach of Oblivion: the beam ", OnOff(!auras.BreachTestNoBeam), 0)
 	breachRingId = AddTextOption("Breach of Oblivion: the fire ring ", OnOff(!auras.BreachTestNoRing), 0)
 	researchId = AddTextOption("Step 5 research log ", OnOff(auras.ResearchOn()), 0)
+	vampTestId = AddTextOption("Vampire Mastery: every vampire gives up ", OnOff(auras.VampireTestAlways), 0)
 EndFunction
 
 string Function OnOff(bool on)
@@ -769,6 +772,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("Breach of Oblivion: the most daedra out at once (30, 25, 20, 15, 10 or 5). Lower it if the game slows down with many of them fighting.")
 	ElseIf a_option == breachBeamId
 		SetInfoText("Testing: switch the Breach of Oblivion's fire beam off or on (the open gate and the next ones). With it off, save during a fight near the gate to see whether the beam is what froze saving.")
+	ElseIf a_option == vampTestId
+		SetInfoText("Testing: with A vampire friend B Mastery, every vampire of the opposite sex who falls below half Health gives up (instead of 1 in 4). Spawn a weak vampire with the button above; it may be either sex.")
 	ElseIf a_option == researchId
 		SetInfoText("Testing: while on, WhoAreYou.log gets \"Research:\" lines for step 5: what you make and improve, what leaves your pack while crafting or picking a lock, hits on things that aren't people, each potion, poison and spell effect as it lands, bow and crossbow shots, your Magelights and the breath timer. Nothing in play changes.")
 	ElseIf a_option == breachRingId
@@ -830,6 +835,9 @@ bool Function ChainSelect(int a_option)
 	ElseIf a_option == breachRingId
 		WAY_ChainAuras ar = Creator.Story().Auras()
 		ar.SetBreachTest(ar.BreachTestNoBeam, !ar.BreachTestNoRing)
+	ElseIf a_option == vampTestId
+		WAY_ChainAuras vt = Creator.Story().Auras()
+		vt.VampireTestAlways = !vt.VampireTestAlways
 	ElseIf a_option == researchId
 		WAY_ChainAuras rs = Creator.Story().Auras()
 		rs.SetResearch(!rs.ResearchOn())

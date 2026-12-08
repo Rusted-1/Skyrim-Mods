@@ -50,20 +50,19 @@
         Remade's gate when installed - PASSED with 0.23.4 (list below)
 - [ ] Step 5: research parts (report: `docs/design/stage4-step5-research.md`), in builds:
   - [ ] 5a: brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies, holding your breath,
-        and the log-only research (list below)
+        and the log-only research; then vampires giving up and bringing a gift (0.24.1) (list below)
   - [ ] 5b: Born to smith
   - [ ] 5c: ingredients back, potions and poisons lasting longer
   - [ ] 5d: extra arrows, reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
-  - [ ] Later (Rusted-1's answer first): vampires switching sides
 
-## Step 5 build 5a: the first research parts (build 0.24.0)
+## Step 5 build 5a: the first research parts (builds 0.24.0 and 0.24.1)
 
 The research report (`docs/design/stage4-step5-research.md`) has what each step 5 part needs and Rusted-1's answers.
 5a builds the parts that needed no choice, and a log-only switch that answers what 5b to 5e need to know.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.24.0.zip` over 0.23.4. Any save is fine.
+- [ ] Install `Outputs\Who Are You 0.24.1.zip` over 0.23.4 or 0.24.0. Any save is fine.
 - [ ] Testing: Good chains: give **The ingredient hunter A**, then its **A Mastery**; **The useful lockpick B**;
       **Bending the world A Mastery**. For holding your breath, a story with **East Empire sailor**.
 - [ ] Each part's description (the MCM's Your story page) tells what it does. The ingredient hunter A Mastery
@@ -102,6 +101,21 @@ Switch it on and do each of these once (about 5 minutes), then send me `WhoAreYo
 - [ ] Cast Magelight at a wall.
 - [ ] Swim under water for a few seconds.
 - [ ] Switch it off again (it stays as you leave it, even after loading).
+
+### G. A vampire gives up (A vampire friend B Mastery, 0.24.1)
+Testing: give **A vampire friend B Mastery**. On the Testing page, switch on **"Vampire Mastery: every vampire
+gives up"** (instead of 1 in 4), then use **Spawn a weak vampire** (it may be either sex; spawn again until it
+is the opposite one).
+- [ ] Fight it to below half Health: "<name> lowers their guard and stops fighting." It stops attacking, and
+      your followers leave it alone.
+- [ ] When the fight is over it walks up to you: "<name> gives you a gift and slips away." You have a new gem
+      or piece of enchanted jewelry, and the vampire fades away. Nothing is spoken.
+- [ ] A vampire of your own sex, a boss or an essential one never gives up.
+- [ ] Switch the testing switch off: about 1 vampire in 4 gives up. `WhoAreYou.log` has an "A vampire
+      friend: ... rolled" line for each roll.
+- [ ] Talk to a friendly vampire (Serana, or one at Volkihar) and try a persuade option: it should be a little
+      easier (10%).
+- [ ] The perk's text on the Your story page describes the gift, with no "still to come".
 
 ## Step 4 build 4f: Breach of Oblivion (build 0.23.4) - PASSED
 

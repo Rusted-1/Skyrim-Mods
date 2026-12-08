@@ -2741,3 +2741,38 @@ for _key in (('good_the_ingredient_hunter', 'a'), ('good_the_ingredient_hunter',
 # Step 5's log-only research (Testing page switch): what WhoAreYou.dll writes is listed in the research report
 AURA_NUM['BreathPct'] = BREATH_PCT
 AURA_NUM['LockBreakOpenPct'] = LOCK_BREAK_OPEN_PCT
+
+# ==========================================================================================
+# Stage 4 step 5a (0.24.1): A vampire friend B Mastery. The design: "Vampires of the opposite sex may randomly
+# switch to the players side and flirt with them once the battle is over. You gain 10% persuasion chance with
+# vampires." Rusted-1 (2026-12-08): no lines; "they just walk up to you and give you something, it has to be of some
+# value". In a fight, a hostile vampire of the opposite sex (not a boss, not essential) that falls below half Health
+# has one roll: it gives up, stops fighting (WAY_VampireGiftEffect), and once the fight is over walks up to you,
+# gives you a gift and leaves (fades away). The gift: from vanilla's lists that grow with your level, half the time
+# a gem, half the time enchanted jewelry.
+# ==========================================================================================
+VAMPIRE_TURN = {'Chance': 25,       # picked (decision 15's suggestion): 1 in 4
+                'Health': 50,       # picked: the roll comes when the vampire first falls below half Health
+                'Meters': 30}       # picked: vampires within 30 m of you
+VAMPIRE_GIFTS = (0x068525, 0x101072)   # Skyrim.esm LItemGems, LItemEnchJewelryAll (picked: one of the two, 50/50)
+VAMPIRE_PERSUADE_PCT = 10           # the design: "10% persuasion chance with vampires"
+_chain_set('good_a_vampire_friend', 'bm', 'Vampire Mastery: Irresistible',
+           'Persuading vampires is 10% easier. In a fight, a vampire of the opposite sex who falls below half Health '
+           'may give up (1 in 4; not leaders or bosses): they stop fighting, and once the fight is over they walk up '
+           'to you, give you a gift (a gem or a piece of enchanted jewelry) and leave.')
+CHAIN_REACTS.update({'vampBM': ('good_a_vampire_friend', 'bm')})
+AURA_REACTS += ['vampBM']
+CHAIN_HIT_EFFECTS.update({
+    # its script does it all: stop fighting, wait for the fight to end, walk up, give the gift, leave
+    'WAY_FxVampireGift': ('NN01PerkEffect', 'Smitten', {'archetype': 1, 'av': -1, 'flags_off': ('no_duration', 'hostile', 'detrimental'),
+                                                        'flags_on': ('no_hit_event',), 'script': 'WAY_VampireGiftEffect'}),
+})
+SCRIPT_SPELLS.update({'WAY_SpVampireGift': ('VampireGift', 'Smitten', [('WAY_FxVampireGift', 0, 300)])})
+AURA_NUM.update({'VampireTurnChance': VAMPIRE_TURN['Chance'], 'VampireTurnHealth': VAMPIRE_TURN['Health'],
+                 'VampireTurnMeters': VAMPIRE_TURN['Meters'], 'VampirePersuadePct': VAMPIRE_PERSUADE_PCT})
+_name, _text, _effs, _entries, _scripts = CHAIN_PERKS[('good_a_vampire_friend', 'bm')]
+if _entries:
+    SCRIPT_CARRIERS.pop(chain_key('good_a_vampire_friend', 'bm'), None)
+    PERKS[chain_key('good_a_vampire_friend', 'bm')] = (_name, _text, _entries)
+else:
+    SCRIPT_CARRIERS[chain_key('good_a_vampire_friend', 'bm')] = (_name, _text)

@@ -169,7 +169,7 @@ count, like the fears.
 - A: 15% more damage to vampires, 2x vampire dust — P + S
 - A Mastery: 20% more damage, 10% faster moving and attacking while fighting them, 4x dust — P + A + S
 - B: 10% less damage from vampires; they move 5% slower — P + S
-- B Mastery: vampires of the opposite sex may switch sides after the fight and flirt with you; persuasion 10% easier with vampires — S, **?15**
+- B Mastery: vampires of the opposite sex may give up the fight, walk up to you afterwards and give you a gift (no lines); persuasion 10% easier with vampires — S, decision 15 (built 0.24.1)
 
 **Pockets and pouches** (300 base Stamina / 500)
 - A: +50 carry weight; run and fast travel while over-encumbered, running costs 5x Stamina — A + D, **R**
@@ -377,6 +377,8 @@ Each step gets its own build and test list, like Stage 3.
 13. **Kinship A:** undead last **1.5x** as long.
 14. **Poisons:** option (b) at **3x**, spreading as written.
 15. **Vampire flirting:** they stop fighting, say a line like "Don't be a stranger," and leave.
+    **Changed (Rusted-1, 2026-12-08):** no lines. They walk up to you after the fight, give you something of
+    value (a gem or enchanted jewelry) and leave. Built in 0.24.1.
 16. **Breach of Oblivion:** an MCM setting for the maximum (default 30).
     **On hold (Rusted-1, 2026-12-07):** it needs a model. The portal is a real Oblivion gate, made
     small: the Creation Club one (Bethesda's) or one from another mod. Mainly looks: no collision

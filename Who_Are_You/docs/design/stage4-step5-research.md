@@ -36,8 +36,9 @@ first build" below).
   - The Stamina cost from the perk text (5x, Mastery 2x) is set aside for now. **Picked:** running over
     your limit is 30% slower (A) and 15% slower (A Mastery), flagged for Rusted-1.
 - **Illusion (part 10):** "Bigger area": option (b).
-- **The vampires' line (part 14):** "Lets get back tho this one." Set aside. The vampires move out of
-  5a to wait for it.
+- **The vampires' line (part 14):** first "Lets get back tho this one", then (same day): "How about there
+  are no lines, they just walk up to you and give you something, it has to be of some value thought."
+  Built in 0.24.1 (part 14 below).
 
 ## Kinds of work (easiest first)
 - **Perk:** a vanilla perk effect does it. No new code in the DLL; it works with overhauls by itself.
@@ -199,9 +200,16 @@ You asked for the lower weights only in your own pack (2026-12-06). Two ways:
   summon limit leaves room.
 - To check in the game: a script-cast reanimate works on a corpse.
 
-### 14. A vampire friend B Mastery: vampires switch sides and flirt - Script, needs your choice
-Decided (decision 15): after a fight, each vampire of the opposite sex still alive (not a boss) has a
-25% chance to stop fighting, say a line such as "Don't be a stranger," and leave.
+### 14. A vampire friend B Mastery: vampires give up and bring a gift - Script, built in 0.24.1
+**Rusted-1's answer (2026-12-08):** no lines; they walk up to you and give you something of value.
+- In a fight, a hostile vampire of the opposite sex within 30 m who falls below half Health gets one
+  roll: 1 in 4 they give up (not essential ones, not leaders or bosses). **Picked:** 25%, half Health,
+  30 m.
+- They stop fighting at once. When your fight is over they walk up to you, you get a gift and they fade
+  away. Nothing is spoken; a short notice on screen says what happens.
+- The gift: 50/50 a random gem (vanilla's LItemGems) or a random piece of enchanted jewelry
+  (LItemEnchJewelryAll), so it grows with your level the way loot does. **Picked.**
+- The old notes on how to "say" a line are kept below for the record.
 - "Persuasion 10% easier with vampires" uses the persuasion script the mod already has.
 - **Open: how they "say" it.**
   - A spoken line needs a voice file for each vampire voice. We'd make them with xVASynth, if you have
@@ -237,7 +245,7 @@ chest, shoot a crossbow, drink a potion.
 
 ## Suggested build order
 1. **5a, sure things:** brewing 3x/5x, the lockpick break chance, Magelight's weakening, holding
-   your breath, the two labels. (The vampires wait for Rusted-1's answer on the line.)
+   your breath, the two labels; then the vampires' gift (0.24.1).
 2. **5b, Born to smith:** all of it.
 3. **5c, alchemy:** ingredients back, potions and poisons lasting longer.
 4. **5d, combat:** extra arrows, reflecting spells, the chest-hitting lockpick, Illusion range or area,

@@ -2123,6 +2123,47 @@ for _id in ('researchId = AddTextOption("Step 5 research log "', 'rs.SetResearch
     if _id not in mcm_src:
         fail('the Testing page: missing %s' % _id)
 
+# ---- Stage 4 step 5a, part 2 (0.24.1): the vampire gift (Rusted-1, 2026-12-08: no lines, a gift of some value) ----
+_vgsrc = open(os.path.join(psc_dir, 'WAY_VampireGiftEffect.psc'), encoding='utf-8').read()
+if ('good_a_vampire_friend', 'bm') in bonuses.CHAIN_LATER:
+    fail('A vampire friend B Mastery is built in 0.24.1: it must leave CHAIN_LATER')
+for _fid in bonuses.VAMPIRE_GIFTS:
+    if 'Game.GetFormFromFile(0x%06X, "Skyrim.esm")' % _fid not in _vgsrc:
+        fail('WAY_VampireGiftEffect: the gift list 0x%06X (bonuses.VAMPIRE_GIFTS) must be the one the script gives' % _fid)
+for _n in ('akTarget.StopCombat()', 'akTarget.RemoveFromAllFactions()', 'akTarget.PathToReference(player',
+           'player.AddItem(gift, 1)', 'akTarget.Disable(true)', 'akTarget.Delete()'):
+    if _n not in _vgsrc:
+        fail('WAY_VampireGiftEffect: missing %s' % _n)
+if any(('Debug.Trace' in l or 'Say(' in l or 'Topic' in l) for l in _vgsrc.split('\n')):
+    fail('WAY_VampireGiftEffect: no lines (Rusted-1: "there are no lines")')
+_vfx = by_edid.get('WAY_FxVampireGift')
+if not _vfx or struct.unpack_from('<I', _vfx.get('DATA'), 0)[0] & 0x5:
+    fail('WAY_FxVampireGift must not be hostile or detrimental (the vampire would fight again)')
+if not by_edid.get('WAY_SpVampireGift'):
+    fail('WAY_SpVampireGift is missing')
+for _k, _v in (('VampireTurnChance', 25), ('VampireTurnHealth', 50), ('VampireTurnMeters', 30), ('VampirePersuadePct', 10)):
+    if bonuses.AURA_NUM.get(_k) != _v:
+        fail('A vampire friend B Mastery: Aura%s should be %d' % (_k, _v))
+if 'vampBM' not in bonuses.AURA_REACTS or bonuses.CHAIN_REACTS.get('vampBM') != ('good_a_vampire_friend', 'bm'):
+    fail('A vampire friend B Mastery: vampBM must be a chain reaction WAY_ChainAuras reads')
+if 'vampBM = chains.Reacts("vampBM")' not in _body(_ausrc, 'Refresh()'):
+    fail('WAY_ChainAuras.Refresh: vampBM')
+_tick = _ausrc.split('Event OnUpdate()')[1].split('EndEvent')[0]
+if _tick.count('breath || vampBM)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM)') != 2:
+    fail('WAY_ChainAuras.OnUpdate: the vampire roll must keep the timer running and run while fighting')
+_vt = _body(_ausrc, 'VampireTurn()')
+for _n in ('GetHostilesNear(PlayerRef, AuraVampireTurnMeters * 70.0)', 'vampRolled.Find(v) < 0',
+           'GetActorValuePercentage("Health") < AuraVampireTurnHealth / 100.0', 'GetLeveledActorBase().GetSex() != sex',
+           '!v.IsEssential()', '!story.IsBoss(v)', 'roll <= AuraVampireTurnChance', 'Chains().VampireGift.Cast(PlayerRef, v)'):
+    if _n not in _vt:
+        fail('WAY_ChainAuras.VampireTurn: missing %s' % _n)
+if 'Spell Property VampireGift Auto' not in _gcsrc:
+    fail('WAY_GoodChains: Spell Property VampireGift')
+if 'pct += Auras().AuraVampirePersuadePct as float' not in _body(alias_src, 'PersuasionWith(Actor who)'):
+    fail('WAY_PlayerAlias.PersuasionWith: vampires are 10% easier to persuade with the Mastery')
+if 'vt.VampireTestAlways = !vt.VampireTestAlways' not in mcm_src:
+    fail('the Testing page: the "every vampire gives up" switch')
+
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]
 for l, oid, req in follow:

@@ -1,5 +1,5 @@
 {
- "next": "0xC3D",
+ "next": "0xC41",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1072,7 +1072,11 @@
   "WAY_Ab_chain_the_ingredient_hunter_am": "0xC39",
   "WAY_Ab_chain_the_useful_lockpick_b": "0xC3A",
   "WAY_FxMagelightMark": "0xC3B",
-  "WAY_SpMagelightMark": "0xC3C"
+  "WAY_SpMagelightMark": "0xC3C",
+  "WAY_FxPerk_chain_a_vampire_friend_bm": "0xC3D",
+  "WAY_Ab_chain_a_vampire_friend_bm": "0xC3E",
+  "WAY_FxVampireGift": "0xC3F",
+  "WAY_SpVampireGift": "0xC40"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

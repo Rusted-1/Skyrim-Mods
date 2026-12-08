@@ -819,6 +819,9 @@ float Function PersuasionWith(Actor who)
 	If persuadeOpposite != 0.0 && who.GetLeveledActorBase().GetSex() != PlayerRef.GetActorBase().GetSex()
 		pct += persuadeOpposite
 	EndIf
+	If (who.HasKeyword(VampireKeyword) || who.IsInFaction(VampireFaction)) && Chains().Reacts("vampBM") ; 0.24.1: A vampire friend B Mastery
+		pct += Auras().AuraVampirePersuadePct as float
+	EndIf
 	If persuadeRaceCount > 0
 		int i = persuadeRaces.Find(who.GetRace())
 		If i >= 0 && i < persuadeRaceCount

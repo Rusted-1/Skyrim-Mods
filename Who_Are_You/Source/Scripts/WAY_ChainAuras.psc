@@ -38,6 +38,13 @@ int Property AuraBreathPct = 5 Auto
 {East Empire sailor: you hold your breath this much longer.}
 int Property AuraLockBreakOpenPct = 5 Auto
 {The useful lockpick B: chance a breaking lockpick opens the lock.}
+int Property AuraVampireTurnChance = 25 Auto
+{0.24.1: A vampire friend B Mastery: the chance a vampire gives up.}
+int Property AuraVampireTurnHealth = 50 Auto
+int Property AuraVampireTurnMeters = 30 Auto
+int Property AuraVampirePersuadePct = 10 Auto
+bool Property VampireTestAlways = false Auto
+{Testing page: every vampire who can give up does.}
 int Property AuraHeartMeters = 10 Auto
 Spell Property ChainComeback Auto
 {Build 4c (0.19.0): Shocking Comeback on each enemy (stun 5 s, 20 shock/s for 10 s).}
@@ -139,6 +146,8 @@ bool lockB = false     ; 0.24.0 (step 5a): a breaking lockpick may open the lock
 bool bendAM = false    ; Magelight weakens enemies near where it lands
 bool breath = false    ; East Empire sailor: holding your breath longer
 bool research = false  ; the Testing page's step 5 research log
+bool vampBM = false    ; 0.24.1: A vampire friend B Mastery (vampires giving up)
+Actor[] vampRolled     ; vampires that had their roll this fight
 bool rageB = false
 bool rageBM = false
 bool kinB = false
@@ -198,6 +207,7 @@ Function Refresh()
 	lockAM = chains.Reacts("lockAM")
 	lockB = chains.Reacts("lockB")
 	bendAM = chains.Reacts("bendAM")
+	vampBM = chains.Reacts("vampBM")
 	If lockB
 		WAY_Native.SetLockBreakOpen(AuraLockBreakOpenPct as float)
 	Else
@@ -280,7 +290,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -289,7 +299,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM)
 		ticking = false
 		return
 	EndIf
@@ -366,6 +376,13 @@ Event OnUpdate()
 	If bendAM
 		MarkMagelightFoes()
 	EndIf
+	If vampBM
+		If fighting
+			VampireTurn()
+		ElseIf vampRolled && vampRolled[0]
+			vampRolled = new Actor[16] ; the fight is over: new rolls next fight
+		EndIf
+	EndIf
 	If breath && PlayerRef.IsSwimming()
 		WAY_Native.StretchBreath(AuraBreathPct as float)
 	EndIf
@@ -388,6 +405,39 @@ Function MarkMagelightFoes()
 	If foes.Length > 0 && research
 		WAY_Native.Log("Magelight: " + foes.Length + " enemies weakened")
 	EndIf
+EndFunction
+
+; 0.24.1: A vampire friend B Mastery. Each hostile vampire of the opposite sex within reach (not a boss, not
+; essential) gets one roll when it first falls below AuraVampireTurnHealth % Health: it may give up
+; (WAY_VampireGiftEffect does the rest: stop fighting, walk up after the fight, a gift, leave).
+Function VampireTurn()
+	If !WAY_Native.Loaded()
+		return
+	EndIf
+	If !vampRolled
+		vampRolled = new Actor[16]
+	EndIf
+	Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, AuraVampireTurnMeters * 70.0)
+	int sex = PlayerRef.GetActorBase().GetSex()
+	WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+	int i = 0
+	While i < near.Length
+		Actor v = near[i]
+		If (v.HasKeyword(VampireKeyword) || v.IsInFaction(VampireFaction)) && vampRolled.Find(v) < 0 && v.GetActorValuePercentage("Health") < AuraVampireTurnHealth / 100.0
+			int slot = vampRolled.Find(None)
+			If slot >= 0
+				vampRolled[slot] = v
+			EndIf
+			If v.GetLeveledActorBase().GetSex() != sex && !v.IsEssential() && !story.IsBoss(v)
+				int roll = Utility.RandomInt(1, 100)
+				If VampireTestAlways || roll <= AuraVampireTurnChance
+					Chains().VampireGift.Cast(PlayerRef, v)
+				EndIf
+				WAY_Native.Log("A vampire friend: " + v.GetDisplayName() + " rolled " + roll + " (gives up at " + AuraVampireTurnChance + " or less)")
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
 EndFunction
 
 ; The useful lockpick B: WhoAreYou.dll opened the lock when a lockpick broke.
