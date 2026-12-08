@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 4 build 4e-1 (the army system and Summon the Legion): PASSED 2026-12-08 with 0.21.2** (Rusted-1: "It works now, it's a lot better."; 0.21.1 fixed the armor crash, 0.21.2 gave each kind its own follow package, made them stronger and quick to fight, and fixed the armor fit).
+
 **Step 4 build 4d (the Minor Oblivion Gate spell): PASSED 2026-12-07 with 0.20.1** (Rusted-1: "Works now."; 0.20.1 gave the gate its own timer, so the daedra keep coming, and made it a floating ball of conjuration light).
 
 **Step 4 build 4c (the passives: Shocking Comeback, Down you go, the Banisher's fireball, and what step 1 left): PASSED 2026-12-07 with 0.19.1** (Rusted-1: "It works!"; 0.19.1 made the healing pulse start on the cast itself).
@@ -38,89 +40,89 @@
         (list below)
   - [x] 4d: the Minor Oblivion Gate spell - PASSED with 0.20.1 (list below)
   - [ ] 4e: Summon the Legion and Summon the Swarm, in two builds:
-    - [ ] 4e-1: the army system and Summon the Legion (list below)
+    - [x] 4e-1: the army system and Summon the Legion - PASSED with 0.21.2 (list below)
     - [ ] 4e-2: Summon the Swarm
   - [ ] 4f: Breach of Oblivion, with the optional gate model (last)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4e-1: Summon the Legion (build 0.21.2)
+## Step 4 build 4e-1: Summon the Legion (build 0.21.2) - PASSED
 
 Kinship with the dead A Mastery gives the Summon the Legion power. While the Legion is out you also have a
 small power, Rally the Legion. Summon the Swarm (B Mastery) comes in build 4e-2.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.21.2.zip`. A save from 0.20.x or 0.21.x is fine. (0.21.0 crashed the
+- [x] Install `Outputs\Who Are You 0.21.2.zip`. A save from 0.20.x or 0.21.x is fine. (0.21.0 crashed the
       game while loading the Legion's armor. 0.21.2 fixes what the first test found: soldiers walking into
       each other, dying fast, armor fit, not attacking enemies near you, and a freeze; see below.)
-- [ ] Testing: Good chains: give **Kinship with the dead A Mastery**. "Summon the Legion" is now in your
+- [x] Testing: Good chains: give **Kinship with the dead A Mastery**. "Summon the Legion" is now in your
       powers. The part's description tells the whole power; B Mastery's still says the Summon the Swarm
       power is to come.
-- [ ] Testing: Good chains, Speed and powers: **"Summon or send back the Legion"** brings it (or sends it
+- [x] Testing: Good chains, Speed and powers: **"Summon or send back the Legion"** brings it (or sends it
       back) when you close the menu, free of the once-a-day limit. **"The Legion's commander falls"**
       kills the commander, to test what happens next.
-- [ ] Spawn enemies to fight with the Testing page's spawn buttons, or find a bandit camp.
-- [ ] `WhoAreYou.log` (Documents\My Games\Skyrim Special Edition\SKSE) has a "Summon the Legion:" line for
+- [x] Spawn enemies to fight with the Testing page's spawn buttons, or find a bandit camp.
+- [x] `WhoAreYou.log` (Documents\My Games\Skyrim Special Edition\SKSE) has a "Summon the Legion:" line for
       each wave, each target, the fight starting and ending, and the Legion going back.
 
 ### B. Arriving
-- [ ] Using the power: the Legion arrives in four waves about 1.5 s apart, each soldier with the summoning
+- [x] Using the power: the Legion arrives in four waves about 1.5 s apart, each soldier with the summoning
       flash: 8 warriors, then 4 archers, then 2 battle mages, then the commander and his 2 guardians.
-- [ ] They arrive in the formation, facing the way you face: six warriors in a front line with one more
+- [x] They arrive in the formation, facing the way you face: six warriors in a front line with one more
       on each side, two archers in front of you and one on each side of you, the mages behind you, the
       commander and his guardians at the back.
-- [ ] Each is a skeleton in real armor that fits: warriors in steel plate with steel shields and swords,
+- [x] Each is a skeleton in real armor that fits: warriors in steel plate with steel shields and swords,
       archers in Elven armor with Elven bows and daggers, mages in Adept robes and a mage's hood with
       Elven daggers, guardians in Orcish armor with Orcish shields and war axes, the commander in Ebony
       armor with an Ebony greatsword. No armor floats or is missing.
-- [ ] 0.21.2: the boots sit on the feet (Orcish, steel plate, Elven and Ebony), the cuirasses' lower edge
+- [x] 0.21.2: the boots sit on the feet (Orcish, steel plate, Elven and Ebony), the cuirasses' lower edge
       moves with the legs, and the mages' hoods sit on their heads, not over their eyes.
-- [ ] They are your level, they're on your side (not hostile to you or your followers), and your
+- [x] They are your level, they're on your side (not hostile to you or your followers), and your
       summon boosts reach them (Kinship A: more Health, more damage).
-- [ ] 0.21.2: they're tougher. Before your summon boosts, a warrior has your Health, archers and mages
+- [x] 0.21.2: they're tougher. Before your summon boosts, a warrior has your Health, archers and mages
       three quarters of it, guardians one and a half times it, the commander twice it. Their weapon,
       armor, block and Destruction skills are your level + 30 (at least 40, at most 100). Check one
       with the console (click it, `getav health`, `getav onehanded`).
-- [ ] Rally the Legion is now in your powers.
+- [x] Rally the Legion is now in your powers.
 
 ### C. Following you
-- [ ] 0.21.2: walk and run around: the soldiers follow you loosely (no marching in formation any more),
+- [x] 0.21.2: walk and run around: the soldiers follow you loosely (no marching in formation any more),
       each kind at its own distance: guardians and the commander closest, warriors next, mages and
       archers furthest back. They don't jam into each other when you turn or the commander moves.
-- [ ] Go through a door, or run far ahead: within a few seconds the soldiers left behind catch up.
-- [ ] The guardians stay by the commander.
-- [ ] 0.21.2: no freeze or long stall when a fight starts (0.21.1 froze once; see the changelog).
+- [x] Go through a door, or run far ahead: within a few seconds the soldiers left behind catch up.
+- [x] The guardians stay by the commander.
+- [x] 0.21.2: no freeze or long stall when a fight starts (0.21.1 froze once; see the changelog).
 
 ### D. Fighting
-- [ ] 0.21.2: an enemy coming within 25 m of you is attacked at once, before it hits anyone: no one has
+- [x] 0.21.2: an enemy coming within 25 m of you is attacked at once, before it hits anyone: no one has
       to die or get hit first. The log says "… is near, attack".
-- [ ] When a fight starts, the soldiers go after one target together; the guardians stay with the
+- [x] When a fight starts, the soldiers go after one target together; the guardians stay with the
       commander. The warriors block with their shields.
-- [ ] The archers shoot; the fire mage casts Fireball and the frost mage Ice Storm.
-- [ ] With the commander (the default): they go after strong enemies first (a boss, a dragon, or anyone
+- [x] The archers shoot; the fire mage casts Fireball and the frost mage Ice Storm.
+- [x] With the commander (the default): they go after strong enemies first (a boss, a dragon, or anyone
       at least your level), otherwise the biggest group, up to 40 m from you.
-- [ ] Use **Rally the Legion**: "The Legion holds around you." Now they only fight enemies within 20 m of
+- [x] Use **Rally the Legion**: "The Legion holds around you." Now they only fight enemies within 20 m of
       you, the nearest first. Use it again: "The Legion follows its commander into the fight."
-- [ ] When the fight is over, they follow you again.
+- [x] When the fight is over, they follow you again.
 
 ### E. The commander's aura
-- [ ] Within 20 m of the commander, you, your followers, your summons and the soldiers deal 25% more
+- [x] Within 20 m of the commander, you, your followers, your summons and the soldiers deal 25% more
       damage and take 25% less (from weapons, and from fire, frost and shock spells). Compare a hit near
       him and far from him.
-- [ ] People who aren't on your side don't get it; enemies never do.
+- [x] People who aren't on your side don't get it; enemies never do.
 
 ### F. If the commander falls
-- [ ] "The Legion's commander has fallen. The Legion falls back to you." The aura ends, Rally the Legion
+- [x] "The Legion's commander has fallen. The Legion falls back to you." The aura ends, Rally the Legion
       goes away, and the soldiers (guardians too) follow you. In a fight they only go after enemies within
       12 m of you.
 
 ### G. Going back
-- [ ] Use Summon the Legion again while it's out: the Legion goes back with the summoning flash, and the
+- [x] Use Summon the Legion again while it's out: the Legion goes back with the summoning flash, and the
       power can be used again the same day (it didn't use up the day).
-- [ ] Otherwise it goes back after 5 in-game hours (wait 5 hours to check). Rally the Legion goes away.
-- [ ] Once used (and the Legion gone), Summon the Legion says it can be used again in so many hours.
-- [ ] Taking Kinship A Mastery away (Testing: Good chains) removes the power and sends the Legion back.
+- [x] Otherwise it goes back after 5 in-game hours (wait 5 hours to check). Rally the Legion goes away.
+- [x] Once used (and the Legion gone), Summon the Legion says it can be used again in so many hours.
+- [x] Taking Kinship A Mastery away (Testing: Good chains) removes the power and sends the Legion back.
 
 ## Step 4 build 4d: the Minor Oblivion Gate (build 0.20.1) - PASSED
 
