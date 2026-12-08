@@ -47,7 +47,7 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4e-2: Summon the Swarm (build 0.22.1)
+## Step 4 build 4e-2: Summon the Swarm (build 0.22.2)
 
 Kinship with the dead B Mastery gives the Summon the Swarm power. It runs on the same army system as the
 Legion, with everything 0.21.2 fixed (following, strength, attacking enemies near you, armor fit).
@@ -63,79 +63,92 @@ them"; "they won't attack someone right away, or if they do they run around a lo
   Squads prefer an enemy near them.
 - How the Swarm arrives is unchanged.
 
+**0.22.1 tested 2026-12-08** (Rusted-1: "Both work and look good now"): A to G and the Legion re-check (I)
+are ticked. One thing left: "when they are sent away or when there time is up they go away super slow
+and one at a time."
+
+**0.22.2 fix:** the script sent the soldiers away one after another, waiting for each one's flash and
+fade-out before starting the next (over a second each, so 31 soldiers took half a minute or
+more). Now each
+soldier leaves on its own timer, so the whole army goes at once. Only section H needs testing again.
+
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.22.1.zip` (over 0.22.0). A save from 0.21.x or 0.22.0 is fine (an army
+- [x] Install `Outputs\Who Are You 0.22.1.zip` (over 0.22.0). A save from 0.21.x or 0.22.0 is fine (an army
       that is out keeps going).
-- [ ] Testing: Good chains: give **Kinship with the dead B Mastery**. "Summon the Swarm" is now in your
+- [ ] 0.22.2: install `Outputs\Who Are You 0.22.2.zip` over 0.22.1. Any save is fine.
+- [x] Testing: Good chains: give **Kinship with the dead B Mastery**. "Summon the Swarm" is now in your
       powers. The part's description tells the whole power.
-- [ ] Testing: Good chains, Speed and powers: **"Summon or send back the Swarm"** brings it (or sends it
+- [x] Testing: Good chains, Speed and powers: **"Summon or send back the Swarm"** brings it (or sends it
       back) when you close the menu, free of the once-a-day limit. **"The commander falls (Legion or
       Swarm)"** kills the commander of the army that's out. **"Six Swarm warriors fall"** kills six warriors,
       to watch some rise again.
-- [ ] Spawn enemies to fight with the Testing page's spawn buttons, or find a bandit camp. A camp with
+- [x] Spawn enemies to fight with the Testing page's spawn buttons, or find a bandit camp. A camp with
       several bandits and a boss is the best test.
-- [ ] `WhoAreYou.log` has "Summon the Swarm:" lines for each wave, each squad's target, soldiers rising
+- [x] `WhoAreYou.log` has "Summon the Swarm:" lines for each wave, each squad's target, soldiers rising
       or staying down, and the Swarm going back; "Army haste:" lines for the commander's aura. 0.22.1: a
       squad's line names its enemy's FormID, how many squads are on it and how many enemies are near.
 
 ### B. Arriving
-- [ ] Using the power: the Swarm arrives in five waves about 1.5 s apart, each soldier with the summoning
+- [x] Using the power: the Swarm arrives in five waves about 1.5 s apart, each soldier with the summoning
       flash: 8 warriors (front line), 8 more warriors (the wings), 8 archers, 4 mages, then the commander
       and his 2 guardians.
-- [ ] They arrive in the formation, facing your way: a wide front line of warriors, archers in front of you
+- [x] They arrive in the formation, facing your way: a wide front line of warriors, archers in front of you
       and at your sides, the mages behind you, the commander and his guardians at the back.
-- [ ] Each is a skeleton in armor that fits: warriors in iron armor with iron shields and swords, archers
+- [x] Each is a skeleton in armor that fits: warriors in iron armor with iron shields and swords, archers
       in leather armor with hunting bows and iron daggers, mages in Novice robes and a mage's hood with
       iron daggers, guardians in steel armor with steel shields and war axes, the commander in Orcish
       armor with an Orcish greatsword. Boots sit on the feet; no armor floats or is missing.
-- [ ] 0.22.1: no human skin anywhere: bones show at the arms (iron, steel and leather armor), the hands
+- [x] 0.22.1: no human skin anywhere: bones show at the arms (iron, steel and leather armor), the hands
       (steel gauntlets, leather gloves) and under the robes.
-- [ ] They are your level and on your side. Before your summon boosts, a warrior has 60% of your Health,
+- [x] They are your level and on your side. Before your summon boosts, a warrior has 60% of your Health,
       archers and mages half, guardians all of it, the commander one and a half times it. Their weapon,
       armor, block and Destruction skills are your level + 15 (at least 30, at most 100).
-- [ ] No freeze or long stall while 31 skeletons arrive or when the first fight starts. If the game
+- [x] No freeze or long stall while 31 skeletons arrive or when the first fight starts. If the game
       slows down a lot with all of them out, say so (the design allows a cap).
 
 ### C. Following you
-- [ ] Out of a fight they follow you loosely: the commander and his guardians close to you, warriors
+- [x] Out of a fight they follow you loosely: the commander and his guardians close to you, warriors
       a bit further, mages and archers furthest back. They don't jam into each other.
-- [ ] Go through a door, or run far ahead: within a few seconds the soldiers left behind catch up.
-- [ ] The guardians stay by the commander.
+- [x] Go through a door, or run far ahead: within a few seconds the soldiers left behind catch up.
+- [x] The guardians stay by the commander.
 
 ### D. Hunting
-- [ ] An enemy within 25 m of you is hunted at once, before it hits anyone (0.22.1: within a second or
+- [x] An enemy within 25 m of you is hunted at once, before it hits anyone (0.22.1: within a second or
       two of it showing up, not after several seconds).
-- [ ] 0.22.1: warriors close in and keep hitting their enemy; they don't run around it or run off to
+- [x] 0.22.1: warriors close in and keep hitting their enemy; they don't run around it or run off to
       another one while it's alive.
-- [ ] In a fight the Swarm splits into 7 squads of 4 (four of warriors, two of archers, one of mages).
+- [x] In a fight the Swarm splits into 7 squads of 4 (four of warriors, two of archers, one of mages).
       Each squad goes after its own enemy: spread over the enemies before two squads share one, an enemy
       near the squad (within 15 m) before one far away, the weakest (lowest Health) first. The log names
       each squad's target.
-- [ ] A boss or a dragon is left to you while other enemies stand (the squads take it only when nothing
+- [x] A boss or a dragon is left to you while other enemies stand (the squads take it only when nothing
       else is left).
-- [ ] The archers shoot; the fire mages cast Firebolt and the frost mages Ice Spike.
-- [ ] The commander stays near you and fights enemies within 15 m of you; his guardians stay with him.
-- [ ] When the fight is over, they follow you again.
+- [x] The archers shoot; the fire mages cast Firebolt and the frost mages Ice Spike.
+- [x] The commander stays near you and fights enemies within 15 m of you; his guardians stay with him.
+- [x] When the fight is over, they follow you again.
 
 ### E. The commander's aura
-- [ ] Within 35 m of the commander, you and your allies move 10% faster: compare running speed near him
+- [x] Within 35 m of the commander, you and your allies move 10% faster: compare running speed near him
       and far from him.
-- [ ] Within 35 m of him, you and your allies attack 10% faster. The log shows "Attack speed (right hand):
+- [x] Within 35 m of him, you and your allies attack 10% faster. The log shows "Attack speed (right hand):
       x1.10" when you walk into range.
-- [ ] People who aren't on your side don't get it; enemies never do.
+- [x] People who aren't on your side don't get it; enemies never do.
 
 ### F. Rising again
-- [ ] When a soldier (not the commander) falls, there's a 30% chance that, a moment later, the summoning
+- [x] When a soldier (not the commander) falls, there's a 30% chance that, a moment later, the summoning
       flash comes and he stands up again where he fell, with half his Health; his body goes. The log
       says "... rises again" or "... stays down".
-- [ ] A soldier who rose and falls again stays down.
-- [ ] "Six Swarm warriors fall" shows it quickly (about two of the six should rise).
+- [x] A soldier who rose and falls again stays down.
+- [x] "Six Swarm warriors fall" shows it quickly (about two of the six should rise).
 
 ### G. If the commander falls
-- [ ] "The Swarm's commander has fallen. His aura is gone." The speed bonuses end; his guardians join
+- [x] "The Swarm's commander has fallen. His aura is gone." The speed bonuses end; his guardians join
       the fight; the squads hunt on.
 
 ### H. Going back
+- [ ] 0.22.2: the whole army leaves together, each soldier with the summoning flash, within a second or
+      two, not one at a time. Check it both ways: using the power again, and waiting out the 5 hours
+      (wait in a chair or bed so the hours pass). Check it for the Legion too.
 - [ ] Use Summon the Swarm again while it's out: the Swarm goes back with the summoning flash, and the
       power can be used again the same day. Bodies of the fallen go too.
 - [ ] Otherwise it goes back after 5 in-game hours. Once used, it says it can be used again in so many
@@ -146,10 +159,10 @@ them"; "they won't attack someone right away, or if they do they run around a lo
 - [ ] The Legion still works as in 0.21.2 (quick check: summon it, a fight, Rally, send it back).
 
 ### I. The Legion re-check (0.22.1)
-- [ ] No human skin on the Legion either: the guardians' arms (Orcish armor), the champions (Ebony
+- [x] No human skin on the Legion either: the guardians' arms (Orcish armor), the champions (Ebony
       armor) and under the mages' robes show bones.
-- [ ] The Legion reacts as quickly as the Swarm now: an enemy near you is attacked within a second or two.
-- [ ] Soldiers already fighting keep their enemy until the Legion picks a new target (it no longer
+- [x] The Legion reacts as quickly as the Swarm now: an enemy near you is attacked within a second or two.
+- [x] Soldiers already fighting keep their enemy until the Legion picks a new target (it no longer
       re-sends everyone every few seconds). Targets are picked as in 0.21.2 (big groups and strong enemies
       first when rallied to the commander, the nearest otherwise).
 

@@ -1826,7 +1826,7 @@ for _fn, _needs in (('Load(int which)', ('uBase = SwarmUnit', 'uSquad = SwarmSqu
                     ('Fall()', ('Story.GivePower(RallyPower, false)', 'Haste()', 'Debug.Notification(')),
                     ('CatchUp()', ('Behind(i)', 'MoveTo(PlayerRef')),
                     ('DismissArmy(int which, string why)', ('out && army == which', 'Dismiss(why)')),
-                    ('Dismiss(string why)', ('UnregisterForUpdate()', 'Story.GivePower(RallyPower, false)', 'SetArmyHaste(None', 'w.Banish()', 'Log('))):
+                    ('Dismiss(string why)', ('UnregisterForUpdate()', 'Story.GivePower(RallyPower, false)', 'SetArmyHaste(None', 'w.BanishSoon()', 'Log('))):
     _b6 = _body(_ar, _fn)
     for _need in _needs:
         if _need not in _b6:
@@ -1845,6 +1845,15 @@ for _gone in ('Function Pick(', 'Function GroupSize(', 'Function Weakest(', 'Fun
 _sp0 = _body(_ar, 'SpawnWave(int w)')
 if 'Strengthen(s, uRole[i], 100)' not in _sp0 or 'PlaceAtMe(SummonFX' not in _sp0:
     fail('WAY_Army.SpawnWave: the arrival stays as it was (0.22.1 changed only the orders)')
+# 0.22.2 (Rusted-1: the armies "go away super slow and one at a time"): the army leaves together. Dismiss asks
+# for everyone's status in one call and has each soldier leave on its own timer, never waiting on each one.
+_dm = _body(_ar, 'Dismiss(string why)')
+if 'Refresh()' not in _dm or 'w.BanishSoon()' not in _dm or 'w.Banish()' in _dm or 'Alive(u)' in _dm:
+    fail('WAY_Army.Dismiss: one Refresh, then BanishSoon for each soldier (0.22.2: they leave together)')
+_sa = open(os.path.join(psc_dir, 'WAY_SummonedActor.psc'), encoding='utf-8').read()
+_bs = _body(_sa, 'BanishSoon()')
+if 'RegisterForSingleUpdate(0.1)' not in _bs or 'Is3DLoaded()' not in _bs or 'If gone' not in _bs:
+    fail('WAY_SummonedActor.BanishSoon: leave on its own timer if loaded, at once if not')
 # the Legion commander's aura: a cloak applying the aura perk to everyone within 20 m who isn't hostile to you
 _ab6 = by_edid.get('WAY_AbLegionAura')
 _ck6 = mine.get(_u(_ab6, 'EFID'))

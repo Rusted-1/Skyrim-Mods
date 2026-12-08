@@ -706,12 +706,15 @@ Function Dismiss(string why)
 	If army == 1 && WAY_Native.Loaded()
 		WAY_Native.SetArmyHaste(None, 0.0, 0.0)
 	EndIf
+	; 0.22.2: one status call (not a question per soldier), and each soldier leaves on its own timer
+	; (BanishSoon), so the whole army goes together instead of one at a time.
+	Refresh()
 	int gone = 0
 	int i = 0
 	While unit && i < unit.Length
 		Actor u = unit[i]
 		unit[i] = None
-		If Alive(u)
+		If Up(i)
 			If uRole[i] == 3
 				u.ClearKeepOffsetFromActor()
 			EndIf
@@ -719,7 +722,7 @@ Function Dismiss(string why)
 		EndIf
 		WAY_SummonedActor w = u as WAY_SummonedActor
 		If w
-			w.Banish()
+			w.BanishSoon()
 		EndIf
 		i += 1
 	EndWhile

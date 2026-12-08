@@ -42,6 +42,20 @@ Event OnDying(Actor akKiller)
 	Banish()
 EndEvent
 
+; 0.22.2 (Rusted-1: the armies "go away super slow and one at a time"): leave in a moment, on this actor's
+; own timer, so a caller sending many away doesn't wait for each one's flash and fade-out in turn; they
+; all leave together. One that isn't loaded (in another cell) goes at once, with no flash to show.
+Function BanishSoon()
+	If gone
+		return
+	EndIf
+	If Is3DLoaded()
+		RegisterForSingleUpdate(0.1)
+	Else
+		Banish()
+	EndIf
+EndFunction
+
 Function Banish()
 	If gone
 		return
