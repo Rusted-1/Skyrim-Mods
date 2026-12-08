@@ -1,5 +1,5 @@
 {
- "next": "0xBEC",
+ "next": "0xBF4",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -991,7 +991,15 @@
   "WAY_Perk_LegionAura": "0xBE8",
   "WAY_FxLegionAura": "0xBE9",
   "WAY_FxCloakLegion": "0xBEA",
-  "WAY_SpLegionAura": "0xBEB"
+  "WAY_SpLegionAura": "0xBEB",
+  "WAY_LegionFollowWarrior": "0xBEC",
+  "WAY_LegionFollowArcher": "0xBED",
+  "WAY_SkAA_MageApprenticeRobesVariant2AA": "0xBEE",
+  "WAY_Sk_TemplateClothesRobesMageAdept": "0xBEF",
+  "WAY_LegionFollowFireMage": "0xBF0",
+  "WAY_LegionFollowFrostMage": "0xBF1",
+  "WAY_LegionFollowGuardian": "0xBF2",
+  "WAY_LegionFollowCommander": "0xBF3"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

@@ -5,7 +5,10 @@ the Legion in waves (warriors, archers, mages, then the commander and his guardi
 around the player out of a fight, hands out targets in one (every LegionTickSeconds), and sends it back
 after LegionHours in-game hours or when the power is used again. Rally the Legion switches where it fights:
 with its commander (big groups and strong enemies, up to LegionSeekMeters away) or around the player (only
-enemies within LegionDefendMeters). If the commander falls, the Legion holds in a ring around the player.
+enemies within LegionDefendMeters). If the commander falls, the Legion stays close to the player.
+0.21.2 (Rusted-1's first test): out of a fight each kind follows the player with its own follow package (a
+loose group, no slots that turn with the player); soldiers get Health and skills from the player on arrival;
+any enemy within LegionAlertMeters is attacked at once, without waiting to be hit.
 Docs/Undead_Powers_Design.md.}
 
 WAY_PlayerAlias Property Story Auto
@@ -31,7 +34,12 @@ float Property LegionTickSeconds = 2.0 Auto
 int Property LegionSeekMeters = 40 Auto
 int Property LegionDefendMeters = 20 Auto
 int Property LegionFallenMeters = 12 Auto
-int Property LegionRingMeters = 3 Auto
+int Property LegionAlertMeters = 25 Auto
+int[] Property LegionHealthPct Auto
+{0.21.2: a soldier's Health as % of the player's base Health, by role (warrior, archer, mage, guardian, commander).}
+int Property LegionSkillPlus = 30 Auto
+{0.21.2: fighting skills = the player's level + this (at least LegionSkillMin, at most 100).}
+int Property LegionSkillMin = 40 Auto
 int Property LegionGroupMeters = 6 Auto
 int Property LegionLeashMeters = 50 Auto
 
@@ -123,7 +131,8 @@ Function SpawnWave(int w)
 		If s
 			s.SetAngle(0.0, 0.0, facing)
 			s.Enable()
-			Story.BoostSummon(s) ; Kinship A and the like
+			Strengthen(s, LegionRole[i])
+			Story.BoostSummon(s) ; Kinship A and the like (after Strengthen: its Health boost is a % of the new Health)
 			unit[i] = s
 			If LegionRole[i] == 4
 				commanderAt = i
@@ -132,6 +141,27 @@ Function SpawnWave(int w)
 		k += 1
 	EndWhile
 	WAY_Native.Log("Summon the Legion: wave " + (w + 1) + ", " + n + " soldiers")
+EndFunction
+
+; 0.21.2: vanilla's skeleton class gives 20 Health and skills near 20 at any level. A soldier gets Health as a
+; share of the player's base Health (by role) and fighting skills of the player's level + LegionSkillPlus.
+Function Strengthen(Actor s, int role)
+	If LegionHealthPct && role < LegionHealthPct.Length
+		s.SetActorValue("Health", PlayerRef.GetBaseActorValue("Health") * LegionHealthPct[role] / 100.0)
+	EndIf
+	float skill = (PlayerRef.GetLevel() + LegionSkillPlus) as float
+	If skill < LegionSkillMin
+		skill = LegionSkillMin as float
+	ElseIf skill > 100.0
+		skill = 100.0
+	EndIf
+	s.SetActorValue("OneHanded", skill)
+	s.SetActorValue("TwoHanded", skill)
+	s.SetActorValue("Marksman", skill)
+	s.SetActorValue("Block", skill)
+	s.SetActorValue("HeavyArmor", skill)
+	s.SetActorValue("LightArmor", skill)
+	s.SetActorValue("Destruction", skill)
 EndFunction
 
 ; A formation slot (x to the right, y forward) turned to facing a.
@@ -203,32 +233,55 @@ Function Tick()
 		EndIf
 		calmTicks += 1
 		If calmTicks % 10 == 0
-			FormUp() ; now and then, in case a load or a door lost their places
+			FormUp() ; now and then, in case a load or a door lost the guardians' places
 		EndIf
-		CatchUp()
+		If !Alert()
+			CatchUp()
+		EndIf
 	EndIf
 EndFunction
 
-; Out of a fight: every soldier keeps his place in the formation around the player (the guardians by
-; the commander); once the commander has fallen, a ring around the player.
+; 0.21.2 (Rusted-1: "One typically has to die or get hit before they do anything"): out of a fight, the
+; nearest enemy within LegionAlertMeters of the player is attacked at once by everyone but the guardians.
+bool Function Alert()
+	If !WAY_Native.Loaded()
+		return false
+	EndIf
+	Actor[] foes = WAY_Native.GetHostilesNear(PlayerRef, LegionAlertMeters * 70.0)
+	Actor foe = Pick(foes, true)
+	If !foe
+		return false
+	EndIf
+	If foe != target
+		WAY_Native.Log("Summon the Legion: " + foe.GetDisplayName() + " is near, attack (" + foes.Length + " enemies within " + LegionAlertMeters + " m)")
+	EndIf
+	target = foe
+	bool guards = !fallen && Alive(Commander())
+	int i = 0
+	While unit && i < unit.Length
+		Actor u = unit[i]
+		If Alive(u) && !(LegionRole[i] == 3 && guards)
+			u.StartCombat(foe)
+		EndIf
+		i += 1
+	EndWhile
+	return true
+EndFunction
+
+; Out of a fight (0.21.2): each soldier follows the player with his kind's own follow package, as a loose
+; group (slots that turned with the player made them walk into each other). Only the guardians keep their
+; places, by the commander; once he has fallen they follow the player like the rest.
 Function FormUp()
 	Actor cmd = Commander()
 	bool guards = !fallen && Alive(cmd)
-	int alive = CountAlive()
-	float r = LegionRingMeters * 70.0
-	int k = 0
 	int i = 0
 	While unit && i < unit.Length
 		Actor u = unit[i]
 		If Alive(u)
-			If fallen
-				float a = 360.0 * k / alive
-				u.KeepOffsetFromActor(PlayerRef, r * Math.Sin(a), r * Math.Cos(a), 0.0, 0.0, 0.0, 0.0, 300.0, 70.0)
-				k += 1
-			ElseIf LegionRole[i] == 3 && guards
+			If LegionRole[i] == 3 && guards
 				u.KeepOffsetFromActor(cmd, (LegionX[i] - LegionX[commanderAt]) as float, (LegionY[i] - LegionY[commanderAt]) as float, 0.0, 0.0, 0.0, 0.0, 150.0, 50.0)
 			Else
-				u.KeepOffsetFromActor(PlayerRef, LegionX[i] as float, LegionY[i] as float, 0.0, 0.0, 0.0, 0.0, 300.0, 70.0)
+				u.ClearKeepOffsetFromActor()
 			EndIf
 		EndIf
 		i += 1
@@ -326,7 +379,7 @@ int Function GroupSize(Actor a, Actor[] foes)
 	return n
 EndFunction
 
-; The commander has fallen: no more aura or rallying; the Legion holds around the player.
+; The commander has fallen: no more aura or rallying; the Legion stays close to the player.
 Function Fall()
 	fallen = true
 	rallyCommander = false

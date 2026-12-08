@@ -13,7 +13,7 @@ Writes into the project folder:
 FormIDs are fixed below, so options.json can reference them safely.
 Pedestal positions live in PEDESTAL_* - change them and re-run.
 """
-import os, sys, struct, math
+import os, sys, struct, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from esp import (Plugin, record, group, header, zstr, vmad, script, prop_object, prop_int, prop_float,
                  prop_object_array, prop_string_array, prop_int_array)
@@ -289,6 +289,30 @@ def _sk_by_id(formid, type_):
     return _SKP[type_][formid]
 
 ARMOR_NON_PLAYABLE = 0x4
+# 0.21.2: vanilla armor meshes with the left-foot bone renamed for the skeleton rig (Tools/skeleton_meshes.py)
+SKELETON_MESHES = json.load(open(os.path.join(ROOT, 'Tools', 'skeleton_meshes.json')))     if os.path.exists(os.path.join(ROOT, 'Tools', 'skeleton_meshes.json')) else {}
+
+def _armature_races(aa):
+    """An armature's race and its additional races."""
+    return [struct.unpack('<I', aa.get('RNAM'))[0]] + [struct.unpack('<I', d)[0] for s, d in aa.subs if s == 'MODL' and len(d) == 4]
+
+def follow_package(formid, edid, near, far):
+    """0.21.2: a copy of vanilla's summoned-wolf follow package (follow the player) with its own distance:
+    its two Float parameters are the follow distance's minimum and maximum (300 / 500 in vanilla)."""
+    t = _sk_record(SUMMON_FOLLOW_PACKAGE, 'PACK')
+    subs, floats, last = [], 0, None
+    for s, d in t.subs:
+        if s == 'EDID':
+            d = zstr(edid)
+        elif s == 'CNAM' and last == b'Float\0':
+            assert floats < 2, edid
+            d = struct.pack('<f', float((near, far)[floats]))
+            floats += 1
+        if s == 'ANAM':
+            last = d
+        subs.append((s, d))
+    assert floats == 2, edid
+    return record('PACK', formid, subs, flags=t.flags, version=_form_version(t))
 
 def _form_version(r):
     """A record's form version (record header, u16 at 20)."""
@@ -301,8 +325,8 @@ def army_records(me):
     that applies the aura perk to allies) and WAY_Army's properties.
     Returns ({group: bytes}, record count, WAY_Army props)."""
     fid = lambda e: me | formids.get(IDS, e)
-    skeleton = skyrim_id('SkeletonRace')
-    out = {k: b'' for k in ('ARMA', 'ARMO', 'OTFT', 'NPC_', 'MGEF', 'SPEL', 'PERK')}
+    skeleton, default_race = skyrim_id('SkeletonRace'), skyrim_id('DefaultRace')
+    out = {k: b'' for k in ('ARMA', 'ARMO', 'OTFT', 'NPC_', 'MGEF', 'SPEL', 'PERK', 'PACK')}
     count = 0
     fitted = {}
     for kind, (n, name, style, outfit, items, spells, magicka) in bonuses.LEGION_UNITS.items():
@@ -311,7 +335,12 @@ def army_records(me):
                 continue
             t = _sk_record(a, 'ARMO')
             assert t, a
-            aa = _sk_by_id(struct.unpack('<I', [d for s, d in t.subs if s == 'MODL' and len(d) == 4][0])[0], 'ARMA')
+            aas = [_sk_by_id(struct.unpack('<I', d)[0], 'ARMA') for s, d in t.subs if s == 'MODL' and len(d) == 4]
+            # 0.21.2: the human armature (vanilla lists the Khajiit or Argonian one first for some helmets)
+            aa = next((x for x in aas if struct.unpack('<I', x.get('RNAM'))[0] == default_race), aas[0])
+            if skeleton in _armature_races(aa):
+                fitted[a] = skyrim_id(a)                # vanilla made it for skeletons too: use it as it is
+                continue
             aa_edid = 'WAY_SkAA_' + aa.edid
             subs = []
             for s, d in aa.subs:
@@ -321,6 +350,9 @@ def army_records(me):
                     d = struct.pack('<I', skeleton)
                 elif s == 'MODL' and len(d) == 4:
                     continue                            # no other races: it's the skeletons' own
+                elif s == 'MOD2' and d.split(b'\0')[0].decode() in SKELETON_MESHES:
+                    # 0.21.2: the copy with the skeleton rig's left-foot bone (Tools/skeleton_meshes.py)
+                    d = zstr(SKELETON_MESHES[d.split(b'\0')[0].decode()])
                 subs.append((s, d))
             # 0.21.1: keep vanilla's form version (39/40 for these): the model and texture data is read by
             # it, and calling it 44 crashed the game while loading the mesh
@@ -334,7 +366,7 @@ def army_records(me):
                 elif s == 'MODL' and len(d) == 4:
                     if not first:
                         continue                        # other races' helmets
-                    first, d = False, struct.pack('<I', fid(aa_edid))
+                    first, d = False, struct.pack('<I', fid(aa_edid))   # the one armature: ours
                 subs.append((s, d))
             for s, d in subs:
                 if s in ('RNAM', 'ETYP', 'KWDA', 'BIDS', 'BAMT', 'YNAM', 'ZNAM') and len(d) >= 4:
@@ -347,12 +379,15 @@ def army_records(me):
                                                   ('INAM', b''.join(struct.pack('<I', fitted[a]) for a in outfit))])
         blob = script('WAY_SummonedActor', [prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
                                             prop_float('Lifetime', bonuses.LEGION_LIFETIME)])
+        near, far = bonuses.LEGION_FOLLOW[kind]
+        out['PACK'] += follow_package(fid('WAY_LegionFollow' + kind), 'WAY_LegionFollow' + kind, near, far)
         out['NPC_'] += summon_npc(fid('WAY_Legion' + kind), bonuses.LEGION_TEMPLATE, 'WAY_Legion' + kind, name,
                                   me | POWER_ID['WAY_SummonFaction'], blob, pc_level=True, outfit=fid(otft),
                                   items=[(skyrim_id(i), c) for i, c in items],
                                   spells=[fid('WAY_AbLegionAura') if s == 'aura' else skyrim_id(s) for s in spells],
-                                  combat_style=skyrim_id(style), magicka=magicka)
-        count += 2
+                                  combat_style=skyrim_id(style), magicka=magicka,
+                                  aggression=bonuses.LEGION_AGGRESSION, package=fid('WAY_LegionFollow' + kind))
+        count += 3
     # the commander's aura: like vanilla Flame Cloak, applied to everyone within 20 m who isn't hostile to you
     out['PERK'] += perk_record(fid('WAY_Perk_LegionAura'), 'WAY_Perk_LegionAura', 'Legion Commander',
                                bonuses.LEGION_AURA_ENTRIES, me)
@@ -389,6 +424,8 @@ def army_records(me):
              prop_int_array('LegionRole', [role[i] for i in order]), prop_int_array('LegionWave', [wave[i] for i in order]),
              prop_int_array('LegionX', [sx[i] for i in order]), prop_int_array('LegionY', [sy[i] for i in order])]
     props += [(prop_float if isinstance(v, float) else prop_int)('Legion' + k, v) for k, v in bonuses.LEGION.items()]
+    props += [prop_int_array('LegionHealthPct', bonuses.LEGION_HEALTH_PCT)]                       # 0.21.2
+    props += [prop_int('LegionSkill' + k, v) for k, v in bonuses.LEGION_SKILL.items()]
     return out, count, props
 
 def _sk_level(edid):
@@ -401,13 +438,13 @@ def _item(i):
     return struct.pack('<Ii', skyrim_id(x) if isinstance(x, str) else x, n)
 
 def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, pc_level=False,
-               outfit=None, items=(), spells=(), combat_style=None, magicka=0):
+               outfit=None, items=(), spells=(), combat_style=None, magicka=0, aggression=0, package=None):
     """A copy of a vanilla actor that fights for the player, like vanilla HowlSummonWolf: the mod's
     summon faction (allied to the player), unaggressive but helps allies, follows the player
     (Howl's follow package), no respawn, and WAY_SummonedActor attached (30 s, then banished)."""
     t = _sk_record(src_edid, 'NPC_')
     assert t, src_edid
-    pack = skyrim_id(SUMMON_FOLLOW_PACKAGE)
+    pack = package or skyrim_id(SUMMON_FOLLOW_PACKAGE)   # 0.21.2: the Legion's own follow packages
     subs, did_faction, did_items, did_spells = [], False, False, False
     has_snam = any(sig == 'SNAM' for sig, _ in t.subs)
     has_spct = any(sig == 'SPCT' for sig, _ in t.subs)
@@ -464,7 +501,7 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
                 subs += [('CNTO', _item(i)) for i in items]
                 did_items = True
             d = bytearray(d)
-            d[0], d[1], d[5] = 0, 4, 1                  # aggression unaggressive, confidence foolhardy, helps allies
+            d[0], d[1], d[5] = aggression, 4, 1         # unaggressive (the Legion: aggressive), foolhardy, helps allies
             subs += [('AIDT', bytes(d)), ('PKID', struct.pack('<I', pack))]
             continue
         if sig == 'CNAM':
@@ -1248,7 +1285,8 @@ def main_plugin():
     # MESG, OTFT.
     body = (group('GLOB', 0, glob) + group('FACT', 0, fact) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('ARMO', 0, army['ARMO']) +
-            group('BOOK', 0, book) + group('NPC_', 0, p_npcs) + group('QUST', 0, creator + mcm) + group('PERK', 0, perks) +
+            group('BOOK', 0, book) + group('NPC_', 0, p_npcs) + group('QUST', 0, creator + mcm) +
+            group('PACK', 0, army['PACK']) + group('PERK', 0, perks) +
             group('ARMA', 0, army['ARMA']) + group('MESG', 0, messages) + group('OTFT', 0, p_outfit))
     count = (1 + 2 + len(OWN_EFFECTS) + 4 + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 4 + 1 + 1 + 2
              + len(bonuses.PERKS) + 3   # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG

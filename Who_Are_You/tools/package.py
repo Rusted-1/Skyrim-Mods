@@ -28,6 +28,10 @@ copies = {'WhoAreYou.esp': 'Core/WhoAreYou.esp',
 for d in ('Core/Scripts', 'Core/Source/Scripts'):
     for f in glob.glob(os.path.join(F, d, '*')):
         os.remove(f)
+# 0.21.2: the skeleton-fitted armor meshes (Tools/skeleton_meshes.py)
+shutil.rmtree(os.path.join(F, 'Core', 'Meshes'), ignore_errors=True)
+for f in glob.glob('Meshes/WhoAreYou/**/*.nif', recursive=True):
+    copies[f.replace(os.sep, '/')] = 'Core/' + f.replace(os.sep, '/')
 for f in glob.glob('Scripts/WAY_*.pex'):
     copies[f.replace(os.sep, '/')] = 'Core/Scripts/' + os.path.basename(f)
 for f in glob.glob('Source/Scripts/WAY_*.psc'):

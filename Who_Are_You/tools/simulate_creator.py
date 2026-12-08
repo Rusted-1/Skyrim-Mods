@@ -1691,6 +1691,10 @@ else:
     if _am.get('RallyPower') != (_rl.formid if _rl else None) or _am.get('PlayerRef') != 0x14 \
        or _am.get('SummonFX') != sk_id_all.get('SummonTargetFXActivator') or _am.get('ActorTypeDragon') != sk_id_all.get('ActorTypeDragon'):
         fail('WAY_Army: RallyPower, PlayerRef, SummonFX and ActorTypeDragon properties')
+    if _am.get('LegionHealthPct') != bonuses.LEGION_HEALTH_PCT or len(bonuses.LEGION_HEALTH_PCT) != 5        or any(_am.get('LegionSkill' + _k) != _v for _k, _v in bonuses.LEGION_SKILL.items()):
+        fail('WAY_Army: LegionHealthPct (by role) and LegionSkillPlus / LegionSkillMin')
+    if 'KeepOffsetFromActor(PlayerRef' in _ar:
+        fail('WAY_Army: no slots kept around the player any more (0.21.2: they walked into each other)')
     for _k, _v in bonuses.LEGION.items():
         _got = _am.get('Legion' + _k)
         if _got is None or abs(_got - _v) > 1e-6:
@@ -1701,9 +1705,11 @@ for _need in ('SpawnWave(wave)', 'RegisterForSingleUpdate(LegionWaveSeconds)', '
     if _need not in _ou6:
         fail('WAY_Army.OnUpdate: missing %s' % _need)
 for _fn, _needs in (('SummonLegion()', ('Story.GivePower(RallyPower, true)', 'LegionHours / 24.0', 'RegisterForSingleUpdate(')),
-                    ('SpawnWave(int w)', ('PlaceAtMe(SummonFX', 'Story.BoostSummon(s)', 'LegionWave[i] == w', 'WAY_Native.Log(')),
-                    ('Tick()', ('Fall()', 'Release()', 'PickTarget()', 'CatchUp()')),
-                    ('FormUp()', ('KeepOffsetFromActor(PlayerRef', 'KeepOffsetFromActor(cmd', 'LegionRingMeters')),
+                    ('SpawnWave(int w)', ('PlaceAtMe(SummonFX', 'Strengthen(s, LegionRole[i])', 'Story.BoostSummon(s)', 'LegionWave[i] == w', 'WAY_Native.Log(')),
+                    ('Tick()', ('Fall()', 'Release()', 'PickTarget()', 'CatchUp()', 'If !Alert()')),
+                    ('FormUp()', ('KeepOffsetFromActor(cmd', 'ClearKeepOffsetFromActor()')),
+                    ('Strengthen(Actor s, int role)', ('LegionHealthPct[role]', 'PlayerRef.GetBaseActorValue("Health")', 'LegionSkillPlus', 'LegionSkillMin', '"HeavyArmor"', '"Marksman"', '"Destruction"')),
+                    ('Alert()', ('GetHostilesNear(PlayerRef, LegionAlertMeters', 'StartCombat(foe)', 'LegionRole[i] == 3 && guards')),
                     ('Release()', ('ClearKeepOffsetFromActor()', 'LegionRole[i] == 3 && guards')),
                     ('PickTarget()', ('WAY_Native.GetHostilesNear(PlayerRef', 'StartCombat(best)', 'LegionRole[i] == 3 && guards', 'LegionSeekMeters', 'LegionDefendMeters', 'LegionFallenMeters')),
                     ('Pick(Actor[] foes, bool nearest)', ('Story.IsBoss(a)', 'ActorTypeDragon', 'GroupSize(a, foes)')),
@@ -1716,6 +1722,9 @@ for _fn, _needs in (('SummonLegion()', ('Story.GivePower(RallyPower, true)', 'Le
             fail('WAY_Army.%s: missing %s' % (_fn, _need))
 # the soldiers: skeletons in fitted armor, at your level, with their combat style, gear and spells
 _skel = sk_id_all.get('SkeletonRace')
+_skmesh = json.load(open(os.path.join(ROOT, 'Tools', 'skeleton_meshes.json'))) if os.path.exists(os.path.join(ROOT, 'Tools', 'skeleton_meshes.json')) else {}
+if not _skmesh:
+    fail('Tools/skeleton_meshes.json missing: run Tools/skeleton_meshes.py')
 for _k, (_n, _name, _style, _outfit, _items, _spells, _mag) in bonuses.LEGION_UNITS.items():
     _np = by_edid.get('WAY_Legion' + _k)
     if _np is None:
@@ -1733,19 +1742,43 @@ for _k, (_n, _name, _style, _outfit, _items, _spells, _mag) in bonuses.LEGION_UN
         _want = by_edid['WAY_AbLegionAura'].formid if _s == 'aura' else sk_id_all.get(_s)
         if _want not in _splo:
             fail('WAY_Legion%s: knows %s' % (_k, _s))
+    # 0.21.2: aggressive, and its kind's own follow package (vanilla's wolf one with its own distance)
+    _pk = mine.get(_u(_np, 'PKID'))
+    _pf = [struct.unpack('<f', d)[0] for s, d in _pk.subs if s == 'CNAM' and len(d) == 4] if _pk is not None else []
+    if _np.get('AIDT')[0] != bonuses.LEGION_AGGRESSION or _pk is None or _pk.edid != 'WAY_LegionFollow' + _k        or _pf[:2] != [float(x) for x in bonuses.LEGION_FOLLOW[_k]]:
+        fail('WAY_Legion%s: aggressive, following you with WAY_LegionFollow%s %s' % (_k, _k, bonuses.LEGION_FOLLOW[_k]))
     _of = mine.get(_u(_np, 'DOFT'))
     _inam = struct.unpack('<%dI' % (len(_of.get('INAM')) // 4), _of.get('INAM')) if _of is not None else ()
     if _of is None or _of.type != 'OTFT' or len(_inam) != len(_outfit):
         fail('WAY_Legion%s: its own outfit of %d pieces' % (_k, len(_outfit)))
         continue
     for _a, _src in zip(_inam, _outfit):
+        if _a == sk_id_all.get(_src):
+            # 0.21.2: a vanilla piece already made for skeletons, worn as it is
+            _vaa = [struct.unpack('<I', d)[0] for s, d in SK.by_edid(_src, 'ARMO').subs if s == 'MODL' and len(d) == 4]
+            _vr = [x for x in SK.records if x.formid == _vaa[0]]
+            if not _vr or _skel not in [struct.unpack('<I', _vr[0].get('RNAM'))[0]] + [struct.unpack('<I', d)[0] for s, d in _vr[0].subs if s == 'MODL' and len(d) == 4]:
+                fail('%s: worn as it is, so vanilla must have made it for skeletons' % _src)
+            continue
         _ao = mine.get(_a)
         _aas = [struct.unpack('<I', d)[0] for s, d in _ao.subs if s == 'MODL' and len(d) == 4] if _ao is not None else []
         _aa = mine.get(_aas[0]) if len(_aas) == 1 else None
         if _ao is None or _ao.edid != 'WAY_Sk_' + _src or not _ao.flags & 0x4 or _aa is None or _aa.type != 'ARMA' \
            or _u(_aa, 'RNAM') != _skel or any(s == 'MODL' and len(d) == 4 for s, d in _aa.subs) or _ao.get('FULL'):
             fail('WAY_Sk_%s: a non-playable copy whose one armature is made for SkeletonRace' % _src)
-        else:   # 0.21.1: copies keep vanilla's form version (the game reads model data by it; 44 crashed)
+        else:
+            # 0.21.2: a mesh using the human left-foot bone is our copy with the skeleton rig's bone name
+            _m2 = _aa.get('MOD2').split(b'\0')[0].decode()
+            _orig = next((k for k, v in _skmesh.items() if v == _m2), None)
+            _vm = [x for x in SK.records if x.type == 'ARMA' and x.edid == _aa.edid[len('WAY_SkAA_'):]]
+            _vpath = _vm[0].get('MOD2').split(b'\0')[0].decode() if _vm else None
+            if _vpath in _skmesh and _orig != _vpath:
+                fail('%s: should wear %s' % (_aa.edid, _skmesh[_vpath]))
+            for _w in ([_m2[:-6] + '_0.nif', _m2[:-6] + '_1.nif'] if _orig and _m2.lower().endswith(('_0.nif', '_1.nif')) else [_m2] if _orig else []):
+                _mf = os.path.join(ROOT, 'Meshes', *_w.split('\\'))
+                if not os.path.exists(_mf) or b'NPC L Foot [LLft ]' not in open(_mf, 'rb').read() or b'NPC L Foot [Lft ]' in open(_mf, 'rb').read():
+                    fail('%s: the skeleton-fitted mesh is missing or still uses the human foot bone' % _w)
+        if _ao is not None and _aa is not None:   # 0.21.1: copies keep vanilla's form version (the game reads model data by it; 44 crashed)
             _sa = SK.by_edid(_src, 'ARMO')
             _saa = [x for x in SK.records if x.type == 'ARMA' and x.edid == _aa.edid[len('WAY_SkAA_'):]]
             if struct.unpack_from('<H', _ao.raw_header, 20)[0] != struct.unpack_from('<H', _sa.raw_header, 20)[0]                or not _saa or struct.unpack_from('<H', _aa.raw_header, 20)[0] != struct.unpack_from('<H', _saa[0].raw_header, 20)[0]:

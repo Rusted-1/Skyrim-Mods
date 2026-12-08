@@ -2432,9 +2432,11 @@ LEGION_UNITS = {
     'Archer': (4, 'Legion Archer', 'csDraugrMissile',
                ['ArmorElvenCuirass', 'ArmorElvenGauntlets', 'ArmorElvenBoots', 'ArmorElvenHelmet'],
                [('ElvenBow', 1), ('ElvenDagger', 1), ('ElvenArrow', 50)], [], 0),
-    'FireMage': (1, 'Legion Battle Mage', 'csDraugrMagic', ['TemplateClothesRobesMageAdeptHood'], [('ElvenDagger', 1)],
+    'FireMage': (1, 'Legion Battle Mage', 'csDraugrMagic', ['TemplateClothesRobesMageAdept', 'ClothesWarlockHoodUnplayable'],
+                 [('ElvenDagger', 1)],
                  ['FireballLeftHand'], 300),     # vanilla skeleton mages cast left-handed spells; picked: a dagger to fall back on
-    'FrostMage': (1, 'Legion Battle Mage', 'csDraugrMagic', ['TemplateClothesRobesMageAdeptHood'], [('ElvenDagger', 1)],
+    'FrostMage': (1, 'Legion Battle Mage', 'csDraugrMagic', ['TemplateClothesRobesMageAdept', 'ClothesWarlockHoodUnplayable'],
+                  [('ElvenDagger', 1)],
                   ['IceStormLeftHand'], 300),
     'Guardian': (2, 'Legion Guardian', 'csDraugrTank',
                  ['ArmorOrcishCuirass', 'ArmorOrcishGauntlets', 'ArmorOrcishBoots', 'ArmorOrcishHelmet',
@@ -2445,6 +2447,11 @@ LEGION_UNITS = {
 }
 LEGION_ROLE = {'Warrior': 0, 'Archer': 1, 'FireMage': 2, 'FrostMage': 2, 'Guardian': 3, 'Commander': 4}
 LEGION_WAVE = {'Warrior': 0, 'Archer': 1, 'FireMage': 2, 'FrostMage': 2, 'Guardian': 3, 'Commander': 3}
+# 0.21.2 (Rusted-1: "the orc boots don't fit on the feet, the hoods on the mages were a little too low"): the
+# skeleton rig calls its left foot bone "NPC L Foot [LLft ]", human armor "NPC L Foot [Lft ]", so boots,
+# cuirasses and robes hung partly where a human's foot would be. Tools/skeleton_meshes.py makes copies of
+# those vanilla meshes with the bone renamed. The mages wear the hoodless Adept robes with the hood vanilla's
+# own skeleton mages wear (ClothesWarlockHoodUnplayable, already made for skeletons, used as is).
 # Formation (picked spacing, 2 m): (right, forward) in game units from you (70 units = 1 m), facing your way.
 #            [ six warriors, front line ]
 #   [warrior]   [ two archers ]   [warrior]
@@ -2464,9 +2471,21 @@ LEGION = {'Hours': 5.0,            # the design: 5 in-game hours
           'SeekMeters': 40,        # picked: with the commander, targets up to 40 m from you
           'DefendMeters': 20,      # picked: around you, only enemies within 20 m of you
           'FallenMeters': 12,      # picked: once the commander falls, only enemies within 12 m of you
-          'RingMeters': 3,         # picked: once the commander falls, they stand in a ring 3 m around you
+          'AlertMeters': 25,       # 0.21.2 picked: out of a fight, any enemy within 25 m of you is attacked at once
           'GroupMeters': 6,        # picked: enemies within 6 m of each other count as one group
           'LeashMeters': 50}       # picked: out of a fight, a soldier further than 50 m (or left behind a door) catches up
+# 0.21.2 (Rusted-1: "They die, really fast"): vanilla's skeleton class starts at 20 Health with skills near
+# 20, so on arrival each soldier gets Health as a share of your own base Health (by role: warrior, archer,
+# mage, guardian, commander) and its fighting skills set to your level + 30 (at least 40, at most 100).
+LEGION_HEALTH_PCT = [100, 75, 75, 150, 200]     # picked
+LEGION_SKILL = {'Plus': 30, 'Min': 40}           # picked
+# 0.21.2 (Rusted-1: "they all go into each other"): out of a fight they no longer hold slots around you (that
+# turned the whole block whenever you turned). Each kind follows you with its own follow package, a copy
+# of vanilla's summoned-wolf one with its own distance (min, max game units; 70 = 1 m), so they move as a
+# loose group; the guardians still keep by the commander. Picked distances:
+LEGION_FOLLOW = {'Warrior': (250, 550), 'Archer': (450, 800), 'FireMage': (400, 700), 'FrostMage': (400, 700),
+                 'Guardian': (200, 450), 'Commander': (200, 450)}
+LEGION_AGGRESSION = 1    # 0.21.2: aggressive (attack enemies on sight); the mod's other summons stay unaggressive
 LEGION_LIFETIME = 7200.0           # safety net: a soldier the controller lost goes back after 2 real hours
 LEGION_AURA = {'Meters': 20, 'Pct': 25}
 # The aura: +25% damage, and "+25% to all damage resistances" read as 25% less damage from weapons and
