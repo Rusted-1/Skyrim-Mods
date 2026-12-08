@@ -253,3 +253,13 @@ chest, shoot a crossbow, drink a potion.
 5. **5e, Pockets and pouches:** weights and over-encumbered running.
 
 The log-only test can go out with 5a, so its answers are in before 5b to 5e.
+
+## What the start-up log showed (0.24.1, 2026-12-08)
+WhoAreYou.dll logs the first bytes of two game functions at every start (read only):
+- `Actor::IsOverEncumbered` starts `40 53 48 83 EC 30 48 3B 0D ...`: an ordinary start (push, make stack
+  room, compare). Nothing else has hooked it, so a detour there is the usual kind.
+- `InventoryChanges::GetInventoryWeight` starts `FF 25 00 00 00 00` followed by an address: **another
+  mod's DLL has already put a jump on it**. For the item weights (5e, Way 2) our hook must not overwrite
+  that jump; it has to go through the address it jumps to (or hook the callers instead), so both mods keep
+  working. Which mod it is can be found by looking up the address against the loaded DLLs (the research
+  log can do that in 5e).

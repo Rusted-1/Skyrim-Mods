@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 5 build 5a (the first research parts): PASSED 2026-12-08 with 0.24.1** (Rusted-1: "It works!"; 0.24.0 built brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies and holding your breath longer, 0.24.1 the vampires giving up and bringing a gift). The research log (F) is still wanted for 5b to 5e.
+
 **Step 4 build 4f (Breach of Oblivion): PASSED 2026-12-08 with 0.23.4** (Rusted-1: "It works!"; 0.23.1 added the s6o6t Lore and Oblivion Gates Remade looks, 0.23.2 the see-through look, the installer's gate choice and the pause-menu guard against the saving freeze, 0.23.3 the Deadlands portal, 0.23.4 looks the gates up by ID so old saves open the right one). Step 4 is done.
 
 **Step 4 build 4e-2 (Summon the Swarm): PASSED 2026-12-08 with 0.22.2** (Rusted-1: "Alright it works now!"; 0.22.1 hid the human skin in the armor and moved the army's orders into the DLL, so soldiers react at once and stay on their enemy (the Legion too); 0.22.2 made the whole army leave together).
@@ -49,47 +51,49 @@
   - [x] 4f: Breach of Oblivion, with The Cause's (see-through with See Through Portals), s6o6t's or Gates
         Remade's gate when installed - PASSED with 0.23.4 (list below)
 - [ ] Step 5: research parts (report: `docs/design/stage4-step5-research.md`), in builds:
-  - [ ] 5a: brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies, holding your breath,
-        and the log-only research; then vampires giving up and bringing a gift (0.24.1) (list below)
+  - [x] 5a: brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies, holding your breath,
+        and the log-only research; then vampires giving up and bringing a gift (0.24.1) - PASSED with 0.24.1 (list below)
   - [ ] 5b: Born to smith
   - [ ] 5c: ingredients back, potions and poisons lasting longer
   - [ ] 5d: extra arrows, reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5 build 5a: the first research parts (builds 0.24.0 and 0.24.1)
+## Step 5 build 5a: the first research parts (builds 0.24.0 and 0.24.1) - PASSED
 
 The research report (`docs/design/stage4-step5-research.md`) has what each step 5 part needs and Rusted-1's answers.
 5a builds the parts that needed no choice, and a log-only switch that answers what 5b to 5e need to know.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.24.1.zip` over 0.23.4 or 0.24.0. Any save is fine.
-- [ ] Testing: Good chains: give **The ingredient hunter A**, then its **A Mastery**; **The useful lockpick B**;
+- [x] Install `Outputs\Who Are You 0.24.1.zip` over 0.23.4 or 0.24.0. Any save is fine.
+- [x] Testing: Good chains: give **The ingredient hunter A**, then its **A Mastery**; **The useful lockpick B**;
       **Bending the world A Mastery**. For holding your breath, a story with **East Empire sailor**.
-- [ ] Each part's description (the MCM's Your story page) tells what it does. The ingredient hunter A Mastery
+- [x] Each part's description (the MCM's Your story page) tells what it does. The ingredient hunter A Mastery
       says "getting ingredients back" is still to come (5c); the Shooting star B Mastery no longer says its
       dual-wielding aura is still to come.
 
 ### B. Brewing (The ingredient hunter)
-- [ ] With A: brew a potion: you get 3. With A Mastery too: 5. Poisons should do the same; say if not.
-- [ ] With an overhaul perk that gives extra potions (Ordinator's Double Toil and Trouble), its extra one comes
+- [x] With A: brew a potion: you get 3. With A Mastery too: 5. Poisons should do the same; say if not.
+- [x] With an overhaul perk that gives extra potions (Ordinator's Double Toil and Trouble), its extra one comes
       on top.
 
 ### C. A lucky break (The useful lockpick B)
-- [ ] Pick hard locks and break lockpicks. About 1 break in 20, the lock opens anyway: the lockpicking screen
+- [x] Pick hard locks and break lockpicks. About 1 break in 20, the lock opens anyway: the lockpicking screen
       closes and "The pick snapped, and the lock gave way with it." shows. Open the chest or door as usual.
-- [ ] `WhoAreYou.log` has a "Lucky break:" line for every broken pick (the roll), and "opened ..." when it works.
+- [x] `WhoAreYou.log` has a "Lucky break:" line for every broken pick (the roll), and "opened ..." when it works.
 
 ### D. Magelight (Bending the world A Mastery)
-- [ ] Cast Magelight near enemies (Testing: spawn buttons), so it sticks to a wall or the ground within 10 m of
+- [x] Cast Magelight near enemies (Testing: spawn buttons), so it sticks to a wall or the ground within 10 m of
       them. While it shines, they deal you 5% less damage and take 5% more from you. Hard to see by eye: with the
       research log on (E), the log says "Magelight: N enemies weakened" every second.
-- [ ] A Magelight still flying, or more than 10 m away, weakens no one.
+- [x] A Magelight still flying, or more than 10 m away, weakens no one.
 
 ### E. Holding your breath (East Empire sailor)
-- [ ] Dive and stay under: you can hold your breath about 5% longer than before (a second or so more).
+- [x] Dive and stay under: you can hold your breath about 5% longer than before (a second or so more).
       With the research log on, "Research: breath timer" lines show the timer running down while you swim.
 
-### F. The research log (Testing page: Good chains, **"Step 5 research log"**)
+### F. The research log (Testing page: Good chains, **"Step 5 research log"**) - still wanted
+The game starts a new `WhoAreYou.log` at every launch, so send it (or tell me to read it) right after a
+session with the log on, before starting the game again.
 Switch it on and do each of these once (about 5 minutes), then send me `WhoAreYou.log`:
 - [ ] Make something at a forge, then **improve** a weapon at a grindstone and armor at a workbench.
 - [ ] Brew a potion and a poison at an alchemy lab.
@@ -106,16 +110,16 @@ Switch it on and do each of these once (about 5 minutes), then send me `WhoAreYo
 Testing: give **A vampire friend B Mastery**. On the Testing page, switch on **"Vampire Mastery: every vampire
 gives up"** (instead of 1 in 4), then use **Spawn a weak vampire** (it may be either sex; spawn again until it
 is the opposite one).
-- [ ] Fight it to below half Health: "<name> lowers their guard and stops fighting." It stops attacking, and
+- [x] Fight it to below half Health: "<name> lowers their guard and stops fighting." It stops attacking, and
       your followers leave it alone.
-- [ ] When the fight is over it walks up to you: "<name> gives you a gift and slips away." You have a new gem
+- [x] When the fight is over it walks up to you: "<name> gives you a gift and slips away." You have a new gem
       or piece of enchanted jewelry, and the vampire fades away. Nothing is spoken.
-- [ ] A vampire of your own sex, a boss or an essential one never gives up.
-- [ ] Switch the testing switch off: about 1 vampire in 4 gives up. `WhoAreYou.log` has an "A vampire
+- [x] A vampire of your own sex, a boss or an essential one never gives up.
+- [x] Switch the testing switch off: about 1 vampire in 4 gives up. `WhoAreYou.log` has an "A vampire
       friend: ... rolled" line for each roll.
-- [ ] Talk to a friendly vampire (Serana, or one at Volkihar) and try a persuade option: it should be a little
+- [x] Talk to a friendly vampire (Serana, or one at Volkihar) and try a persuade option: it should be a little
       easier (10%).
-- [ ] The perk's text on the Your story page describes the gift, with no "still to come".
+- [x] The perk's text on the Your story page describes the gift, with no "still to come".
 
 ## Step 4 build 4f: Breach of Oblivion (build 0.23.4) - PASSED
 

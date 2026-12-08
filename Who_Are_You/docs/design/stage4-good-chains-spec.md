@@ -348,6 +348,9 @@ shown anywhere yet; these fixes go in when each one is built:
    draw speed, lockpicking parts, spell range. I'll report what I find before building each.
    **Research report (2026-12-08):** `docs/design/stage4-step5-research.md`: how each part can be built,
    what needs Rusted-1's choice, a log-only test build, and the build order 5a to 5e.
+   **5a (0.24.0, PASSED with 0.24.1):** brewing 3x / 5x (entry point 89), the lucky lockpick break,
+   Magelight weakening enemies, holding your breath 5% longer, the research log; 0.24.1 the vampires
+   giving up and bringing a gift (decision 15 as changed).
 
 Each step gets its own build and test list, like Stage 3.
 
