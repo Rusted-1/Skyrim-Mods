@@ -1874,6 +1874,8 @@ if _looks[:2] != ['CauseSeeThrough', 'Cause'] or _looks[-1] != 'Vanilla' or bonu
    or bonuses.BREACH_LOOKS['CauseSeeThrough'][0] != (bonuses.BREACH_CAUSE_PLUGIN, bonuses.BREACH_STP_PLUGIN):
     fail('Breach looks: The Cause first (Rusted-1; see-through before plain when See Through Portals is there, which '
          'needs The Cause too), the ball last and the only one without a plugin')
+if not bonuses.BREACH_LOOKS['CauseSeeThrough'][2].endswith('obliviongate_inside.nif'):
+    fail('The Cause, see-through: See Through Portals\' "inside" gate, the one whose portal shows the Deadlands (0.23.3)')
 if set(bonuses.BREACH_LOOK_FILES) != set(_looks) or len(set(bonuses.BREACH_LOOK_FILES.values())) != len(_looks):
     fail('bonuses.BREACH_LOOK_FILES: one installer file per look')
 def _case(body, i):

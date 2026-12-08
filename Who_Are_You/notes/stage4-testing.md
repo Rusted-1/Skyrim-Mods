@@ -50,7 +50,7 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4f: Breach of Oblivion (build 0.23.2)
+## Step 4 build 4f: Breach of Oblivion (build 0.23.3)
 
 Scamps for chores B Mastery gives the Breach of Oblivion power (with the second Minor Oblivion Gate it
 already gave). Decided with Rusted-1: the gate is The Cause's Oblivion gate (Creation Club) when that's
@@ -59,10 +59,11 @@ tall, no collision, the beam burns one enemy at a time, and a fire cloak burns e
 0.23.1 adds Rusted-1's other gate mods as looks: s6o6t Lore - Oblivion Gates and Oblivion Gates Remade (each
 used only when installed, never shipped), picked in the MCM's Settings. 0.23.2 adds See Through Portals and
 Oblivion Gates' see-through version of The Cause's gate, a gate choice in the installer, and a guard against
-the freeze while saving with the gate open (Rusted-1's 0.23.1 test).
+the freeze while saving with the gate open (Rusted-1's 0.23.1 test). Rusted-1 tested 0.23.2 (2026-12-08): all
+works except the see-through portal, which showed the Tamriel side instead of the Deadlands; 0.23.3 fixes it.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.23.2.zip` over 0.23.1. Any save is fine.
+- [ ] Install `Outputs\Who Are You 0.23.3.zip` over 0.23.2. Any save is fine.
 - [ ] The installer has a new **Breach of Oblivion** page: Automatic, The Cause (see-through), The Cause,
       s6o6t Lore, Gates Remade, Conjuration ball. Only the gates whose mods are active can be picked. The
       MCM's "gate look" shows the installer's pick until you change it there.
@@ -83,7 +84,8 @@ the freeze while saving with the gate open (Rusted-1's 0.23.1 test).
       about 5 m tall, standing on the ground, and plays its opening animation.
 - [ ] You can walk straight through it: no collision. Arrows and spells pass through too.
 - [ ] Gate look **The Cause, see-through**: The Cause's gate as above, but you can see the Deadlands through
-      its portal (See Through Portals and Oblivion Gates). It opens and closes the same way.
+      its portal (See Through Portals and Oblivion Gates): dark red rock and lava, not the stone and
+      wooden scaffolding 0.23.2 showed. It opens and closes the same way.
 - [ ] Gate look **s6o6t Lore**: s6o6t's gate, about 5 m tall, fades in, with a spinning ball of
       conjuration light filling its opening. You can walk through the frame too.
 - [ ] Gate look **Gates Remade**: Oblivion Gates Remade's full gate, about 5 m tall, fades in, with the

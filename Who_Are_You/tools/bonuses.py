@@ -2654,9 +2654,11 @@ BREACH_STP_PLUGIN = 'Creation Club better cubemaps.esp'   # See Through Portals 
 BREACH_LOOKS = {
     # 0.23.2: See Through Portals and Oblivion Gates' version of The Cause's gate: the same model (same size,
     # same opening and closing), with a portal you can see the Deadlands through. Its textures are The Cause's,
-    # so it needs both plugins. First for Automatic: players who installed it want it.
+    # so it needs both plugins. First for Automatic: players who installed it want it. 0.23.3: its "inside" model
+    # (the door that stands in Tamriel) shows the Deadlands; the "outside" one (0.23.2) showed the Tamriel side
+    # (Rusted-1: "the portal made for the snow elves").
     'CauseSeeThrough': ((BREACH_CAUSE_PLUGIN, BREACH_STP_PLUGIN), 'The Cause, see-through',
-                        'creationclub\\bgssse067\\clutter\\oblivion\\obliviongate_outside.nif', 70, 0, 290, 170, 300, 1, 0, 0),
+                        'creationclub\\bgssse067\\clutter\\oblivion\\obliviongate_inside.nif', 70, 0, 290, 170, 300, 1, 0, 0),
     # The Cause's gate: 7.3 m tall at full size (its visible model; its collision box reaches further down), so 70%
     # is about 5 m (Rusted-1). Beam from near its top, the cloak around its middle. Its own portal and animation.
     'Cause': ((BREACH_CAUSE_PLUGIN,), 'The Cause',
