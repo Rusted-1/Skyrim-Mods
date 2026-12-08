@@ -2390,3 +2390,88 @@ for (_oid, _part) in (('good_scamps_for_chores', 'b'), ('good_scamps_for_chores'
         PERKS[_k] = (_name, _text, _entries)
     else:
         SCRIPT_CARRIERS[_k] = (_name, _text)
+
+# ==========================================================================================
+# Stage 4 step 4 build 4e-1 (0.21.0): Summon the Legion (Kinship with the dead A Mastery).
+# Docs/Undead_Powers_Design.md. The power runs UsePower(11); WAY_Army (a second script on the creator
+# quest, with its own timer, so it keeps running through doors) brings the Legion in waves, keeps its
+# formation, hands out targets and sends it back after 5 in-game hours. While the Legion is out, a small
+# second power (UsePower(12), Rally the Legion) switches where it fights: with its commander or around you.
+# Rusted-1 (2026-12-07): fitted armor copies (the skeletons wear real armor), Rally as a small extra power.
+# ==========================================================================================
+LEGION_TEXT = ('Seventeen armored skeletons fight for you for 5 in-game hours: 8 warriors, 4 archers, 2 battle mages, '
+               'and a commander with 2 guardians. They arrive in waves and march in formation. Within 20 meters '
+               'of the commander, you and your allies deal 25% more damage and take 25% less. Once a day; using '
+               'it again while they are out sends them back without using up the day.')
+RALLY_TEXT = ('While the Legion is out: switch between following its commander into the fight (going after big '
+              'groups and strong enemies) and holding around you (only fighting enemies near you).')
+CHAIN_POWERS['kinAM'] = (11, 'lesser', 'Summon the Legion', 'WAY_PowerSummonTheLegion', None, 0, 'NN01PerkEffect',
+                         LEGION_TEXT)
+# powers that belong to no chain part (given and taken by script): same fields as CHAIN_POWERS
+ARMY_POWERS = {'legionRally': (12, 'lesser', 'Rally the Legion', 'WAY_PowerRallyTheLegion', None, 0, 'NN01PerkEffect',
+                               RALLY_TEXT)}
+ALL_POWERS = sorted(list(GOOD_POWERS.values()) + list(CHAIN_POWERS.values()) + list(ARMY_POWERS.values()))
+CHAIN_REACTS.update({'kinAM': ('good_kinship_with_the_dead', 'am')})
+AURA_REACTS += ['kinAM']
+CHAIN_PERKS[('good_kinship_with_the_dead', 'am')] = (
+    'Kinship Mastery: The Legion',   # picked name
+    'You know the Summon the Legion power: ' + LEGION_TEXT[0].lower() + LEGION_TEXT[1:], [], [], [])
+CHAIN_LATER.pop(('good_kinship_with_the_dead', 'am'), None)
+for (_oid, _part) in (('good_kinship_with_the_dead', 'am'),):
+    _name, _text, _effs, _entries, _scripts_ = CHAIN_PERKS[(_oid, _part)]
+    SCRIPT_CARRIERS[chain_key(_oid, _part)] = (_name, _text)
+
+# The soldiers: copies of vanilla's plain skeleton (EncSkeleton01Melee1Hshield), at your level, in the
+# mod's summon faction. kind -> (how many, name, combat style, outfit (vanilla armor, fitted copies),
+# items [(vanilla edid, count)], spells (vanilla edids; 'aura' = the commander's aura), Magicka added)
+LEGION_TEMPLATE = 'EncSkeleton01Melee1Hshield'
+LEGION_UNITS = {
+    'Warrior': (8, 'Legion Warrior', 'csDraugrDefensive',
+                ['ArmorSteelPlateCuirass', 'ArmorSteelPlateGauntlets', 'ArmorSteelPlateBoots', 'ArmorSteelPlateHelmet',
+                 'ArmorSteelShield'], [('SteelSword', 1)], [], 0),
+    'Archer': (4, 'Legion Archer', 'csDraugrMissile',
+               ['ArmorElvenCuirass', 'ArmorElvenGauntlets', 'ArmorElvenBoots', 'ArmorElvenHelmet'],
+               [('ElvenBow', 1), ('ElvenDagger', 1), ('ElvenArrow', 50)], [], 0),
+    'FireMage': (1, 'Legion Battle Mage', 'csDraugrMagic', ['TemplateClothesRobesMageAdeptHood'], [('ElvenDagger', 1)],
+                 ['FireballLeftHand'], 300),     # vanilla skeleton mages cast left-handed spells; picked: a dagger to fall back on
+    'FrostMage': (1, 'Legion Battle Mage', 'csDraugrMagic', ['TemplateClothesRobesMageAdeptHood'], [('ElvenDagger', 1)],
+                  ['IceStormLeftHand'], 300),
+    'Guardian': (2, 'Legion Guardian', 'csDraugrTank',
+                 ['ArmorOrcishCuirass', 'ArmorOrcishGauntlets', 'ArmorOrcishBoots', 'ArmorOrcishHelmet',
+                  'ArmorOrcishShield'], [('OrcishWarAxe', 1)], [], 0),
+    'Commander': (1, 'Legion Commander', 'csDraugrBoss',
+                  ['ArmorEbonyCuirass', 'ArmorEbonyGauntlets', 'ArmorEbonyBoots', 'ArmorEbonyHelmet'],
+                  [('EbonyGreatsword', 1)], ['aura'], 0),
+}
+LEGION_ROLE = {'Warrior': 0, 'Archer': 1, 'FireMage': 2, 'FrostMage': 2, 'Guardian': 3, 'Commander': 4}
+LEGION_WAVE = {'Warrior': 0, 'Archer': 1, 'FireMage': 2, 'FrostMage': 2, 'Guardian': 3, 'Commander': 3}
+# Formation (picked spacing, 2 m): (right, forward) in game units from you (70 units = 1 m), facing your way.
+#            [ six warriors, front line ]
+#   [warrior]   [ two archers ]   [warrior]
+#      [archer]      (you)      [archer]
+#            [mage]       [mage]
+#          [guard] [commander] [guard]
+LEGION_SLOTS = {
+    'Warrior': [(-350, 280), (-210, 280), (-70, 280), (70, 280), (210, 280), (350, 280), (-490, 140), (490, 140)],
+    'Archer': [(-70, 140), (70, 140), (-350, 0), (350, 0)],
+    'FireMage': [(-140, -140)], 'FrostMage': [(140, -140)],
+    'Guardian': [(-105, -280), (105, -280)], 'Commander': [(0, -280)],
+}
+# WAY_Army's numbers (property 'Legion' + key; meters unless named otherwise)
+LEGION = {'Hours': 5.0,            # the design: 5 in-game hours
+          'WaveSeconds': 1.5,      # the design: 1-2 s between waves (picked 1.5)
+          'TickSeconds': 2.0,      # the design: targets checked every couple of seconds
+          'SeekMeters': 40,        # picked: with the commander, targets up to 40 m from you
+          'DefendMeters': 20,      # picked: around you, only enemies within 20 m of you
+          'FallenMeters': 12,      # picked: once the commander falls, only enemies within 12 m of you
+          'RingMeters': 3,         # picked: once the commander falls, they stand in a ring 3 m around you
+          'GroupMeters': 6,        # picked: enemies within 6 m of each other count as one group
+          'LeashMeters': 50}       # picked: out of a fight, a soldier further than 50 m (or left behind a door) catches up
+LEGION_LIFETIME = 7200.0           # safety net: a soldier the controller lost goes back after 2 real hours
+LEGION_AURA = {'Meters': 20, 'Pct': 25}
+# The aura: +25% damage, and "+25% to all damage resistances" read as 25% less damage from weapons and
+# from fire, frost and shock spells (relative, so it stacks with any overhaul's own perks).
+LEGION_AURA_ENTRIES = [E('attack_damage', up(LEGION_AURA['Pct'])),
+                       E('spell_magnitude', up(LEGION_AURA['Pct']), t1=DAMAGE_SPELL),
+                       E('incoming_damage', down(LEGION_AURA['Pct'])),
+                       E('incoming_spell', down(LEGION_AURA['Pct']), t1=DAMAGE_EFFECT)]

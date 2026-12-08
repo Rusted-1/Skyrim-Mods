@@ -1020,6 +1020,16 @@ Function UsePower(int power)
 		EndIf
 	ElseIf power == 10 ; Minor Oblivion Gate (Scamps for chores B): a spell, no daily limit (0.20.0)
 		((self as ReferenceAlias) as WAY_ChainAuras).OpenGate()
+	ElseIf power == 11 ; Summon the Legion (Kinship with the dead A Mastery, 0.21.0): once a day; using it again
+		; while the Legion is out sends it back without using up the day
+		WAY_Army legion = GetOwningQuest() as WAY_Army
+		If legion.LegionOut()
+			legion.Dismiss("sent back")
+		ElseIf DailyReady(power)
+			legion.SummonLegion()
+		EndIf
+	ElseIf power == 12 ; Rally the Legion (given while the Legion is out): with its commander, or around you
+		(GetOwningQuest() as WAY_Army).ToggleRally()
 	EndIf
 EndFunction
 
@@ -2200,6 +2210,15 @@ EndFunction
 
 Function TestGate()
 	((self as ReferenceAlias) as WAY_ChainAuras).TestGate()
+EndFunction
+
+; Testing page (0.21.0): the Legion without the daily limit (or send it back) / its commander falls.
+Function TestLegion()
+	(GetOwningQuest() as WAY_Army).TestLegion()
+EndFunction
+
+Function TestLegionCommander()
+	(GetOwningQuest() as WAY_Army).TestCommanderFalls()
 EndFunction
 
 Function TestSoulGear()

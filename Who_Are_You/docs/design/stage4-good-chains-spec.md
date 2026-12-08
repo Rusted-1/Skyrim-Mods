@@ -343,7 +343,7 @@ shown anywhere yet; these fixes go in when each one is built:
    fireball, step 1's leftovers; `bonuses.START_WHATS` through AddBonus -> StartOn, hits and kills in
    WAY_GoodChains, the timed ones in WAY_ChainAuras). **4d (0.20.1, PASSED 2026-12-07):** Minor Oblivion Gate (power 10 in UsePower, a spell with no
    daily limit; `bonuses.GATE`, `GATE_SPAWN`; WAY_ChainAuras.OpenGate places WAY_MinorGate, a floating
-   conjuration ball that runs its own timer). **4e:** the Legion and the Swarm. **4f:** Breach of Oblivion.
+   conjuration ball that runs its own timer). **4e:** the Legion and the Swarm, in two builds: **4e-1 (0.21.0)** the army system and Summon the Legion (WAY_Army, a second script on the creator quest with its own timer; fitted armor copies for SkeletonRace; the commander's aura as a perk), **4e-2** Summon the Swarm. **4f:** Breach of Oblivion.
 5. **The research parts** (R): multiple arrows, item weights and smithing, over-encumbered travel,
    draw speed, lockpicking parts, spell range. I'll report what I find before building each.
 

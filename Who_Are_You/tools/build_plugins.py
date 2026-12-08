@@ -174,7 +174,8 @@ def skyrim_id(edid):
         sk = Plugin(os.path.join(DATA, 'Skyrim.esm'), types={'MGEF', 'KYWD', 'RACE', 'FACT', 'PERK', 'GLOB', 'WRLD',
                                                              'SPEL', 'MISC', 'SOUN', 'SNDR', 'PACK', 'ACTI',
                                                              'EFSH', 'LVLI', 'ARMO', 'WEAP', 'INGR', 'SLGM', 'NPC_',
-                                                             'ALCH', 'LVLN', 'LCRT', 'EXPL', 'MSTT'})
+                                                             'ALCH', 'LVLN', 'LCRT', 'EXPL', 'MSTT',
+                                                             'CSTY', 'AMMO'})
         _SK = {}
         for r in sk.records:
             _SK.setdefault(r.edid.lower(), r.formid)
@@ -202,7 +203,7 @@ MGEF_FLAG = {'hostile': 0x1, 'detrimental': 0x4, 'recover': 0x2, 'no_duration': 
              # need it: other mods' scripts (Animated Carriage's passengers) treat any OnHit from the player as
              # an attack and turn hostile.
              'no_hit_event': 0x10}
-def helper_effect(formid, edid, archetype, av, cast, delivery, flags, assoc=0, conds=(), script_blob=None):
+def helper_effect(formid, edid, archetype, av, cast, delivery, flags, assoc=0, conds=(), script_blob=None, perk=0):
     """A hidden magic effect built on vanilla NN01PerkEffect (an effect without art, light or sound);
     only flags, associated item, archetype, actor value, casting type and delivery are changed.
     DATA offsets as checked in vanilla: flags 0x0, assoc 0x8, archetype 0x40, AV 0x44, cast 0x50,
@@ -213,7 +214,7 @@ def helper_effect(formid, edid, archetype, av, cast, delivery, flags, assoc=0, c
     struct.pack_into('<I', d, 0x8, assoc)
     struct.pack_into('<Ii', d, 0x40, archetype, av)
     struct.pack_into('<II', d, 0x50, cast, delivery)
-    struct.pack_into('<I', d, MGEF_PERK_OFFSET, 0)
+    struct.pack_into('<I', d, MGEF_PERK_OFFSET, perk)   # 0.21.0: the Legion's aura applies a perk
     subs = [('EDID', zstr(edid))]
     if script_blob:
         subs.append(('VMAD', vmad([script_blob])))
@@ -280,12 +281,121 @@ def gate_records(me):
         ('MODL', zstr(bonuses.GATE_MODEL)), ('FNAM', struct.pack('<H', 0))])
     return acti, 1
 
+_SKP = {}
+def _sk_by_id(formid, type_):
+    """A Skyrim.esm record by FormID (0.21.0)."""
+    if type_ not in _SKP:
+        _SKP[type_] = {r.formid: r for r in Plugin(os.path.join(DATA, 'Skyrim.esm'), types={type_}).records}
+    return _SKP[type_][formid]
+
+ARMOR_NON_PLAYABLE = 0x4
+
+def army_records(me):
+    """Build 4e-1 (0.21.0): Summon the Legion. Fitted armor (copies of each piece's first armature, made
+    for SkeletonRace, which vanilla armor doesn't fit; and non-playable copies of the armor that use
+    them), the outfits, the soldiers, the commander's aura (cloak -> concentration spell -> an effect
+    that applies the aura perk to allies) and WAY_Army's properties.
+    Returns ({group: bytes}, record count, WAY_Army props)."""
+    fid = lambda e: me | formids.get(IDS, e)
+    skeleton = skyrim_id('SkeletonRace')
+    out = {k: b'' for k in ('ARMA', 'ARMO', 'OTFT', 'NPC_', 'MGEF', 'SPEL', 'PERK')}
+    count = 0
+    fitted = {}
+    for kind, (n, name, style, outfit, items, spells, magicka) in bonuses.LEGION_UNITS.items():
+        for a in outfit:
+            if a in fitted:
+                continue
+            t = _sk_record(a, 'ARMO')
+            assert t, a
+            aa = _sk_by_id(struct.unpack('<I', [d for s, d in t.subs if s == 'MODL' and len(d) == 4][0])[0], 'ARMA')
+            aa_edid = 'WAY_SkAA_' + aa.edid
+            subs = []
+            for s, d in aa.subs:
+                if s == 'EDID':
+                    d = zstr(aa_edid)
+                elif s == 'RNAM':
+                    d = struct.pack('<I', skeleton)
+                elif s == 'MODL' and len(d) == 4:
+                    continue                            # no other races: it's the skeletons' own
+                subs.append((s, d))
+            out['ARMA'] += record('ARMA', fid(aa_edid), subs, flags=aa.flags)
+            edid, subs, first = 'WAY_Sk_' + a, [], True
+            for s, d in t.subs:
+                if s == 'EDID':
+                    d = zstr(edid)
+                elif s in ('FULL', 'DESC'):
+                    continue                            # vanilla's are localized-string IDs
+                elif s == 'MODL' and len(d) == 4:
+                    if not first:
+                        continue                        # other races' helmets
+                    first, d = False, struct.pack('<I', fid(aa_edid))
+                subs.append((s, d))
+            for s, d in subs:
+                if s in ('RNAM', 'ETYP', 'KWDA', 'BIDS', 'BAMT', 'YNAM', 'ZNAM') and len(d) >= 4:
+                    assert d[3] == 0, (edid, s)
+            out['ARMO'] += record('ARMO', fid(edid), subs, flags=t.flags | ARMOR_NON_PLAYABLE)
+            fitted[a] = fid(edid)
+            count += 2
+        otft = 'WAY_LegionOutfit' + kind
+        out['OTFT'] += record('OTFT', fid(otft), [('EDID', zstr(otft)),
+                                                  ('INAM', b''.join(struct.pack('<I', fitted[a]) for a in outfit))])
+        blob = script('WAY_SummonedActor', [prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
+                                            prop_float('Lifetime', bonuses.LEGION_LIFETIME)])
+        out['NPC_'] += summon_npc(fid('WAY_Legion' + kind), bonuses.LEGION_TEMPLATE, 'WAY_Legion' + kind, name,
+                                  me | POWER_ID['WAY_SummonFaction'], blob, pc_level=True, outfit=fid(otft),
+                                  items=[(skyrim_id(i), c) for i, c in items],
+                                  spells=[fid('WAY_AbLegionAura') if s == 'aura' else skyrim_id(s) for s in spells],
+                                  combat_style=skyrim_id(style), magicka=magicka)
+        count += 2
+    # the commander's aura: like vanilla Flame Cloak, applied to everyone within 20 m who isn't hostile to you
+    out['PERK'] += perk_record(fid('WAY_Perk_LegionAura'), 'WAY_Perk_LegionAura', 'Legion Commander',
+                               bonuses.LEGION_AURA_ENTRIES, me)
+    out['MGEF'] += helper_effect(fid('WAY_FxLegionAura'), 'WAY_FxLegionAura', ARCHETYPE_SCRIPT, -1, CAST_CONCENTRATION,
+                                 DELIVERY_AIMED, ['hide', 'no_area', 'no_duration', 'no_hit_event'],
+                                 conds=[ctda(bonuses.c('IsHostileToActor', PLAYER_REF, '==', 0))],
+                                 perk=fid('WAY_Perk_LegionAura'))
+    out['MGEF'] += helper_effect(fid('WAY_FxCloakLegion'), 'WAY_FxCloakLegion', ARCHETYPE_CLOAK, -1, CAST_CONSTANT,
+                                 DELIVERY_SELF, ['hide', 'no_duration', 'no_area', 'no_death_dispel'],
+                                 assoc=fid('WAY_SpLegionAura'))
+    sp = struct.pack('<IIIfIIffI', 0, 1, 0, 0.0, CAST_CONCENTRATION, DELIVERY_AIMED, 0.0, 0.0, 0)
+    out['SPEL'] += record('SPEL', fid('WAY_SpLegionAura'), [
+        ('EDID', zstr('WAY_SpLegionAura')), ('OBND', bytes(12)), ('FULL', zstr('WAY_SpLegionAura')), ('SPIT', sp),
+        ('EFID', struct.pack('<I', fid('WAY_FxLegionAura'))), ('EFIT', struct.pack('<fII', 0.0, 0, 1))])
+    ab = struct.pack('<IIIfIIffI', 0, 0, 4, 0.0, 0, 0, 0.0, 0.0, 0)   # an ability: constant, self
+    out['SPEL'] += record('SPEL', fid('WAY_AbLegionAura'), [
+        ('EDID', zstr('WAY_AbLegionAura')), ('OBND', bytes(12)), ('FULL', zstr("Commander's Aura")),
+        ('MDOB', struct.pack('<I', SPELL_MENU_OBJ)), ('ETYP', struct.pack('<I', SPELL_EQUIP_TYPE)), ('DESC', zstr('')),
+        ('SPIT', ab), ('EFID', struct.pack('<I', fid('WAY_FxCloakLegion'))),
+        ('EFIT', struct.pack('<fII', float(bonuses.feet(bonuses.LEGION_AURA['Meters'])), 0, 0))])
+    count += 5                                     # PERK, 2 MGEF, 2 SPEL
+    # WAY_Army: one entry per soldier, in wave order
+    unit, role, wave, sx, sy = [], [], [], [], []
+    for kind, (n, *_rest) in bonuses.LEGION_UNITS.items():
+        for x, y in bonuses.LEGION_SLOTS[kind]:
+            unit.append(fid('WAY_Legion' + kind))
+            role.append(bonuses.LEGION_ROLE[kind]); wave.append(bonuses.LEGION_WAVE[kind]); sx.append(x); sy.append(y)
+    order = sorted(range(len(unit)), key=lambda i: wave[i])
+    props = [prop_object('Story', me | ID_CREATOR, alias=0), prop_object('PlayerRef', PLAYER_REF),
+             prop_object('SummonFX', skyrim_id('SummonTargetFXActivator')),
+             prop_object('RallyPower', fid('WAY_PowerRallyTheLegion')),
+             prop_object('ActorTypeDragon', skyrim_id('ActorTypeDragon')),
+             prop_object_array('LegionUnit', [unit[i] for i in order]),
+             prop_int_array('LegionRole', [role[i] for i in order]), prop_int_array('LegionWave', [wave[i] for i in order]),
+             prop_int_array('LegionX', [sx[i] for i in order]), prop_int_array('LegionY', [sy[i] for i in order])]
+    props += [(prop_float if isinstance(v, float) else prop_int)('Legion' + k, v) for k, v in bonuses.LEGION.items()]
+    return out, count, props
+
 def _sk_level(edid):
     """A vanilla actor's fixed level (ACBS, 0.20.0)."""
     return struct.unpack_from('<h', _sk_record(edid, 'NPC_').get('ACBS'), 8)[0]
 
+def _item(i):
+    """An inventory entry: a Skyrim.esm editor id, or (FormID or editor id, count). 0.21.0."""
+    x, n = i if isinstance(i, tuple) else (i, 1)
+    return struct.pack('<Ii', skyrim_id(x) if isinstance(x, str) else x, n)
+
 def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, pc_level=False,
-               outfit=None, items=(), spells=()):
+               outfit=None, items=(), spells=(), combat_style=None, magicka=0):
     """A copy of a vanilla actor that fights for the player, like vanilla HowlSummonWolf: the mod's
     summon faction (allied to the player), unaggressive but helps allies, follows the player
     (Howl's follow package), no respawn, and WAY_SummonedActor attached (30 s, then banished)."""
@@ -295,6 +405,7 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
     subs, did_faction, did_items, did_spells = [], False, False, False
     has_snam = any(sig == 'SNAM' for sig, _ in t.subs)
     has_spct = any(sig == 'SPCT' for sig, _ in t.subs)
+    has_doft = any(sig == 'DOFT' for sig, _ in t.subs)
     if spells:
         tpl_clear |= TPL_SPELLS                         # 0.17.0: its own spell list (abilities we add)
     for sig, d in t.subs:
@@ -312,6 +423,8 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
             if pc_level:                                # level = player's level x 1.000, between 1 and 81
                 flags |= ACBS_PC_LEVEL_MULT
                 struct.pack_into('<hHH', d, 8, 1000, 1, 81)
+            if magicka:                                 # 0.21.0: the Legion's mages (Magicka offset)
+                struct.pack_into('<h', d, 4, magicka)
             struct.pack_into('<I', d, 0, flags)
             struct.pack_into('<H', d, 18, tpl & ~(TPL_FACTIONS | TPL_AI_DATA | TPL_AI_PACKS | TPL_SCRIPT | tpl_clear))
             d = bytes(d)
@@ -327,7 +440,7 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
         if sig in ('COCT', 'CNTO') and items:
             if not did_items:
                 subs.append(('COCT', struct.pack('<I', len(items))))
-                subs += [('CNTO', struct.pack('<Ii', skyrim_id(i), 1)) for i in items]
+                subs += [('CNTO', _item(i)) for i in items]
                 did_items = True
             continue
         if sig == 'SPCT' and spells:
@@ -342,7 +455,7 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
         if sig == 'AIDT':
             if items and not did_items:
                 subs.append(('COCT', struct.pack('<I', len(items))))
-                subs += [('CNTO', struct.pack('<Ii', skyrim_id(i), 1)) for i in items]
+                subs += [('CNTO', _item(i)) for i in items]
                 did_items = True
             d = bytearray(d)
             d[0], d[1], d[5] = 0, 4, 1                  # aggression unaggressive, confidence foolhardy, helps allies
@@ -353,10 +466,17 @@ def summon_npc(formid, src_edid, edid, name, faction, script_blob, tpl_clear=0, 
             continue
         if sig == 'DOFT' and outfit:
             d = struct.pack('<I', outfit)
+        if sig == 'ZNAM' and combat_style:              # 0.21.0: the Legion's combat styles
+            d = struct.pack('<I', combat_style)
+        if sig == 'DPLT' and outfit and not has_doft:   # NPC_ order: ... CSCR, DOFT, SOFT, DPLT
+            subs.append(('DOFT', struct.pack('<I', outfit)))
+            has_doft = did_outfit = True
         subs.append((sig, d))
     assert did_faction and (did_items or not items) and (did_spells or not spells), edid
+    assert not outfit or any(sig == 'DOFT' for sig, _ in subs), edid
+    assert not combat_style or any(sig == 'ZNAM' for sig, _ in subs), edid
     for sig, d in subs:                                  # every reference must point at Skyrim.esm or us
-        if sig in ('SNAM', 'PKID', 'DOFT', 'TPLT', 'CNTO', 'CNAM', 'RNAM') and len(d) >= 4:
+        if sig in ('SNAM', 'PKID', 'DOFT', 'TPLT', 'CNTO', 'CNAM', 'RNAM', 'ZNAM', 'SPLO') and len(d) >= 4:
             assert d[3] in (0, 1), (edid, sig)
     return record('NPC_', formid, subs)
 
@@ -645,7 +765,8 @@ def good_power_records(me):
     fx = skyrim_id('SummonTargetFXActivator')
     hand_mdob = struct.unpack('<I', _sk_record('ConjureFamiliar', 'SPEL').get('MDOB'))[0]
     mgef = spel = npcs = b''
-    for oid, (power, kind, name, edid, level, cost, look, desc) in list(bonuses.GOOD_POWERS.items()) + list(bonuses.CHAIN_POWERS.items()):
+    for oid, (power, kind, name, edid, level, cost, look, desc) in (list(bonuses.GOOD_POWERS.items()) + list(bonuses.CHAIN_POWERS.items())
+                                                                    + list(bonuses.ARMY_POWERS.items())):
         fxid = 'WAY_Fx' + edid[4:]
         run = [script('WAY_PowerEffect', [story, prop_int('Power', power)])]
         if kind == 'spell':
@@ -752,7 +873,8 @@ def chain_aura_records(me):
               prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth')),
               prop_object('HealShader', skyrim_id(bonuses.PULSE_SHADER)),                                # 0.19.1
               prop_object('GateSpell', fid('WAY_SpellMinorOblivionGate')),                                # 0.20.0
-              prop_object('GateActivator', fid('WAY_MinorGate'))]                                         # 0.20.1
+              prop_object('GateActivator', fid('WAY_MinorGate')),                                         # 0.20.1
+              prop_object('LegionPower', fid('WAY_PowerSummonTheLegion'))]                                # 0.21.0
     props += [prop_int('Gate' + k, v) for k, v in bonuses.GATE.items()]
     return mgef, spel, len(AURA_IDS), props
 
@@ -978,6 +1100,12 @@ def main_plugin():
     p_npcs += g_npcs
 
     gate_acti, gate_count = gate_records(me)                            # Stage 4 step 4d (0.20.1)
+    army, army_count, army_props = army_records(me)                     # Stage 4 step 4e-1 (0.21.0)
+    mgef += army['MGEF']
+    spel += army['SPEL']
+    p_npcs += army['NPC_']
+    p_outfit += army['OTFT']
+    perks += army['PERK']
     acti = gate_acti + record('ACTI', aid, [
         ('EDID', zstr('WAY_PedestalActivator')),
         ('VMAD', vmad([script('WAY_Pedestal', [prop_object('Creator', cid), prop_object('PlayerRef', PLAYER_REF)])])),
@@ -1094,7 +1222,7 @@ def main_plugin():
     # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
     creator = record('QUST', cid, [
         ('EDID', zstr('WAY_CreatorQuest')),
-        ('VMAD', vmad([script('WAY_Creator', creator_props)],
+        ('VMAD', vmad([script('WAY_Creator', creator_props), script('WAY_Army', army_props)],
                       quest_aliases=[(cid, 0, [script('WAY_PlayerAlias', alias_props),
                                                 script('WAY_GoodChains', chain_props),
                                                 script('WAY_ChainAuras', a_props)])])),
@@ -1110,10 +1238,12 @@ def main_plugin():
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('PlayerAlias')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
-    # Groups in the engine's standard order: GLOB, FACT, MGEF, SPEL, ACTI, BOOK, NPC_, QUST, PERK, MESG, OTFT.
+    # Groups in the engine's standard order: GLOB, FACT, MGEF, SPEL, ACTI, ARMO, BOOK, NPC_, QUST, PERK, ARMA,
+    # MESG, OTFT.
     body = (group('GLOB', 0, glob) + group('FACT', 0, fact) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
+            group('ARMO', 0, army['ARMO']) +
             group('BOOK', 0, book) + group('NPC_', 0, p_npcs) + group('QUST', 0, creator + mcm) + group('PERK', 0, perks) +
-            group('MESG', 0, messages) + group('OTFT', 0, p_outfit))
+            group('ARMA', 0, army['ARMA']) + group('MESG', 0, messages) + group('OTFT', 0, p_outfit))
     count = (1 + 2 + len(OWN_EFFECTS) + 4 + len(ABILITIES) + len(bonuses.HIT_SPELLS) + 4 + 1 + 1 + 2
              + len(bonuses.PERKS) + 3   # GLOB FACT MGEF(+4 helpers) SPEL(+4 helpers) ACTI BOOK QUST PERK MESG
              + 4                        # Foxy's calm: 2 MGEF, 2 SPEL (Stage 4)
@@ -1124,7 +1254,8 @@ def main_plugin():
              + h_count                  # the chain perks' hit and kill spells and atronachs (Stage 4 step 3b)
              + a_count                  # the chain perks' auras and WAY_ChainAuras' spells (step 3b build 2a)
              + g_count                  # the Good moments' summoning spells, powers and summons (step 4a)
-             + gate_count)              # the Minor Oblivion Gate's activator (step 4d, 0.20.1)
+             + gate_count               # the Minor Oblivion Gate's activator (step 4d, 0.20.1)
+             + army_count)              # the Legion: fitted armor, outfits, soldiers, aura (step 4e-1, 0.21.0)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

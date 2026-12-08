@@ -50,6 +50,8 @@ Activator Property GateActivator Auto
 int Property GateSeconds = 120 Auto
 int Property GateMeters = 3 Auto
 int Property GateHeight = 100 Auto
+Spell Property LegionPower Auto
+{Build 4e-1 (0.21.0): Summon the Legion (Kinship with the dead A Mastery), given and taken here; WAY_Army runs it.}
 int Property AuraFoxyHelp = 10 Auto
 int Property AuraFoxyMeters = 20 Auto
 int Property AuraFoxyEvery = 10 Auto
@@ -128,6 +130,7 @@ float pulseAt = -1000.0  ; 0.19.1: when the healing pulse last went out
 bool scampsB = false     ; build 4d (0.20.0): Minor Oblivion Gate
 bool scampsBM = false    ; ...two at once
 ObjectReference[] gateRef ; the open gates (WAY_MinorGate), 2 at most
+bool kinAM = false       ; build 4e-1 (0.21.0): Summon the Legion
 Actor[] foxyRolled       ; animals that had their roll this fight
 bool[] foxyHelping
 float[] foxyOld          ; their Aggression, Confidence, Assistance before (3 per animal)
@@ -190,6 +193,11 @@ Function Refresh()
 		CloseGate(1)
 	ElseIf !scampsBM
 		CloseGate(1)
+	EndIf
+	kinAM = chains.Reacts("kinAM")
+	story.GivePower(LegionPower, kinAM)
+	If !kinAM
+		(GetOwningQuest() as WAY_Army).Dismiss("Kinship Mastery is gone")
 	EndIf
 	((self as ReferenceAlias) as WAY_PlayerAlias).SetChainPowers(chains.Reacts("ghostA"), chains.Reacts("snowBM"), chains.Reacts("tongueBM"))
 	If !WatchUndead()
