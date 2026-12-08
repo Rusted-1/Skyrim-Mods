@@ -344,7 +344,6 @@ def breach_records(me):
         ('EDID', zstr('WAY_BreachFireRing')), ('OBND', struct.pack('<6h', -110, -110, -110, 110, 110, 110)),
         ('MODL', zstr(bonuses.BREACH_RING_MODEL)), ('DATA', b'\x00')])
     chain_props = [prop_object('BreachPower', fid('WAY_PowerBreachOfOblivion')),
-                   prop_object_array('BreachGates', [fid('WAY_BreachGate' + k) for k in bonuses.BREACH_LOOKS]),
                    prop_int('BreachMeters', B['Meters']), prop_int('BreachMax', B['Max']),
                    prop_int_array('BreachMaxChoices', bonuses.BREACH_MAX_CHOICES)]
     return out, len(BREACH_IDS), chain_props

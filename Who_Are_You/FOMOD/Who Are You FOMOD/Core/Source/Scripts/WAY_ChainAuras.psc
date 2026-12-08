@@ -56,10 +56,10 @@ Spell Property SwarmPower Auto
 {Build 4e-2 (0.22.0): Summon the Swarm (Kinship with the dead B Mastery), the same way.}
 Spell Property BreachPower Auto
 {Build 4f (0.23.0): Breach of Oblivion (Scamps for chores B Mastery), given and taken here.}
-Activator[] Property BreachGates Auto
-{0.23.1: WAY_Breach with each look, in the order Automatic tries them: The Cause's Oblivion gate with See Through
-Portals' portal (0.23.2), The Cause's, s6o6t Lore's, Oblivion Gates Remade's (each used only when its plugins are
-loaded; see LookPlugin) and the Minor Gate's conjuration ball, bigger (always there, last).}
+int Property BREACH_LOOKS = 5 AutoReadOnly
+{The number of gate looks (BreachGate), in the order Automatic tries them: The Cause's Oblivion gate with See
+Through Portals' portal (0.23.2), The Cause's, s6o6t Lore's, Oblivion Gates Remade's (each used only when its
+plugins are loaded; see LookPlugin) and the Minor Gate's conjuration ball, bigger (always there, last).}
 int Property BreachMeters = 8 Auto
 int Property BreachMax = 30 Auto
 {The MCM setting: the most daedra out at once (the design: 30).}
@@ -875,6 +875,29 @@ bool Function BreachOpen()
 	return b && b.IsOpen()
 EndFunction
 
+; 0.23.3: look i's gate (an activator with WAY_Breach), from WhoAreYou.esp by its permanent ID. Not an array
+; property: a save keeps the values its scripts' properties had when it was made, so the 0.23.1 list (The Cause
+; first) stayed in saves after 0.23.2 put the see-through gate first, and every look got the one before it
+; (Rusted-1: the see-through look opened The Cause's plain gate).
+Activator Function BreachGate(int i)
+	int id = 0
+	If i == 0
+		id = 0xC35 ; WAY_BreachGateCauseSeeThrough
+	ElseIf i == 1
+		id = 0xC30 ; WAY_BreachGateCause
+	ElseIf i == 2
+		id = 0xC33 ; WAY_BreachGateS6o6t
+	ElseIf i == 3
+		id = 0xC34 ; WAY_BreachGateRemade
+	ElseIf i == 4
+		id = 0xC31 ; WAY_BreachGateVanilla
+	EndIf
+	If id == 0
+		return None
+	EndIf
+	return Game.GetFormFromFile(id, "WhoAreYou.esp") as Activator
+EndFunction
+
 ; 0.23.1: the plugins each look's model comes from ("" for the ball, always there). Their models are only pointed
 ; at while they're loaded; none of their files are shipped and none is required.
 string Function LookPlugin(int i)
@@ -931,7 +954,7 @@ EndFunction
 
 ; The look can be used: its plugins are loaded (as full or light plugins).
 bool Function LookInstalled(int i)
-	If !BreachGates || i < 0 || i >= BreachGates.Length
+	If i < 0 || i >= BREACH_LOOKS
 		return false
 	EndIf
 	return PluginLoaded(LookPlugin(i)) && PluginLoaded(LookPlugin2(i))
@@ -940,7 +963,7 @@ EndFunction
 ; 0.23.2: the look picked in the installer (its file is there), or -1 (Automatic, or an older install).
 int Function InstallLook()
 	int i = 0
-	While BreachGates && i < BreachGates.Length
+	While i < BREACH_LOOKS
 		If JContainers.fileExistsAtPath("Data/SKSE/Plugins/WhoAreYou/" + LookFile(i))
 			return i
 		EndIf
@@ -964,7 +987,7 @@ int Function BreachLookNow()
 		return pick
 	EndIf
 	int i = 0
-	While BreachGates && i < BreachGates.Length - 1 && !LookInstalled(i)
+	While i < BREACH_LOOKS - 1 && !LookInstalled(i)
 		i += 1
 	EndWhile
 	return i
@@ -988,7 +1011,7 @@ Function NextBreachLook()
 	EndIf
 	BreachLookPicked = true
 	int i = pick + 2
-	While BreachGates && i <= BreachGates.Length
+	While i <= BREACH_LOOKS
 		If LookInstalled(i - 1)
 			BreachLook = i
 			return
@@ -1011,7 +1034,11 @@ EndFunction
 ; From WAY_PlayerAlias.UsePower(14): the gate opens BreachMeters in front of the player, facing them.
 Function OpenBreach()
 	CloseBreach("a new one opened")
-	Activator kind = BreachGates[BreachLookNow()]
+	Activator kind = BreachGate(BreachLookNow())
+	If !kind
+		WAY_Native.Log("Breach of Oblivion: no gate for look " + BreachLookNow())
+		return
+	EndIf
 	float a = PlayerRef.GetAngleZ()
 	float d = BreachMeters * 70.0 ; 70 units = 1 m
 	ObjectReference g = PlayerRef.PlaceAtMe(kind, 1, false, true) ; disabled: WAY_Breach.Open shows it

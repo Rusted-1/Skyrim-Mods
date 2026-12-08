@@ -1867,8 +1867,15 @@ if au.get('BreachPower') is None or au.get('BreachPower') != _brfid('WAY_PowerBr
     fail('WAY_ChainAuras.BreachPower must be WAY_PowerBreachOfOblivion')
 # 0.23.1: one gate per look, in the order Automatic tries them, the ball (always there) last
 _looks = list(bonuses.BREACH_LOOKS)
-if au.get('BreachGates') != [_brfid('WAY_BreachGate' + k) for k in _looks] or None in au.get('BreachGates', [None]):
-    fail('WAY_ChainAuras.BreachGates: WAY_BreachGate<look> for each look, in order')
+# 0.23.3: the gates come from the plugin by ID, not an array property (saves keep a property's old values)
+_ca_src = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+_bg = _body(_ca_src, 'BreachGate(int i)')
+if 'BreachGates' in _ca_src or 'BreachGates' in au or 'Game.GetFormFromFile(id, "WhoAreYou.esp") as Activator' not in _bg    or 'int Property BREACH_LOOKS = %d AutoReadOnly' % len(_looks) not in _ca_src:
+    fail('WAY_ChainAuras: the gates by ID from WhoAreYou.esp (BreachGate), BREACH_LOOKS = %d, no BreachGates property' % len(_looks))
+for _i, _k in enumerate(_looks):
+    _line = [l for l in _bg.split(chr(10)) if 'WAY_BreachGate' + _k + chr(10) in l + chr(10)]
+    if not _line or ('id = 0x%X ' % (_brfid('WAY_BreachGate' + _k) & 0xFFF)) not in _line[0] + ' '        or _bg.split(chr(10))[_bg.split(chr(10)).index(_line[0]) - 1].strip() not in ('If i == %d' % _i, 'ElseIf i == %d' % _i):
+        fail('WAY_ChainAuras.BreachGate(%d) must be WAY_BreachGate%s' % (_i, _k))
 if _looks[:2] != ['CauseSeeThrough', 'Cause'] or _looks[-1] != 'Vanilla' or bonuses.BREACH_LOOKS['Vanilla'][0] != () \
    or any(not bonuses.BREACH_LOOKS[k][0] for k in _looks[:-1]) \
    or bonuses.BREACH_LOOKS['CauseSeeThrough'][0] != (bonuses.BREACH_CAUSE_PLUGIN, bonuses.BREACH_STP_PLUGIN):
@@ -1975,10 +1982,10 @@ for _fn, _needs in (('PluginLoaded(string p)', ('GetModByName(p) != 255', 'GetLi
                     ('LookInstalled(int i)', ('PluginLoaded(LookPlugin(i)) && PluginLoaded(LookPlugin2(i))',)),
                     ('InstallLook()', ('JContainers.fileExistsAtPath("Data/SKSE/Plugins/WhoAreYou/" + LookFile(i))',)),
                     ('ChosenLook()', ('If BreachLookPicked', 'return BreachLook - 1', 'return InstallLook()')),
-                    ('BreachLookNow()', ('pick >= 0 && LookInstalled(pick)', 'i < BreachGates.Length - 1 && !LookInstalled(i)')),
+                    ('BreachLookNow()', ('pick >= 0 && LookInstalled(pick)', 'i < BREACH_LOOKS - 1 && !LookInstalled(i)')),
                     ('NextBreachLook()', ('BreachLookPicked = true', 'LookInstalled(i - 1)', 'BreachLook = 0', 'pick + 2')),
                     ('SetBreachTest(bool noBeam, bool noRing)', ('b.SetTest(noBeam, noRing)',)),
-                    ('OpenBreach()', ('CloseBreach(', 'BreachGates[BreachLookNow()]', 'b.SetTest(BreachTestNoBeam, BreachTestNoRing)', 'b.Open(BreachMax)', 'BreachMeters * 70.0')),
+                    ('OpenBreach()', ('CloseBreach(', 'BreachGate(BreachLookNow())', 'b.SetTest(BreachTestNoBeam, BreachTestNoRing)', 'b.Open(BreachMax)', 'BreachMeters * 70.0')),
                     ('NextBreachMax()', ('BreachMaxChoices', 'b.SetMost(BreachMax)')),
                     ('TestBreach()', ('BreachOpen()', 'scampsBM'))):
     for _need in _needs:

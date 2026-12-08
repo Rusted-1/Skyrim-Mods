@@ -50,7 +50,7 @@
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4f: Breach of Oblivion (build 0.23.3)
+## Step 4 build 4f: Breach of Oblivion (build 0.23.4)
 
 Scamps for chores B Mastery gives the Breach of Oblivion power (with the second Minor Oblivion Gate it
 already gave). Decided with Rusted-1: the gate is The Cause's Oblivion gate (Creation Club) when that's
@@ -61,9 +61,13 @@ used only when installed, never shipped), picked in the MCM's Settings. 0.23.2 a
 Oblivion Gates' see-through version of The Cause's gate, a gate choice in the installer, and a guard against
 the freeze while saving with the gate open (Rusted-1's 0.23.1 test). Rusted-1 tested 0.23.2 (2026-12-08): all
 works except the see-through portal, which showed the Tamriel side instead of the Deadlands; 0.23.3 fixes it.
+Rusted-1 tested 0.23.3: "It still won't work". The log showed The Cause's plain gate opening: saves kept the
+0.23.1 list of gates, so every look opened the one before it. 0.23.4 looks the gates up in the plugin.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.23.3.zip` over 0.23.2. Any save is fine.
+- [ ] Install `Outputs\Who Are You 0.23.4.zip` over 0.23.3. Any save is fine.
+- [ ] Each gate look opens that gate: the log line "open for 5 in-game hours (<look>, ...)" names the look
+      the MCM shows.
 - [ ] The installer has a new **Breach of Oblivion** page: Automatic, The Cause (see-through), The Cause,
       s6o6t Lore, Gates Remade, Conjuration ball. Only the gates whose mods are active can be picked. The
       MCM's "gate look" shows the installer's pick until you change it there.
