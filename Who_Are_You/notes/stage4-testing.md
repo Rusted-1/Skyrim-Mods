@@ -105,7 +105,9 @@ works except the see-through portal, which showed the Tamriel side instead of th
       in a fight again. If that saves, the beam is the cause; if not, switch **"the fire ring"** Off too and
       try again. Say which switch made the difference.
 
-### B3. The Dremora's voices (0.23.1: they said nothing)
+### B3. The Dremora's voices (0.23.1: they said nothing) - SET ASIDE
+Still silent in 0.23.2. Rusted-1, 2026-12-08: "lets not worry about that for now." Not part of 4f passing;
+kept in Docs/Ideas_For_Later.md with what was checked.
 - [ ] Console: `player.placeatme 16ff8` (a vanilla Dremora, hostile) and fight it. Does it taunt you?
 - [ ] Cast vanilla Conjure Dremora Lord (console `player.addspell 10ddec`). Does the Lord say anything
       in a fight?

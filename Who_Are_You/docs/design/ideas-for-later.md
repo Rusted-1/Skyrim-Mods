@@ -55,3 +55,22 @@ Ideas to look at when we build it:
   form lists; check what popular creature mods use.
 - A small **compatibility list file** (JSON in SKSE\Plugins\WhoAreYou) that patches or users can add
   forms to, for mods that don't use the vanilla keywords.
+
+## The mod's Dremora are silent (Rusted-1, 2026-12-08: set aside "for now")
+
+The Minor Gate's and the Breach of Oblivion's Dremora never say their vanilla combat lines (taunts, attack
+and hit lines, death lines). Checked on 2026-12-08 (0.23.2), from the files only:
+- Our copies (WAY_GateDremora1-5, WAY_BreachDremoraLord) keep vanilla's voice type, CrDremoraVoice.
+- Vanilla's Dremora lines are in the quest DialogueDremora (0x10074F): combat topics (Attack, Hit, Taunt,
+  Power attack, Block, Bash, Death, Bleedout, detection lines), conditioned only by the quest's
+  GetIsVoiceType CrDremoraVoice. 43 of the 46 lines have no conditions of their own.
+- No active plugin changes that quest, the voice type, the Dremora race's voices or the vanilla Dremora
+  records' voices. USMP only keeps 7 lines from playing when the target is a creature, an animal, a ghost
+  or a dwarven machine.
+- What our copies do differently from vanilla: only our summon faction (vanilla: CreatureFaction and
+  DremoraFaction), aggression 0 and assistance 1 (vanilla 2 and 2), our follow package, and
+  SetPlayerTeammate. Nothing found in the dialogue data checks any of these.
+- Not yet answered in game: do hostile vanilla Dremora (console `player.placeatme 16ff8`) and vanilla
+  Conjure Dremora Lord (`player.addspell 10ddec`) talk in Rusted-1's load order? That tells whether it's our
+  copies or the load order.
+
