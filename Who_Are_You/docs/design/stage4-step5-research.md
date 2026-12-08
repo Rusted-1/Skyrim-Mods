@@ -1,0 +1,224 @@
+# Who Are You? – Stage 4 step 5: the research parts (report, 2026-12-08)
+
+Step 5 is every part that needed research before I could promise it. This is what I found for each
+one: how it can be built, how sure I am, and what still has to be checked in the game. Nothing here is
+built yet.
+
+**How I checked:**
+- The library WhoAreYou.dll is built on (CommonLibSSE-NG), for what the game lets a plugin do.
+- Skyrim.esm's records (Magelight, the Illusion spells).
+- The overhauls in your load order (Ordinator, Apothecary, Artificer, Thaumaturgy, Mysticism), for
+  vanilla perk effects that already do what we need. When an overhaul uses one, it's proof the effect
+  works in Skyrim SE.
+- Other mods that already do something similar.
+
+One limit: the game's own code is encrypted on disk, so I can't read how a game function works from
+outside the game. Where that matters I say so, and the first build can log what we need (see "The
+first build" below).
+
+## Kinds of work (easiest first)
+- **Perk:** a vanilla perk effect does it. No new code in the DLL; it works with overhauls by itself.
+- **Script:** Papyrus, like the chain parts so far.
+- **DLL, safe kind:** the DLL listens to an event the game already sends, or replaces one entry in a
+  table of functions. The mod's casting-speed, attack-speed, harvest and crafting parts already work
+  this way.
+- **DLL, new kind (a "detour"):** patching the start of a game function. The mod doesn't do this
+  anywhere yet. It's riskier (another mod patching the same function, game updates), so I avoid it
+  unless there's no other way.
+
+## The parts
+
+### 1. The ingredient hunter: brewing 3x (A) and 5x (A Mastery) - Perk, sure
+Vanilla has a perk effect for "number of potions created". Ordinator's Double Toil and Trouble, and
+Apothecary's and Artificer's potion perks, all use it, so it works. A: you get 3 potions per brew;
+A Mastery: 5.
+
+### 2. Ingredients not used (starting bonus, 50%) and "half an ingredient back" (A Mastery) - DLL safe kind, test needed
+The DLL already sees every potion you make. While the alchemy menu is open it can also see each
+ingredient leave your pack, then give it back on a 50% roll (A Mastery: its own chance). To check in
+the game: the ingredients leave your pack before the game reports the potion (the first build logs this).
+- **"Half an ingredient"** can't exist, since ingredients are whole items. *Suggestion:* a 50% chance
+  for each ingredient used to come back.
+
+### 3. Potions and poisons lasting longer (starting 10%; Argonian A Mastery potions 15%, B poisons 15%) - DLL safe kind, test needed
+No vanilla perk effect changes how long a potion lasts without also making it stronger. But every
+spell, potion and poison effect passes through one function of the caster when it lands (the same
+table the casting-speed hook uses). The DLL can lengthen the effect there, but only for:
+- potions you drink that you made yourself (store-bought ones keep their time);
+- your poisons on the enemies you hit.
+
+To check in the game: that drinking a potion and a poison hit both go through that function. The
+first build logs every effect's duration there.
+
+### 4. Born to smith (all of it, plus its starting bonus) - Perk + DLL safe kind, test needed
+These are the choices you made on 2026-12-06 (decision 5), now with how each is built:
+- **"Half / a quarter of the materials"** (starting bonus, A Mastery):
+  - While you have the part, the DLL halves (or quarters) the amounts in the smithing recipes, rounding
+    up, so a recipe never needs 0.
+  - Only you use recipes (NPCs never smith), so this is effectively "only you", and it works with any
+    recipe mod, Artificer included.
+  - Recipes reload with the game, so the DLL applies this on every load and undoes it if you lose the
+    part.
+  - This covers making and improving.
+- **Refunds** (A 25% a material when smithing; starting bonus 25% when improving; A Mastery improving
+  refunds everything):
+  - The DLL already knows when you make something at a forge, so making refunds are sure.
+  - For improving, I don't know yet if the game reports it the same way. The first build logs it.
+    If it doesn't, the DLL can watch the materials leave your pack in the improving menu instead,
+    like in part 2.
+- **"Armor you smith weighs half / a third"** (A, A Mastery) → worn armor weighs less (decision 5).
+  This uses vanilla Conditioning's perk effect; Ordinator's Born to Fight uses it too.
+- **"1.5x / 3x as strong"** (B, B Mastery) → gear you make comes out already improved, Epic and
+  Legendary (decision 5).
+  - The DLL hears what you made, takes the plain one back and gives you one with that improvement
+    level.
+  - To check in the game: the names (Epic, Legendary) come out as expected.
+- **"Improve 10% / 30% stronger"** (B, B Mastery): a perk, the tempering effect vanilla's Steel Smithing
+  and Ordinator's smithing perks use.
+
+### 5. The useful lockpick B: a broken lockpick has a 5% chance to open the lock - DLL safe kind, sure
+The DLL sees a lockpick leave your pack while the lockpicking menu is open. It can ask that menu what
+you're picking (the library has this), then unlock it and close the menu. With Ordinator's unbreakable
+lockpicks nothing breaks, so this never triggers; that's fine.
+
+### 6. The useful lockpick B Mastery: hit a locked chest with a melee weapon, 10% per swing - DLL safe kind, test needed
+- **Way 1:** listen for hits on the chest. I don't know if the game reports a sword hitting a chest;
+  the first build logs every hit so you can try it.
+- **Way 2 (sure):** at the moment of your swing (the hit frame), check that the locked chest is under
+  your crosshair and within reach.
+
+*Suggestion:* Way 2, unless the log shows Way 1 works.
+
+### 7. Arrow through the window A / A Mastery: two and five arrows per shot - DLL safe kind + script, test needed
+- **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
+  the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
+  damage and your perks are the game's own.
+- **No ammo used:** the extra arrows never touch your inventory.
+- **Can't be picked up:** each extra arrow gets the game's "destroy after hit" mark, so it vanishes
+  when it hits. To check in the game: arrows stuck in bodies (the game's own "recover arrows" chance)
+  don't show up as loot.
+- **The spread:** a slight fan, about 3° between arrows (**a picked number**).
+- **To check in the game:** that crossbows trigger it too. Decision 3 says bows include crossbows.
+- Other mods do the same (Archery Techniques' multishot), so it's known to work.
+
+### 8. Bending the world B Mastery: 15% chance to reflect spells - DLL safe kind, test needed
+- When a spell bolt hits you, the DLL rolls 15% and, on a hit, turns the bolt back at whoever cast it.
+  It becomes your spell, so it only bounces once.
+- This uses the bolt's own table of functions, the same kind of hook as the casting speed.
+- Only bolts (Firebolt, Ice Spike, Lightning Bolt, Fury...) can bounce. Streams (Flames, Sparks),
+  touch spells and shouts have no bolt to send back.
+- Reflect Spell (SKSE) on Nexus does the same, so it's known to work.
+
+### 9. Bending the world A Mastery: Magelight weakens enemies within 10 m - DLL safe kind + script, sure
+- Magelight (Skyrim.esm) is a bolt that sticks where it lands and glows (its own effect type, "Light";
+  60 seconds).
+- After you cast it, the DLL finds your newest Magelight among the game's live projectiles and gives its
+  position.
+- A script places an invisible marker there with an aura: enemies within 10 m deal 5% less damage and
+  take 5% more, for as long as the light lasts (with your longer Magelight).
+
+### 10. The ice cream prank B / B Mastery: Illusion 10% / 25% more range - needs your choice
+- What I found: aimed Illusion spells (Fury, Calm, Fear, Courage...) already reach 10,000 units, about
+  140 m. 10% more range there is something nobody would notice.
+- What would be noticed is the **area** of area spells: Rout, Pacify and Rally hit within 15 feet of
+  where they land; Harmony and Mayhem within 250 feet of you.
+- There is no vanilla perk effect for spell area. The one for range only covers spells cast at a spot,
+  such as runes and summons, not Illusion.
+- **Option (a) range as written:** the DLL lengthens your Illusion bolts' reach. Safe kind, but you
+  won't notice it.
+- **Option (b) area:** while you have the part, the DLL makes Illusion spells' areas 10% / 25% bigger.
+  It changes the spell records, so an NPC casting the same spell gets the bigger area too. Few NPCs cast
+  Illusion area spells.
+- *Suggestion:* (b).
+
+### 11. Pockets and pouches: item weights (starting bonus, B, B Mastery) - needs your choice
+You asked for the lower weights only in your own pack (2026-12-06). Two ways:
+- **Way 1, sure, no detour:**
+  - Items keep their real weight everywhere. The DLL adds up how much your light items would save
+    ("items of 10 lb or less weigh half" saves half their weight) and raises your carry weight by
+    exactly that.
+  - It recounts each time something enters or leaves your pack. Being over or under your limit comes
+    out the same as if the items were lighter.
+  - **What you'd see:** your total shows the real weight and your limit goes up. For example, 260 / 350
+    instead of 210 / 300.
+  - Followers, shops and chests are untouched. Overhauls see a normal carry-weight bonus.
+- **Way 2, a detour:**
+  - The DLL changes the function the game uses to total your pack's weight, so the total itself shows
+    the lower number.
+  - The game's code can't be read from outside the game, so the first build would have to log that
+    function's first bytes before I could say whether this is safe.
+  - The inventory list's per-item "weight" column would still show normal weights.
+- *Suggestion:* Way 1.
+
+### 12. Pockets and pouches A / A Mastery: run and fast travel while over-encumbered - needs your choice, and maybe a detour
+- What I found: the game has one check, "is this actor over-encumbered", and the walk-only rule and the
+  fast-travel block most likely both use it. No vanilla perk effect touches it.
+- **Way 1, a detour on that check, for you only:**
+  - Being over your limit stops mattering: you can run, sprint and fast travel.
+  - The Stamina cost is then the DLL draining Stamina while you run over your limit.
+  - The first build would log the check's first bytes to see if it's safe.
+- **Way 2, no detour:**
+  - When you go over your limit, the DLL raises your carry weight by the amount you're over, so you're
+    never over-encumbered.
+  - It works out the Stamina cost from how far over you really are.
+  - Downside: your carry weight goes up with every item you pick up past your limit, which looks odd in
+    the inventory.
+- **Also needs your answer, "running costs 5x as much Stamina":** in vanilla, running costs no Stamina
+  at all; only sprinting does. *Suggestion:* while over your limit, normal running drains Stamina at
+  the sprint rate, and sprinting drains 5x (A Mastery: 2x). At 0 Stamina you walk again.
+- B's "fast travel while over-encumbered" uses the same check.
+
+### 13. Kinship with the dead B: double undead from Novice and Apprentice spells - Script, test needed
+- The vanilla Novice and Apprentice undead spells are Raise Zombie and Reanimate Corpse. *Suggestion:*
+  when you raise a corpse with one of them, the nearest other corpse that spell could raise (within
+  15 m) rises too.
+- The script casts the same spell at it, so it's a normal raised dead with your perks. B's +2 to your
+  summon limit leaves room.
+- To check in the game: a script-cast reanimate works on a corpse.
+
+### 14. A vampire friend B Mastery: vampires switch sides and flirt - Script, needs your choice
+Decided (decision 15): after a fight, each vampire of the opposite sex still alive (not a boss) has a
+25% chance to stop fighting, say a line such as "Don't be a stranger," and leave.
+- "Persuasion 10% easier with vampires" uses the persuasion script the mod already has.
+- **Open: how they "say" it.**
+  - A spoken line needs a voice file for each vampire voice. We'd make them with xVASynth, if you have
+    Skyrim voice models for it.
+  - Without a voice file, the game skips the line almost at once, so the subtitle barely shows.
+  - *Suggestion:* a subtitle-style notification with the line ("Vampire: Don't be a stranger."), and
+    voiced lines later if you want them.
+
+### 15. East Empire sailor: holding your breath 5% longer (starting bonus) - DLL safe kind, sure
+The library gives access to the player's breath timer underwater. While you're underwater, the DLL
+slows its countdown by 5%.
+
+### 16. Two leftover labels (no research needed)
+- **The Shooting star B Mastery's "dual-wielding aura"** was built and passed in build 2a. A later
+  change (0.18.0) put "still to come: the dual-wielding aura" back on its description by mistake.
+  That label goes.
+- **Watching the fighters' "draw speed"** was done in build 3 (0.16.0). The old step 1 list still names
+  it under step 5; that note gets fixed.
+
+## The first build: a test that only writes to the log (suggested)
+These unknowns can all be answered in one short session. A build that changes nothing in play would
+only write to WhoAreYou.log:
+- whether improving gear at a grindstone or workbench is reported like making it (part 4);
+- whether ingredients leave your pack before the potion is reported (part 2);
+- the duration of each potion, poison and spell effect as it lands on you or an enemy (part 3);
+- every hit on something that isn't a person, while you hit a locked chest with a sword (part 6);
+- the first bytes of the game's weight and over-encumbered functions, to see if a detour is possible
+  (parts 11 and 12, only if you pick Way 2 for either);
+- whether shooting a crossbow sends OnPlayerBowShot (part 7).
+
+Each line is checked on a Testing page button, so you'd play about 5 minutes: brew, improve, hit a
+chest, shoot a crossbow, drink a potion.
+
+## Suggested build order
+1. **5a, sure things:** brewing 3x/5x, the lockpick break chance, Magelight's weakening, holding
+   your breath, the two labels, and the vampires (with your answer on the line).
+2. **5b, Born to smith:** all of it.
+3. **5c, alchemy:** ingredients back, potions and poisons lasting longer.
+4. **5d, combat:** extra arrows, reflecting spells, the chest-hitting lockpick, Illusion range or area,
+   double undead.
+5. **5e, Pockets and pouches:** weights and over-encumbered running.
+
+The log-only test can go out with 5a, so its answers are in before 5b to 5e.
