@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Step 4 build 4e-2 (Summon the Swarm): PASSED 2026-12-08 with 0.22.2** (Rusted-1: "Alright it works now!"; 0.22.1 hid the human skin in the armor and moved the army's orders into the DLL, so soldiers react at once and stay on their enemy (the Legion too); 0.22.2 made the whole army leave together).
+
 **Step 4 build 4e-1 (the army system and Summon the Legion): PASSED 2026-12-08 with 0.21.2** (Rusted-1: "It works now, it's a lot better."; 0.21.1 fixed the armor crash, 0.21.2 gave each kind its own follow package, made them stronger and quick to fight, and fixed the armor fit).
 
 **Step 4 build 4d (the Minor Oblivion Gate spell): PASSED 2026-12-07 with 0.20.1** (Rusted-1: "Works now."; 0.20.1 gave the gate its own timer, so the daedra keep coming, and made it a floating ball of conjuration light).
@@ -39,15 +41,15 @@
         paralysis and Magicka drain, fire's 15-second burn and healing) - PASSED with 0.19.1
         (list below)
   - [x] 4d: the Minor Oblivion Gate spell - PASSED with 0.20.1 (list below)
-  - [ ] 4e: Summon the Legion and Summon the Swarm, in two builds:
+  - [x] 4e: Summon the Legion and Summon the Swarm, in two builds - PASSED:
     - [x] 4e-1: the army system and Summon the Legion - PASSED with 0.21.2 (list below)
-    - [ ] 4e-2: Summon the Swarm (list below)
+    - [x] 4e-2: Summon the Swarm - PASSED with 0.22.2 (list below)
   - [ ] 4f: Breach of Oblivion, with the optional gate model (last)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
 
-## Step 4 build 4e-2: Summon the Swarm (build 0.22.2)
+## Step 4 build 4e-2: Summon the Swarm (build 0.22.2) - PASSED
 
 Kinship with the dead B Mastery gives the Summon the Swarm power. It runs on the same army system as the
 Legion, with everything 0.21.2 fixed (following, strength, attacking enemies near you, armor fit).
@@ -75,7 +77,7 @@ soldier leaves on its own timer, so the whole army goes at once. Only section H 
 ### A. How to test fast
 - [x] Install `Outputs\Who Are You 0.22.1.zip` (over 0.22.0). A save from 0.21.x or 0.22.0 is fine (an army
       that is out keeps going).
-- [ ] 0.22.2: install `Outputs\Who Are You 0.22.2.zip` over 0.22.1. Any save is fine.
+- [x] 0.22.2: install `Outputs\Who Are You 0.22.2.zip` over 0.22.1. Any save is fine.
 - [x] Testing: Good chains: give **Kinship with the dead B Mastery**. "Summon the Swarm" is now in your
       powers. The part's description tells the whole power.
 - [x] Testing: Good chains, Speed and powers: **"Summon or send back the Swarm"** brings it (or sends it
@@ -146,17 +148,17 @@ soldier leaves on its own timer, so the whole army goes at once. Only section H 
       the fight; the squads hunt on.
 
 ### H. Going back
-- [ ] 0.22.2: the whole army leaves together, each soldier with the summoning flash, within a second or
+- [x] 0.22.2: the whole army leaves together, each soldier with the summoning flash, within a second or
       two, not one at a time. Check it both ways: using the power again, and waiting out the 5 hours
       (wait in a chair or bed so the hours pass). Check it for the Legion too.
-- [ ] Use Summon the Swarm again while it's out: the Swarm goes back with the summoning flash, and the
+- [x] Use Summon the Swarm again while it's out: the Swarm goes back with the summoning flash, and the
       power can be used again the same day. Bodies of the fallen go too.
-- [ ] Otherwise it goes back after 5 in-game hours. Once used, it says it can be used again in so many
+- [x] Otherwise it goes back after 5 in-game hours. Once used, it says it can be used again in so many
       hours.
-- [ ] Taking Kinship B Mastery away (Testing: Good chains) removes the power and sends the Swarm back.
-- [ ] Testing only: calling the Swarm while the Legion is out (or the other way round) sends the first
+- [x] Taking Kinship B Mastery away (Testing: Good chains) removes the power and sends the Swarm back.
+- [x] Testing only: calling the Swarm while the Legion is out (or the other way round) sends the first
       army back. In a real story you have one Kinship Mastery.
-- [ ] The Legion still works as in 0.21.2 (quick check: summon it, a fight, Rally, send it back).
+- [x] The Legion still works as in 0.21.2 (quick check: summon it, a fight, Rally, send it back).
 
 ### I. The Legion re-check (0.22.1)
 - [x] No human skin on the Legion either: the guardians' arms (Orcish armor), the champions (Ebony
