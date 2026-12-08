@@ -2599,3 +2599,59 @@ ARMIES = {
                   health=SWARM_HEALTH_PCT, skill=SWARM_SKILL, follow=SWARM_FOLLOW, aggression=SWARM_AGGRESSION,
                   lifetime=SWARM_LIFETIME),
 }
+
+# ==========================================================================================
+# Stage 4 step 4 build 4f (0.23.0): Breach of Oblivion (Scamps for chores B Mastery). The power runs
+# UsePower(14); WAY_ChainAuras.OpenBreach places the gate (WAY_Breach, its own timer, like the Minor Gate).
+# The design: "summons an oblivion portal onto that location that has a beam on it that will deal continuous
+# fire damage to targets around. A constant vortex of fire will be around it as well, dealing fire damage to
+# all those who come close. It will constantly summon mid level Dremora that will swarm the battlefield with
+# reckless abandon, max 30 on the field at a time. Lasts 5 in-game hours. A Dremora, Flame Atronach, or rarely
+# a Dremora Lord is spawned every 4 seconds. Can be used once a day."
+# Decided with Rusted-1 (2026-12-07 / 2026-12-08): the gate is The Cause's Oblivion gate (Creation Club) when that
+# is installed, never shipped and not required; without it, a vanilla conjuration portal stands in. About 5 m
+# tall. No collision (the DLL turns it off; no model edits). The beam burns one enemy at a time. The fire ring
+# is a fire cloak around the portal (vanilla Flame Cloak's look). An MCM setting for the maximum (default 30).
+BREACH_TEXT = ('A small Oblivion gate opens in front of you for 5 in-game hours. A beam of fire from the gate burns '
+               'the nearest enemy, and a cloak of fire around it burns enemies who come close. Every 4 seconds a '
+               'Dremora, a flame atronach or, rarely, a Dremora Lord comes through to fight for you, up to 30 at '
+               'a time. When the gate closes, they go back. Once a day; using it again while the gate is open '
+               'closes it without using up the day.')
+CHAIN_POWERS['scampsBM'] = (14, 'lesser', 'Breach of Oblivion', 'WAY_PowerBreachOfOblivion', None, 0, 'NN01PerkEffect',
+                            BREACH_TEXT)
+ALL_POWERS = sorted(list(GOOD_POWERS.values()) + list(CHAIN_POWERS.values()) + list(ARMY_POWERS.values()))
+CHAIN_PERKS[('good_scamps_for_chores', 'bm')] = (
+    'Scamps Mastery: Dagon\'s Heir',
+    'You can keep two Minor Oblivion Gates open at once. You know the Breach of Oblivion power: '
+    + BREACH_TEXT[0].lower() + BREACH_TEXT[1:], [], [], [])
+CHAIN_LATER.pop(('good_scamps_for_chores', 'bm'), None)
+SCRIPT_CARRIERS[chain_key('good_scamps_for_chores', 'bm')] = CHAIN_PERKS[('good_scamps_for_chores', 'bm')][:2]
+# The rare Dremora Lord: vanilla Conjure Dremora Lord's (level 46), as the gate's other daedra
+GOOD_SUMMONS['WAY_BreachDremoraLord'] = ('SummonEncDremoraLord', 'Dremora Lord', GATE['Seconds'], False)
+BREACH = {'Hours': 5,          # the design
+          'Every': 4,          # the design: one every 4 seconds
+          'Max': 30,           # the design (and the MCM setting's default)
+          'LordPct': 10,       # picked: "rarely" a Dremora Lord, 1 in 10
+          'DremoraPct': 55,    # picked: of the rest, Dremora a bit more often than flame atronachs (55 / 35)
+          'LevelPct': 60,      # "mid level": as the Minor Gate, the strongest kind at most 60% of your level
+          'SpawnMeters': 60,   # picked: daedra come through only while you're within 60 m of the gate
+          'BeamMeters': 25,    # picked: the beam reaches enemies within 25 m of the gate
+          'RingMeters': 4,     # picked: the fire ring burns enemies within 4 m of the gate's middle
+          'Meters': 8}         # picked: the gate opens 8 m in front of you
+BREACH_MAX_CHOICES = [30, 25, 20, 15, 10, 5]   # the MCM setting cycles through these (default first)
+BREACH_BEAM_PER_SECOND = 20    # picked: fire damage per second from the beam (vanilla Flames: 8)
+BREACH_RING_PER_SECOND = 15    # picked: fire damage per second in the ring (vanilla Flame Cloak: 8)
+BREACH_BEAM_PROJECTILE = 0x252C6   # vanilla DragonFireProjectile02: a dragon's fire stream, reaching 28 m
+# The two looks: (model, scale %, lift, beam height, ring height, ring scale %); heights in game units (70 = 1 m),
+# the beam's and the ring's from the gate's origin (after the lift)
+BREACH_CAUSE_PLUGIN = 'ccBGSSSE067-DaedInv.esm'
+BREACH_LOOKS = {
+    # The Cause's gate: 7.3 m tall at full size (its visible model; its collision box reaches further down), so 70%
+    # is about 5 m (Rusted-1). Beam from near its top, the cloak around its middle.
+    'Cause': ('CreationClub\\BGSSSE067\\Clutter\\Oblivion\\OblivionGate.nif', 70, 0, 290, 170, 300),
+    # Without it: the Minor Gate's conjuration ball, 8 times as big, floating 3.5 m up; the beam from the ball, the
+    # cloak around it lower down (picked)
+    'Vanilla': (GATE_MODEL, 800, 250, 0, -80, 300),
+}
+BREACH_RING_MODEL = 'Magic\\FXFireCloak01.nif'   # vanilla Flame Cloak's fire, on its own around the gate
+BREACH_BEAM_SOURCE_MODEL = 'Effects\\FXEmptyObject.nif'

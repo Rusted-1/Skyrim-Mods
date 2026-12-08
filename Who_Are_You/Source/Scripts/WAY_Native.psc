@@ -101,6 +101,10 @@ Actor Function PickFoe(float radius, int mode, float groupRadius, LocationRefTyp
 ; The Swarm's squads: the soldiers' orders (an enemy to StartCombat on, or None), then each squad's enemy.
 ; Empty when no enemy is within seek game units of the player. Distances in game units.
 Actor[] Function SwarmOrders(Actor[] units, int[] squad, int[] role, Actor[] squadTarget, float seek, float defend, float squadNear, LocationRefType boss, Race priest, Keyword dragon) global native
+; Breach of Oblivion (0.23.0): the living actor hostile to the player nearest center, within radius game units
+; (None if none); and a placed object with no collision (its loaded model's too).
+Actor Function NearestHostile(ObjectReference center, float radius) global native
+Function SetNoCollision(ObjectReference ref) global native
 ; kind "undead" / "vampire": a hostile one is within 5 m right now.
 Function SetFoeNear(string kind, bool isNear) global native
 ; The Testing page: the attack-speed hook on/off, and the player's two hands' speed factors now.

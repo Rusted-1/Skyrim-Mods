@@ -1,5 +1,5 @@
 {
- "next": "0xC27",
+ "next": "0xC32",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1050,7 +1050,18 @@
   "WAY_FxSwarmSpeed": "0xC23",
   "WAY_FxSwarmNudge": "0xC24",
   "WAY_FxCloakSwarm": "0xC25",
-  "WAY_SpSwarmAura": "0xC26"
+  "WAY_SpSwarmAura": "0xC26",
+  "WAY_PowerBreachOfOblivion": "0xC27",
+  "WAY_FxPowerBreachOfOblivion": "0xC28",
+  "WAY_BreachDremoraLord": "0xC29",
+  "WAY_FxBreachBeam": "0xC2A",
+  "WAY_FxBreachRing": "0xC2B",
+  "WAY_SpBreachBeam": "0xC2C",
+  "WAY_SpBreachRing": "0xC2D",
+  "WAY_BreachBeamSource": "0xC2E",
+  "WAY_BreachFireRing": "0xC2F",
+  "WAY_BreachGateCause": "0xC30",
+  "WAY_BreachGateVanilla": "0xC31"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

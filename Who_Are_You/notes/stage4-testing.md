@@ -44,10 +44,65 @@
   - [x] 4e: Summon the Legion and Summon the Swarm, in two builds - PASSED:
     - [x] 4e-1: the army system and Summon the Legion - PASSED with 0.21.2 (list below)
     - [x] 4e-2: Summon the Swarm - PASSED with 0.22.2 (list below)
-  - [ ] 4f: Breach of Oblivion, with the optional gate model (last)
+  - [ ] 4f: Breach of Oblivion, with The Cause's gate when it's installed (list below)
 - [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
       once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
       and poisons lasting longer)
+
+## Step 4 build 4f: Breach of Oblivion (build 0.23.0)
+
+Scamps for chores B Mastery gives the Breach of Oblivion power (with the second Minor Oblivion Gate it
+already gave). Decided with Rusted-1: the gate is The Cause's Oblivion gate (Creation Club) when that's
+installed, never shipped and not required; without it a vanilla conjuration portal stands in. About 5 m
+tall, no collision, the beam burns one enemy at a time, and a fire cloak burns enemies who come close.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.23.0.zip` over 0.22.2. Any save is fine.
+- [ ] Testing: Good chains: give **Scamps for chores B Mastery**. "Breach of Oblivion" is now in your
+      powers. The perk's description tells the whole power.
+- [ ] Testing: Good chains, Speed and powers: **"Open or close the Breach of Oblivion"** opens it (or
+      closes it) when you close the menu, free of the once-a-day limit. **"Breach look"** switches
+      between The Cause's gate and the vanilla portal, for the next gate.
+- [ ] Spawn enemies with the spawn buttons, or open it near a bandit camp.
+- [ ] `WhoAreYou.log` has "Breach of Oblivion:" lines: the gate opening (which look), the gate having no
+      collision, each daedra coming through, whom the beam burns, and the gate closing.
+
+### B. The gate
+- [ ] With The Cause installed: an Oblivion gate (The Cause's) opens 8 m in front of you, facing you,
+      about 5 m tall, standing on the ground, and plays its opening animation.
+- [ ] You can walk straight through it: no collision. Arrows and spells pass through too.
+- [ ] Switch "Breach look" to vanilla: a big floating ball of conjuration light instead, about 3.5 m up.
+- [ ] Leave the area and come back (or save and load): the gate is still there and open (the ball spins).
+
+### C. Fire
+- [ ] A cloak of fire (vanilla Flame Cloak's fire, made big) swirls around the gate.
+- [ ] Enemies within 4 m of the gate burn (15 fire damage per second). You, your followers and the
+      daedra don't.
+- [ ] A stream of fire shoots from near the top of the gate at the nearest enemy within 25 m (20 fire
+      damage per second), one enemy at a time; when it dies, the next. The log names each one.
+
+### D. The daedra
+- [ ] Every 4 seconds, with the summoning flash, a daedra steps out of the gate toward you: a Dremora
+      (about half), a flame atronach (about a third) or, rarely (1 in 10), a Dremora Lord.
+- [ ] Dremora and atronachs are "mid level", as the Minor Gate's (the strongest kind at most 60% of your
+      level); the Lord is vanilla Conjure Dremora Lord's. They fight for you and never flee.
+- [ ] At most 30 are out at once; when one dies, another comes. Your daedra summon boosts (Scamps A and
+      A Mastery) apply to them.
+- [ ] Walk more than 60 m away: no more come through until you're back. Those out follow you.
+- [ ] MCM, Good moments page, Settings: **"Breach of Oblivion: most daedra"** cycles 30, 25, 20, 15, 10,
+      5. Lower it while the gate is open: no more come until fewer are out.
+
+### E. Closing
+- [ ] Use Breach of Oblivion again while it's open: the gate closes (The Cause's plays its closing
+      animation, then fades), the fire goes out, and all its daedra go back together with the summoning
+      flash. The power can be used again the same day.
+- [ ] Otherwise it closes after 5 in-game hours (wait in a chair or bed to test). Once used, it says it
+      can be used again in so many hours.
+- [ ] Taking Scamps B Mastery away (Testing: Good chains) removes the power and closes the gate.
+- [ ] Without WhoAreYou.dll: the gate still opens and the daedra still come (no beam, no fire cloak, and
+      The Cause's gate keeps its collision).
+- [ ] No freeze or long stall with many daedra out. If the game slows down, try a lower maximum and say
+      so.
 
 ## Step 4 build 4e-2: Summon the Swarm (build 0.22.2) - PASSED
 

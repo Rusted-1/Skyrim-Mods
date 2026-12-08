@@ -268,6 +268,7 @@ POWER_FX |= {'WAY_Fx' + v[3][4:] for v in bonuses.ALL_POWERS}   # step 4a's spel
 MOMENT_FX = {'WAY_FxBurning', 'WAY_FxShocked', 'WAY_FxNudgeTimed'}   # injuries' timed spells (0.9.2), not bonuses
 CHAIN_HIT_FX = set(bonuses.CHAIN_HIT_EFFECTS)   # on enemies (0.13.0), not the player's bonuses
 CHAIN_HIT_FX |= set(bonuses.AURA_EFFECTS) | {v[0] for v in bonuses.AURAS.values()}   # auras' cloaks (0.14.0)
+CHAIN_HIT_FX |= {'WAY_FxBreachBeam', 'WAY_FxBreachRing'}   # 0.23.0: Breach of Oblivion's fire, on enemies
 if len(hidden.records) != sum(1 for r in full.records if r.type == 'MGEF' and r.edid not in HELPER_FX | POWER_FX | MOMENT_FX | CHAIN_HIT_FX):
     fail('hidden patch does not cover every effect')
 
@@ -1648,8 +1649,8 @@ if au.get('GateSpell') != (_g.formid if _g else None) or au.get('GateActivator')
 for _k, _v in bonuses.GATE.items():
     if au.get('Gate' + _k) != _v:
         fail('WAY_ChainAuras.Gate%s must be %s' % (_k, _v))
-if ('good_scamps_for_chores', 'b') in bonuses.CHAIN_LATER or bonuses.CHAIN_LATER.get(('good_scamps_for_chores', 'bm')) != 'the Breach of Oblivion power':
-    fail('Scamps for chores: B is whole now; B Mastery waits only for the Breach of Oblivion power')
+if ('good_scamps_for_chores', 'b') in bonuses.CHAIN_LATER or ('good_scamps_for_chores', 'bm') in bonuses.CHAIN_LATER:
+    fail('Scamps for chores: B and B Mastery are whole now (0.23.0: the Breach of Oblivion power)')
 for _id in ('gateTestId = AddTextOption(', 'story.TestGate()'):
     if _id not in mcm_src:
         fail('the Testing page: missing %s' % _id)
@@ -1854,6 +1855,93 @@ _sa = open(os.path.join(psc_dir, 'WAY_SummonedActor.psc'), encoding='utf-8').rea
 _bs = _body(_sa, 'BanishSoon()')
 if 'RegisterForSingleUpdate(0.1)' not in _bs or 'Is3DLoaded()' not in _bs or 'If gone' not in _bs:
     fail('WAY_SummonedActor.BanishSoon: leave on its own timer if loaded, at once if not')
+
+# ---- build 4f (0.23.0): Breach of Oblivion ----
+_BR = bonuses.BREACH
+_brfid = lambda e: by_edid[e].formid if e in by_edid else None
+if bonuses.CHAIN_POWERS.get('scampsBM', (None,) * 4)[:4] != (14, 'lesser', 'Breach of Oblivion', 'WAY_PowerBreachOfOblivion'):
+    fail('Breach of Oblivion: power 14, a lesser power, from Scamps for chores B Mastery')
+if _BR['Hours'] != 5 or _BR['Every'] != 4 or _BR['Max'] != 30 or bonuses.BREACH_MAX_CHOICES[0] != 30:
+    fail('Breach of Oblivion: the design says 5 in-game hours, one every 4 s, up to 30 (the MCM default)')
+for _k, _want in (('BreachPower', 'WAY_PowerBreachOfOblivion'), ('BreachGateCause', 'WAY_BreachGateCause'),
+                  ('BreachGateVanilla', 'WAY_BreachGateVanilla')):
+    if au.get(_k) is None or au.get(_k) != _brfid(_want):
+        fail('WAY_ChainAuras.%s must be %s' % (_k, _want))
+if au.get('BreachMeters') != _BR['Meters'] or au.get('BreachMax') != _BR['Max'] or au.get('BreachMaxChoices') != bonuses.BREACH_MAX_CHOICES:
+    fail('WAY_ChainAuras: BreachMeters, BreachMax and BreachMaxChoices')
+_bx = {r.edid: r for r in full.records if r.edid.startswith('WAY_FxBreach') or r.edid.startswith('WAY_SpBreach')}
+_bm = _bx.get('WAY_FxBreachBeam')
+if _bm is None or struct.unpack_from('<I', _bm.get('DATA'), 0x48)[0] != bonuses.BREACH_BEAM_PROJECTILE \
+   or struct.unpack_from('<II', _bm.get('DATA'), 0x50) != (2, 2):
+    fail('WAY_FxBreachBeam: a concentration, aimed fire effect along the dragon fire stream')
+_rg = _bx.get('WAY_FxBreachRing')
+if _rg is None or struct.unpack_from('<II', _rg.get('DATA'), 0x50) != (1, 3):
+    fail('WAY_FxBreachRing: fire and forget, Target Actor (Spell.Cast reaches the enemy)')
+for _e, _mag, _dur in (('WAY_SpBreachBeam', bonuses.BREACH_BEAM_PER_SECOND, 0), ('WAY_SpBreachRing', bonuses.BREACH_RING_PER_SECOND, 1)):
+    _r = _bx.get(_e)
+    if _r is None or struct.unpack('<fII', _r.get('EFIT')) != (float(_mag), 0, _dur):
+        fail('%s: %s fire damage per second' % (_e, _mag))
+for _look, (_model, _scale, _lift, _bh, _rh, _rs) in bonuses.BREACH_LOOKS.items():
+    _g = by_edid.get('WAY_BreachGate' + _look)
+    _gp = props_of(_g, 'WAY_Breach') if _g is not None else None
+    if _g is None or _gp is None or _g.get('MODL').split(b'\0')[0].decode() != _model:
+        fail('WAY_BreachGate%s: an activator with WAY_Breach and its model' % _look); continue
+    _want = {'IsCause': int(_look == 'Cause'), 'ScalePct': _scale, 'Lift': _lift, 'BeamHeight': _bh, 'RingHeight': _rh,
+             'RingScalePct': _rs, 'BeamSpell': _brfid('WAY_SpBreachBeam'), 'RingSpell': _brfid('WAY_SpBreachRing'),
+             'BeamSource': _brfid('WAY_BreachBeamSource'), 'FireRing': _brfid('WAY_BreachFireRing'),
+             'BreachLord': _brfid('WAY_BreachDremoraLord')}
+    _want.update({'Breach' + k: v for k, v in _BR.items() if k not in ('Max', 'Meters')})
+    for _k, _v in _want.items():
+        if _gp.get(_k) != _v:
+            fail('WAY_BreachGate%s.%s must be %s (is %s)' % (_look, _k, _v, _gp.get(_k)))
+if by_edid.get('WAY_BreachFireRing') is None or by_edid['WAY_BreachFireRing'].type != 'MSTT' \
+   or by_edid['WAY_BreachFireRing'].get('MODL').split(b'\0')[0].decode() != bonuses.BREACH_RING_MODEL:
+    fail('WAY_BreachFireRing: vanilla Flame Cloak\'s fire on its own')
+# The Cause's gate is used, never shipped (Rusted-1: nothing from another mod in ours)
+for _dp, _dn, _fn in os.walk(ROOT):
+    if any(x in _dp for x in ('.git', 'Plugin' + os.sep + 'build', 'Plugin' + os.sep + 'extern')):
+        continue
+    for _f in _fn:
+        if 'creationclub' in os.path.join(_dp, _f).lower() or _f.lower().startswith('obliviongate'):
+            fail('The Cause\'s files must not be in the project: %s' % os.path.join(_dp, _f))
+_br = open(os.path.join(psc_dir, 'WAY_Breach.psc'), encoding='utf-8').read()
+for _fn, _needs in (('Open(int maxOut)', ('SetScale(ScalePct / 100.0)', 'NoCollision()', 'PlayAnimation("Open")',
+                                          'BreachHours / 24.0', 'PlaceAtMe(FireRing, 1, false, true)', 'PlaceAtMe(BeamSource, 1, false, true)')),
+                    ('NoCollision()', ('WAY_Native.SetNoCollision(self)', 'IsCause')),
+                    ('Burn()', ('WAY_Native.GetHostilesNear(self, BreachRingMeters * 70.0)', 'RingSpell.Cast(self, near[i])',
+                                'WAY_Native.NearestHostile(self, BreachBeamMeters * 70.0)', 'BeamSpell.Cast(beamFrom, foe)', 'beamFrom.InterruptCast()')),
+                    ('Spawn()', ('WAY_Native.ArmyStatus(daedra', 'out >= most', 'SetActorValue("Confidence", 4.0)', 'Story.BoostSummon(s)', 'SetLifetime(')),
+                    ('Kind()', ('roll <= BreachLordPct && BreachLord', 'roll <= BreachLordPct + BreachDremoraPct', 'BreachLevelPct')),
+                    ('Close(string why)', ('w.BanishSoon()', 'InterruptCast()', 'PlayAnimation("ForceClosed")', 'Delete()'))):
+    for _need in _needs:
+        if _need not in _body(_br, _fn):
+            fail('WAY_Breach.%s: missing %s' % (_fn, _need))
+if 'BreachEvery == 0' not in _br or 'BreachSpawnMeters * 70.0' not in _br:
+    fail('WAY_Breach.OnUpdate: a daedra every BreachEvery seconds while the player is within BreachSpawnMeters')
+_ca = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+if '"%s"' % bonuses.BREACH_CAUSE_PLUGIN not in _body(_ca, 'CauseInstalled()') or 'GetLightModByName' not in _body(_ca, 'CauseInstalled()'):
+    fail('WAY_ChainAuras.CauseInstalled: looks for %s (full or light)' % bonuses.BREACH_CAUSE_PLUGIN)
+for _fn, _needs in (('OpenBreach()', ('CloseBreach(', 'CauseInstalled() && !BreachTestVanilla', 'b.Open(BreachMax)', 'BreachMeters * 70.0')),
+                    ('NextBreachMax()', ('BreachMaxChoices', 'b.SetMost(BreachMax)')),
+                    ('TestBreach()', ('BreachOpen()', 'scampsBM'))):
+    for _need in _needs:
+        if _need not in _body(_ca, _fn):
+            fail('WAY_ChainAuras.%s: missing %s' % (_fn, _need))
+if 'story.GivePower(BreachPower, scampsBM)' not in _ca or 'CloseBreach("Scamps Mastery is gone")' not in _ca:
+    fail('WAY_ChainAuras: Scamps B Mastery gives Breach of Oblivion; losing it closes the gate')
+_up14 = alias_src.split('ElseIf power == 14')[1].split('EndIf\nEndFunction')[0] if 'ElseIf power == 14' in alias_src else ''
+for _need in ('auras.BreachOpen()', 'auras.CloseBreach(', 'DailyReady(power)', 'auras.OpenBreach()'):
+    if _need not in _up14:
+        fail('WAY_PlayerAlias.UsePower(14): missing %s' % _need)
+for _need in ('breachTestId = AddTextOption(', 'breachMaxId = AddTextOption(', 'breachLookId = AddTextOption(', 'story.TestBreach()',
+              'Auras().NextBreachMax()', 'BreachTestVanilla = !auras.BreachTestVanilla'):
+    if _need not in mcm_src:
+        fail('the MCM: missing %s' % _need)
+for _fn in ('NearestHostile', 'SetNoCollision'):
+    if _fn + '(' not in _native or '"%s"sv' % _fn not in _cpp:
+        fail('WAY_Native.%s: declared in WAY_Native.psc and registered in main.cpp' % _fn)
+if 'ref->SetCollision(false)' not in _cpp or 'SetCollisionLayer(RE::COL_LAYER::kNonCollidable)' not in _cpp or 'AddTask' not in _cpp.split('void SetNoCollision')[1][:900]:
+    fail('main.cpp SetNoCollision: the flag and the loaded model\'s layer, on the main thread')
 # the Legion commander's aura: a cloak applying the aura perk to everyone within 20 m who isn't hostile to you
 _ab6 = by_edid.get('WAY_AbLegionAura')
 _ck6 = mine.get(_u(_ab6, 'EFID'))

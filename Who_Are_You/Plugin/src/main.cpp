@@ -867,6 +867,57 @@ namespace
 		return out;
 	}
 
+	// ------------------------------------------------------------------ Breach of Oblivion (0.23.0)
+	// Build 4f. The beam's enemy: the living actor hostile to the player nearest a_center, within a_radius game
+	// units. Loaded actors only. Read only (as GetHostilesNear). None if none.
+	RE::Actor* NearestHostile(RE::StaticFunctionTag*, RE::TESObjectREFR* a_center, float a_radius)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const auto lists = RE::ProcessLists::GetSingleton();
+		if (!player || !lists || !a_center) {
+			return nullptr;
+		}
+		const auto center = a_center->GetPosition();
+		RE::Actor* best = nullptr;
+		float bestDist = a_radius;
+		for (const auto& handle : lists->highActorHandles) {
+			const auto actor = handle.get();
+			if (!actor || actor.get() == player || actor->IsDead() || !actor->IsHostileToActor(player)) {
+				continue;
+			}
+			const float dist = actor->GetPosition().GetDistance(center);
+			if (dist <= bestDist) {
+				bestDist = dist;
+				best = actor.get();
+			}
+		}
+		return best;
+	}
+
+	// The gate stands in the open with nothing to bump into (Rusted-1, 2026-12-07: no collision; his own model
+	// edit would have meant shipping a changed Creation Club mesh, so it's done here instead). Marks the
+	// reference as having no collision (for when its 3D loads again) and moves its loaded model's collision to
+	// the non-colliding layer, on the main thread. Not a hook: two calls into the game's own functions.
+	void SetNoCollision(RE::StaticFunctionTag*, RE::TESObjectREFR* a_ref)
+	{
+		if (!a_ref) {
+			return;
+		}
+		const auto handle = a_ref->CreateRefHandle();
+		SKSE::GetTaskInterface()->AddTask([handle]() {
+			const auto ref = handle.get();
+			if (!ref) {
+				return;
+			}
+			ref->SetCollision(false);
+			if (const auto root = ref->Get3D()) {
+				root->SetCollisionLayer(RE::COL_LAYER::kNonCollidable);
+			}
+			SKSE::log::info("[script] Breach of Oblivion: the gate has no collision ({:08X}, 3D {})", ref->GetFormID(),
+				ref->Get3D() ? "loaded" : "not loaded");
+		});
+	}
+
 	// ------------------------------------------------------------------ the armies (0.22.1)
 	// Docs/Undead_Powers_Design.md. Each Papyrus call on an actor waits for a frame, so WAY_Army's ticks took
 	// seconds with 31 soldiers (Rusted-1's first Swarm test: waves 5-7 s apart, late and scattered attacks).
@@ -1453,6 +1504,8 @@ namespace
 		a_vm->RegisterFunction("ArmyStatus"sv, "WAY_Native"sv, ArmyStatus);          // 0.22.1
 		a_vm->RegisterFunction("PickFoe"sv, "WAY_Native"sv, PickFoe);
 		a_vm->RegisterFunction("SwarmOrders"sv, "WAY_Native"sv, SwarmOrders);
+		a_vm->RegisterFunction("NearestHostile"sv, "WAY_Native"sv, NearestHostile);  // 0.23.0
+		a_vm->RegisterFunction("SetNoCollision"sv, "WAY_Native"sv, SetNoCollision);
 		a_vm->RegisterFunction("Log"sv, "WAY_Native"sv, Log);
 		a_vm->RegisterFunction("SetCastSlow"sv, "WAY_Native"sv, SetCastSlow);
 		a_vm->RegisterFunction("SetCraftWatch"sv, "WAY_Native"sv, SetCraftWatch);
@@ -1541,7 +1594,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.22.2", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.23.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

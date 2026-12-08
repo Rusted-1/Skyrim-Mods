@@ -343,7 +343,7 @@ shown anywhere yet; these fixes go in when each one is built:
    fireball, step 1's leftovers; `bonuses.START_WHATS` through AddBonus -> StartOn, hits and kills in
    WAY_GoodChains, the timed ones in WAY_ChainAuras). **4d (0.20.1, PASSED 2026-12-07):** Minor Oblivion Gate (power 10 in UsePower, a spell with no
    daily limit; `bonuses.GATE`, `GATE_SPAWN`; WAY_ChainAuras.OpenGate places WAY_MinorGate, a floating
-   conjuration ball that runs its own timer). **4e:** the Legion and the Swarm, in two builds: **4e-1 (0.21.0, PASSED with 0.21.2)** the army system and Summon the Legion (WAY_Army, a second script on the creator quest with its own timer; fitted armor copies for SkeletonRace; the commander's aura as a perk), **4e-2 (0.22.0, PASSED with 0.22.2)** Summon the Swarm (the same WAY_Army, one army at a time; squads of 4 hunting the weakest, near ones first; 0.22.1 hides the human skin in the armor copies and moves the army's per-soldier checks into the DLL; 0.22.2 has the whole army leave together; the commander's +10% movement speed as a cloak, +10% attack speed in the DLL's attack-speed hook; fallen soldiers may rise once). **4f:** Breach of Oblivion.
+   conjuration ball that runs its own timer). **4e:** the Legion and the Swarm, in two builds: **4e-1 (0.21.0, PASSED with 0.21.2)** the army system and Summon the Legion (WAY_Army, a second script on the creator quest with its own timer; fitted armor copies for SkeletonRace; the commander's aura as a perk), **4e-2 (0.22.0, PASSED with 0.22.2)** Summon the Swarm (the same WAY_Army, one army at a time; squads of 4 hunting the weakest, near ones first; 0.22.1 hides the human skin in the armor copies and moves the army's per-soldier checks into the DLL; 0.22.2 has the whole army leave together; the commander's +10% movement speed as a cloak, +10% attack speed in the DLL's attack-speed hook; fallen soldiers may rise once). **4f (0.23.0):** Breach of Oblivion (power 14 in UsePower; WAY_ChainAuras.OpenBreach places WAY_Breach, the gate with its own timer: The Cause's Oblivion gate when that Creation Club plugin is loaded, else the Minor Gate's ball made big; the DLL turns off its collision; a beam along a dragon's fire stream at the nearest enemy, a Flame Cloak fire around it; `bonuses.BREACH`).
 5. **The research parts** (R): multiple arrows, item weights and smithing, over-encumbered travel,
    draw speed, lockpicking parts, spell range. I'll report what I find before building each.
 
@@ -383,6 +383,13 @@ Each step gets its own build and test list, like Stage 3.
     would need it, or fall back to something else without it), a mod's gate needs its author's
     permission. Collision: Rusted-1 removes it from the model (decided 2026-12-07), so the made-small
     gate has none.
+    **Decided 2026-12-08 (build 4f, 0.23.0):** The Cause's gate when it's installed (never shipped, not
+    required: the mod only points at its model); without it, a vanilla conjuration portal. About 5 m tall
+    (70% of its 7.3 m). Collision is turned off by the DLL while the game runs instead of a model edit (an
+    edited copy would mean shipping a changed Creation Club mesh). The beam burns one enemy at a time. The
+    fire ring: "It can just be a fire cloak spell around the portal" (Rusted-1) - vanilla Flame Cloak's fire,
+    made big, around the gate; cloak spells only work on people, so the gate's script burns enemies who come
+    within 4 m.
     **The gate is optional but recommended (Rusted-1, 2026-12-07).** The FOMOD gets a page "Oblivion
     gate" listing the gate mods it supports; it shows the ones the player has installed and lets them
     pick one, or none. None (or no gate mod) still works: the power runs without the gate model. Rusted-1

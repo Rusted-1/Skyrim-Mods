@@ -54,6 +54,18 @@ Spell Property LegionPower Auto
 {Build 4e-1 (0.21.0): Summon the Legion (Kinship with the dead A Mastery), given and taken here; WAY_Army runs it.}
 Spell Property SwarmPower Auto
 {Build 4e-2 (0.22.0): Summon the Swarm (Kinship with the dead B Mastery), the same way.}
+Spell Property BreachPower Auto
+{Build 4f (0.23.0): Breach of Oblivion (Scamps for chores B Mastery), given and taken here.}
+Activator Property BreachGateCause Auto
+{WAY_Breach with The Cause's Oblivion gate (used only when ccBGSSSE067-DaedInv.esm is loaded).}
+Activator Property BreachGateVanilla Auto
+{WAY_Breach with the Minor Gate's conjuration ball, bigger: the look without The Cause.}
+int Property BreachMeters = 8 Auto
+int Property BreachMax = 30 Auto
+{The MCM setting: the most daedra out at once (the design: 30).}
+int[] Property BreachMaxChoices Auto
+bool Property BreachTestVanilla = false Auto
+{Testing page: use the vanilla look even with The Cause installed.}
 int Property AuraFoxyHelp = 10 Auto
 int Property AuraFoxyMeters = 20 Auto
 int Property AuraFoxyEvery = 10 Auto
@@ -134,6 +146,7 @@ bool scampsBM = false    ; ...two at once
 ObjectReference[] gateRef ; the open gates (WAY_MinorGate), 2 at most
 bool kinAM = false       ; build 4e-1 (0.21.0): Summon the Legion
 bool kinBM = false       ; build 4e-2 (0.22.0): Summon the Swarm
+ObjectReference breachRef ; build 4f (0.23.0): the open Breach of Oblivion (WAY_Breach)
 Actor[] foxyRolled       ; animals that had their roll this fight
 bool[] foxyHelping
 float[] foxyOld          ; their Aggression, Confidence, Assistance before (3 per animal)
@@ -196,6 +209,10 @@ Function Refresh()
 		CloseGate(1)
 	ElseIf !scampsBM
 		CloseGate(1)
+	EndIf
+	story.GivePower(BreachPower, scampsBM)
+	If !scampsBM
+		CloseBreach("Scamps Mastery is gone")
 	EndIf
 	kinAM = chains.Reacts("kinAM")
 	story.GivePower(LegionPower, kinAM)
@@ -843,6 +860,71 @@ Function CloseGate(int k)
 	gateRef[k] = None
 	If g
 		g.Close()
+	EndIf
+EndFunction
+
+; ============================================================ Breach of Oblivion (build 4f, 0.23.0)
+; The gate (WAY_Breach) runs on its own timer; this places and closes it. One at a time.
+bool Function BreachOpen()
+	WAY_Breach b = breachRef as WAY_Breach
+	return b && b.IsOpen()
+EndFunction
+
+; The Cause (Creation Club) is loaded: its Oblivion gate can be used. It's never shipped or required.
+bool Function CauseInstalled()
+	return Game.GetModByName("ccBGSSSE067-DaedInv.esm") != 255 || Game.GetLightModByName("ccBGSSSE067-DaedInv.esm") != 65535
+EndFunction
+
+; From WAY_PlayerAlias.UsePower(14): the gate opens BreachMeters in front of the player, facing them.
+Function OpenBreach()
+	CloseBreach("a new one opened")
+	Activator kind = BreachGateVanilla
+	If CauseInstalled() && !BreachTestVanilla
+		kind = BreachGateCause
+	EndIf
+	float a = PlayerRef.GetAngleZ()
+	float d = BreachMeters * 70.0 ; 70 units = 1 m
+	ObjectReference g = PlayerRef.PlaceAtMe(kind, 1, false, true) ; disabled: WAY_Breach.Open shows it
+	g.MoveTo(PlayerRef, d * Math.Sin(a), d * Math.Cos(a), 0.0)
+	g.SetAngle(0.0, 0.0, a + 180.0)
+	breachRef = g
+	WAY_Breach b = g as WAY_Breach
+	If b
+		b.Open(BreachMax)
+	Else
+		WAY_Native.Log("Breach of Oblivion: the gate has no WAY_Breach script")
+	EndIf
+EndFunction
+
+Function CloseBreach(string why)
+	WAY_Breach b = breachRef as WAY_Breach
+	breachRef = None
+	If b
+		b.Close(why)
+	EndIf
+EndFunction
+
+; The MCM setting: the next choice for the most daedra at once (30, 25, ... 5, then 30 again).
+Function NextBreachMax()
+	int i = BreachMaxChoices.Find(BreachMax) + 1
+	If i <= 0 || i >= BreachMaxChoices.Length
+		i = 0
+	EndIf
+	BreachMax = BreachMaxChoices[i]
+	WAY_Breach b = breachRef as WAY_Breach
+	If b
+		b.SetMost(BreachMax)
+	EndIf
+EndFunction
+
+; Testing page: open (or close) the Breach without the daily limit.
+Function TestBreach()
+	If BreachOpen()
+		CloseBreach("closed from the Testing page")
+	ElseIf scampsBM
+		OpenBreach()
+	Else
+		Debug.Notification("Breach of Oblivion needs Scamps for chores B Mastery.")
 	EndIf
 EndFunction
 

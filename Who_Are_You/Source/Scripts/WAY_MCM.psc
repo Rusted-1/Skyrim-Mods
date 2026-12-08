@@ -51,6 +51,10 @@ int legionFallId = -1     ; 0.21.0: the Legion's commander falls
 int pendingLegionTest = 0 ; 1 summon / send back, 2 the commander falls, 3 / 4 the Swarm (0.22.0)
 int swarmTestId = -1      ; 0.22.0: Summon the Swarm test
 int swarmFallId = -1      ; 0.22.0: six Swarm warriors fall
+int breachMaxId = -1      ; 0.23.0: Breach of Oblivion's most daedra at once (a setting)
+int breachTestId = -1     ; 0.23.0: open or close the Breach
+int breachLookId = -1     ; 0.23.0: The Cause's gate or the vanilla look (testing)
+bool pendingBreachTest = false
 bool pendingHeartTest = false
 int dailyId = -1           ; 0.17.0: the once-a-day powers' limit on/off
 int soulGearId = -1
@@ -254,6 +258,11 @@ Function ClearChainIds()
 	gateTestId = -1
 	legionTestId = -1
 	legionFallId = -1
+	swarmTestId = -1
+	swarmFallId = -1
+	breachMaxId = -1
+	breachTestId = -1
+	breachLookId = -1
 EndFunction
 
 ; Stage 4 step 2 (0.11.0): the Good moments page - each chain in the story with its goal, and the
@@ -269,7 +278,7 @@ Function AddGoodPage(bool testing)
 			onOff = "On "
 		EndIf
 		popupId = AddTextOption("Choice pop-up ", onOff, 0)
-		AddEmptyOption()
+		breachMaxId = AddTextOption("Breach of Oblivion: most daedra ", Creator.Story().Auras().BreachMax + " ", 0)
 		AddEmptyOption()
 		AddEmptyOption()
 		AddHeaderOption("Your Good moments ", 0)
@@ -336,6 +345,15 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	legionFallId = AddTextOption("The commander falls (Legion or Swarm) ", "", 0)
 	swarmTestId = AddTextOption("Summon or send back the Swarm ", "", 0)
 	swarmFallId = AddTextOption("Six Swarm warriors fall ", "", 0)
+	breachTestId = AddTextOption("Open or close the Breach of Oblivion ", "", 0)
+	WAY_ChainAuras auras = story.Auras()
+	string look = "Vanilla "
+	If auras.CauseInstalled() && !auras.BreachTestVanilla
+		look = "The Cause "
+	ElseIf !auras.CauseInstalled()
+		look = "Vanilla (no The Cause) "
+	EndIf
+	breachLookId = AddTextOption("Breach look ", look, 0)
 EndFunction
 
 ; The Testing page (0.8.1; only with the "Testing tools" install option). Every fear has a row,
@@ -725,7 +743,7 @@ bool Function ChainHighlight(int a_option)
 	ElseIf a_option == spawnVampireId
 		SetInfoText("When you close the menu, a fledgling vampire appears in front of you, to test A vampire friend.")
 	ElseIf a_option == dailyId
-		SetInfoText("On: Bone Ship, Mechanical Defenders, Vigilants of Stendarr, Return to Rest, Summon the Legion, Summon the Swarm and Second Heart work once a day, Call of Winter every 12 hours. Off: they can be used again right away, for testing.")
+		SetInfoText("On: Bone Ship, Mechanical Defenders, Vigilants of Stendarr, Return to Rest, Summon the Legion, Summon the Swarm, Breach of Oblivion and Second Heart work once a day, Call of Winter every 12 hours. Off: they can be used again right away, for testing.")
 	ElseIf a_option == comebackTestId
 		SetInfoText("When you close the menu, your Health drops to 20%. With Struck by lightning and an enemy within 10 meters, Shocking Comeback goes off (at most every 30 seconds).")
 	ElseIf a_option == spawnDaedraId
@@ -738,6 +756,12 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("When you close the menu, the Swarm comes in its waves, free of the once-a-day limit (or, if it is out, it goes back; the Legion goes back if it is out). Needs WhoAreYou.dll for the squads and the attack-speed aura.")
 	ElseIf a_option == swarmFallId
 		SetInfoText("When you close the menu, six Swarm warriors die. Each has a 30% chance to rise again with half its Health (look for the summoning flash, or the log).")
+	ElseIf a_option == breachMaxId
+		SetInfoText("Breach of Oblivion: the most daedra out at once (30, 25, 20, 15, 10 or 5). Lower it if the game slows down with many of them fighting.")
+	ElseIf a_option == breachTestId
+		SetInfoText("When you close the menu, the Breach of Oblivion opens in front of you, free of the once-a-day limit (or, if it is open, it closes). Needs Scamps for chores B Mastery, and WhoAreYou.dll for the beam, the fire cloak and no collision.")
+	ElseIf a_option == breachLookId
+		SetInfoText("The Cause: the Oblivion gate from that Creation Club content (only when it is installed). Vanilla: the conjuration portal players without it see. Switch to test both; it applies to the next gate.")
 	ElseIf a_option == gateTestId
 		SetInfoText("When you close the menu, a Minor Oblivion Gate opens in front of you, free of Magicka. Needs Scamps for chores B (two gates at once with its Mastery).")
 	ElseIf a_option == spawnFoxId
@@ -785,6 +809,15 @@ bool Function ChainSelect(int a_option)
 		EndIf
 		ShowMessage("This happens when you close the menu.", false, "OK", "")
 		return true
+	ElseIf a_option == breachTestId
+		pendingBreachTest = true
+		ShowMessage("This happens when you close the menu.", false, "OK", "")
+		return true
+	ElseIf a_option == breachLookId
+		WAY_ChainAuras auras = Creator.Story().Auras()
+		auras.BreachTestVanilla = !auras.BreachTestVanilla
+	ElseIf a_option == breachMaxId
+		Creator.Story().Auras().NextBreachMax()
 	ElseIf a_option == gateTestId
 		pendingGateTest = true
 		ShowMessage("The gate opens when you close the menu.", false, "OK", "")
@@ -899,6 +932,11 @@ Event OnConfigClose()
 		pendingGateTest = false
 		Utility.Wait(0.5)
 		story.TestGate()
+	EndIf
+	If pendingBreachTest
+		pendingBreachTest = false
+		Utility.Wait(0.5)
+		story.TestBreach()
 	EndIf
 	If pendingLegionTest > 0
 		int which = pendingLegionTest

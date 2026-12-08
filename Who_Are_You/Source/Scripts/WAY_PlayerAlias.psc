@@ -1037,6 +1037,14 @@ Function UsePower(int power)
 		ElseIf DailyReady(power)
 			swarm.SummonSwarm()
 		EndIf
+	ElseIf power == 14 ; Breach of Oblivion (Scamps for chores B Mastery, 0.23.0): once a day; using it again
+		; while the gate is open closes it without using up the day
+		WAY_ChainAuras auras = (self as ReferenceAlias) as WAY_ChainAuras
+		If auras.BreachOpen()
+			auras.CloseBreach("closed early")
+		ElseIf DailyReady(power)
+			auras.OpenBreach()
+		EndIf
 	EndIf
 EndFunction
 
@@ -2217,6 +2225,15 @@ EndFunction
 
 Function TestGate()
 	((self as ReferenceAlias) as WAY_ChainAuras).TestGate()
+EndFunction
+
+; Testing page (0.23.0): Breach of Oblivion without the daily limit (or close it), and its look.
+Function TestBreach()
+	((self as ReferenceAlias) as WAY_ChainAuras).TestBreach()
+EndFunction
+
+WAY_ChainAuras Function Auras()
+	return (self as ReferenceAlias) as WAY_ChainAuras
 EndFunction
 
 ; Testing page (0.21.0): the Legion without the daily limit (or send it back) / its commander falls.
