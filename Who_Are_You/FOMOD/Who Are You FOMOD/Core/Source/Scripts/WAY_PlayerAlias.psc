@@ -583,7 +583,7 @@ Function AddBonus(string what, float value, string who, int races)
 		castSpeedPct += value
 		SendCastSpeed()
 	ElseIf what == "small_animals_help" || what == "heal_pulse" || what == "shock_touch" || what == "shocking_comeback" \
-		|| what == "down_you_go" || what == "fire_touch" || what == "banisher_blast" ; build 4c (0.19.0)
+		|| what == "down_you_go" || what == "fire_touch" || what == "banisher_blast" || what == "hold_breath" ; build 4c (0.19.0), 5a (0.24.0)
 		AddStartWhat(what)
 	ElseIf what == "talos_ghost"
 		talosChance += value

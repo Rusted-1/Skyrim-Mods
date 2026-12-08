@@ -55,6 +55,7 @@ int breachMaxId = -1      ; 0.23.0: Breach of Oblivion's most daedra at once (a 
 int breachTestId = -1     ; 0.23.0: open or close the Breach
 int breachBeamId = -1     ; 0.23.2: the Breach's beam on or off (testing)
 int breachRingId = -1     ; 0.23.2: the Breach's fire ring on or off (testing)
+int researchId = -1       ; 0.24.0: the step 5 research log on or off
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
 bool pendingHeartTest = false
@@ -266,6 +267,7 @@ Function ClearChainIds()
 	breachTestId = -1
 	breachBeamId = -1
 	breachRingId = -1
+	researchId = -1
 	breachLookId = -1
 EndFunction
 
@@ -353,6 +355,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	WAY_ChainAuras auras = story.Auras()
 	breachBeamId = AddTextOption("Breach of Oblivion: the beam ", OnOff(!auras.BreachTestNoBeam), 0)
 	breachRingId = AddTextOption("Breach of Oblivion: the fire ring ", OnOff(!auras.BreachTestNoRing), 0)
+	researchId = AddTextOption("Step 5 research log ", OnOff(auras.ResearchOn()), 0)
 EndFunction
 
 string Function OnOff(bool on)
@@ -766,12 +769,14 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("Breach of Oblivion: the most daedra out at once (30, 25, 20, 15, 10 or 5). Lower it if the game slows down with many of them fighting.")
 	ElseIf a_option == breachBeamId
 		SetInfoText("Testing: switch the Breach of Oblivion's fire beam off or on (the open gate and the next ones). With it off, save during a fight near the gate to see whether the beam is what froze saving.")
+	ElseIf a_option == researchId
+		SetInfoText("Testing: while on, WhoAreYou.log gets \"Research:\" lines for step 5: what you make and improve, what leaves your pack while crafting or picking a lock, hits on things that aren't people, each potion, poison and spell effect as it lands, bow and crossbow shots, your Magelights and the breath timer. Nothing in play changes.")
 	ElseIf a_option == breachRingId
 		SetInfoText("Testing: switch the Breach of Oblivion's fire ring (its fire and its burn) off or on, the same way.")
 	ElseIf a_option == breachTestId
 		SetInfoText("When you close the menu, the Breach of Oblivion opens in front of you, free of the once-a-day limit (or, if it is open, it closes). Needs Scamps for chores B Mastery, and WhoAreYou.dll for the beam, the fire cloak and no collision.")
 	ElseIf a_option == breachLookId
-		SetInfoText("Breach of Oblivion: which gate opens. Automatic uses the first one installed: The Cause (Creation Club), s6o6t Lore - Oblivion Gates, Oblivion Gates Remade, then the conjuration ball (always there). Only installed gates can be picked. It applies to the next gate.")
+		SetInfoText("Breach of Oblivion: which gate opens. Automatic uses the first one installed: The Cause seen through (with See Through Portals and Oblivion Gates), The Cause (Creation Club), s6o6t Lore - Oblivion Gates, Oblivion Gates Remade, then the conjuration ball (always there). Only installed gates can be picked. It applies to the next gate.")
 	ElseIf a_option == gateTestId
 		SetInfoText("When you close the menu, a Minor Oblivion Gate opens in front of you, free of Magicka. Needs Scamps for chores B (two gates at once with its Mastery).")
 	ElseIf a_option == spawnFoxId
@@ -825,6 +830,9 @@ bool Function ChainSelect(int a_option)
 	ElseIf a_option == breachRingId
 		WAY_ChainAuras ar = Creator.Story().Auras()
 		ar.SetBreachTest(ar.BreachTestNoBeam, !ar.BreachTestNoRing)
+	ElseIf a_option == researchId
+		WAY_ChainAuras rs = Creator.Story().Auras()
+		rs.SetResearch(!rs.ResearchOn())
 	ElseIf a_option == breachTestId
 		pendingBreachTest = true
 		ShowMessage("This happens when you close the menu.", false, "OK", "")

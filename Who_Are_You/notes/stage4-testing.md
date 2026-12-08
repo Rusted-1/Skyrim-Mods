@@ -48,9 +48,60 @@
     - [x] 4e-2: Summon the Swarm - PASSED with 0.22.2 (list below)
   - [x] 4f: Breach of Oblivion, with The Cause's (see-through with See Through Portals), s6o6t's or Gates
         Remade's gate when installed - PASSED with 0.23.4 (list below)
-- [ ] Step 5: research parts (Born to smith, Pockets and pouches, extra arrows, brewing several at
-      once, spell range, double undead, Magelight, reflecting spells, vampires switching sides, potions
-      and poisons lasting longer)
+- [ ] Step 5: research parts (report: `docs/design/stage4-step5-research.md`), in builds:
+  - [ ] 5a: brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies, holding your breath,
+        and the log-only research (list below)
+  - [ ] 5b: Born to smith
+  - [ ] 5c: ingredients back, potions and poisons lasting longer
+  - [ ] 5d: extra arrows, reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
+  - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
+  - [ ] Later (Rusted-1's answer first): vampires switching sides
+
+## Step 5 build 5a: the first research parts (build 0.24.0)
+
+The research report (`docs/design/stage4-step5-research.md`) has what each step 5 part needs and Rusted-1's answers.
+5a builds the parts that needed no choice, and a log-only switch that answers what 5b to 5e need to know.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.24.0.zip` over 0.23.4. Any save is fine.
+- [ ] Testing: Good chains: give **The ingredient hunter A**, then its **A Mastery**; **The useful lockpick B**;
+      **Bending the world A Mastery**. For holding your breath, a story with **East Empire sailor**.
+- [ ] Each part's description (the MCM's Your story page) tells what it does. The ingredient hunter A Mastery
+      says "getting ingredients back" is still to come (5c); the Shooting star B Mastery no longer says its
+      dual-wielding aura is still to come.
+
+### B. Brewing (The ingredient hunter)
+- [ ] With A: brew a potion: you get 3. With A Mastery too: 5. Poisons should do the same; say if not.
+- [ ] With an overhaul perk that gives extra potions (Ordinator's Double Toil and Trouble), its extra one comes
+      on top.
+
+### C. A lucky break (The useful lockpick B)
+- [ ] Pick hard locks and break lockpicks. About 1 break in 20, the lock opens anyway: the lockpicking screen
+      closes and "The pick snapped, and the lock gave way with it." shows. Open the chest or door as usual.
+- [ ] `WhoAreYou.log` has a "Lucky break:" line for every broken pick (the roll), and "opened ..." when it works.
+
+### D. Magelight (Bending the world A Mastery)
+- [ ] Cast Magelight near enemies (Testing: spawn buttons), so it sticks to a wall or the ground within 10 m of
+      them. While it shines, they deal you 5% less damage and take 5% more from you. Hard to see by eye: with the
+      research log on (E), the log says "Magelight: N enemies weakened" every second.
+- [ ] A Magelight still flying, or more than 10 m away, weakens no one.
+
+### E. Holding your breath (East Empire sailor)
+- [ ] Dive and stay under: you can hold your breath about 5% longer than before (a second or so more).
+      With the research log on, "Research: breath timer" lines show the timer running down while you swim.
+
+### F. The research log (Testing page: Good chains, **"Step 5 research log"**)
+Switch it on and do each of these once (about 5 minutes), then send me `WhoAreYou.log`:
+- [ ] Make something at a forge, then **improve** a weapon at a grindstone and armor at a workbench.
+- [ ] Brew a potion and a poison at an alchemy lab.
+- [ ] Pick a lock and break at least one pick.
+- [ ] Hit a **locked chest** with a sword a few times, and an unlocked one.
+- [ ] Drink a potion you made and one you bought; put a poison on your weapon and hit an enemy with it; cast
+      a spell on an enemy.
+- [ ] Shoot a **bow**, then a **crossbow** if you have one.
+- [ ] Cast Magelight at a wall.
+- [ ] Swim under water for a few seconds.
+- [ ] Switch it off again (it stays as you leave it, even after loading).
 
 ## Step 4 build 4f: Breach of Oblivion (build 0.23.4) - PASSED
 

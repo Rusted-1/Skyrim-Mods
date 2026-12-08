@@ -115,3 +115,13 @@ string Function GetAttackSpeedInfo() global native
 Function SetKeywordCastSpeed(Keyword kw, float percent, bool dual) global native
 ; Spells cast percent faster while the other hand holds a one-handed weapon.
 Function SetWeaponHandCastSpeed(float percent) global native
+
+; 0.24.0 (Stage 4 step 5a). The useful lockpick B: percent chance a breaking lockpick opens the lock.
+Function SetLockBreakOpen(float percent) global native
+; The step 5 research log (Testing page): "Research:" lines in WhoAreYou.log.
+Function SetResearchLog(bool on) global native
+bool Function ResearchLogOn() global native
+; Bending the world A Mastery: enemies within radius (game units) of one of the player's landed Magelights.
+Actor[] Function MagelightFoes(float radius) global native
+; East Empire sailor: call every second while swimming; the breath timer runs down percent % slower.
+Function StretchBreath(float percent) global native

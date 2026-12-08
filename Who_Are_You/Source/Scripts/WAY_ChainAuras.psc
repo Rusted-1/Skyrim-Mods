@@ -31,6 +31,13 @@ Spell Property ChainHeartBlast Auto
 Spell Property ChainHeartSafe Auto
 {Second Heart on the player: 5 s a ghost, Magicka regenerating 200% faster for 10 s.}
 int Property AuraHeartPct = 10 Auto
+int Property AuraMagelightMeters = 10 Auto
+{0.24.0: Bending the world A Mastery: enemies this close to a landed Magelight are weakened.}
+int Property AuraMagelightPct = 5 Auto
+int Property AuraBreathPct = 5 Auto
+{East Empire sailor: you hold your breath this much longer.}
+int Property AuraLockBreakOpenPct = 5 Auto
+{The useful lockpick B: chance a breaking lockpick opens the lock.}
 int Property AuraHeartMeters = 10 Auto
 Spell Property ChainComeback Auto
 {Build 4c (0.19.0): Shocking Comeback on each enemy (stun 5 s, 20 shock/s for 10 s).}
@@ -128,6 +135,10 @@ bool sneakAM = false
 bool sneakBM = false
 bool lockA = false
 bool lockAM = false
+bool lockB = false     ; 0.24.0 (step 5a): a breaking lockpick may open the lock (WhoAreYou.dll)
+bool bendAM = false    ; Magelight weakens enemies near where it lands
+bool breath = false    ; East Empire sailor: holding your breath longer
+bool research = false  ; the Testing page's step 5 research log
 bool rageB = false
 bool rageBM = false
 bool kinB = false
@@ -185,6 +196,17 @@ Function Refresh()
 	sneakBM = chains.Reacts("sneakBM")
 	lockA = chains.Reacts("lockA")
 	lockAM = chains.Reacts("lockAM")
+	lockB = chains.Reacts("lockB")
+	bendAM = chains.Reacts("bendAM")
+	If lockB
+		WAY_Native.SetLockBreakOpen(AuraLockBreakOpenPct as float)
+	Else
+		WAY_Native.SetLockBreakOpen(0.0)
+	EndIf
+	If lockB
+		RegisterForModEvent("WAY_LockLucky", "OnLockLucky")
+	EndIf
+	WAY_Native.SetResearchLog(research) ; the Testing page's switch, sent again after a load
 	rageB = chains.Reacts("rageB")
 	rageBM = chains.Reacts("rageBM")
 	kinB = chains.Reacts("kinB")
@@ -203,6 +225,7 @@ Function Refresh()
 	healPulse = story.StartOn("heal_pulse")
 	comeback = story.StartOn("shocking_comeback")
 	fireTouch = story.StartOn("fire_touch")
+	breath = story.StartOn("hold_breath")
 	If !foxyHelp
 		FoxyRelease()
 	EndIf
@@ -257,7 +280,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -266,7 +289,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath)
 		ticking = false
 		return
 	EndIf
@@ -340,7 +363,56 @@ Event OnUpdate()
 	If starHeart
 		CheckHeart() ; damage over time doesn't send a hit
 	EndIf
+	If bendAM
+		MarkMagelightFoes()
+	EndIf
+	If breath && PlayerRef.IsSwimming()
+		WAY_Native.StretchBreath(AuraBreathPct as float)
+	EndIf
 	RegisterForSingleUpdate(1.0)
+EndEvent
+
+; 0.24.0: Bending the world A Mastery. Every second, enemies near one of your landed Magelights get a 2 s mark;
+; the perk makes marked enemies deal you less damage and take more from you.
+Function MarkMagelightFoes()
+	If !WAY_Native.Loaded()
+		return
+	EndIf
+	Actor[] foes = WAY_Native.MagelightFoes(AuraMagelightMeters * 70.0) ; 70 units = 1 m
+	Spell mark = Chains().MagelightMark
+	int i = 0
+	While i < foes.Length
+		mark.Cast(PlayerRef, foes[i])
+		i += 1
+	EndWhile
+	If foes.Length > 0 && research
+		WAY_Native.Log("Magelight: " + foes.Length + " enemies weakened")
+	EndIf
+EndFunction
+
+; The useful lockpick B: WhoAreYou.dll opened the lock when a lockpick broke.
+Event OnLockLucky(string eventName, string strArg, float numArg, Form sender)
+	Debug.Notification("The pick snapped, and the lock gave way with it.")
+EndEvent
+
+; The Testing page's step 5 research log.
+Function SetResearch(bool on)
+	research = on
+	WAY_Native.SetResearchLog(on)
+	If on
+		WAY_Native.Log("Research: log on (step 5)")
+	EndIf
+EndFunction
+
+bool Function ResearchOn()
+	return research
+EndFunction
+
+; Research: does shooting a crossbow count as a bow shot? (Arrow through the window, step 5d)
+Event OnPlayerBowShot(Weapon akWeapon, Ammo akAmmo, float afPower, bool abSunGazing)
+	If research
+		WAY_Native.Log("Research: bow shot with " + akWeapon.GetName() + " (weapon type " + akWeapon.GetWeaponType() + "), " + akAmmo.GetName() + ", power " + afPower)
+	EndIf
 EndEvent
 
 ; Rage against the dead: every part but the first Mastery's heal needs to know if a hostile undead is near.

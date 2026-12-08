@@ -1,5 +1,5 @@
 {
- "next": "0xC36",
+ "next": "0xC3D",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1065,7 +1065,14 @@
   "WAY_BreachPortal": "0xC32",
   "WAY_BreachGateS6o6t": "0xC33",
   "WAY_BreachGateRemade": "0xC34",
-  "WAY_BreachGateCauseSeeThrough": "0xC35"
+  "WAY_BreachGateCauseSeeThrough": "0xC35",
+  "WAY_FxPerk_chain_the_ingredient_hunter_am": "0xC36",
+  "WAY_Perk_chain_the_ingredient_hunter_am": "0xC37",
+  "WAY_FxPerk_chain_the_useful_lockpick_b": "0xC38",
+  "WAY_Ab_chain_the_ingredient_hunter_am": "0xC39",
+  "WAY_Ab_chain_the_useful_lockpick_b": "0xC3A",
+  "WAY_FxMagelightMark": "0xC3B",
+  "WAY_SpMagelightMark": "0xC3C"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

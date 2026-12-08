@@ -64,6 +64,7 @@ namespace
 	// Melted the forge / Alchemy disaster (0.9.2): which crafting WAY_PlayerAlias wants to hear about,
 	// and the % chance that a harvested plant gives nothing.
 	std::atomic<bool>  g_watchForge{ false };
+	std::atomic<bool> g_research{ false };  // 0.24.0: the step 5 research log (Testing page)
 	std::atomic<bool>  g_watchAlchemy{ false };
 	std::atomic<float> g_harvestLoss{ 0.0f };
 	std::atomic<float> g_harvestDouble{ 0.0f };  // The ingredient hunter: % chance a plant gives double
@@ -623,6 +624,13 @@ namespace
 			const bool forge = g_watchForge.load(std::memory_order_relaxed);
 			const bool alchemy = g_watchAlchemy.load(std::memory_order_relaxed);
 			const auto player = RE::PlayerCharacter::GetSingleton();
+			if (g_research.load(std::memory_order_relaxed) && a_event && a_event->item && player) {  // 0.24.0
+				const auto furniture = player->GetOccupiedFurniture().get();
+				const auto station = furniture ? furniture->GetBaseObject() : nullptr;
+				SKSE::log::info("Research: crafted {} ({:08X}, {}), flags {} {} {}, at {} ({:08X})", a_event->item->GetName(),
+					a_event->item->GetFormID(), RE::FormTypeToString(a_event->item->GetFormType()), a_event->unk08,
+					a_event->unk09, a_event->unk0A, station ? station->GetName() : "?", station ? station->GetFormID() : 0);
+			}
 			if ((!forge && !alchemy) || !a_event || !a_event->item || !player) {
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -1488,6 +1496,282 @@ namespace
 		SKSE::log::info("Harvest x{} {}%", a_times, a_percent);
 	}
 
+	// ------------------------------------------------------------------ Stage 4 step 5a (0.24.0)
+	// Docs/Stage4_Step5_Research.md. The useful lockpick B (a breaking lockpick may open the lock), Bending
+	// the world A Mastery (where the player's Magelight landed), East Empire sailor (holding your breath
+	// longer), and the log-only research: what the game reports while crafting, picking locks, hitting
+	// things, and as magic effects land. Research lines start with "Research:" and are written only while the
+	// Testing page's switch is on (the switch is kept in the save; WAY_ChainAuras sends it again after a load).
+	std::atomic<float> g_lockBreakOpen{ 0.0f };  // % chance a breaking lockpick opens the lock
+
+	constexpr RE::FormID LOCKPICK = 0x0000000A;
+
+	const char* OpenMenuName()
+	{
+		const auto ui = RE::UI::GetSingleton();
+		if (!ui) {
+			return "";
+		}
+		for (const auto name : { "Crafting Menu", "Lockpicking Menu", "BarterMenu", "ContainerMenu", "InventoryMenu" }) {
+			if (ui->IsMenuOpen(name)) {
+				return name;
+			}
+		}
+		return "";
+	}
+
+	// Things entering or leaving the player's pack: a lockpick breaking (lockpicking menu open), and for the
+	// research what leaves or comes in while crafting or picking a lock.
+	class ContainerSink final : public RE::BSTEventSink<RE::TESContainerChangedEvent>
+	{
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* a_event,
+			RE::BSTEventSource<RE::TESContainerChangedEvent>*) override
+		{
+			if (!a_event || (a_event->oldContainer != 0x14 && a_event->newContainer != 0x14)) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const bool research = g_research.load(std::memory_order_relaxed);
+			const float open = g_lockBreakOpen.load(std::memory_order_relaxed);
+			if (!research && open <= 0.0f) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const auto ui = RE::UI::GetSingleton();
+			const bool picking = ui && ui->IsMenuOpen(RE::LockpickingMenu::MENU_NAME);
+			if (research) {
+				const std::string menu = OpenMenuName();
+				if (menu == "Crafting Menu" || menu == "Lockpicking Menu") {
+					const auto item = RE::TESForm::LookupByID(a_event->baseObj);
+					SKSE::log::info("Research: {} {} x{} ({:08X}, {}) while the {} is open",
+						a_event->oldContainer == 0x14 ? "left your pack:" : "came into your pack:",
+						item ? item->GetName() : "?", a_event->itemCount, a_event->baseObj,
+						item ? RE::FormTypeToString(item->GetFormType()) : "?", menu);
+				}
+			}
+			if (open > 0.0f && picking && a_event->oldContainer == 0x14 && a_event->baseObj == LOCKPICK &&
+				a_event->itemCount > 0) {
+				static std::mt19937 rng{ std::random_device{}() };
+				std::uniform_real_distribution<float> roll(0.0f, 100.0f);
+				const float r = roll(rng);
+				SKSE::log::info("Lucky break: a lockpick broke, roll {:.1f} (needs below {:.1f})", r, open);
+				if (r < open) {
+					SKSE::GetTaskInterface()->AddTask([]() {
+						const auto target = RE::LockpickingMenu::GetTargetReference();
+						const auto lock = target ? target->GetLock() : nullptr;
+						if (!lock || !lock->IsLocked()) {
+							SKSE::log::info("Lucky break: nothing locked to open");
+							return;
+						}
+						lock->SetLocked(false);
+						if (const auto queue = RE::UIMessageQueue::GetSingleton()) {
+							queue->AddMessage(RE::LockpickingMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
+						}
+						SKSE::log::info("Lucky break: opened {} ({:08X})", target->GetName(), target->GetFormID());
+						SKSE::ModCallbackEvent e{ "WAY_LockLucky", "", 0.0f, target.get() };
+						SKSE::GetModCallbackEventSource()->SendEvent(&e);  // WAY_ChainAuras shows the message
+					});
+				}
+			}
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
+
+	ContainerSink g_containerSink;
+
+	// Research: hits on something that isn't a person (The useful lockpick B Mastery: hitting a locked chest).
+	class HitSink final : public RE::BSTEventSink<RE::TESHitEvent>
+	{
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::TESHitEvent* a_event, RE::BSTEventSource<RE::TESHitEvent>*) override
+		{
+			if (!g_research.load(std::memory_order_relaxed) || !a_event || !a_event->target) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const auto target = a_event->target.get();
+			if (target->As<RE::Actor>()) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const auto base = target->GetBaseObject();
+			const auto source = RE::TESForm::LookupByID(a_event->source);
+			const auto lock = target->GetLock();
+			SKSE::log::info("Research: hit {} ({:08X}, base type {}, {}) by {} with {}",
+				target->GetName(), target->GetFormID(), base ? RE::FormTypeToString(base->GetFormType()) : "?",
+				lock && lock->IsLocked() ? "locked" : "not locked",
+				a_event->cause ? a_event->cause->GetName() : "?", source ? source->GetName() : "nothing");
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
+
+	HitSink g_hitSink;
+
+	// Research: every magic effect as it lands, after the game (and perks) set its duration and magnitude:
+	// does a drunk potion and a poison hit pass through here? (potions and poisons lasting longer, step 5c)
+	struct AdjustActiveEffect
+	{
+		static void thunk(RE::ActorMagicCaster* a_caster, RE::ActiveEffect* a_effect, float a_power, bool a_arg3)
+		{
+			func(a_caster, a_effect, a_power, a_arg3);
+			if (!g_research.load(std::memory_order_relaxed) || !a_caster || !a_effect) {
+				return;
+			}
+			const auto player = RE::PlayerCharacter::GetSingleton();
+			const auto target = a_effect->GetTargetActor();
+			if (a_caster->actor != player && target != player) {
+				return;
+			}
+			const auto spell = a_effect->spell;
+			const auto potion = spell ? spell->As<RE::AlchemyItem>() : nullptr;
+			const auto base = a_effect->GetBaseObject();
+			SKSE::log::info("Research: effect {} of {} ({:08X}, {}) from {} on {}: {:.1f} s, magnitude {:.1f}, power {:.2f}",
+				base ? base->GetName() : "?", spell ? spell->GetName() : "?", spell ? spell->GetFormID() : 0,
+				potion ? (potion->IsPoison() ? "poison" : potion->IsFood() ? "food" : "potion") : "spell",
+				a_caster->actor ? a_caster->actor->GetName() : "?", target ? target->GetName() : "?",
+				a_effect->duration, a_effect->magnitude, a_power);
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+		static constexpr std::size_t idx = 0x1C;
+	};
+
+	// Research: the first bytes of two game functions a later build may need to patch (Pockets and pouches),
+	// read once at start-up. Reading only.
+	void LogFunctionStart(const char* a_name, REL::RelocationID a_id)
+	{
+		const auto address = a_id.address();
+		if (!address) {
+			SKSE::log::info("Research: {} not found", a_name);
+			return;
+		}
+		const auto bytes = reinterpret_cast<const std::uint8_t*>(address);
+		std::string hex;
+		for (std::size_t i = 0; i < 24; ++i) {
+			hex += std::format("{:02X} ", bytes[i]);
+		}
+		SKSE::log::info("Research: {} at {:X} starts {}", a_name, address, hex);
+	}
+
+	void InstallStep5Hooks()
+	{
+		REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_ActorMagicCaster[0] };
+		AdjustActiveEffect::func = vtbl.write_vfunc(AdjustActiveEffect::idx, AdjustActiveEffect::thunk);
+		SKSE::log::info("Hooked ActorMagicCaster::AdjustActiveEffect (slot 0x1C; logs only, for the research)");
+		LogFunctionStart("Actor::IsOverEncumbered", REL::RelocationID(36457, 37453));
+		LogFunctionStart("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));
+	}
+
+	void SetLockBreakOpen(RE::StaticFunctionTag*, float a_percent)
+	{
+		g_lockBreakOpen.store(std::clamp(a_percent, 0.0f, 100.0f), std::memory_order_relaxed);
+		SKSE::log::info("Lucky break: {}%", a_percent);
+	}
+
+	void SetResearchLog(RE::StaticFunctionTag*, bool a_on)
+	{
+		g_research.store(a_on, std::memory_order_relaxed);
+		SKSE::log::info("Research log {}", a_on ? "on" : "off");
+	}
+
+	bool ResearchLogOn(RE::StaticFunctionTag*)
+	{
+		return g_research.load(std::memory_order_relaxed);
+	}
+
+	// Bending the world A Mastery: the living actors hostile to the player within a_radius game units of one of
+	// the player's Magelights that has landed (stopped moving since the last call, about a second ago). A
+	// Magelight is a projectile of the Light archetype; the game keeps them in its projectile lists.
+	std::mutex                                          g_lightLock;
+	std::unordered_map<std::uintptr_t, RE::NiPoint3>    g_lightLast;  // projectile -> where it was last time
+
+	std::vector<RE::Actor*> MagelightFoes(RE::StaticFunctionTag*, float a_radius)
+	{
+		std::vector<RE::Actor*> out;
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const auto manager = RE::Projectile::Manager::GetSingleton();
+		const auto lists = RE::ProcessLists::GetSingleton();
+		if (!player || !manager || !lists) {
+			return out;
+		}
+		const bool research = g_research.load(std::memory_order_relaxed);
+		std::vector<RE::NiPoint3> landed;
+		std::unordered_map<std::uintptr_t, RE::NiPoint3> now;
+		{
+			RE::BSSpinLockGuard guard(manager->projectileLock);
+			for (const auto* array : { &manager->unlimited, &manager->limited }) {
+				for (const auto& handle : *array) {
+					const auto projectile = handle.get();
+					if (!projectile) {
+						continue;
+					}
+					auto& data = projectile->GetProjectileRuntimeData();
+					const auto effect = data.avEffect;
+					if (!effect || effect->GetArchetype() != RE::EffectSetting::Archetype::kLight ||
+						data.shooter.get().get() != player) {
+						continue;
+					}
+					const auto key = reinterpret_cast<std::uintptr_t>(projectile.get());
+					const auto pos = projectile->GetPosition();
+					now[key] = pos;
+					std::scoped_lock lock(g_lightLock);
+					const auto was = g_lightLast.find(key);
+					const bool still = was != g_lightLast.end() && was->second.GetDistance(pos) < 1.0f;
+					if (still) {
+						landed.push_back(pos);
+					}
+					if (research) {
+						SKSE::log::info("Research: Magelight at ({:.0f}, {:.0f}, {:.0f}), {}", pos.x, pos.y, pos.z,
+							still ? "landed" : "moving");
+					}
+				}
+			}
+		}
+		{
+			std::scoped_lock lock(g_lightLock);
+			g_lightLast = std::move(now);  // forget lights that are gone
+		}
+		if (landed.empty()) {
+			return out;
+		}
+		for (const auto& handle : lists->highActorHandles) {
+			const auto actor = handle.get();
+			if (!actor || actor.get() == player || actor->IsDead() || !actor->IsHostileToActor(player)) {
+				continue;
+			}
+			const auto pos = actor->GetPosition();
+			for (const auto& light : landed) {
+				if (pos.GetDistance(light) <= a_radius) {
+					out.push_back(actor.get());
+					break;
+				}
+			}
+		}
+		return out;
+	}
+
+	// East Empire sailor: while the breath timer runs down underwater, give back a_percent % of what it lost
+	// since the last call (Papyrus calls this every second while the player swims).
+	float g_breathLast = -1.0f;
+
+	void StretchBreath(RE::StaticFunctionTag*, float a_percent)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const auto process = player ? player->GetActorRuntimeData().currentProcess : nullptr;
+		if (!process || a_percent <= 0.0f) {
+			g_breathLast = -1.0f;
+			return;
+		}
+		float now = process->GetBreathTimer();
+		const float last = g_breathLast;
+		if (last >= 0.0f && now < last) {
+			const float back = (last - now) * a_percent / 100.0f;
+			now += back;
+			process->SetBreathTimer(now);
+		}
+		if (g_research.load(std::memory_order_relaxed)) {
+			SKSE::log::info("Research: breath timer {:.2f} (last {:.2f})", now, last);
+		}
+		g_breathLast = now;
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
@@ -1527,6 +1811,11 @@ namespace
 		a_vm->RegisterFunction("GetPerkSpellDuration"sv, "WAY_Native"sv, GetPerkSpellDuration);
 		a_vm->RegisterFunction("ApplyPerkReanimateSpell"sv, "WAY_Native"sv, ApplyPerkReanimateSpell);
 		a_vm->RegisterFunction("GetActorsNear"sv, "WAY_Native"sv, GetActorsNear);
+		a_vm->RegisterFunction("SetLockBreakOpen"sv, "WAY_Native"sv, SetLockBreakOpen);  // 0.24.0
+		a_vm->RegisterFunction("SetResearchLog"sv, "WAY_Native"sv, SetResearchLog);
+		a_vm->RegisterFunction("ResearchLogOn"sv, "WAY_Native"sv, ResearchLogOn);
+		a_vm->RegisterFunction("MagelightFoes"sv, "WAY_Native"sv, MagelightFoes);
+		a_vm->RegisterFunction("StretchBreath"sv, "WAY_Native"sv, StretchBreath);
 		return true;
 	}
 
@@ -1568,6 +1857,9 @@ namespace
 			g_vampireNear.store(false, std::memory_order_relaxed);
 			g_attackOn.store(true, std::memory_order_relaxed);
 			g_hastePct.store(0.0f, std::memory_order_relaxed);  // 0.22.0: WAY_Army sends it again on its next tick
+			g_lockBreakOpen.store(0.0f, std::memory_order_relaxed);  // 0.24.0: WAY_ChainAuras sends it again
+			g_research.store(false, std::memory_order_relaxed);      // WAY_ChainAuras sends the switch again
+			g_breathLast = -1.0f;
 			{
 				std::unique_lock lock(g_hasteLock);
 				g_hasteCenter = RE::ActorHandle();
@@ -1583,6 +1875,9 @@ namespace
 				harvested->AddEventSink(&g_harvestSink);
 			}
 			SKSE::log::info("Watching crafting and harvesting (injuries)");
+			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESContainerChangedEvent>(&g_containerSink);
+			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESHitEvent>(&g_hitSink);
+			SKSE::log::info("Watching the pack (lockpicks) and hits on things (research)");
 			g_undeadKeyword.store(RE::TESForm::LookupByID<RE::BGSKeyword>(0x00013796));  // ActorTypeUndead
 			break;
 		default:
@@ -1594,11 +1889,12 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.23.4", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
 	InstallAttackSpeedHook();
+	InstallStep5Hooks();
 	if (!SKSE::GetPapyrusInterface()->Register(RegisterPapyrus)) {
 		SKSE::log::error("Could not register WAY_Native functions");
 	}

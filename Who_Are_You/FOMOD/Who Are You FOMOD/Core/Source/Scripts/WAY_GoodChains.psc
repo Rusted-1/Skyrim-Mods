@@ -76,6 +76,8 @@ Spell Property ChainRaise Auto
 {Vanilla Dread Zombie's raise for 30 s, on a body.}
 Spell Property ChainSunlight Auto
 {Build 4b (0.18.0): Return to Rest burns bosses with it (WAY_PlayerAlias.ReturnToRest).}
+Spell Property MagelightMark Auto
+{0.24.0: Bending the world A Mastery's hidden 2 s mark on enemies near a landed Magelight.}
 Spell Property GoodBurn Auto
 {Build 4c (0.19.0): Fire and flame's 15-second burn.}
 Spell Property BanisherFire Auto

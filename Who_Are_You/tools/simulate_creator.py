@@ -194,8 +194,9 @@ sk_kind = {r.formid: r.type for r in Plugin(r'D:\SteamLibrary\steamapps\common\S
 sk_ids = set(sk_kind)
 # form types each condition function accepts (as SSEEdit checks them)
 COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', 'SCRL', 'NPC_', 'MISC', 'BOOK'},
-              501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}, 74: {'GLOB'}}   # 74 GetGlobalValue (0.14.0)
-FORM_FUNCS = {69, 71, 72, 74, 501, 560, 693, 713}      # condition functions whose first parameter is a form
+              501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}, 74: {'GLOB'},   # 74 GetGlobalValue (0.14.0)
+              214: {'MGEF'}}   # 214 HasMagicEffect (0.24.0: Bending Mastery's Magelight mark)
+FORM_FUNCS = {69, 71, 72, 74, 214, 501, 560, 693, 713}      # condition functions whose first parameter is a form
 KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 430, 500, 596, 597, 627, 673, 681, 719}   # 596 SpellHasKeyword (hand, keyword), 627 IsDualCasting (0.16.0)   # 719 IsHostileToActor (the player; 0.14.0)   # 430 GetHealthPercentage (0.12.0)   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
 reached = set()
 for r in full.records:
@@ -2055,6 +2056,72 @@ for _id in ('legionTestId = AddTextOption(', 'legionFallId = AddTextOption(', 's
         fail('the Testing page: missing %s' % _id)
 if 'forms a ring' in mcm_src:
     fail('the Testing page: the Legion forms no ring any more (0.21.2)')
+
+# ---- Stage 4 step 5a (0.24.0): Docs/Stage4_Step5_Research.md ------------------------------------------
+def _entries(edid):
+    """(entry point, function, value) of each entry-point entry of one of our perks."""
+    out, r = [], by_edid.get(edid)
+    if not r:
+        return out
+    ep = None
+    for s, d in r.subs:
+        if s == 'DATA' and len(d) == 3:
+            ep = (d[0], d[1])
+        elif s == 'EPFD' and ep and len(d) == 4:
+            out.append((ep[0], ep[1], round(struct.unpack('<f', d)[0], 4)))
+            ep = None
+    return out
+_brew = {p: [e for e in _entries('WAY_Perk_' + bonuses.chain_key('good_the_ingredient_hunter', p)) if e[0] == 89]
+         for p in ('a', 'am')}
+if _brew != {'a': [(89, 2, 2.0)], 'am': [(89, 2, 2.0)]}:
+    fail('The ingredient hunter: A and A Mastery each add 2 potions per brew (entry 89, add), so 3 and 5 in all: %r' % _brew)
+for _k in (('good_the_ingredient_hunter', 'a'), ('good_the_useful_lockpick', 'b'), ('good_bending_the_world', 'am'),
+           ('good_the_shooting_star', 'bm')):
+    if _k in bonuses.CHAIN_LATER:
+        fail('%s %s is built in 0.24.0: it must leave CHAIN_LATER' % _k)
+_mark = by_edid.get('WAY_FxMagelightMark')
+_bam = by_edid.get('WAY_Perk_' + bonuses.chain_key('good_bending_the_world', 'am'))
+_marks = [c for c in (_bam.all('CTDA') if _bam else []) if struct.unpack_from('<H', c, 8)[0] == 214]
+if not _mark or len(_marks) != 3 or any(struct.unpack_from('<I', c, 12)[0] & 0xFFFFFF != _mark.formid & 0xFFFFFF
+                                        for c in _marks):
+    fail('Bending Mastery: its weapon, spell and incoming-damage entries must check WAY_FxMagelightMark (%d found, 3 expected)'
+         % len(_marks))
+if bonuses.AURA_NUM.get('MagelightMeters') != 10 or bonuses.AURA_NUM.get('MagelightPct') != 5 \
+        or bonuses.AURA_NUM.get('BreathPct') != 5 or bonuses.AURA_NUM.get('LockBreakOpenPct') != 5:
+    fail('step 5a: the design says Magelight 10 m and 5%, breath 5% longer, a lucky break 5%')
+_ref = _body(_ausrc, 'Refresh()')
+for _n in ('WAY_Native.SetLockBreakOpen(AuraLockBreakOpenPct as float)', 'WAY_Native.SetLockBreakOpen(0.0)',
+           'WAY_Native.SetResearchLog(research)', 'breath = story.StartOn("hold_breath")',
+           'RegisterForModEvent("WAY_LockLucky", "OnLockLucky")'):
+    if _n not in _ref:
+        fail('WAY_ChainAuras.Refresh: missing %s' % _n)
+_tick = _ausrc.split('Event OnUpdate()')[1].split('EndEvent')[0]
+for _n in ('MarkMagelightFoes()', 'WAY_Native.StretchBreath(AuraBreathPct as float)', 'PlayerRef.IsSwimming()', 'bendAM || breath'):
+    if _n not in _tick:
+        fail('WAY_ChainAuras.OnUpdate: missing %s' % _n)
+if 'mark.Cast(PlayerRef, foes[i])' not in _body(_ausrc, 'MarkMagelightFoes()') \
+        or 'WAY_Native.MagelightFoes(AuraMagelightMeters * 70.0)' not in _body(_ausrc, 'MarkMagelightFoes()'):
+    fail('WAY_ChainAuras.MarkMagelightFoes: marks the enemies near a landed Magelight (10 m = 700 units)')
+for _n in ('Event OnLockLucky(', 'Event OnPlayerBowShot(', 'Function SetResearch(bool on)'):
+    if _n not in _ausrc:
+        fail('WAY_ChainAuras: missing %s' % _n)
+if 'what == "hold_breath"' not in alias_src:
+    fail('WAY_PlayerAlias.AddBonus: hold_breath')
+if "hold your breath 5% longer" not in bonuses.PERKS['good_east_empire_sailor'][1] \
+        or bonuses.B['good_east_empire_sailor'][2] != 'all':
+    fail('East Empire sailor: its text names holding your breath, and the moment is now fully active')
+for _n in ('InstallStep5Hooks();', 'static constexpr std::size_t idx = 0x1C;',
+           'AddEventSink<RE::TESContainerChangedEvent>(&g_containerSink)', 'AddEventSink<RE::TESHitEvent>(&g_hitSink)',
+           'a_event->baseObj == LOCKPICK', 'RE::LockpickingMenu::GetTargetReference()', 'lock->SetLocked(false);',
+           'RE::EffectSetting::Archetype::kLight', 'process->SetBreathTimer(now);',
+           'g_lockBreakOpen.store(0.0f, std::memory_order_relaxed);', 'g_research.store(false, std::memory_order_relaxed);',
+           'LogFunctionStart("Actor::IsOverEncumbered", REL::RelocationID(36457, 37453));',
+           'LogFunctionStart("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));'):
+    if _n not in _cpp:
+        fail('WhoAreYou.dll (0.24.0): missing %s' % _n)
+for _id in ('researchId = AddTextOption("Step 5 research log "', 'rs.SetResearch(!rs.ResearchOn())'):
+    if _id not in mcm_src:
+        fail('the Testing page: missing %s' % _id)
 
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]

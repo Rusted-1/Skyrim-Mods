@@ -2684,3 +2684,60 @@ BREACH_LOOK_FILES = {'CauseSeeThrough': 'breach_look_cause_see_through.json', 'C
                      'Vanilla': 'breach_look_ball.json'}
 BREACH_RING_MODEL = 'Magic\\FXFireCloak01.nif'   # vanilla Flame Cloak's fire, on its own around the gate
 BREACH_BEAM_SOURCE_MODEL = 'Effects\\FXEmptyObject.nif'
+
+# ==========================================================================================
+# Stage 4 step 5a (0.24.0): the research parts that need no choice (Docs/Stage4_Step5_Research.md).
+# - The ingredient hunter A / A Mastery: brewing 3x / 5x: vanilla's "number of potions created" perk entry
+#   (Ordinator's Double Toil and Trouble, Apothecary and Artificer use it; each adds 1). Added, so an
+#   overhaul's own extra potions still come on top.
+# - The useful lockpick B: a breaking lockpick has a 5% chance to open the lock (WhoAreYou.dll).
+# - Bending the world A Mastery: enemies within 10 m of a Magelight that has landed are marked every second
+#   (a 2 s effect); the perk makes marked enemies deal you 5% less damage and take 5% more from you.
+# - East Empire sailor: holding your breath 5% longer (WhoAreYou.dll stretches the breath timer).
+# - The Shooting star B Mastery's dual-wielding aura was built in 2a (0.14.0); its "still to come" label goes.
+# ==========================================================================================
+EP['potions_created'] = (89, 2)   # tab 1 the potion; as Ordinator's Double Toil and Trouble
+_chain_set('good_the_ingredient_hunter', 'a',
+           text='Potions you make are 50% stronger, and each brew makes three potions.',
+           add_entries=[E('potions_created', 2, func='add')])
+_chain_set('good_the_ingredient_hunter', 'am', 'Hunter Mastery: Maximum Output', 'Each brew makes five potions.',
+           add_entries=[E('potions_created', 2, func='add')], later='getting ingredients back')
+LOCK_BREAK_OPEN_PCT = 5            # the design: "a broken lockpick has a 5% chance to open the lock"
+_chain_set('good_the_useful_lockpick', 'b', 'Lockpick: Lucky Break',
+           'When a lockpick breaks, there is a 5% chance the lock opens anyway.')
+CHAIN_REACTS.update({'lockB': ('good_the_useful_lockpick', 'b'), 'bendAM': ('good_bending_the_world', 'am')})
+AURA_REACTS += ['lockB', 'bendAM']
+MAGELIGHT_MARK = [c('HasMagicEffect', 'WAY_FxMagelightMark')]
+CHAIN_HIT_EFFECTS.update({
+    # a hidden mark (no art, no magnitude); Bending Mastery's perk entries look for it
+    'WAY_FxMagelightMark': ('NN01PerkEffect', 'Magelight Weakness', {'archetype': 1, 'av': -1,
+                                                                     'flags_off': ('no_duration',),
+                                                                     'flags_on': ('no_hit_event',)}),
+})
+SCRIPT_SPELLS.update({'WAY_SpMagelightMark': ('MagelightMark', 'Magelight Weakness', [('WAY_FxMagelightMark', 0, 2)])})
+AURA_NUM.update({'MagelightMeters': 10,   # the design: "enemies within 10 meters"
+                 'MagelightPct': 5})      # the design: 5% less damage dealt, 5% more taken
+_chain_set('good_bending_the_world', 'am',
+           text=CHAIN_PERKS[('good_bending_the_world', 'am')][1] + ' Where your Magelight lands, enemies within 10 '
+           'meters of it deal you 5% less damage and take 5% more from you.',
+           add_entries=damage_to(5, MAGELIGHT_MARK) + damage_from(5, MAGELIGHT_MARK))
+CHAIN_LATER.pop(('good_the_shooting_star', 'bm'), None)   # the aura passed in build 2a; the Second Heart in 4b
+BREATH_PCT = 5                     # the design: "hold breath 5% longer"
+START_WHATS.append('hold_breath')
+SCRIPTS['good_east_empire_sailor'] = SCRIPTS.get('good_east_empire_sailor', []) + [('hold_breath', BREATH_PCT, None)]
+PERKS['good_east_empire_sailor'] = (PERKS['good_east_empire_sailor'][0], PERKS['good_east_empire_sailor'][1][:-1]
+                                    + ', and you can hold your breath 5% longer underwater.',
+                                    PERKS['good_east_empire_sailor'][2])
+B['good_east_empire_sailor'] = B['good_east_empire_sailor'][:2] + ('all',)
+for _key in (('good_the_ingredient_hunter', 'a'), ('good_the_ingredient_hunter', 'am'),
+             ('good_the_useful_lockpick', 'b'), ('good_bending_the_world', 'am'), ('good_the_shooting_star', 'bm')):
+    _name, _text, _effs, _entries, _scripts = CHAIN_PERKS[_key]
+    _k = chain_key(*_key)
+    if _entries:
+        SCRIPT_CARRIERS.pop(_k, None)
+        PERKS[_k] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[_k] = (_name, _text)
+# Step 5's log-only research (Testing page switch): what WhoAreYou.dll writes is listed in the research report
+AURA_NUM['BreathPct'] = BREATH_PCT
+AURA_NUM['LockBreakOpenPct'] = LOCK_BREAK_OPEN_PCT

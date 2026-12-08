@@ -16,6 +16,29 @@ One limit: the game's own code is encrypted on disk, so I can't read how a game 
 outside the game. Where that matters I say so, and the first build can log what we need (see "The
 first build" below).
 
+## Rusted-1's answers (2026-12-08)
+- **Item weights (part 11):** "when you pick up the light item a dll or something similar can calculate
+  the item, then how heavy it is, then calculate the perk, and you get it's new weight when its added
+  to your inventory, that way items in the game world remain the same."
+  - What this means in the game: one item can't carry a weight of its own (every copy shares its
+    record), so the DLL works the new weight out each time the game adds up your pack. That is Way 2.
+  - Your pack's total uses each light item's new weight; in the world, in shops and with followers,
+    items keep their normal weight.
+  - The inventory list's per-item column still shows the normal weight.
+  - The log-only test checks first that the patch is safe. If it isn't, Way 1 is the fallback, and I'll
+    say so before building it.
+- **Over-encumbered (part 12):** "When you are over encumbered just make it so that the player can still
+  fast travel, or if they have the running one, they can still run just slower."
+  - B (and A): you can fast travel while over your limit.
+  - A / A Mastery: you can run while over your limit, but slower than normal running.
+  - Built on the over-encumbered check (Way 1), after the log-only test. The patched check gives back
+    running; the DLL then slows you while you're really over.
+  - The Stamina cost from the perk text (5x, Mastery 2x) is set aside for now. **Picked:** running over
+    your limit is 30% slower (A) and 15% slower (A Mastery), flagged for Rusted-1.
+- **Illusion (part 10):** "Bigger area": option (b).
+- **The vampires' line (part 14):** "Lets get back tho this one." Set aside. The vampires move out of
+  5a to wait for it.
+
 ## Kinds of work (easiest first)
 - **Perk:** a vanilla perk effect does it. No new code in the DLL; it works with overhauls by itself.
 - **Script:** Papyrus, like the chain parts so far.
@@ -214,7 +237,7 @@ chest, shoot a crossbow, drink a potion.
 
 ## Suggested build order
 1. **5a, sure things:** brewing 3x/5x, the lockpick break chance, Magelight's weakening, holding
-   your breath, the two labels, and the vampires (with your answer on the line).
+   your breath, the two labels. (The vampires wait for Rusted-1's answer on the line.)
 2. **5b, Born to smith:** all of it.
 3. **5c, alchemy:** ingredients back, potions and poisons lasting longer.
 4. **5d, combat:** extra arrows, reflecting spells, the chest-hitting lockpick, Illusion range or area,

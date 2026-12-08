@@ -1899,9 +1899,14 @@
      {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x9EA"
+     },
+     {
+      "type": "script",
+      "what": "hold_breath",
+      "value": 5.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath",
      "5% longer."
