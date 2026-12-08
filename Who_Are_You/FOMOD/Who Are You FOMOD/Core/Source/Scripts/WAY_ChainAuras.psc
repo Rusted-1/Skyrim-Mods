@@ -56,16 +56,16 @@ Spell Property SwarmPower Auto
 {Build 4e-2 (0.22.0): Summon the Swarm (Kinship with the dead B Mastery), the same way.}
 Spell Property BreachPower Auto
 {Build 4f (0.23.0): Breach of Oblivion (Scamps for chores B Mastery), given and taken here.}
-Activator Property BreachGateCause Auto
-{WAY_Breach with The Cause's Oblivion gate (used only when ccBGSSSE067-DaedInv.esm is loaded).}
-Activator Property BreachGateVanilla Auto
-{WAY_Breach with the Minor Gate's conjuration ball, bigger: the look without The Cause.}
+Activator[] Property BreachGates Auto
+{0.23.1: WAY_Breach with each look, in the order Automatic tries them: The Cause's Oblivion gate, s6o6t Lore's,
+Oblivion Gates Remade's (each used only when its plugin is loaded; see LookPlugin) and the Minor Gate's
+conjuration ball, bigger (always there, last).}
 int Property BreachMeters = 8 Auto
 int Property BreachMax = 30 Auto
 {The MCM setting: the most daedra out at once (the design: 30).}
 int[] Property BreachMaxChoices Auto
-bool Property BreachTestVanilla = false Auto
-{Testing page: use the vanilla look even with The Cause installed.}
+int Property BreachLook = 0 Auto
+{0.23.1, the MCM setting: 0 Automatic (the first installed look), otherwise look BreachLook - 1 while it's installed.}
 int Property AuraFoxyHelp = 10 Auto
 int Property AuraFoxyMeters = 20 Auto
 int Property AuraFoxyEvery = 10 Auto
@@ -870,18 +870,80 @@ bool Function BreachOpen()
 	return b && b.IsOpen()
 EndFunction
 
-; The Cause (Creation Club) is loaded: its Oblivion gate can be used. It's never shipped or required.
-bool Function CauseInstalled()
-	return Game.GetModByName("ccBGSSSE067-DaedInv.esm") != 255 || Game.GetLightModByName("ccBGSSSE067-DaedInv.esm") != 65535
+; 0.23.1: the plugin each look's model comes from ("" for the ball, always there). Their models are only pointed
+; at while it's loaded; none of their files are shipped and none is required.
+string Function LookPlugin(int i)
+	If i == 0
+		return "ccBGSSSE067-DaedInv.esm" ; The Cause (Creation Club)
+	ElseIf i == 1
+		return "s6o6t Lore - Oblivion Gates.esp"
+	ElseIf i == 2
+		return "Oblivion Gates Remade.esp"
+	EndIf
+	return ""
+EndFunction
+
+string Function BreachLookName(int i)
+	If i == 0
+		return "The Cause"
+	ElseIf i == 1
+		return "s6o6t Lore"
+	ElseIf i == 2
+		return "Gates Remade"
+	EndIf
+	return "Conjuration ball"
+EndFunction
+
+; The look can be used: its plugin is loaded (as a full or a light plugin).
+bool Function LookInstalled(int i)
+	If !BreachGates || i < 0 || i >= BreachGates.Length
+		return false
+	EndIf
+	string p = LookPlugin(i)
+	If p == ""
+		return true
+	EndIf
+	return Game.GetModByName(p) != 255 || Game.GetLightModByName(p) != 65535
+EndFunction
+
+; The look the next gate uses: the MCM's choice while it's installed, otherwise the first installed one.
+int Function BreachLookNow()
+	If BreachLook > 0 && LookInstalled(BreachLook - 1)
+		return BreachLook - 1
+	EndIf
+	int i = 0
+	While BreachGates && i < BreachGates.Length - 1 && !LookInstalled(i)
+		i += 1
+	EndWhile
+	return i
+EndFunction
+
+; The MCM setting's text: the chosen look, or "Automatic (the look it picks)".
+string Function BreachLookText()
+	If BreachLook > 0 && LookInstalled(BreachLook - 1)
+		return BreachLookName(BreachLook - 1)
+	EndIf
+	return "Automatic (" + BreachLookName(BreachLookNow()) + ")"
+EndFunction
+
+; The MCM setting: the next installed look (Automatic, then each installed look, then Automatic again). It
+; applies to the next gate.
+Function NextBreachLook()
+	int i = BreachLook + 1
+	While BreachGates && i <= BreachGates.Length
+		If LookInstalled(i - 1)
+			BreachLook = i
+			return
+		EndIf
+		i += 1
+	EndWhile
+	BreachLook = 0
 EndFunction
 
 ; From WAY_PlayerAlias.UsePower(14): the gate opens BreachMeters in front of the player, facing them.
 Function OpenBreach()
 	CloseBreach("a new one opened")
-	Activator kind = BreachGateVanilla
-	If CauseInstalled() && !BreachTestVanilla
-		kind = BreachGateCause
-	EndIf
+	Activator kind = BreachGates[BreachLookNow()]
 	float a = PlayerRef.GetAngleZ()
 	float d = BreachMeters * 70.0 ; 70 units = 1 m
 	ObjectReference g = PlayerRef.PlaceAtMe(kind, 1, false, true) ; disabled: WAY_Breach.Open shows it

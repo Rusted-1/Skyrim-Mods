@@ -1863,10 +1863,15 @@ if bonuses.CHAIN_POWERS.get('scampsBM', (None,) * 4)[:4] != (14, 'lesser', 'Brea
     fail('Breach of Oblivion: power 14, a lesser power, from Scamps for chores B Mastery')
 if _BR['Hours'] != 5 or _BR['Every'] != 4 or _BR['Max'] != 30 or bonuses.BREACH_MAX_CHOICES[0] != 30:
     fail('Breach of Oblivion: the design says 5 in-game hours, one every 4 s, up to 30 (the MCM default)')
-for _k, _want in (('BreachPower', 'WAY_PowerBreachOfOblivion'), ('BreachGateCause', 'WAY_BreachGateCause'),
-                  ('BreachGateVanilla', 'WAY_BreachGateVanilla')):
-    if au.get(_k) is None or au.get(_k) != _brfid(_want):
-        fail('WAY_ChainAuras.%s must be %s' % (_k, _want))
+if au.get('BreachPower') is None or au.get('BreachPower') != _brfid('WAY_PowerBreachOfOblivion'):
+    fail('WAY_ChainAuras.BreachPower must be WAY_PowerBreachOfOblivion')
+# 0.23.1: one gate per look, in the order Automatic tries them, the ball (always there) last
+_looks = list(bonuses.BREACH_LOOKS)
+if au.get('BreachGates') != [_brfid('WAY_BreachGate' + k) for k in _looks] or None in au.get('BreachGates', [None]):
+    fail('WAY_ChainAuras.BreachGates: WAY_BreachGate<look> for each look, in order')
+if _looks[0] != 'Cause' or _looks[-1] != 'Vanilla' or bonuses.BREACH_LOOKS['Vanilla'][0] != '' \
+   or any(bonuses.BREACH_LOOKS[k][0] == '' for k in _looks[:-1]):
+    fail('Breach looks: The Cause first (Rusted-1), the ball last and the only one without a plugin')
 if au.get('BreachMeters') != _BR['Meters'] or au.get('BreachMax') != _BR['Max'] or au.get('BreachMaxChoices') != bonuses.BREACH_MAX_CHOICES:
     fail('WAY_ChainAuras: BreachMeters, BreachMax and BreachMaxChoices')
 _bx = {r.edid: r for r in full.records if r.edid.startswith('WAY_FxBreach') or r.edid.startswith('WAY_SpBreach')}
@@ -1881,19 +1886,35 @@ for _e, _mag, _dur in (('WAY_SpBreachBeam', bonuses.BREACH_BEAM_PER_SECOND, 0), 
     _r = _bx.get(_e)
     if _r is None or struct.unpack('<fII', _r.get('EFIT')) != (float(_mag), 0, _dur):
         fail('%s: %s fire damage per second' % (_e, _mag))
-for _look, (_model, _scale, _lift, _bh, _rh, _rs) in bonuses.BREACH_LOOKS.items():
+for _li, (_look, (_plug, _name, _model, _scale, _lift, _bh, _rh, _rs, _solid, _ph, _ps)) in enumerate(bonuses.BREACH_LOOKS.items()):
     _g = by_edid.get('WAY_BreachGate' + _look)
     _gp = props_of(_g, 'WAY_Breach') if _g is not None else None
     if _g is None or _gp is None or _g.get('MODL').split(b'\0')[0].decode() != _model:
         fail('WAY_BreachGate%s: an activator with WAY_Breach and its model' % _look); continue
-    _want = {'IsCause': int(_look == 'Cause'), 'ScalePct': _scale, 'Lift': _lift, 'BeamHeight': _bh, 'RingHeight': _rh,
-             'RingScalePct': _rs, 'BeamSpell': _brfid('WAY_SpBreachBeam'), 'RingSpell': _brfid('WAY_SpBreachRing'),
+    _want = {'LookIndex': _li, 'IsCause': int(_look == 'Cause'), 'Solid': _solid, 'ScalePct': _scale, 'Lift': _lift,
+             'BeamHeight': _bh, 'RingHeight': _rh, 'RingScalePct': _rs, 'PortalHeight': _ph, 'PortalScalePct': _ps,
+             'Portal': _brfid('WAY_BreachPortal'), 'BeamSpell': _brfid('WAY_SpBreachBeam'), 'RingSpell': _brfid('WAY_SpBreachRing'),
              'BeamSource': _brfid('WAY_BreachBeamSource'), 'FireRing': _brfid('WAY_BreachFireRing'),
              'BreachLord': _brfid('WAY_BreachDremoraLord')}
     _want.update({'Breach' + k: v for k, v in _BR.items() if k not in ('Max', 'Meters')})
     for _k, _v in _want.items():
         if _gp.get(_k) != _v:
             fail('WAY_BreachGate%s.%s must be %s (is %s)' % (_look, _k, _v, _gp.get(_k)))
+    # the plugin and the MCM name, as WAY_ChainAuras has them
+    _ca0 = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+    _lp, _ln = _body(_ca0, 'LookPlugin(int i)'), _body(_ca0, 'BreachLookName(int i)')
+    if _plug and ('If i == %d' % _li not in _lp and 'ElseIf i == %d' % _li not in _lp
+                  or _lp.split('i == %d' % _li)[1].split('\n')[1].strip().split(' ;')[0] != 'return "%s"' % _plug):
+        fail('WAY_ChainAuras.LookPlugin(%d) must be "%s"' % (_li, _plug))
+    if _li < len(_looks) - 1 and _ln.split('i == %d' % _li)[1].split('\n')[1].strip() != 'return "%s"' % _name:
+        fail('WAY_ChainAuras.BreachLookName(%d) must be "%s"' % (_li, _name))
+    if _li == len(_looks) - 1 and not _ln.rstrip().endswith('return "%s"' % _name):
+        fail('WAY_ChainAuras.BreachLookName: the last look is "%s"' % _name)
+    if _solid != int(_look != 'Vanilla') or (_ps > 0) != (_look in ('S6o6t', 'Remade')):
+        fail('Breach look %s: the gate models are solid; only the frames get the portal ball' % _look)
+_pt = by_edid.get('WAY_BreachPortal')
+if _pt is None or _pt.type != 'ACTI' or _pt.get('MODL').split(b'\0')[0].decode() != bonuses.GATE_MODEL or _pt.get('VMAD') is not None:
+    fail('WAY_BreachPortal: the Minor Gate\'s ball, no script')
 if by_edid.get('WAY_BreachFireRing') is None or by_edid['WAY_BreachFireRing'].type != 'MSTT' \
    or by_edid['WAY_BreachFireRing'].get('MODL').split(b'\0')[0].decode() != bonuses.BREACH_RING_MODEL:
     fail('WAY_BreachFireRing: vanilla Flame Cloak\'s fire on its own')
@@ -1902,26 +1923,32 @@ for _dp, _dn, _fn in os.walk(ROOT):
     if any(x in _dp for x in ('.git', 'Plugin' + os.sep + 'build', 'Plugin' + os.sep + 'extern')):
         continue
     for _f in _fn:
-        if 'creationclub' in os.path.join(_dp, _f).lower() or _f.lower().startswith('obliviongate'):
-            fail('The Cause\'s files must not be in the project: %s' % os.path.join(_dp, _f))
+        _pl = os.path.join(_dp, _f).lower()
+        if 'creationclub' in _pl or _f.lower().startswith('obliviongate') or 'son6of6tredis' in _pl \
+           or 'pabulum' in _pl or _f.lower().startswith('obgate'):
+            fail('Other mods\' gate files must not be in the project: %s' % os.path.join(_dp, _f))
 _br = open(os.path.join(psc_dir, 'WAY_Breach.psc'), encoding='utf-8').read()
 for _fn, _needs in (('Open(int maxOut)', ('SetScale(ScalePct / 100.0)', 'NoCollision()', 'PlayAnimation("Open")',
-                                          'BreachHours / 24.0', 'PlaceAtMe(FireRing, 1, false, true)', 'PlaceAtMe(BeamSource, 1, false, true)')),
-                    ('NoCollision()', ('WAY_Native.SetNoCollision(self)', 'IsCause')),
+                                          'BreachHours / 24.0', 'PlaceAtMe(FireRing, 1, false, true)', 'PlaceAtMe(BeamSource, 1, false, true)',
+                                          'PlaceAtMe(Portal, 1, false, true)', 'SetScale(PortalScalePct / 100.0)',
+                                          'Enable(PortalScalePct > 0)', 'SendAnimationEvent(ball,')),
+                    ('NoCollision()', ('WAY_Native.SetNoCollision(self)', 'If Solid')),
                     ('Burn()', ('WAY_Native.GetHostilesNear(self, BreachRingMeters * 70.0)', 'RingSpell.Cast(self, near[i])',
                                 'WAY_Native.NearestHostile(self, BreachBeamMeters * 70.0)', 'BeamSpell.Cast(beamFrom, foe)', 'beamFrom.InterruptCast()')),
                     ('Spawn()', ('WAY_Native.ArmyStatus(daedra', 'out >= most', 'SetActorValue("Confidence", 4.0)', 'Story.BoostSummon(s)', 'SetLifetime(')),
                     ('Kind()', ('roll <= BreachLordPct && BreachLord', 'roll <= BreachLordPct + BreachDremoraPct', 'BreachLevelPct')),
-                    ('Close(string why)', ('w.BanishSoon()', 'InterruptCast()', 'PlayAnimation("ForceClosed")', 'Delete()'))):
+                    ('Close(string why)', ('w.BanishSoon()', 'InterruptCast()', 'PlayAnimation("ForceClosed")', 'Delete()',
+                                           'ball.Disable()', 'Disable(true)'))):
     for _need in _needs:
         if _need not in _body(_br, _fn):
             fail('WAY_Breach.%s: missing %s' % (_fn, _need))
 if 'BreachEvery == 0' not in _br or 'BreachSpawnMeters * 70.0' not in _br:
     fail('WAY_Breach.OnUpdate: a daedra every BreachEvery seconds while the player is within BreachSpawnMeters')
 _ca = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
-if '"%s"' % bonuses.BREACH_CAUSE_PLUGIN not in _body(_ca, 'CauseInstalled()') or 'GetLightModByName' not in _body(_ca, 'CauseInstalled()'):
-    fail('WAY_ChainAuras.CauseInstalled: looks for %s (full or light)' % bonuses.BREACH_CAUSE_PLUGIN)
-for _fn, _needs in (('OpenBreach()', ('CloseBreach(', 'CauseInstalled() && !BreachTestVanilla', 'b.Open(BreachMax)', 'BreachMeters * 70.0')),
+for _fn, _needs in (('LookInstalled(int i)', ('GetModByName(p) != 255', 'GetLightModByName(p) != 65535', 'If p == ""')),
+                    ('BreachLookNow()', ('BreachLook > 0 && LookInstalled(BreachLook - 1)', 'i < BreachGates.Length - 1 && !LookInstalled(i)')),
+                    ('NextBreachLook()', ('LookInstalled(i - 1)', 'BreachLook = 0')),
+                    ('OpenBreach()', ('CloseBreach(', 'BreachGates[BreachLookNow()]', 'b.Open(BreachMax)', 'BreachMeters * 70.0')),
                     ('NextBreachMax()', ('BreachMaxChoices', 'b.SetMost(BreachMax)')),
                     ('TestBreach()', ('BreachOpen()', 'scampsBM'))):
     for _need in _needs:
@@ -1933,8 +1960,8 @@ _up14 = alias_src.split('ElseIf power == 14')[1].split('EndIf\nEndFunction')[0] 
 for _need in ('auras.BreachOpen()', 'auras.CloseBreach(', 'DailyReady(power)', 'auras.OpenBreach()'):
     if _need not in _up14:
         fail('WAY_PlayerAlias.UsePower(14): missing %s' % _need)
-for _need in ('breachTestId = AddTextOption(', 'breachMaxId = AddTextOption(', 'breachLookId = AddTextOption(', 'story.TestBreach()',
-              'Auras().NextBreachMax()', 'BreachTestVanilla = !auras.BreachTestVanilla'):
+for _need in ('breachTestId = AddTextOption(', 'breachMaxId = AddTextOption(', 'Auras().BreachLookText()', 'story.TestBreach()',
+              'Auras().NextBreachMax()', 'Auras().NextBreachLook()'):
     if _need not in mcm_src:
         fail('the MCM: missing %s' % _need)
 for _fn in ('NearestHostile', 'SetNoCollision'):

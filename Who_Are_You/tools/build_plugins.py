@@ -281,15 +281,17 @@ def gate_records(me):
         ('MODL', zstr(bonuses.GATE_MODEL)), ('FNAM', struct.pack('<H', 0))])
     return acti, 1
 
-BREACH_IDS = ['WAY_FxBreachBeam', 'WAY_SpBreachBeam', 'WAY_FxBreachRing', 'WAY_SpBreachRing', 'WAY_BreachGateCause',
-              'WAY_BreachGateVanilla', 'WAY_BreachBeamSource', 'WAY_BreachFireRing']
+BREACH_IDS = (['WAY_FxBreachBeam', 'WAY_SpBreachBeam', 'WAY_FxBreachRing', 'WAY_SpBreachRing']
+              + ['WAY_BreachGate' + k for k in bonuses.BREACH_LOOKS]
+              + ['WAY_BreachBeamSource', 'WAY_BreachFireRing', 'WAY_BreachPortal'])
 
 def breach_records(me):
     """Build 4f (0.23.0): Breach of Oblivion. The beam (a concentration fire spell shot along a dragon's fire
-    stream), the fire ring's burn (Target Actor, so Spell.Cast reaches the enemy), the two gates (The Cause's
-    Oblivion gate, used only when that plugin is loaded; the Minor Gate's ball without it), each an activator
-    with WAY_Breach and its own look's numbers, the beam's invisible source and the ring's fire (vanilla Flame
-    Cloak's model on its own). Returns ({group: bytes}, record count, WAY_ChainAuras props)."""
+    stream), the fire ring's burn (Target Actor, so Spell.Cast reaches the enemy), the gates (one per look in
+    bonuses.BREACH_LOOKS: The Cause's, s6o6t's and Gates Remade's, each used only when its plugin is loaded, and
+    the Minor Gate's ball, always there), each an activator with WAY_Breach and its own look's numbers, the
+    beam's invisible source, the ring's fire (vanilla Flame Cloak's model on its own) and the portal ball for
+    the gates that are only a frame. Returns ({group: bytes}, record count, WAY_ChainAuras props)."""
     fid = lambda e: me | formids.get(IDS, e)
     B = bonuses.BREACH
     out = {'MGEF': b'', 'SPEL': b'', 'ACTI': b'', 'MSTT': b''}
@@ -318,12 +320,15 @@ def breach_records(me):
              prop_int_array('GateAtronachLevel', [_sk_level(e) for e in bonuses.GATE_ATRONACH]),
              prop_object('BreachLord', fid('WAY_BreachDremoraLord')),
              prop_object('BeamSpell', fid('WAY_SpBreachBeam')), prop_object('RingSpell', fid('WAY_SpBreachRing')),
-             prop_object('BeamSource', fid('WAY_BreachBeamSource')), prop_object('FireRing', fid('WAY_BreachFireRing'))]
+             prop_object('BeamSource', fid('WAY_BreachBeamSource')), prop_object('FireRing', fid('WAY_BreachFireRing')),
+             prop_object('Portal', fid('WAY_BreachPortal'))]
     props += [prop_int('Breach' + k, v) for k, v in B.items() if k not in ('Max', 'Meters')]
-    for look, (model, scale, lift, beam_h, ring_h, ring_scale) in bonuses.BREACH_LOOKS.items():
+    for i, (look, (plugin, name, model, scale, lift, beam_h, ring_h, ring_scale, solid, portal_h, portal_scale))             in enumerate(bonuses.BREACH_LOOKS.items()):
         edid = 'WAY_BreachGate' + look
-        mine = [prop_int('IsCause', 1 if look == 'Cause' else 0), prop_int('ScalePct', scale), prop_int('Lift', lift),
-                prop_int('BeamHeight', beam_h), prop_int('RingHeight', ring_h), prop_int('RingScalePct', ring_scale)]
+        mine = [prop_int('LookIndex', i), prop_int('IsCause', 1 if look == 'Cause' else 0), prop_int('Solid', solid),
+                prop_int('ScalePct', scale), prop_int('Lift', lift), prop_int('BeamHeight', beam_h),
+                prop_int('RingHeight', ring_h), prop_int('RingScalePct', ring_scale), prop_int('PortalHeight', portal_h),
+                prop_int('PortalScalePct', portal_scale)]
         out['ACTI'] += record('ACTI', fid(edid), [
             ('EDID', zstr(edid)), ('VMAD', vmad([script('WAY_Breach', props + mine)])),
             ('OBND', struct.pack('<6h', -20, -20, -20, 20, 20, 20)),   # no name: nothing to activate
@@ -331,12 +336,15 @@ def breach_records(me):
     out['ACTI'] += record('ACTI', fid('WAY_BreachBeamSource'), [
         ('EDID', zstr('WAY_BreachBeamSource')), ('OBND', struct.pack('<6h', -4, -4, -4, 4, 4, 4)),
         ('MODL', zstr(bonuses.BREACH_BEAM_SOURCE_MODEL)), ('FNAM', struct.pack('<H', 0))])
+    # 0.23.1: the portal in the opening of a gate model that is only a frame (the Minor Gate's ball, no script)
+    out['ACTI'] += record('ACTI', fid('WAY_BreachPortal'), [
+        ('EDID', zstr('WAY_BreachPortal')), ('OBND', struct.pack('<6h', -20, -20, -20, 20, 20, 20)),
+        ('MODL', zstr(bonuses.GATE_MODEL)), ('FNAM', struct.pack('<H', 0))])
     out['MSTT'] = record('MSTT', fid('WAY_BreachFireRing'), [
         ('EDID', zstr('WAY_BreachFireRing')), ('OBND', struct.pack('<6h', -110, -110, -110, 110, 110, 110)),
         ('MODL', zstr(bonuses.BREACH_RING_MODEL)), ('DATA', b'\x00')])
     chain_props = [prop_object('BreachPower', fid('WAY_PowerBreachOfOblivion')),
-                   prop_object('BreachGateCause', fid('WAY_BreachGateCause')),
-                   prop_object('BreachGateVanilla', fid('WAY_BreachGateVanilla')),
+                   prop_object_array('BreachGates', [fid('WAY_BreachGate' + k) for k in bonuses.BREACH_LOOKS]),
                    prop_int('BreachMeters', B['Meters']), prop_int('BreachMax', B['Max']),
                    prop_int_array('BreachMaxChoices', bonuses.BREACH_MAX_CHOICES)]
     return out, len(BREACH_IDS), chain_props
@@ -1389,7 +1397,7 @@ def main_plugin():
              + g_count                  # the Good moments' summoning spells, powers and summons (step 4a)
              + gate_count               # the Minor Oblivion Gate's activator (step 4d, 0.20.1)
              + army_count               # the Legion and the Swarm: fitted armor, outfits, soldiers, auras (4e-1, 4e-2)
-             + breach_count)            # Breach of Oblivion: 2 MGEF, 2 SPEL, 3 ACTI, 1 MSTT (4f)
+             + breach_count)            # Breach of Oblivion: 2 MGEF, 2 SPEL, 6 ACTI, 1 MSTT (4f, 0.23.1)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

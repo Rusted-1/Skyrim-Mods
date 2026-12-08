@@ -2227,7 +2227,7 @@ Function TestGate()
 	((self as ReferenceAlias) as WAY_ChainAuras).TestGate()
 EndFunction
 
-; Testing page (0.23.0): Breach of Oblivion without the daily limit (or close it), and its look.
+; Testing page (0.23.0): Breach of Oblivion without the daily limit (or close it).
 Function TestBreach()
 	((self as ReferenceAlias) as WAY_ChainAuras).TestBreach()
 EndFunction

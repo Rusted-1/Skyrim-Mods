@@ -343,7 +343,7 @@ shown anywhere yet; these fixes go in when each one is built:
    fireball, step 1's leftovers; `bonuses.START_WHATS` through AddBonus -> StartOn, hits and kills in
    WAY_GoodChains, the timed ones in WAY_ChainAuras). **4d (0.20.1, PASSED 2026-12-07):** Minor Oblivion Gate (power 10 in UsePower, a spell with no
    daily limit; `bonuses.GATE`, `GATE_SPAWN`; WAY_ChainAuras.OpenGate places WAY_MinorGate, a floating
-   conjuration ball that runs its own timer). **4e:** the Legion and the Swarm, in two builds: **4e-1 (0.21.0, PASSED with 0.21.2)** the army system and Summon the Legion (WAY_Army, a second script on the creator quest with its own timer; fitted armor copies for SkeletonRace; the commander's aura as a perk), **4e-2 (0.22.0, PASSED with 0.22.2)** Summon the Swarm (the same WAY_Army, one army at a time; squads of 4 hunting the weakest, near ones first; 0.22.1 hides the human skin in the armor copies and moves the army's per-soldier checks into the DLL; 0.22.2 has the whole army leave together; the commander's +10% movement speed as a cloak, +10% attack speed in the DLL's attack-speed hook; fallen soldiers may rise once). **4f (0.23.0):** Breach of Oblivion (power 14 in UsePower; WAY_ChainAuras.OpenBreach places WAY_Breach, the gate with its own timer: The Cause's Oblivion gate when that Creation Club plugin is loaded, else the Minor Gate's ball made big; the DLL turns off its collision; a beam along a dragon's fire stream at the nearest enemy, a Flame Cloak fire around it; `bonuses.BREACH`).
+   conjuration ball that runs its own timer). **4e:** the Legion and the Swarm, in two builds: **4e-1 (0.21.0, PASSED with 0.21.2)** the army system and Summon the Legion (WAY_Army, a second script on the creator quest with its own timer; fitted armor copies for SkeletonRace; the commander's aura as a perk), **4e-2 (0.22.0, PASSED with 0.22.2)** Summon the Swarm (the same WAY_Army, one army at a time; squads of 4 hunting the weakest, near ones first; 0.22.1 hides the human skin in the armor copies and moves the army's per-soldier checks into the DLL; 0.22.2 has the whole army leave together; the commander's +10% movement speed as a cloak, +10% attack speed in the DLL's attack-speed hook; fallen soldiers may rise once). **4f (0.23.0):** Breach of Oblivion (power 14 in UsePower; WAY_ChainAuras.OpenBreach places WAY_Breach, the gate with its own timer: The Cause's Oblivion gate when that Creation Club plugin is loaded, else the Minor Gate's ball made big; 0.23.1 adds s6o6t Lore's and Oblivion Gates Remade's gates as looks when installed, picked in the MCM's Settings; the DLL turns off its collision; a beam along a dragon's fire stream at the nearest enemy, a Flame Cloak fire around it; `bonuses.BREACH`).
 5. **The research parts** (R): multiple arrows, item weights and smithing, over-encumbered travel,
    draw speed, lockpicking parts, spell range. I'll report what I find before building each.
 
@@ -390,6 +390,12 @@ Each step gets its own build and test list, like Stage 3.
     fire ring: "It can just be a fire cloak spell around the portal" (Rusted-1) - vanilla Flame Cloak's fire,
     made big, around the gate; cloak spells only work on people, so the gate's script burns enemies who come
     within 4 m.
+    **Decided 2026-12-08 (0.23.1):** Rusted-1's other gate mods are more looks (Rusted-1: "add both"):
+    s6o6t Lore - Oblivion Gates and Oblivion Gates Remade, each used only while its plugin is loaded,
+    never shipped, not required. Both are empty frames (ruins after the Oblivion Crisis), so the Minor
+    Gate's ball fills the opening; they fade in and out (no animation of their own). The MCM's Settings
+    pick the look: Automatic (The Cause, then s6o6t, then Gates Remade, then the ball) or any installed one.
+    Picked: s6o6t at 90% (about 4.9 m), Gates Remade at 43% (about 5 m), the ball at 500% in both.
     **The gate is optional but recommended (Rusted-1, 2026-12-07).** The FOMOD gets a page "Oblivion
     gate" listing the gate mods it supports; it shows the ones the player has installed and lets them
     pick one, or none. None (or no gate mod) still works: the power runs without the gate model. Rusted-1

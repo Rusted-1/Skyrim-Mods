@@ -53,7 +53,7 @@ int swarmTestId = -1      ; 0.22.0: Summon the Swarm test
 int swarmFallId = -1      ; 0.22.0: six Swarm warriors fall
 int breachMaxId = -1      ; 0.23.0: Breach of Oblivion's most daedra at once (a setting)
 int breachTestId = -1     ; 0.23.0: open or close the Breach
-int breachLookId = -1     ; 0.23.0: The Cause's gate or the vanilla look (testing)
+int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
 bool pendingHeartTest = false
 int dailyId = -1           ; 0.17.0: the once-a-day powers' limit on/off
@@ -279,7 +279,7 @@ Function AddGoodPage(bool testing)
 		EndIf
 		popupId = AddTextOption("Choice pop-up ", onOff, 0)
 		breachMaxId = AddTextOption("Breach of Oblivion: most daedra ", Creator.Story().Auras().BreachMax + " ", 0)
-		AddEmptyOption()
+		breachLookId = AddTextOption("Breach of Oblivion: gate look ", Creator.Story().Auras().BreachLookText() + " ", 0)
 		AddEmptyOption()
 		AddHeaderOption("Your Good moments ", 0)
 	Else
@@ -346,14 +346,6 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	swarmTestId = AddTextOption("Summon or send back the Swarm ", "", 0)
 	swarmFallId = AddTextOption("Six Swarm warriors fall ", "", 0)
 	breachTestId = AddTextOption("Open or close the Breach of Oblivion ", "", 0)
-	WAY_ChainAuras auras = story.Auras()
-	string look = "Vanilla "
-	If auras.CauseInstalled() && !auras.BreachTestVanilla
-		look = "The Cause "
-	ElseIf !auras.CauseInstalled()
-		look = "Vanilla (no The Cause) "
-	EndIf
-	breachLookId = AddTextOption("Breach look ", look, 0)
 EndFunction
 
 ; The Testing page (0.8.1; only with the "Testing tools" install option). Every fear has a row,
@@ -761,7 +753,7 @@ bool Function ChainHighlight(int a_option)
 	ElseIf a_option == breachTestId
 		SetInfoText("When you close the menu, the Breach of Oblivion opens in front of you, free of the once-a-day limit (or, if it is open, it closes). Needs Scamps for chores B Mastery, and WhoAreYou.dll for the beam, the fire cloak and no collision.")
 	ElseIf a_option == breachLookId
-		SetInfoText("The Cause: the Oblivion gate from that Creation Club content (only when it is installed). Vanilla: the conjuration portal players without it see. Switch to test both; it applies to the next gate.")
+		SetInfoText("Breach of Oblivion: which gate opens. Automatic uses the first one installed: The Cause (Creation Club), s6o6t Lore - Oblivion Gates, Oblivion Gates Remade, then the conjuration ball (always there). Only installed gates can be picked. It applies to the next gate.")
 	ElseIf a_option == gateTestId
 		SetInfoText("When you close the menu, a Minor Oblivion Gate opens in front of you, free of Magicka. Needs Scamps for chores B (two gates at once with its Mastery).")
 	ElseIf a_option == spawnFoxId
@@ -814,8 +806,7 @@ bool Function ChainSelect(int a_option)
 		ShowMessage("This happens when you close the menu.", false, "OK", "")
 		return true
 	ElseIf a_option == breachLookId
-		WAY_ChainAuras auras = Creator.Story().Auras()
-		auras.BreachTestVanilla = !auras.BreachTestVanilla
+		Creator.Story().Auras().NextBreachLook()
 	ElseIf a_option == breachMaxId
 		Creator.Story().Auras().NextBreachMax()
 	ElseIf a_option == gateTestId

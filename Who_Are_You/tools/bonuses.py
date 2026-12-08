@@ -2642,16 +2642,31 @@ BREACH_MAX_CHOICES = [30, 25, 20, 15, 10, 5]   # the MCM setting cycles through 
 BREACH_BEAM_PER_SECOND = 20    # picked: fire damage per second from the beam (vanilla Flames: 8)
 BREACH_RING_PER_SECOND = 15    # picked: fire damage per second in the ring (vanilla Flame Cloak: 8)
 BREACH_BEAM_PROJECTILE = 0x252C6   # vanilla DragonFireProjectile02: a dragon's fire stream, reaching 28 m
-# The two looks: (model, scale %, lift, beam height, ring height, ring scale %); heights in game units (70 = 1 m),
-# the beam's and the ring's from the gate's origin (after the lift)
+# The gate's looks, in the order "Automatic" tries them (0.23.1: Rusted-1's other gate mods as two more looks; the
+# MCM's Settings can pick any installed one). Each: (plugin it needs, MCM name, model, scale %, lift, beam height,
+# ring height, ring scale %, solid, portal height, portal scale %). Heights in game units (70 = 1 m), from the
+# gate's origin (after the lift). "Solid": the model has collision, which the DLL turns off. The portal: the
+# conjuration ball placed in the opening of a gate model that is only a frame (0 = none). Other mods' models are
+# only pointed at while their plugin is loaded; none of their files are shipped and none is required.
 BREACH_CAUSE_PLUGIN = 'ccBGSSSE067-DaedInv.esm'
 BREACH_LOOKS = {
     # The Cause's gate: 7.3 m tall at full size (its visible model; its collision box reaches further down), so 70%
-    # is about 5 m (Rusted-1). Beam from near its top, the cloak around its middle.
-    'Cause': ('CreationClub\\BGSSSE067\\Clutter\\Oblivion\\OblivionGate.nif', 70, 0, 290, 170, 300),
-    # Without it: the Minor Gate's conjuration ball, 8 times as big, floating 3.5 m up; the beam from the ball, the
-    # cloak around it lower down (picked)
-    'Vanilla': (GATE_MODEL, 800, 250, 0, -80, 300),
+    # is about 5 m (Rusted-1). Beam from near its top, the cloak around its middle. Its own portal and animation.
+    'Cause': (BREACH_CAUSE_PLUGIN, 'The Cause',
+              'CreationClub\\BGSSSE067\\Clutter\\Oblivion\\OblivionGate.nif', 70, 0, 290, 170, 300, 1, 0, 0),
+    # s6o6t Lore - Oblivion Gates (Nexus 50933): an empty gate frame, 5.5 m tall and 4.3 m wide at full size; 90%
+    # is about 4.9 m (picked, "about 5 m"). Its opening is about 1.8 m wide, centered 1.9 m up at 90%: the ball at
+    # 500% (about 1.6 m) fills it (picked). Beam from near its 4.4 m top, the cloak around its middle (picked).
+    'S6o6t': ('s6o6t Lore - Oblivion Gates.esp', 's6o6t Lore',
+              'son6of6tredis\\Deadlands\\OblivionGate.nif', 90, 0, 270, 140, 300, 1, 117, 500),
+    # Oblivion Gates Remade (Nexus 9040): an empty gate frame, 11.6 m tall and 11 m wide at full size; 43% is
+    # about 5 m (picked). Its opening is about 1.8 m wide at 43%, centered about 1.9 m up: the ball at 500% (picked).
+    # Beam from near its 4.9 m top, the cloak around its middle (picked).
+    'Remade': ('Oblivion Gates Remade.esp', 'Gates Remade',
+               'pabulum\\oblivion gates remade\\obgatefull01a.nif', 43, 0, 300, 150, 300, 1, 133, 500),
+    # Always there: the Minor Gate's conjuration ball, 8 times as big, floating 3.5 m up; the beam from the ball,
+    # the cloak around it lower down (picked)
+    'Vanilla': ('', 'Conjuration ball', GATE_MODEL, 800, 250, 0, -80, 300, 0, 0, 0),
 }
 BREACH_RING_MODEL = 'Magic\\FXFireCloak01.nif'   # vanilla Flame Cloak's fire, on its own around the gate
 BREACH_BEAM_SOURCE_MODEL = 'Effects\\FXEmptyObject.nif'

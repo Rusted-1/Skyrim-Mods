@@ -1,7 +1,7 @@
 Scriptname WAY_Breach extends ObjectReference
 {Who Are You? - build 4f (0.23.0): Breach of Oblivion (Scamps for chores B Mastery). An Oblivion gate (The
-Cause's, when that Creation Club content is installed; otherwise the Minor Gate's conjuration ball, bigger)
-that stays open for BreachHours in-game hours. Every second: a beam of fire from near its top burns the
+Cause's, s6o6t Lore's or Oblivion Gates Remade's when installed (0.23.1); otherwise the Minor Gate's
+conjuration ball, bigger) that stays open for BreachHours in-game hours. Every second: a beam of fire from near its top burns the
 nearest enemy within BreachBeamMeters, and its fire cloak burns enemies within BreachRingMeters. Every
 BreachEvery seconds, while the player is within BreachSpawnMeters, a Dremora, a flame atronach or (rarely) a
 Dremora Lord comes through, up to the MCM's maximum at once. When it closes, they all go back together.
@@ -27,6 +27,8 @@ Activator Property BeamSource Auto
 {An invisible activator the beam is cast from.}
 Form Property FireRing Auto
 {Vanilla Flame Cloak's fire on its own.}
+Activator Property Portal Auto
+{0.23.1: the Minor Gate's ball, placed in the opening of a gate model that is only a frame.}
 int Property BreachHours = 5 Auto
 int Property BreachEvery = 4 Auto
 int Property BreachLordPct = 10 Auto
@@ -36,14 +38,21 @@ int Property BreachSpawnMeters = 60 Auto
 int Property BreachBeamMeters = 25 Auto
 int Property BreachRingMeters = 4 Auto
 ; this look's numbers (game units; 70 = 1 m)
+int Property LookIndex = 0 Auto
+{Which look this is (WAY_ChainAuras.BreachLookName), for the log.}
 int Property IsCause = 0 Auto
-{1: The Cause's gate (its own opening and closing animation, and collision to turn off).}
+{1: The Cause's gate (its own opening and closing animation).}
+int Property Solid = 0 Auto
+{1: the model has collision, which the DLL turns off (The Cause's, s6o6t's and Gates Remade's gates).}
 int Property ScalePct = 100 Auto
 int Property Lift = 0 Auto
 {How far above the ground the gate floats (the vanilla ball).}
 int Property BeamHeight = 250 Auto
 int Property RingHeight = 170 Auto
 int Property RingScalePct = 300 Auto
+int Property PortalHeight = 0 Auto
+int Property PortalScalePct = 0 Auto
+{0.23.1: the ball's size in a gate that is only a frame (0: no ball; the gate has its own portal or is the ball).}
 
 bool closed = false
 float endAt = 0.0
@@ -52,6 +61,7 @@ int ticks = 0
 Actor[] daedra
 ObjectReference beamFrom
 ObjectReference ring
+ObjectReference ball ; 0.23.1: the portal in a frame's opening
 Actor beamAt
 bool shown = false ; Open is done (OnLoad handles the gate's later loads only)
 
@@ -68,7 +78,7 @@ Function Open(int maxOut)
 	If Lift != 0
 		MoveTo(self, 0.0, 0.0, Lift as float)
 	EndIf
-	Enable()
+	Enable(PortalScalePct > 0) ; a frame without its own animation fades in
 	int n = 0
 	While !Is3DLoaded() && n < 30
 		Utility.Wait(0.1)
@@ -80,6 +90,13 @@ Function Open(int maxOut)
 	Else
 		Debug.SendAnimationEvent(self, "MRh_SpellReady_Event") ; the charged, steadily spinning ball
 	EndIf
+	If PortalScalePct > 0
+		ball = PlaceAtMe(Portal, 1, false, true)
+		ball.MoveTo(self, 0.0, 0.0, PortalHeight as float)
+		ball.SetScale(PortalScalePct / 100.0)
+		ball.Enable(true)
+		Debug.SendAnimationEvent(ball, "MRh_SpellReady_Event")
+	EndIf
 	ring = PlaceAtMe(FireRing, 1, false, true)
 	ring.MoveTo(self, 0.0, 0.0, RingHeight as float)
 	ring.SetScale(RingScalePct / 100.0)
@@ -87,19 +104,15 @@ Function Open(int maxOut)
 	beamFrom = PlaceAtMe(BeamSource, 1, false, true)
 	beamFrom.MoveTo(self, 0.0, 0.0, BeamHeight as float)
 	beamFrom.Enable()
-	string look = "the vanilla portal"
-	If IsCause
-		look = "The Cause's gate"
-	EndIf
-	Log("open for " + BreachHours + " in-game hours (" + look + ", up to " + most + " daedra)")
+	Log("open for " + BreachHours + " in-game hours (" + Story.Auras().BreachLookName(LookIndex) + ", up to " + most + " daedra)")
 	shown = true
 	RegisterForSingleUpdate(1.0)
 EndFunction
 
-; The Cause's gate has collision; the DLL turns it off (no model edits). Again after each load of its 3D,
-; when it also opens again (its animation starts closed) or the ball spins up again.
+; The gate models have collision; the DLL turns it off (no model edits). Again after each load of its 3D,
+; when The Cause's gate also opens again (its animation starts closed) or the ball spins up again.
 Function NoCollision()
-	If IsCause && WAY_Native.Loaded()
+	If Solid && WAY_Native.Loaded()
 		WAY_Native.SetNoCollision(self)
 	EndIf
 EndFunction
@@ -109,6 +122,8 @@ Event OnLoad()
 		NoCollision()
 		If IsCause
 			PlayAnimation("Open")
+		ElseIf ball
+			Debug.SendAnimationEvent(ball, "MRh_SpellReady_Event")
 		Else
 			Debug.SendAnimationEvent(self, "MRh_SpellReady_Event")
 		EndIf
@@ -281,6 +296,11 @@ Function Close(string why)
 		ring.Disable()
 		ring.Delete()
 		ring = None
+	EndIf
+	If ball ; the portal goes out first, then the frame fades
+		ball.Disable()
+		ball.Delete()
+		ball = None
 	EndIf
 	Log("closed (" + why + "), " + gone + " daedra go back")
 	If IsCause && Is3DLoaded()
