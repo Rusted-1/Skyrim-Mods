@@ -2195,6 +2195,8 @@ for _n in ('InstallArrowHook();', 'RE::VTABLE_ArrowProjectile[0]', 'static const
            'SKSE::GetTaskInterface()->AddTask(', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
            'flags.set(RE::Projectile::Flags::kDestroyAfterHit)', 'ArrowSeen(arrow->GetFormID());',
            'g_extraArrows.store(0, std::memory_order_relaxed);',
+           'rt.speedMult = a_shot.speedMult;', 'rt.velocity = TurnRight(a_shot.velocity, turn);',  # 0.24.3: full flight
+           'shot.speedMult = data.speedMult;', 'rt.weaponDamage = a_shot.weaponDamage;',
            'a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);'):
     if _n not in _cpp3:
         fail('WhoAreYou.dll (0.24.2): missing %s' % _n)

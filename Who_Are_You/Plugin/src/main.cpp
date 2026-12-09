@@ -1799,26 +1799,55 @@ namespace
 		return false;
 	}
 
-	void LaunchExtraArrows(RE::TESAmmo* a_ammo, RE::TESObjectWEAP* a_weap, RE::NiPoint3 a_origin, float a_angleX,
-		float a_angleZ, float a_power, int a_count, float a_spreadDeg)
+	// What a player's shot looked like on its first update: the extras copy it.
+	struct ArrowShot
+	{
+		RE::TESAmmo*       ammo = nullptr;
+		RE::TESObjectWEAP* weap = nullptr;
+		RE::NiPoint3       origin;
+		RE::NiPoint3       velocity;        // runtime 0xF0: how it moves
+		RE::NiPoint3       linearVelocity;  // runtime 0xFC
+		float              angleX = 0.0f;
+		float              angleZ = 0.0f;
+		float              power = 1.0f;       // draw strength
+		float              speedMult = 1.0f;   // 0.24.3: the bow sets it when it fires, not Launch (short flights)
+		float              range = 0.0f;
+		float              weaponDamage = 0.0f;
+		int                count = 0;
+		float              spreadDeg = 3.0f;
+	};
+
+	// a_v turned a_rad about the vertical axis (Skyrim heading: positive turns right, x = sin, y = cos)
+	RE::NiPoint3 TurnRight(const RE::NiPoint3& a_v, float a_rad)
+	{
+		const float c = std::cos(a_rad);
+		const float s = std::sin(a_rad);
+		return RE::NiPoint3(a_v.x * c + a_v.y * s, -a_v.x * s + a_v.y * c, a_v.z);
+	}
+
+	void LaunchExtraArrows(const ArrowShot& a_shot)
 	{
 		const auto player = RE::PlayerCharacter::GetSingleton();
-		if (!player || !a_ammo || !a_weap || !a_ammo->GetRuntimeData().data.projectile || !player->GetParentCell()) {
+		const auto ammo = a_shot.ammo;
+		const auto weap = a_shot.weap;
+		if (!player || !ammo || !weap || !ammo->GetRuntimeData().data.projectile || !player->GetParentCell()) {
 			return;
 		}
-		RE::EnchantmentItem* enchant = a_weap->formEnchanting;
+		RE::EnchantmentItem* enchant = weap->formEnchanting;
 		if (const auto entry = player->GetEquippedEntryData(false)) {
 			if (const auto own = entry->GetEnchantment()) {
 				enchant = own;  // an enchantment the player put on the bow
 			}
 		}
+		const bool research = g_research.load(std::memory_order_relaxed);
 		constexpr float DEG = 0.0174532925f;
-		for (int i = 0; i < a_count; ++i) {
+		for (int i = 0; i < a_shot.count; ++i) {
 			const int step = i / 2 + 1;                          // 1, 1, 2, 2, ...
 			const float side = (i % 2 == 0) ? 1.0f : -1.0f;      // right, left, right, left
-			RE::Projectile::ProjectileRot angles{ a_angleX, a_angleZ + side * step * a_spreadDeg * DEG };
-			RE::Projectile::LaunchData data(player, a_origin, angles, a_ammo, a_weap);
-			data.power = a_power;
+			const float turn = side * step * a_shot.spreadDeg * DEG;
+			RE::Projectile::ProjectileRot angles{ a_shot.angleX, a_shot.angleZ + turn };
+			RE::Projectile::LaunchData data(player, a_shot.origin, angles, ammo, weap);
+			data.power = a_shot.power;
 			data.enchantItem = enchant;
 			data.poison = nullptr;
 			RE::ProjectileHandle handle;
@@ -1829,11 +1858,32 @@ namespace
 				continue;
 			}
 			ArrowSeen(arrow->GetFormID());
-			arrow->GetProjectileRuntimeData().flags.set(RE::Projectile::Flags::kDestroyAfterHit);
+			auto& rt = arrow->GetProjectileRuntimeData();
+			const float speedBefore = rt.velocity.Length();
+			// 0.24.3: Launch alone gives a weak, short flight; the bow's own firing sets these afterwards. Copy
+			// them from the real arrow, its flight turned to this arrow's side.
+			rt.power = a_shot.power;
+			rt.speedMult = a_shot.speedMult;
+			if (a_shot.range > 0.0f) {
+				rt.range = a_shot.range;
+			}
+			if (a_shot.weaponDamage > 0.0f) {
+				rt.weaponDamage = a_shot.weaponDamage;
+			}
+			if (a_shot.velocity.Length() > 1.0f) {
+				rt.velocity = TurnRight(a_shot.velocity, turn);
+				rt.linearVelocity = TurnRight(a_shot.linearVelocity, turn);
+			}
+			rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);
+			if (research) {
+				SKSE::log::info("Extra arrows: arrow {} speed {:.0f} -> {:.0f}, speedMult {:.2f}, range {:.0f}, damage {:.1f}",
+					i + 1, speedBefore, rt.velocity.Length(), rt.speedMult, rt.range, rt.weaponDamage);
+			}
 		}
-		if (g_research.load(std::memory_order_relaxed)) {
-			SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, {:.1f} degrees apart)", a_count,
-				a_ammo->GetName(), a_weap->GetName(), a_power, a_spreadDeg);
+		if (research) {
+			SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, speed {:.0f}, speedMult {:.2f}, {:.1f} degrees apart)",
+				a_shot.count, ammo->GetName(), weap->GetName(), a_shot.power, a_shot.velocity.Length(), a_shot.speedMult,
+				a_shot.spreadDeg);
 		}
 	}
 
@@ -1856,20 +1906,26 @@ namespace
 			if (!player || data.shooter.get().get() != player || ArrowSeen(a_this->GetFormID())) {
 				return;
 			}
-			float angleX = a_this->GetAngleX();
-			float angleZ = a_this->GetAngleZ();
-			const auto v = data.velocity;
-			const float speed = v.Length();
+			ArrowShot shot;
+			shot.ammo = ammo;
+			shot.weap = weap;
+			shot.origin = a_this->GetPosition();
+			shot.velocity = data.velocity;
+			shot.linearVelocity = data.linearVelocity;
+			shot.angleX = a_this->GetAngleX();
+			shot.angleZ = a_this->GetAngleZ();
+			const float speed = shot.velocity.Length();
 			if (speed > 1.0f) {  // the direction it flies, from its velocity
-				angleZ = std::atan2(v.x, v.y);
-				angleX = -std::asin(std::clamp(v.z / speed, -1.0f, 1.0f));
+				shot.angleZ = std::atan2(shot.velocity.x, shot.velocity.y);
+				shot.angleX = -std::asin(std::clamp(shot.velocity.z / speed, -1.0f, 1.0f));
 			}
-			const auto origin = a_this->GetPosition();
-			const float power = data.power;
-			const float spread = g_arrowSpread.load(std::memory_order_relaxed);
-			SKSE::GetTaskInterface()->AddTask([ammo, weap, origin, angleX, angleZ, power, count, spread]() {
-				LaunchExtraArrows(ammo, weap, origin, angleX, angleZ, power, count, spread);
-			});
+			shot.power = data.power;
+			shot.speedMult = data.speedMult;
+			shot.range = data.range;
+			shot.weaponDamage = data.weaponDamage;
+			shot.count = count;
+			shot.spreadDeg = g_arrowSpread.load(std::memory_order_relaxed);
+			SKSE::GetTaskInterface()->AddTask([shot]() { LaunchExtraArrows(shot); });
 		}
 
 		static inline REL::Relocation<decltype(thunk)> func;
@@ -2009,7 +2065,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.2", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.3", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

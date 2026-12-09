@@ -119,6 +119,9 @@ a vtable hook on ArrowProjectile::UpdateImpl (slot 0xAB) sees each of your arrow
 and one frame later (an SKSE task) launches the extras with Projectile::Launch: same bow, ammo, draw strength
 and enchantment, no poison, 3 degrees apart, gone after they hit. The count comes from the abilities you have
 (looked up by ID, so older saves get it too). Crossbows count, per decision 3. The notes below are the plan.
+**0.24.3:** in the 0.24.2 test the extra arrow barely flew: Projectile::Launch leaves the speed setting
+(runtime speedMult) low, and the bow's own firing sets it afterwards. The extras now copy the real arrow's
+speedMult, power, range, damage and velocity (turned to their side).
 - **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
   the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
   damage and your perks are the game's own.

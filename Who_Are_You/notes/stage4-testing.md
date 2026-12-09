@@ -59,21 +59,29 @@
   - [ ] 5d: reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5: extra arrows (build 0.24.2)
+## Step 5: extra arrows (builds 0.24.2 and 0.24.3)
 
 Arrow through the window A fires a second arrow with each shot, its A Mastery five in all. Bows and crossbows
 (decision 3). The extras cost no ammo, carry no poison, and vanish after they hit.
 
+**0.24.2 test (2026-12-08):** two arrows came out, but one barely flew. The game's launch function leaves an
+arrow's speed setting low; the bow sets it only when it really fires. 0.24.3 copies the real arrow's speed,
+flight, range and damage onto each extra.
+
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.24.2.zip` over 0.24.1. Any save is fine (a character who already has the
+- [x] Install 0.24.2 over 0.24.1 (2026-12-08).
+- [ ] Install `Outputs\Who Are You 0.24.3.zip` over 0.24.2. Any save is fine (a character who already has the
       perks gets the arrows too).
-- [ ] Testing: Good chains: give **Arrow through the window A**. The row **"Extra arrows per bow shot"** on the
+- [x] Testing: Good chains: give **Arrow through the window A**. The row **"Extra arrows per bow shot"** on the
       "Testing: Good chains" page shows 1 (4 with the Mastery). Select it to send the number again if it shows 0.
 - [ ] The perk texts on the Your story page tell about the second arrow and the five arrows, with no "still to
       come".
 
 ### B. Shooting
-- [ ] With A: each bow shot sends two arrows, the second a little to the right. Your quiver loses one.
+- [x] With A: each bow shot sends two arrows (0.24.2).
+- [ ] Both arrows fly the full distance, the second a little to the right (0.24.3 fix). With the research log
+      on, each "Extra arrows: arrow 1 speed ..." line shows the extra's speed matching the real arrow's.
+- [ ] Your quiver loses only one arrow per shot.
 - [ ] With A Mastery too: five arrows, fanned out (right, left, further right, further left).
 - [ ] A crossbow does the same with bolts.
 - [ ] The extra arrows hurt enemies like normal ones (sneak attacks, enchanted bows).
