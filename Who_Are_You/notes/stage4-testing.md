@@ -81,8 +81,8 @@
       1/2, 25% / 0%, 0. The log: "Born to smith: ... smithing recipes now need half of their materials".
 
 ### B. The starting bonus
-- [ ] At a forge, an Iron Dagger asks for 1 Iron Ingot and 1 Leather Strip (rounded up); Iron Armor asks for
-      3 Iron Ingots (5 halved, rounded up) and 1 Leather Strip.
+- [ ] Before adding the moment, note what a forge recipe asks for (Iron Armor: 5 Iron Ingots and 3 Leather Strips
+      in vanilla; your recipe mods may differ). With it, the same recipe asks for half, rounded up (3 and 2).
 - [ ] Improve a few things: about one in four gives a notification "Materials back: ..."; the log shows each one.
 - [ ] A forge's smelter and a tanning rack keep their usual amounts.
 
