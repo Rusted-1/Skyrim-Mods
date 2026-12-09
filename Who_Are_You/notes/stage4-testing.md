@@ -55,11 +55,11 @@
         and the log-only research; then vampires giving up and bringing a gift (0.24.1) - PASSED with 0.24.1 (list below)
   - [ ] 5b: Born to smith
   - [ ] 5c: ingredients back, potions and poisons lasting longer
-  - [ ] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.7; flying right in 0.24.7, the rest to check) (list below)
+  - [x] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.8) - PASSED (list below)
   - [ ] 5d: reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5: extra arrows (builds 0.24.2 to 0.24.7)
+## Step 5: extra arrows (builds 0.24.2 to 0.24.8) - PASSED
 
 Arrow through the window A fires a second arrow with each shot, its A Mastery five in all. Bows and crossbows
 (decision 3). The extras cost no ammo, carry no poison, and vanish after they hit.
@@ -93,6 +93,10 @@ aims at the crosshair.
 one extra each, draw 1.00, speed 3780 (five times 0.24.6's 756), aimed at the crosshair. Still to check: the
 Mastery's five arrows, crossbows, damage, ammo, pick-up, poison and enemy archers (the open boxes below).
 
+**Passed (2026-12-08):** Rusted-1: "they all seem to work". The poison stays on the main arrow, and a crossbow
+fires one bolt, which is how it should be. 0.24.8 makes that official: bows only (the perk texts say crossbows
+still fire one bolt), and the per-shot log line only with the research log on.
+
 ### A. How to test fast
 - [x] Install 0.24.2 over 0.24.1 (2026-12-08).
 - [x] Install 0.24.3 over 0.24.2 (2026-12-08).
@@ -102,23 +106,23 @@ Mastery's five arrows, crossbows, damage, ammo, pick-up, poison and enemy archer
 - [x] Install `Outputs\Who Are You 0.24.7.zip` over 0.24.6 (2026-12-08).
 - [x] Testing: Good chains: give **Arrow through the window A**. The row **"Extra arrows per bow shot"** on the
       "Testing: Good chains" page shows 1 (4 with the Mastery). Select it to send the number again if it shows 0.
-- [ ] The perk texts on the Your story page tell about the second arrow and the five arrows, with no "still to
-      come".
+- [x] The perk texts on the Your story page tell about the second arrow and the five arrows, with no "still to
+      come". 0.24.8: they say bow shots only; crossbows still fire one bolt.
 
 ### B. Shooting
 - [x] With A: each bow shot sends two arrows (0.24.2).
 - [x] Every shot brings exactly one extra arrow, never more (0.24.7: four shots, four extras in the log).
 - [x] Both arrows fly the full distance (0.24.7; the log: draw 1.00, speed 3780, aimed at the crosshair).
 - [x] The extra lands near the real arrow, not above or below it (0.24.7).
-- [ ] Your quiver loses only one arrow per shot.
-- [ ] With A Mastery too: five arrows, fanned out (right, left, further right, further left).
-- [ ] A crossbow does the same with bolts.
-- [ ] The extra arrows hurt enemies like normal ones (sneak attacks, enchanted bows).
-- [ ] They vanish where they hit: only your real arrow can be picked up from walls and bodies.
-- [ ] A poison on your bow stays on the first arrow only.
-- [x] `WhoAreYou.log` has an "Extra arrows: 1 more ..." line for each shot (0.24.7; logged even with the research
-      log off, while the arrows are being tested).
-- [ ] Enemy archers still shoot one arrow.
+- [x] Your quiver loses only one arrow per shot.
+- [x] With A Mastery too: five arrows, fanned out (right, left, further right, further left).
+- [x] A crossbow fires one bolt, no extras (as it should; bows only from 0.24.8).
+- [x] The extra arrows hurt enemies like normal ones (sneak attacks, enchanted bows).
+- [x] They vanish where they hit: only your real arrow can be picked up from walls and bodies.
+- [x] A poison on your bow stays on the first arrow only.
+- [x] `WhoAreYou.log` has an "Extra arrows: 1 more ..." line for each shot (0.24.7). From 0.24.8, only with the
+      research log on.
+- [x] Enemy archers still shoot one arrow.
 
 ## Step 5 build 5a: the first research parts (builds 0.24.0 and 0.24.1) - PASSED
 

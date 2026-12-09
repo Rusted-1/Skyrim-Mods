@@ -371,7 +371,8 @@ Each step gets its own build and test list, like Stage 3.
 7. **Heart and soul healing:** as suggested (each healing spell counts the Health its description
    says; the pulse every 5 s while casting and for 5 s after).
 8. **Extra arrows:** as suggested (slight spread, no ammo used, can't be picked up). Built in 0.24.2
-    (WhoAreYou.dll; crossbows too, per decision 3; 3 degrees apart; no poison on the extras).
+    (WhoAreYou.dll; 3 degrees apart; no poison on the extras). Working in 0.24.7. Bows only from 0.24.8:
+    Rusted-1, after the test, wants a crossbow to keep firing one bolt (an exception to decision 3).
 9. **Return to Rest:** once a day. Non-essential undead within 15 m die. **Bosses don't die: they
    burn instead, 10 sun damage per second for 30 seconds.** Essential/quest undead are left alone.
 10. **Numbers:** the boxes win (one-handed Mastery 250, poisons 220).

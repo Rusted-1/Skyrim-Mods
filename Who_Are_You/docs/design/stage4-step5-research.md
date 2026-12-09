@@ -146,6 +146,8 @@ forward point 4096 units out (picked), seen from the bow, unless it is more than
 GetAimAngle/GetAimHeading (then those). The research log adds each arrow's speed a frame later.
 0.24.7 test (2026-12-08): works. Four shots, one extra each, draw 1.00, GetSpeed 3780, aimed at the crosshair
 (the camera aim passed the 0.5 rad check every time).
+PASSED (2026-12-08). 0.24.8: bows only (Rusted-1: a crossbow firing one bolt is right), so IsCrossbow is out of
+the DLL; the per-shot log line is research-log only again.
 - **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
   the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
   damage and your perks are the game's own.

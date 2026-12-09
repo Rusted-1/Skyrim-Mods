@@ -1773,9 +1773,9 @@ namespace
 	}
 
 	// ------------------------------------------------------------------ Stage 4 step 5 (0.24.2): extra arrows
-	// Arrow through the window A (and its Mastery): each shot the player fires from a bow or crossbow (decision
-	// 3: bows include crossbows) brings extra arrows. They use no ammo, carry no poison, and vanish after they
-	// hit (kDestroyAfterHit).
+	// Arrow through the window A (and its Mastery): each shot the player fires from a bow brings extra arrows.
+	// Not crossbows (0.24.8, Rusted-1 after the 0.24.7 test: a crossbow firing one bolt is as it should be). They
+	// use no ammo, carry no poison, and vanish after they hit (kDestroyAfterHit).
 	// 0.24.5: no projectile hook (matching the player's arrow failed in this load order). 0.24.6: the extras
 	// come from the game's own "the player shot a bow" event (TESPlayerBowShotEvent, the one behind Papyrus
 	// OnPlayerBowShot), once per real shot, with the shot's real draw strength. 0.24.5 guessed the draw from
@@ -1794,7 +1794,7 @@ namespace
 		}
 		const auto right = player->GetEquippedObject(false);
 		auto weap = right ? right->As<RE::TESObjectWEAP>() : nullptr;
-		if (!weap || !(weap->IsBow() || weap->IsCrossbow())) {
+		if (!weap || !weap->IsBow()) {
 			const auto left = player->GetEquippedObject(true);
 			weap = left ? left->As<RE::TESObjectWEAP>() : nullptr;
 		}
@@ -1805,17 +1805,14 @@ namespace
 		if (const auto shot = a_ammo ? RE::TESForm::LookupByID<RE::TESAmmo>(a_ammo) : nullptr) {
 			ammo = shot;
 		}
-		if (!weap || !(weap->IsBow() || weap->IsCrossbow()) || !ammo || !ammo->GetRuntimeData().data.projectile) {
-			return;
-		}
-		if (weap->IsCrossbow()) {
-			a_power = 1.0f;  // a crossbow has no draw
+		if (!weap || !weap->IsBow() || !ammo || !ammo->GetRuntimeData().data.projectile) {
+			return;  // bows only: a crossbow fires its one bolt
 		}
 		// where and which way: as Projectile::LaunchArrow does it (the bow's firing node, the actor's aim)
 		RE::NiAVObject* fireNode = nullptr;
 		if (const auto process = player->GetActorRuntimeData().currentProcess) {
 			const auto& biped = player->GetCurrentBiped();
-			fireNode = weap->IsCrossbow() ? process->GetMagicNode(biped) : process->GetWeaponNode(biped);
+			fireNode = process->GetWeaponNode(biped);
 		}
 		RE::NiPoint3 origin;
 		if (fireNode) {
@@ -1909,9 +1906,10 @@ namespace
 				});
 			}
 		}
-		// one line per shot, research log or not, while the arrows are being tested
-		SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, speed {:.0f}, {:.1f} degrees apart, firing point {}, aimed at {})", a_count,
-			ammo->GetName(), weap->GetName(), a_power, lastSpeed, a_spreadDeg, fireNode ? fireNode->name.c_str() : "none", aimFrom);
+		if (research) {
+			SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, speed {:.0f}, {:.1f} degrees apart, firing point {}, aimed at {})", a_count,
+				ammo->GetName(), weap->GetName(), a_power, lastSpeed, a_spreadDeg, fireNode ? fireNode->name.c_str() : "none", aimFrom);
+		}
 	}
 
 	class BowShotSink final : public RE::BSTEventSink<RE::TESPlayerBowShotEvent>
@@ -2061,7 +2059,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.7", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.8", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

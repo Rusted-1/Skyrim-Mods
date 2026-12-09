@@ -776,7 +776,7 @@ bool Function ChainHighlight(int a_option)
 	ElseIf a_option == breachBeamId
 		SetInfoText("Testing: switch the Breach of Oblivion's fire beam off or on (the open gate and the next ones). With it off, save during a fight near the gate to see whether the beam is what froze saving.")
 	ElseIf a_option == arrowsId
-		SetInfoText("Arrow through the window: each bow or crossbow shot fires this many extra arrows (1 with the first perk, 4 with its Mastery). They cost no ammo and vanish after they hit. Select to send the number to WhoAreYou.dll again. With the research log on, the log has a line for every shot.")
+		SetInfoText("Arrow through the window: each bow shot (not crossbows) fires this many extra arrows (1 with the first perk, 4 with its Mastery). They cost no ammo and vanish after they hit. Select to send the number to WhoAreYou.dll again. With the research log on, the log has a line for every shot.")
 	ElseIf a_option == vampTestId
 		SetInfoText("Testing: with A vampire friend B Mastery, every vampire of the opposite sex who falls below half Health gives up (instead of 1 in 4). Spawn a weak vampire with the button above; it may be either sex.")
 	ElseIf a_option == researchId

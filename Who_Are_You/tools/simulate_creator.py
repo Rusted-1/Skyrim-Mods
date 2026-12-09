@@ -2173,6 +2173,8 @@ for _p, _k in _arrow.items():
         fail('Arrow through the window %s is built in 0.24.2: it must leave CHAIN_LATER' % _p)
     if ('extra_arrows', bonuses.ARROW_EXTRA[_p], None) not in bonuses.CHAIN_PERKS[_k][4]:
         fail('Arrow through the window %s: missing its extra_arrows script bonus' % _p)
+if 'Crossbows still fire one bolt' not in bonuses.CHAIN_PERKS[_arrow['a']][1]:
+    fail('extra arrows (0.24.8): the A text should say crossbows still fire one bolt')
 if 'second arrow' not in bonuses.CHAIN_PERKS[_arrow['a']][1] or 'five arrows' not in bonuses.CHAIN_PERKS[_arrow['am']][1]:
     fail('Arrow through the window: the perk texts must tell about the extra arrows')
 _ids = json.load(open(os.path.join(ROOT, 'Tools', 'formids.json'), encoding='utf-8'))['ids']
@@ -2192,7 +2194,7 @@ if 'Function SetExtraArrows(int count, float spreadDegrees) global native' not i
 _cpp3 = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
 for _n in ('class BowShotSink final', 'AddEventSink<RE::TESPlayerBowShotEvent>(&g_bowShotSink)',
            'std::clamp(a_event->shotPower, 0.0f, 1.0f)', 'LaunchExtraArrows(count, spread, power, weapon, ammo); });',
-           'weap->IsBow() || weap->IsCrossbow()', 'player->GetCurrentAmmo()', 'data.power = a_power;',
+           'if (!weap || !weap->IsBow() || !ammo', 'player->GetCurrentAmmo()', 'data.power = a_power;',
            'rt.power = a_power;', 'rt.weaponDamage *= a_power / launchedPower;', 'aimFrom = "the crosshair";', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
            'rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);', 'g_extraArrows.store(0, std::memory_order_relaxed);',
            'a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);'):
