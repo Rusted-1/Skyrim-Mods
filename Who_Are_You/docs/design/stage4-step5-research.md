@@ -175,6 +175,8 @@ the DLL; the per-shot log line is research-log only again.
   hit the player with the Mastery on): the game calls it directly, not through the vtable. Now Update (0x04)
   and Start (0x14) of the same three vtables are hooked, with Health read around them; Start logs each hostile
   effect that lands on the player when the research log is on.
+- 0.24.11 test (2026-12-08): works. Flames from a Novice Fire Mage: 12.3 to 13.8 Health lost a second, 9.9 to
+  11.0 Magicka back (80%).
 - The earlier reflect notes: a bolt's own vtable could turn it back (Reflect Spell (SKSE) does that); dropped.
 
 ### 9. Bending the world A Mastery: Magelight weakens enemies within 10 m - DLL safe kind + script, sure
