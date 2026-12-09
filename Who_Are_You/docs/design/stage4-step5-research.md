@@ -415,3 +415,26 @@ which is fast travel.
 - **Built in 0.24.17 (Rusted-1: "Yes, build it").** The watch-only hook checks the six bytes it covers first and
   stays out if they differ (another mod got there, or another game version). The trampoline grew from 14 to 128
   bytes for it.
+
+## What the 5e research log showed (0.24.17, 2026-12-09)
+- **The weight hook belongs to Scrambled Bugs** (`ScrambledBugs.dll+58F0`). Its fix "modifyArmorWeightPerkEntryPoint"
+  ("Modify the weight of only worn armor with the Mod Armor Weight perk entry point") replaces the pack-weight
+  total with its own version, which starts like a whole function (`4C 8B DC 56 48 81 EC A0 ...`).
+  - Plan: our hook goes in front and calls Scrambled Bugs' version for the total, then takes off the light
+    items' savings for the player's pack only. Both fixes keep working, and the Steed Stone rule still applies.
+- **Who asks "is the player over-encumbered?"** (with the test button on, all answers "yes"):
+  - `TrueDirectionalMovement.dll+3AF5E`: about 65 times a second, all the time. True Directional Movement asks
+    every frame (its own movement handling).
+  - `SkyrimSE.exe+7338D0`: twice, while walking, running, sprinting and jumping.
+  - `SkyrimSE.exe+731899`: 5 times, only while the map was open and fast travel was tried. **This is the fast
+    travel check.**
+  - After the button was turned off, the next answer was "no" at once.
+- **What that means for the parts:**
+  - A / A Mastery (run and fast travel): answer "no" for the player, whoever asks, while the part is on; the DLL
+    then slows the player while they're really over (30% / 15% slower, picked). That works with or without True
+    Directional Movement, since it doesn't depend on who asks. Other mods asking (Papyrus Extender, OAR) also hear
+    "not over-encumbered", which matches what the player can do.
+  - B (fast travel only): answer "no" only while the map is open. That avoids depending on the game's exact
+    code address (it differs between game versions), and running stays blocked.
+  - Still to see in the game: that "no" really lets you run (the walk-only rule might also read a stored flag).
+    The real build's test shows it.
