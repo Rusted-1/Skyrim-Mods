@@ -49,6 +49,8 @@ Every choice in the creator now does something. Ideas for later: `docs/design/id
       `docs/design/stage6-daedric-pacts-spec.md`; 6a, Namira, 0.31.0; 6b and 6c, Vaermina and Sheogorath, 0.32.0; all passed; 0.33.0 adds a feed key for Namira)
 - [x] **Stage 7** – the family tree's unique modifiers: Genetic Soup, Pure Blood, 50-50, Favored, Outlier, How?
       (spec with questions: `docs/design/stage7-family-modifiers-spec.md`; built in 0.34.0, adds Intertwined; passed; 0.35.0 adds notifications)
+- [ ] **Stage 8** – a new fear, Interrogated by the Thalmor (spec with questions:
+      `docs/design/stage8-thalmor-fear-spec.md`)
 
 Testing checklists: `notes/stage7-testing.md` (latest), `notes/stage6-testing.md`, `notes/stage5-testing.md`, `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
 
