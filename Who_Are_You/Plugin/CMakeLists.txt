@@ -23,3 +23,14 @@ add_commonlibsse_plugin(${PROJECT_NAME}
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 # CommonLib's headers expect its PCH first, in every file (including the generated plugin-info file).
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
+
+# Smithing Tracer: a separate test tool (not part of Who Are You?). It only watches the improve screen and logs to
+# My Games\Skyrim Special Edition\SKSE\SmithingTracer.log. Built into .uild\Release\SmithingTracer.dll.
+add_commonlibsse_plugin(SmithingTracer
+    NAME "SmithingTracer"
+    AUTHOR "Rusted-1"
+    VERSION 0.1.0
+    USE_ADDRESS_LIBRARY
+    SOURCES src/tracer/main.cpp)
+target_compile_features(SmithingTracer PRIVATE cxx_std_23)
+target_precompile_headers(SmithingTracer PRIVATE src/PCH.h)
