@@ -61,6 +61,7 @@ int vampTestId = -1       ; 0.24.1: every vampire who can give up does (testing)
 int arrowsId = -1         ; 0.24.2: extra arrows per bow shot (information; select to send it again)
 int magickaBackId = -1    ; 0.24.9: magic damage back as Magicka (information; select to send it again)
 int spawnMageId = -1      ; 0.24.10: a hostile low-level fire mage to test it against
+int smithId = -1          ; 0.25.0: Born to smith (information; select to send again)
 int pocketsId = -1        ; 0.24.18: Pockets and pouches (information; select to send again)
 int combatId = -1         ; 0.24.14: lock hits, Illusion areas, double undead (information; select to send again)
 int alchemyId = -1        ; 0.24.13: potions / poisons lasting longer, ingredients kept (information; select to send again)
@@ -284,6 +285,7 @@ Function ClearChainIds()
 	alchemyId = -1
 	combatId = -1
 	pocketsId = -1
+	smithId = -1
 	breachLookId = -1
 EndFunction
 
@@ -377,6 +379,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	arrowsId = AddTextOption("Extra arrows per bow shot ", story.ExtraArrows() + " ", 0)
 	magickaBackId = AddTextOption("Magic damage back as Magicka ", story.MagicToMagickaPct() + "% ", 0)
 	spawnMageId = AddTextOption("Spawn a weak hostile mage ", "", 0)
+	smithId = AddTextOption("Smithing: materials / refunds / made ", "1/" + story.SmithDivisor() + ", " + (story.SmithImproveRefund() as int) + "% / " + (story.SmithMakeRefund() as int) + "%, " + story.SmithMadeLevel() + " ", 0)
 	pocketsId = AddTextOption("Pockets: weights / over limit ", "rules " + story.PocketsWeightRules() + ", over " + story.PocketsOverMode() + " ", 0)
 	combatId = AddTextOption("Locks / Illusion / undead ", "hit " + story.LockHitOpenPct() + "%, area +" + story.IllusionAreaPct() + "%, skeletons " + story.RaisedSkeletons() + " ", 0)
 	alchemyId = AddTextOption("Alchemy: longer / kept ", "potions +" + story.PotionLongerPct() + "%, poisons +" + story.PoisonLongerPct() + "%, ingredients " + story.IngredientKeepPct() + "% ", 0)
@@ -793,6 +796,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("Breach of Oblivion: the most daedra out at once (30, 25, 20, 15, 10 or 5). Lower it if the game slows down with many of them fighting.")
 	ElseIf a_option == breachBeamId
 		SetInfoText("Testing: switch the Breach of Oblivion's fire beam off or on (the open gate and the next ones). With it off, save during a fight near the gate to see whether the beam is what froze saving.")
+	ElseIf a_option == smithId
+		SetInfoText("Born to smith. Materials: smithing recipes need 1/2 (the starting bonus) or 1/4 (A Mastery) of their materials. Refunds: the chance all of an improvement's materials come back (25% start, 100% A Mastery) / the chance for each kind of material when making at a forge (25% with A). Made: 1 = gear made at a forge comes out Epic (B), 2 = Legendary (B Mastery). Lighter armor (A) and stronger improvements (B) are perks. Select to send these to WhoAreYou.dll again.")
 	ElseIf a_option == pocketsId
 		SetInfoText("Pockets and pouches. Rules add up: 1 = the starting bonus (items of 10 lb or less weigh half), 2 = B (items under 10 lb weigh 1 lb), 4 = B Mastery (everything half, under 5 lb nothing); only in your pack. Over: 2 = A (you can run, slower, and fast travel while over-encumbered), 1 = B (fast travel only), 0 = normal. Select to send them to WhoAreYou.dll again; with the research log on, the log shows your pack's lighter weight.")
 	ElseIf a_option == combatId
@@ -870,7 +875,7 @@ bool Function ChainSelect(int a_option)
 	ElseIf a_option == breachRingId
 		WAY_ChainAuras ar = Creator.Story().Auras()
 		ar.SetBreachTest(ar.BreachTestNoBeam, !ar.BreachTestNoRing)
-	ElseIf a_option == arrowsId || a_option == magickaBackId || a_option == alchemyId || a_option == combatId || a_option == pocketsId
+	ElseIf a_option == arrowsId || a_option == magickaBackId || a_option == alchemyId || a_option == combatId || a_option == pocketsId || a_option == smithId
 		Creator.Story().SendCastSpeed()
 		ForcePageReset()
 	ElseIf a_option == vampTestId

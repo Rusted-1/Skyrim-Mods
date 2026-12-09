@@ -448,3 +448,15 @@ which is fast travel.
     armor piece counts as the Mod Armor Weight perk entry makes it (the Steed Stone), never lower than our rule.
   - The slowdown: A -30 SpeedMult and A Mastery +15 back, conditioned on WAY_OverLimitGlobal, with the usual
     carry-weight nudge; WAY_ChainAuras sets the global every second from the game's own answer.
+
+## 5b: Born to smith (built in 0.25.0, 2026-12-09)
+- **Why improving was blocked:** the Smithing Tracer (a separate watch-only DLL, Plugin/src/tracer) showed the
+  game's own "You lack the required skill to improve this item". Aetherius.esp sets iAVDSkillStart to 10, and at
+  Smithing 10 a weapon's gain rounds to nothing; armor still improves. Rusted-1 kept it as it is.
+- **What the trace showed about improving:** the improve screen keeps, per item, an inventory entry (not the item
+  itself) and the recipe it picked; the Flash file calls ChooseItem, then the "improve this?" box answers.
+  Improving reports an ItemCrafted event (the first flag false).
+- **Built:** materials by changing the smithing recipes' counts in memory (originals kept; benches by keyword);
+  refunds by comparing material counts (misc and ingredients) before and after each craft, like the ingredient
+  hunter; Epic / Legendary by swapping the plain copy for a placed one with SetItemHealthPercent 1.5 / 1.6;
+  lighter worn armor (Mod Armor Weight) and stronger improvements (Mod Tempering Health) as perks.

@@ -388,6 +388,8 @@ Function Setup()
 	RegisterForModEvent("WAY_IngredientKept", "OnIngredientKept") ; 0.24.13
 	RegisterForModEvent("WAY_LockHit", "OnLockHit") ; 0.24.14
 	RegisterForModEvent("WAY_UndeadRaised", "OnUndeadRaised") ; 0.24.16
+	RegisterForModEvent("WAY_SmithRefund", "OnSmithRefund") ; 0.25.0
+	RegisterForModEvent("WAY_SmithMade", "OnSmithMade") ; 0.25.0
 	UpdateInjuryWatch()
 EndFunction
 
@@ -545,6 +547,45 @@ int Function PocketsOverMode()
 	return 0
 EndFunction
 
+; 0.25.0 (5b): Born to smith, by the abilities' permanent IDs.
+; Materials: 4 = a quarter (A Mastery), 2 = half (the starting bonus), 1 = all.
+int Function SmithDivisor()
+	If HasAbilityId(0x000C51) ; WAY_Ab_chain_born_to_smith_am
+		return 4
+	ElseIf HasAbilityId(0x000A4F) ; WAY_Ab_good_born_to_smith
+		return 2
+	EndIf
+	return 1
+EndFunction
+
+; The chance (%) all of an improvement's materials come back: 100 with A Mastery, 25 with the starting bonus.
+float Function SmithImproveRefund()
+	If HasAbilityId(0x000C51) ; WAY_Ab_chain_born_to_smith_am
+		return 100.0
+	ElseIf HasAbilityId(0x000A4F) ; WAY_Ab_good_born_to_smith
+		return 25.0
+	EndIf
+	return 0.0
+EndFunction
+
+; The chance (%) for each kind of material when making at a forge: 25 with A.
+float Function SmithMakeRefund()
+	If HasAbilityId(0x000C50) ; WAY_Ab_chain_born_to_smith_a
+		return 25.0
+	EndIf
+	return 0.0
+EndFunction
+
+; Gear made at a forge: 2 = Legendary (B Mastery), 1 = Epic (B), 0 = as usual.
+int Function SmithMadeLevel()
+	If HasAbilityId(0x000C53) ; WAY_Ab_chain_born_to_smith_bm
+		return 2
+	ElseIf HasAbilityId(0x000C52) ; WAY_Ab_chain_born_to_smith_b
+		return 1
+	EndIf
+	return 0
+EndFunction
+
 ; 0.16.0: swing, draw and attack speed, the undead's slower attacks, casting speed by keyword.
 Function SendSpeed()
 	WAY_Native.SetAttackSpeedOn(!attackHookOff)
@@ -557,6 +598,7 @@ Function SendSpeed()
 	WAY_Native.SetAlchemyBonuses(PotionLongerPct() as float, PoisonLongerPct() as float, IngredientKeepPct() as float)
 	WAY_Native.SetCombatBonuses(LockHitOpenPct() as float, IllusionAreaPct() as float, RaisedSkeletons() as float)
 	WAY_Native.SetPockets(PocketsWeightRules(), PocketsOverMode())
+	WAY_Native.SetSmithing(SmithDivisor(), SmithImproveRefund(), SmithMakeRefund(), SmithMadeLevel())
 	If !attackPct
 		return
 	EndIf
@@ -767,6 +809,8 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "combat_dll" ; 0.24.14: the combat parts (LockHitOpenPct and the others read them)
 		SendCastSpeed()
 	ElseIf what == "pockets_dll" ; 0.24.18: Pockets and pouches (PocketsWeightRules and PocketsOverMode read them)
+		SendCastSpeed()
+	ElseIf what == "smith_dll" ; 0.25.0: Born to smith (SmithDivisor and the others read them)
 		SendCastSpeed()
 	ElseIf what == "attack_speed" ; 0.16.0: who = the kind ("" = all); Stiff Fingers is -15
 		int kind = AttackKindIndex(who)
@@ -2206,6 +2250,36 @@ Event OnUndeadRaised(string eventName, string strArg, float numArg, Form sender)
 	If skeleton && numArg > 0.0
 		Debug.Notification("Skeletons rise beside you to help.")
 		Chains().SpawnBeside(skeleton, numArg as int)
+	EndIf
+EndEvent
+
+; 0.25.0: Born to smith gave back materials (strArg: their names).
+Event OnSmithRefund(string eventName, string strArg, float numArg, Form sender)
+	Debug.Notification("Materials back: " + strArg)
+EndEvent
+
+; 0.25.0: Born to smith B / B Mastery: a weapon or armor made at a forge (sender) comes out Epic (numArg 1) or
+; Legendary (2). The plain copy is swapped for one placed out of sight with that improvement.
+Event OnSmithMade(string eventName, string strArg, float numArg, Form sender)
+	If !sender || PlayerRef.GetItemCount(sender) < 1
+		return
+	EndIf
+	float health = 1.5
+	string label = "Epic"
+	If numArg >= 2.0
+		health = 1.6
+		label = "Legendary"
+	EndIf
+	ObjectReference made = PlayerRef.PlaceAtMe(sender, 1, false, true)
+	If !made
+		return
+	EndIf
+	made.SetItemHealthPercent(health)
+	PlayerRef.RemoveItem(sender, 1, true)
+	PlayerRef.AddItem(made, 1, true)
+	Debug.Notification(sender.GetName() + " came out " + label + ".")
+	If WAY_Native.ResearchLogOn()
+		WAY_Native.Log("Born to smith: " + sender.GetName() + " made " + label)
 	EndIf
 EndEvent
 

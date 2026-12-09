@@ -2413,6 +2413,46 @@ for _n in ('std::uintptr_t HookStart(std::uintptr_t a_address, std::uintptr_t a_
 if 'pocketsId = AddTextOption("Pockets: weights / over limit "' not in mcm_src:
     fail('the Testing page: the Pockets row')
 
+# ---- Stage 4 step 5b (0.25.0): Born to smith ----------------------------------------------------------------------
+if (bonuses.SMITH_REFUND_IMPROVE, bonuses.SMITH_REFUND_MAKE) != (25, 25):
+    fail('5b: the refund numbers changed; the texts and WAY_PlayerAlias say 25%')
+for _p in ('a', 'am', 'b', 'bm'):
+    _k = ('good_born_to_smith', _p)
+    if _k in bonuses.CHAIN_LATER:
+        fail('Born to smith %s is built in 0.25.0: it must leave CHAIN_LATER' % _p)
+    if ('smith_dll', 1, None) not in bonuses.CHAIN_PERKS[_k][4]:
+        fail('Born to smith %s: missing its smith_dll script bonus' % _p)
+if ('smith_dll', 1, None) not in bonuses.SCRIPTS['good_born_to_smith']:
+    fail('Born to smith (start): missing its smith_dll script bonus')
+_want_entries = {'a': ('armor_weight', 0.5), 'am': ('armor_weight', 0.6667), 'b': ('smithing', 1.1), 'bm': ('smithing', 1.1818)}
+for _p, (_ep, _v) in _want_entries.items():
+    if not any(e['ep'] == _ep and abs(e['value'] - _v) < 1e-4 for e in bonuses.CHAIN_PERKS[('good_born_to_smith', _p)][3]):
+        fail('Born to smith %s: its perk entry %s x%s' % (_p, _ep, _v))
+_alias_fns = {'SmithDivisor()': [('WAY_Ab_chain_born_to_smith_am', 'return 4'), ('WAY_Ab_good_born_to_smith', 'return 2')],
+              'SmithImproveRefund()': [('WAY_Ab_chain_born_to_smith_am', 'return 100.0'), ('WAY_Ab_good_born_to_smith', 'return 25.0')],
+              'SmithMakeRefund()': [('WAY_Ab_chain_born_to_smith_a', 'return 25.0')],
+              'SmithMadeLevel()': [('WAY_Ab_chain_born_to_smith_bm', 'return 2'), ('WAY_Ab_chain_born_to_smith_b', 'return 1')]}
+for _fn, _rows in _alias_fns.items():
+    _b = _body(alias_src, _fn)
+    for _edid, _v in _rows:
+        _fid = int(_ids.get(_edid, '0'), 16)
+        if not _fid or 'HasAbilityId(0x%06X)' % _fid not in _b or _v not in _b:
+            fail('WAY_PlayerAlias.%s: %s (%s) must give "%s"' % (_fn, _edid, _fid and hex(_fid), _v))
+if 'WAY_Native.SetSmithing(SmithDivisor(), SmithImproveRefund(), SmithMakeRefund(), SmithMadeLevel())' not in _body(alias_src, 'SendSpeed()'):
+    fail('WAY_PlayerAlias.SendSpeed must send the Born to smith settings')
+for _n in ('RegisterForModEvent("WAY_SmithRefund", "OnSmithRefund")', 'RegisterForModEvent("WAY_SmithMade", "OnSmithMade")',
+           'made.SetItemHealthPercent(health)', 'PlayerRef.RemoveItem(sender, 1, true)', 'PlayerRef.AddItem(made, 1, true)'):
+    if _n not in alias_src:
+        fail('WAY_PlayerAlias (0.25.0): missing %s' % _n)
+for _n in ('void ApplyRecipeMaterials(int a_divisor)', 'constexpr RE::FormID SMITH_BENCH_KEYWORDS[] = { 0x00088105, 0x000F46CE, 0x00088108, 0x000ADB78 };',
+           '(std::max)(1, (original[i] + a_divisor - 1) / a_divisor)', 'void RefundMaterials(bool a_improve, int a_try)',
+           '"WAY_SmithMade"', '"WAY_SmithRefund"', 'a_vm->RegisterFunction("SetSmithing"sv, "WAY_Native"sv, SetSmithing);',
+           'SKSE::GetTaskInterface()->AddTask([]() { NoteMaterials(); });'):
+    if _n not in _cpp3:
+        fail('WhoAreYou.dll (0.25.0): missing %s' % _n)
+if 'smithId = AddTextOption("Smithing: materials / refunds / made "' not in mcm_src:
+    fail('the Testing page: the Born to smith row')
+
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')
 _later = json.load(open(_lp, encoding='utf-8')) if os.path.exists(_lp) else {}

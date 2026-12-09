@@ -1,5 +1,5 @@
 {
- "next": "0xC48",
+ "next": "0xC54",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1083,7 +1083,19 @@
   "WAY_FxPerk_chain_pockets_and_pouches_bm": "0xC44",
   "WAY_Ab_chain_pockets_and_pouches_b": "0xC45",
   "WAY_Ab_chain_pockets_and_pouches_bm": "0xC46",
-  "WAY_OverLimitGlobal": "0xC47"
+  "WAY_OverLimitGlobal": "0xC47",
+  "WAY_FxPerk_chain_born_to_smith_a": "0xC48",
+  "WAY_Perk_chain_born_to_smith_a": "0xC49",
+  "WAY_FxPerk_chain_born_to_smith_am": "0xC4A",
+  "WAY_Perk_chain_born_to_smith_am": "0xC4B",
+  "WAY_FxPerk_chain_born_to_smith_b": "0xC4C",
+  "WAY_Perk_chain_born_to_smith_b": "0xC4D",
+  "WAY_FxPerk_chain_born_to_smith_bm": "0xC4E",
+  "WAY_Perk_chain_born_to_smith_bm": "0xC4F",
+  "WAY_Ab_chain_born_to_smith_a": "0xC50",
+  "WAY_Ab_chain_born_to_smith_am": "0xC51",
+  "WAY_Ab_chain_born_to_smith_b": "0xC52",
+  "WAY_Ab_chain_born_to_smith_bm": "0xC53"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

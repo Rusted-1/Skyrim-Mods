@@ -2926,3 +2926,40 @@ for _p in ('a', 'am', 'b', 'bm'):
     else:
         SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)
 SCRIPTS['good_pockets_and_pouches'].append(('pockets_dll', 1, None))
+
+# ---- Stage 4 step 5b (0.25.0): Born to smith (Docs/Stage4_Step5_Research.md, part 4) ----------------------------
+# WhoAreYou.dll (WAY_PlayerAlias reads the parts by their permanent ability IDs and sends WAY_Native.SetSmithing):
+# - Materials: recipes at a forge, the Skyforge, an armor workbench or a grindstone (any bench with those
+#   keywords) need half (the starting bonus) or a quarter (A Mastery) of their materials, rounded up.
+# - Refunds (materials: misc items and ingredients): improving has a 25% chance to give all its materials back
+#   (the starting bonus; A Mastery: always); making at a forge, each kind of material has a 25% chance (A).
+# - Made gear: weapons and armor made at a forge come out Epic (B) or Legendary (B Mastery) (WAY_PlayerAlias).
+# Perks: worn armor weighs half (A) and a third (A Mastery), the vanilla Conditioning entry point; improvements
+# are 10% (B) and 30% (B Mastery) stronger, the tempering entry point the vanilla smithing perks use.
+SMITH_REFUND_IMPROVE = 25     # picked: the chance all of an improvement's materials come back (starting bonus)
+SMITH_REFUND_MAKE = 25        # picked: the chance per kind of material when making at a forge (A)
+SPEED_WHATS.add('smith_dll')
+SCRIPT_CARRIERS['good_born_to_smith'] = ('Born to Smith', 'Making and improving weapons and armor costs half the '
+    'materials (rounded up), and improving has a 25% chance to give all its materials back. Weapons and armor you '
+    "make count toward this moment's goals.")
+SCRIPTS['good_born_to_smith'].append(('smith_dll', 1, None))
+_chain_set('good_born_to_smith', 'a', 'Smithing: Lighter Plates', 'Armor you wear weighs half as much. When you '
+           'make something at a forge, each kind of material it uses has a 25% chance to come back.',
+           add_entries=[E('armor_weight', 0.5)])
+_chain_set('good_born_to_smith', 'am', 'Smithing Mastery: Featherforged', 'Armor you wear weighs a third of its '
+           'usual weight. Making and improving cost only a quarter of the materials (rounded up), and improving '
+           'gives all its materials back.', add_entries=[E('armor_weight', round(1 / 1.5, 4))])
+_chain_set('good_born_to_smith', 'b', "Smithing: Master's Edge", 'Weapons and armor you make at a forge come out '
+           'Epic, and your improvements are 10% stronger.', add_entries=[E('smithing', up(10))])
+_chain_set('good_born_to_smith', 'bm', 'Smithing Mastery: Legendary Hands', 'Weapons and armor you make at a forge '
+           'come out Legendary, and your improvements are 30% stronger.',
+           add_entries=[E('smithing', round(1.3 / 1.1, 4))])
+for _p in ('a', 'am', 'b', 'bm'):
+    _key = ('good_born_to_smith', _p)
+    CHAIN_PERKS[_key][4].append(('smith_dll', 1, None))
+    _name, _text, _effs, _entries, _sc = CHAIN_PERKS[_key]
+    if _entries:
+        SCRIPT_CARRIERS.pop(chain_key(*_key), None)
+        PERKS[chain_key(*_key)] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)

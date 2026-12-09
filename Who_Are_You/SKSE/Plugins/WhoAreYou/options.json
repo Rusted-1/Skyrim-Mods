@@ -2220,6 +2220,11 @@
       "type": "script",
       "what": "good_chain",
       "value": 14.0
+     },
+     {
+      "type": "script",
+      "what": "smith_dll",
+      "value": 1.0
      }
     ],
     "status": "part",

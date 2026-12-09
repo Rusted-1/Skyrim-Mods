@@ -738,7 +738,196 @@ namespace
 		}
 	}
 
+	// ------------------------------------------------------------------ Stage 4 step 5b (0.25.0): Born to smith
+	// Materials: smithing recipes (a forge, the Skyforge, an armor workbench or a grindstone, by their keywords,
+	// so mods' benches with the same keywords count) need 1/g_smithDivisor of their materials, rounded up. Only the
+	// player uses recipes. The original counts are kept, so a lower divisor (or 1) puts them back.
+	// Refunds: like the ingredient hunter, the counts of materials (misc items and ingredients) are noted when the
+	// crafting menu opens and after each craft; after a craft the counts are compared. Improving (a grindstone or
+	// workbench) gives all its materials back with g_smithImproveRefund% (one roll); making at a forge gives each
+	// kind back with g_smithMakeRefund%. Made gear: WAY_PlayerAlias makes it Epic or Legendary ("WAY_SmithMade").
+	constexpr RE::FormID SMITH_BENCH_KEYWORDS[] = { 0x00088105, 0x000F46CE, 0x00088108, 0x000ADB78 };  // forge, Skyforge, grindstone, armor table
+	std::atomic<int>   g_smithDivisor{ 1 };
+	std::atomic<float> g_smithImproveRefund{ 0.0f };
+	std::atomic<float> g_smithMakeRefund{ 0.0f };
+	std::atomic<int>   g_smithMadeLevel{ 0 };  // 1 Epic, 2 Legendary
+	std::unordered_map<RE::BGSConstructibleObject*, std::vector<std::int32_t>> g_recipeOriginal;  // main thread only
+	int g_recipeDivisorNow = 1;
+	std::mutex                                   g_smithLock;
+	std::unordered_map<RE::FormID, std::int32_t> g_smithBefore;
+	bool                                         g_smithNoted = false;
+
+	bool IsSmithingRecipe(const RE::BGSConstructibleObject* a_recipe)
+	{
+		if (!a_recipe || !a_recipe->benchKeyword) {
+			return false;
+		}
+		const auto id = a_recipe->benchKeyword->GetFormID();
+		return std::ranges::find(SMITH_BENCH_KEYWORDS, id) != std::end(SMITH_BENCH_KEYWORDS);
+	}
+
+	void ApplyRecipeMaterials(int a_divisor)  // main thread
+	{
+		const auto data = RE::TESDataHandler::GetSingleton();
+		if (!data || (a_divisor == g_recipeDivisorNow && (a_divisor == 1 || !g_recipeOriginal.empty()))) {
+			return;
+		}
+		int recipes = 0;
+		for (const auto recipe : data->GetFormArray<RE::BGSConstructibleObject>()) {
+			if (!IsSmithingRecipe(recipe) || !recipe->requiredItems.containerObjects) {
+				continue;
+			}
+			auto it = g_recipeOriginal.find(recipe);
+			if (it == g_recipeOriginal.end()) {
+				if (a_divisor == 1) {
+					continue;  // never changed
+				}
+				std::vector<std::int32_t> counts;
+				for (std::uint32_t i = 0; i < recipe->requiredItems.numContainerObjects; ++i) {
+					const auto entry = recipe->requiredItems.containerObjects[i];
+					counts.push_back(entry ? entry->count : 0);
+				}
+				it = g_recipeOriginal.emplace(recipe, std::move(counts)).first;
+			}
+			const auto& original = it->second;
+			for (std::uint32_t i = 0; i < recipe->requiredItems.numContainerObjects && i < original.size(); ++i) {
+				const auto entry = recipe->requiredItems.containerObjects[i];
+				if (entry && original[i] > 0) {
+					entry->count = a_divisor <= 1 ? original[i] : (std::max)(1, (original[i] + a_divisor - 1) / a_divisor);
+				}
+			}
+			++recipes;
+		}
+		g_recipeDivisorNow = a_divisor;
+		SKSE::log::info("Born to smith: {} smithing recipes now need {} of their materials", recipes,
+			a_divisor <= 1 ? "all" : a_divisor == 2 ? "half" : "a quarter");
+	}
+
+	std::unordered_map<RE::FormID, std::int32_t> MaterialCounts(RE::PlayerCharacter* a_player)
+	{
+		std::unordered_map<RE::FormID, std::int32_t> out;
+		for (const auto& [obj, n] : a_player->GetInventoryCounts([](RE::TESBoundObject& o) {
+				 return o.Is(RE::FormType::Misc) || o.Is(RE::FormType::Ingredient);
+			 })) {
+			if (obj && n > 0) {
+				out[obj->GetFormID()] = n;
+			}
+		}
+		return out;
+	}
+
+	bool SmithRefundsOn()
+	{
+		return g_smithImproveRefund.load(std::memory_order_relaxed) > 0.0f || g_smithMakeRefund.load(std::memory_order_relaxed) > 0.0f;
+	}
+
+	void NoteMaterials()
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player) {
+			return;
+		}
+		auto now = MaterialCounts(player);
+		std::unique_lock lock(g_smithLock);
+		g_smithBefore = std::move(now);
+		g_smithNoted = true;
+	}
+
+	// a_improve: at a grindstone or workbench (all back, one roll); else at a forge (each kind, one roll each)
+	void RefundMaterials(bool a_improve, int a_try)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const float chance = (a_improve ? g_smithImproveRefund : g_smithMakeRefund).load(std::memory_order_relaxed);
+		if (!player) {
+			return;
+		}
+		auto now = MaterialCounts(player);
+		std::vector<std::pair<RE::FormID, std::int32_t>> used;
+		{
+			std::unique_lock lock(g_smithLock);
+			if (!g_smithNoted) {
+				g_smithBefore = std::move(now);
+				g_smithNoted = true;
+				SKSE::log::info("Born to smith: no counts from before this craft (noted now for the next one)");
+				return;
+			}
+			for (const auto& [id, had] : g_smithBefore) {
+				const auto it = now.find(id);
+				const std::int32_t has = it == now.end() ? 0 : it->second;
+				if (has < had) {
+					used.emplace_back(id, had - has);
+				}
+			}
+		}
+		if (used.empty()) {
+			if (a_try < 3) {  // the game may take the materials a frame after it reports the craft
+				SKSE::GetTaskInterface()->AddTask([a_improve, a_try]() { RefundMaterials(a_improve, a_try + 1); });
+			} else {
+				SKSE::log::info("Born to smith: no material went down after the craft");
+				std::unique_lock lock(g_smithLock);
+				g_smithBefore = std::move(now);
+			}
+			return;
+		}
+		static std::mt19937 rng{ std::random_device{}() };
+		std::uniform_real_distribution<float> roll(0.0f, 100.0f);
+		const bool allBack = a_improve && chance > 0.0f && roll(rng) < chance;
+		std::string names;
+		int back = 0;
+		int usedAll = 0;
+		for (const auto& [id, n] : used) {
+			const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(id);
+			if (!item) {
+				continue;
+			}
+			usedAll += n;
+			if (allBack || (!a_improve && chance > 0.0f && roll(rng) < chance)) {
+				player->AddObjectToContainer(item, nullptr, n, nullptr);
+				now[id] += n;
+				back += n;
+				names += (names.empty() ? "" : ", ") + std::string(item->GetName()) + (n > 1 ? std::format(" x{}", n) : "");
+			}
+		}
+		{
+			std::unique_lock lock(g_smithLock);
+			g_smithBefore = std::move(now);
+		}
+		SKSE::log::info("Born to smith: {} - {} of {} materials came back ({:.0f}% {}){}{}", a_improve ? "improving" : "making",
+			back, usedAll, chance, a_improve ? "for all of them" : "for each kind", names.empty() ? "" : ": ", names);
+		if (back > 0) {
+			SKSE::ModCallbackEvent e{ "WAY_SmithRefund", RE::BSFixedString(names.c_str()), static_cast<float>(back), nullptr };
+			SKSE::GetModCallbackEventSource()->SendEvent(&e);  // WAY_PlayerAlias shows a notification
+		}
+	}
+
+	// A grindstone or an armor workbench (improving)
+	bool AtImproveBench(RE::PlayerCharacter* a_player)
+	{
+		const auto furniture = a_player->GetOccupiedFurniture().get();
+		const auto base = furniture ? furniture->GetBaseObject() : nullptr;
+		const auto bench = base ? base->As<RE::TESFurniture>() : nullptr;
+		if (!bench) {
+			return false;
+		}
+		using Bench = RE::TESFurniture::WorkBenchData::BenchType;
+		const auto type = bench->workBenchData.benchType.get();
+		return type == Bench::kSmithingWeapon || type == Bench::kSmithingArmor;
+	}
+
+	void SetSmithing(RE::StaticFunctionTag*, std::int32_t a_divisor, float a_improveRefund, float a_makeRefund, std::int32_t a_madeLevel)
+	{
+		const int divisor = a_divisor >= 4 ? 4 : a_divisor >= 2 ? 2 : 1;
+		g_smithDivisor.store(divisor, std::memory_order_relaxed);
+		g_smithImproveRefund.store(std::clamp(a_improveRefund, 0.0f, 100.0f), std::memory_order_relaxed);
+		g_smithMakeRefund.store(std::clamp(a_makeRefund, 0.0f, 100.0f), std::memory_order_relaxed);
+		g_smithMadeLevel.store(std::clamp(a_madeLevel, 0, 2), std::memory_order_relaxed);
+		SKSE::log::info("Born to smith: materials 1/{}, improving refund {}%, making refund {}% a kind, made gear {}", divisor,
+			a_improveRefund, a_makeRefund, a_madeLevel == 2 ? "Legendary" : a_madeLevel == 1 ? "Epic" : "as usual");
+		SKSE::GetTaskInterface()->AddTask([divisor]() { ApplyRecipeMaterials(divisor); });
+	}
+
 	// Notes the ingredient counts as the crafting menu opens (at an alchemy lab, when the ingredient hunter is on)
+	// and, 0.25.0, the material counts (Born to smith's refunds)
 	class CraftingMenuSink final : public RE::BSTEventSink<RE::MenuOpenCloseEvent>
 	{
 	public:
@@ -747,6 +936,9 @@ namespace
 			if (a_event && a_event->opening && a_event->menuName == RE::CraftingMenu::MENU_NAME &&
 				g_ingredientKeep.load(std::memory_order_relaxed) > 0.0f) {
 				SKSE::GetTaskInterface()->AddTask([]() { NoteIngredients(); });
+			}
+			if (a_event && a_event->opening && a_event->menuName == RE::CraftingMenu::MENU_NAME && SmithRefundsOn()) {
+				SKSE::GetTaskInterface()->AddTask([]() { NoteMaterials(); });  // 0.25.0
 			}
 			return RE::BSEventNotifyControl::kContinue;
 		}
@@ -784,6 +976,23 @@ namespace
 				const auto brewed = a_event->item->As<RE::AlchemyItem>();
 				if (brewed && !brewed->IsFood() && AtAlchemyLab(player)) {
 					SKSE::GetTaskInterface()->AddTask([]() { KeepIngredients(0); });
+				}
+			}
+			if (a_event && a_event->item && player && !a_event->item->As<RE::AlchemyItem>()) {  // 0.25.0: Born to smith
+				const bool atForge = AtForge(player);
+				const bool improving = !atForge && AtImproveBench(player);
+				if ((improving && g_smithImproveRefund.load(std::memory_order_relaxed) > 0.0f) ||
+					(atForge && g_smithMakeRefund.load(std::memory_order_relaxed) > 0.0f)) {
+					SKSE::GetTaskInterface()->AddTask([improving]() { RefundMaterials(improving, 0); });
+				}
+				const int level = g_smithMadeLevel.load(std::memory_order_relaxed);
+				const auto weapon = a_event->item->As<RE::TESObjectWEAP>();
+				const auto armor = a_event->item->As<RE::TESObjectARMO>();
+				if (atForge && level > 0 && ((weapon && !weapon->IsStaff()) || (armor && armor->GetArmorRating() > 0))) {
+					SKSE::log::info("Born to smith: {} ({:08X}) made at a forge, to be {}", a_event->item->GetName(),
+						a_event->item->GetFormID(), level == 2 ? "Legendary" : "Epic");
+					SKSE::ModCallbackEvent e{ "WAY_SmithMade", "", static_cast<float>(level), a_event->item };
+					SKSE::GetModCallbackEventSource()->SendEvent(&e);  // WAY_PlayerAlias improves it
 				}
 			}
 			if ((!forge && !alchemy) || !a_event || !a_event->item || !player) {
@@ -2789,6 +2998,7 @@ namespace
 		a_vm->RegisterFunction("SetAlchemyBonuses"sv, "WAY_Native"sv, SetAlchemyBonuses);  // 0.24.13
 		a_vm->RegisterFunction("SetCombatBonuses"sv, "WAY_Native"sv, SetCombatBonuses);  // 0.24.14
 		a_vm->RegisterFunction("SetPockets"sv, "WAY_Native"sv, SetPockets);  // 0.24.18
+		a_vm->RegisterFunction("SetSmithing"sv, "WAY_Native"sv, SetSmithing);  // 0.25.0
 		a_vm->RegisterFunction("PlayerReallyOver"sv, "WAY_Native"sv, PlayerReallyOver);  // 0.24.18
 		return true;
 	}
@@ -2842,6 +3052,9 @@ namespace
 			g_lockHitOpen.store(0.0f, std::memory_order_relaxed);  // 0.24.14: WAY_PlayerAlias sends these again
 			g_raisedSkeletons.store(0.0f, std::memory_order_relaxed);
 			g_weightRules.store(0, std::memory_order_relaxed);  // 0.24.18: WAY_PlayerAlias sends these again
+			g_smithImproveRefund.store(0.0f, std::memory_order_relaxed);  // 0.25.0: and these (the recipes stay as they
+			g_smithMakeRefund.store(0.0f, std::memory_order_relaxed);     // are until SetSmithing says otherwise)
+			g_smithMadeLevel.store(0, std::memory_order_relaxed);
 			g_overMode.store(0, std::memory_order_relaxed);
 			g_illusionArea.store(0.0f, std::memory_order_relaxed);
 			ApplyIllusionArea();  // the records back to their own areas until the save says otherwise
@@ -2884,7 +3097,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 256 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.18", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.25.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

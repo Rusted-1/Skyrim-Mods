@@ -148,5 +148,11 @@ Function SetCombatBonuses(float lockHitPct, float areaPct, float skeletons) glob
 ; over-encumbered to anyone who asks (run and fast travel), 1 only while the map is open (fast travel), 0 normal.
 Function SetPockets(int weightRules, int overMode) global native
 
+; 0.25.0 (5b): Born to smith. divisor: smithing recipes need 1/divisor of their materials (1, 2 or 4, rounded up).
+; improveRefund: the chance (%) an improvement's materials all come back. makeRefund: the chance (%) for each kind
+; of material when making at a forge. madeLevel: weapons and armor made at a forge come out Epic (1) or
+; Legendary (2) (WAY_PlayerAlias does that on the "WAY_SmithMade" event).
+Function SetSmithing(int divisor, float improveRefund, float makeRefund, int madeLevel) global native
+
 ; 0.24.18: the game's own answer to "is the player over-encumbered?" (the lighter weights included).
 bool Function PlayerReallyOver() global native

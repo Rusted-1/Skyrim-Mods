@@ -53,13 +53,49 @@
 - [ ] Step 5: research parts (report: `docs/design/stage4-step5-research.md`), in builds:
   - [x] 5a: brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies, holding your breath,
         and the log-only research; then vampires giving up and bringing a gift (0.24.1) - PASSED with 0.24.1 (list below)
-  - [ ] 5b: Born to smith (on hold: Rusted-1 is finding out why improving at a grindstone or workbench is blocked)
+  - [ ] 5b: Born to smith (build 0.25.0) (list below). The improving block was Aetherius starting skills at 10.
   - [x] 5c: ingredients not used up, potions and poisons lasting longer (build 0.24.13) - PASSED (list below)
   - [x] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.8) - PASSED (list below)
   - [x] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.12)
         - PASSED (list below)
   - [x] 5d: hitting locked chests open, Illusion's bigger area, two skeletons when you raise a corpse (builds 0.24.14 to 0.24.16) - PASSED (list below)
   - [x] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit) (build 0.24.18) - PASSED; B and B Mastery still to try (list below)
+
+## Step 5b: Born to smith (build 0.25.0)
+
+- **Starting bonus:** smithing recipes (forge, Skyforge, armor workbench, grindstone, and mods' benches with the
+  same keywords) need half their materials, rounded up; improving has a 25% chance to give all its materials back.
+- **A (Smithing: Lighter Plates):** armor you wear weighs half; making at a forge, each kind of material has a
+  25% chance to come back.
+- **A Mastery (Smithing Mastery: Featherforged):** worn armor weighs a third; recipes need a quarter; improving
+  gives everything back.
+- **B (Smithing: Master's Edge):** weapons and armor made at a forge come out Epic; improvements 10% stronger.
+- **B Mastery (Smithing Mastery: Legendary Hands):** made gear comes out Legendary; improvements 30% stronger.
+- Picked: the refund rules (25% for all of an improvement; 25% per kind when making), rounding up, the part names.
+- Refunds count misc items and ingredients (ingots, leather, gems, hearts), not weapons or armor used in a recipe.
+- Your skills start at 10 (Aetherius), so raise Smithing first (`player.setav smithing 20`) to improve weapons.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.25.0.zip` over 0.24.18. Turn on the research log.
+- [ ] Testing: Good moments: add **Born to smith**. The row **"Smithing: materials / refunds / made"** shows
+      1/2, 25% / 0%, 0. The log: "Born to smith: ... smithing recipes now need half of their materials".
+
+### B. The starting bonus
+- [ ] At a forge, an Iron Dagger asks for 1 Iron Ingot and 1 Leather Strip (rounded up); Iron Armor asks for
+      3 Iron Ingots (5 halved, rounded up) and 1 Leather Strip.
+- [ ] Improve a few things: about one in four gives a notification "Materials back: ..."; the log shows each one.
+- [ ] A forge's smelter and a tanning rack keep their usual amounts.
+
+### C. The parts (Testing: Good chains)
+- [ ] **A:** the row shows refunds 25% / 25%. Worn armor weighs half (check your total weight before and after
+      putting it on). Making at a forge sometimes gives materials back.
+- [ ] **A Mastery:** the row shows 1/4 and 100%. Recipes need a quarter; every improvement gives its materials
+      back; worn armor weighs a third.
+- [ ] **B** (another save or character): the row shows made 1. A weapon or armor made at a forge comes out Epic,
+      with a notification; improving shows a bigger gain than before.
+- [ ] **B Mastery:** made 2: it comes out Legendary.
+- [ ] An older improved copy of the same item stays as it was (only the new plain copy is swapped).
+- [ ] Losing Born to smith (a Reset) puts the recipes' amounts back.
 
 ## Step 5e: Pockets and pouches (build 0.24.18) - PASSED
 
