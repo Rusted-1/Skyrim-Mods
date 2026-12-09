@@ -2,7 +2,9 @@
 
 Stage 5 builds the Conquered perks' "later" parts (spec: `docs/design/stage5-conquered-later-spec.md`).
 
-## Build 5a: fleeing and burning (build 0.26.0)
+**Build 5a (fleeing and burning): PASSED 2026-12-09 with 0.26.0** (Rusted-1: "Tested it and it all works.").
+
+## Build 5a: fleeing and burning (build 0.26.0) - PASSED
 
 - **Bandits:** when you kill a bandit, there's a 15% chance the nearest other bandit fighting you (within 20 m)
   flees for 15 seconds.
@@ -23,23 +25,26 @@ Stage 5 builds the Conquered perks' "later" parts (spec: `docs/design/stage5-con
 fled. No bandit fled (15% a kill, and the log doesn't say how many bandits died). Vampires weren't conquered
 in this test.
 
+**Second test (2026-12-09):** Vampires conquered; a Bandit Champion fled after a bandit kill (log). Rusted-1:
+"it all works". The vampire explosion (10% a kill) wasn't in this log, so its box stays open until seen.
+
 ### A. Setup
 - [x] Install `Outputs\Who Are You 0.26.0.zip` over 0.25.0. Turn on the research log.
-- [ ] Testing page: add the bandit, Forsworn, vampire and spider fears, and select each one's **"Jump to ..."**
+- [x] Testing page: add the bandit, Forsworn, vampire and spider fears, and select each one's **"Jump to ..."**
       row twice (overcome, then conquered). Magic > Active Effects lists the four Conquered perks with their new
       texts.
-- [ ] Testing: Good chains: the row **"Conquered extras"** shows "bandits flee, Forsworn flee, Burning Sun,
+- [x] Testing: Good chains: the row **"Conquered extras"** shows "bandits flee, Forsworn flee, Burning Sun,
       stomping".
 
 ### B. Bandits
-- [ ] Fight a group of bandits. Now and then, after a kill, another bandit turns and runs; the log shows
+- [x] Fight a group of bandits. Now and then, after a kill, another bandit turns and runs; the log shows
       "Conquered bandits: ... flees for 15 s". About 15 seconds later it comes back to fight.
 
 ### C. The Forsworn
 - [x] Fight the Forsworn. Now and then the one you hit runs; the log shows "Conquered Forsworn: ... flees".
 
 ### D. Vampires
-- [ ] Hit a vampire with a weapon and with a spell: it burns (flames on it) and loses health for 10 seconds.
+- [x] Hit a vampire with a weapon and with a spell: it burns (flames on it) and loses health for 10 seconds.
 - [ ] Kill a few vampires near other vampires or undead (Movarth's Lair, a Dawnguard vampire cave). Now and
       then a body bursts into light, and the log shows "Conquered vampires: ... exploded, N undead hit".
 - [ ] A vampire killed by Burning Sun counts as your kill (its count and the 10% explosion still happen).

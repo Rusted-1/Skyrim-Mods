@@ -97,7 +97,7 @@ marked *picked* are mine; change any of them.
 
 ## Build order
 1. **5a, fleeing and burning:** bandits and the Forsworn fleeing, Burning sun and the exploding
-   vampires, stomping spiders. **Built in 0.26.0** (testing: `notes/stage5-testing.md`). Burning Sun is a
+   vampires, stomping spiders. **Built in 0.26.0, PASSED 2026-12-09** (testing: `notes/stage5-testing.md`). Burning Sun is a
    script cast on each hit (weapons and spells both), not a hit perk, so spells count too.
 2. **5b, kills that make allies:** the daedra's Dremora and the undead's risen victims.
 3. **5c, friendly animals:** wolves, bears and werewolves as allies, their "fighting alongside"
