@@ -569,14 +569,14 @@ Function AddTestingPage()
 		int stage = story.FearStageOf(i)
 		string value = "Add it "
 		If stage == 1
-			value = story.FearProgress(i) + " / " + story.FearOvercome[i]
+			value = story.FearProgress(i) + " / " + story.FearOvercomeAt[i]
 		ElseIf stage == 2
-			value = "Overcome, " + story.FearProgress(i) + " / " + story.FearConquer[i]
+			value = "Overcome, " + story.FearProgress(i) + " / " + story.FearConquerAt[i]
 		ElseIf stage == 3
 			value = "Conquered "
 		EndIf
-		fearAddIds[i] = AddTextOption(story.FearTitle[i], value, 0)
-		spawnIds[i] = AddTextOption(story.TestLabel[i], "", 0)
+		fearAddIds[i] = AddTextOption(story.FearTitles[i], value, 0)
+		spawnIds[i] = AddTextOption(story.TestLabels[i], "", 0)
 		If stage > 0
 			addIds[i] = AddTextOption("Add " + story.TestAdd + " to the count ", "", 0)
 			int target = story.TestNextNumber(i)
@@ -616,13 +616,13 @@ Function AddFears()
 			int kills = story.FearProgress(i)
 			string value
 			If story.FearStageOf(i) == 1
-				value = kills + " / " + story.FearOvercome[i]
+				value = kills + " / " + story.FearOvercomeAt[i]
 			ElseIf story.FearStageOf(i) == 2
-				value = "Overcome, " + kills + " / " + story.FearConquer[i]
+				value = "Overcome, " + kills + " / " + story.FearConquerAt[i]
 			Else
 				value = "Conquered "
 			EndIf
-			fearIds[i] = AddTextOption(story.FearRow[i], value, 0)
+			fearIds[i] = AddTextOption(story.FearRows[i], value, 0)
 			shown += 1
 		EndIf
 		i += 1
@@ -725,7 +725,7 @@ EndEvent
 
 Function FearInfo(int f)
 	WAY_PlayerAlias story = Creator.Story()
-	string which = story.FearKey[f]
+	string which = story.FearKeys[f]
 	string what = "Kills of them"
 	If which == "caves"
 		what = "Caves and dungeons cleared (Skyrim counts one when it says the place is cleared)"
@@ -736,11 +736,11 @@ Function FearInfo(int f)
 	EndIf
 	bool perkLater = !story.ConquerSpellOf(f)
 	If story.FearStageOf(f) == 1
-		SetInfoText(what + ". At " + story.FearOvercome[f] + " you overcome this fear and its penalty goes away.")
+		SetInfoText(what + ". At " + story.FearOvercomeAt[f] + " you overcome this fear and its penalty goes away.")
 	ElseIf story.FearStageOf(f) == 2 && perkLater
-		SetInfoText("Overcome: the penalty is gone. " + what + " still count: at " + story.FearConquer[f] 			+ " you conquer it (this Conquered perk arrives in a later version).")
+		SetInfoText("Overcome: the penalty is gone. " + what + " still count: at " + story.FearConquerAt[f] 			+ " you conquer it (this Conquered perk arrives in a later version).")
 	ElseIf story.FearStageOf(f) == 2
-		SetInfoText("Overcome: the penalty is gone. " + what + " still count: at " + story.FearConquer[f] 			+ " you conquer it and get its Conquered perk.")
+		SetInfoText("Overcome: the penalty is gone. " + what + " still count: at " + story.FearConquerAt[f] 			+ " you conquer it and get its Conquered perk.")
 	ElseIf perkLater
 		SetInfoText("Conquered. This fear's Conquered perk arrives in a later version.")
 	Else

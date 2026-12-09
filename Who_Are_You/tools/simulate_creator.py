@@ -599,11 +599,11 @@ for pn, edid in (('SummonSpider', 'WAY_SummonSpider'), ('SummonSkeleton', 'WAY_S
 # ---- fears (Stage 3 step 1, Docs/Stage3_Fears_Spec.md) ----------------------------------------------
 F = bonuses.FEARS
 ap = alias_props or {}
-if ap.get('FearKey') != [f[0] for f in F] or ap.get('FearOvercome') != [f[3] for f in F] or \
-   ap.get('FearConquer') != [f[4] for f in F]:
+if ap.get('FearKeys') != [f[0] for f in F] or ap.get('FearOvercomeAt') != [f[3] for f in F] or \
+   ap.get('FearConquerAt') != [f[4] for f in F]:
     fail('WAY_PlayerAlias fear arrays differ from bonuses.FEARS')
-if any(not n.endswith('.') for n in ap.get('FearName', [])) or any(not n.endswith(' ') for n in ap.get('FearRow', [])) \
-   or len(ap.get('FearRow', [])) != len(F):
+if any(not n.endswith('.') for n in ap.get('FearNames', [])) or any(not n.endswith(' ') for n in ap.get('FearRows', [])) \
+   or len(ap.get('FearRows', [])) != len(F):
     fail('Fear names must end in "." and MCM rows in a space (Papyrus string pooling)')
 decisions = {'werewolves': (8, 24), 'caves': (10, 30), 'undead': (40, 120)}
 for k, (ov, cq) in decisions.items():
@@ -616,8 +616,8 @@ for i, (key, oid, name, ov, cq, fight) in enumerate(F):
     if not o or not ab or ab.type != 'SPEL':
         fail('fear %s: option or ability missing' % key)
         continue
-    if ap.get('FearAbility', [None] * len(F))[i] != ab.formid:
-        fail('fear %s: FearAbility should be %s' % (key, ab.edid))
+    if ap.get('FearAbilities', [None] * len(F))[i] != ab.formid:
+        fail('fear %s: FearAbilities should be %s' % (key, ab.edid))
     if not any(e['type'] == 'spell' and not e.get('hidden') and int(e['form'].split('|')[2], 16) == ab.formid & 0xFFFFFF
                for e in o['effects']):
         fail('fear %s: the option does not give its ability' % key)
@@ -632,9 +632,9 @@ for i, (key, oid, name, ov, cq, fight) in enumerate(F):
     if ' %d ' % ov not in text:
         fail('fear %s: its text does not say %d' % (key, ov))
     glob = by_edid.get(bonuses.fight_global(key))
-    fg = ap.get('FightGlobal', [0] * len(F))[i]
+    fg = ap.get('FightGlobals', [0] * len(F))[i]
     if fight != bool(fg) or (fight and (not glob or glob.formid != fg)):
-        fail('fear %s: FightGlobal wrong' % key)
+        fail('fear %s: FightGlobals wrong' % key)
     # every condition on the ability that reads a global reads this fear's (or the underground one)
     for cd in ab.all('CTDA'):
         if struct.unpack_from('<H', cd, 8)[0] == 74:
@@ -648,14 +648,14 @@ for i, (key, oid, name, ov, cq, fight) in enumerate(F):
 # ---- Conquered perks (Stage 3 step 2, 0.8.0) ---------------------------------------------------------
 opt_forms = {int(e['form'].split('|')[2], 16) for o in everything for e in o['effects'] if e['type'] == 'spell'}
 for i, (key, oid, name, ov, cq, fight) in enumerate(F):
-    got = ap.get('ConquerAbility', [None] * len(F))[i]
+    got = ap.get('ConquerAbilities', [None] * len(F))[i]
     if key in bonuses.CONQUER_LATER_ONLY:
         if got != 0:
             fail('fear %s: no Conquered ability yet (its perk is all "later")' % key)
         continue
     cab = by_edid.get(bonuses.ability_edid(bonuses.conquer_key(key)))
     if not cab or cab.type != 'SPEL' or got != cab.formid:
-        fail('fear %s: ConquerAbility should be its Conquered ability' % key)
+        fail('fear %s: ConquerAbilities should be its Conquered ability' % key)
         continue
     if cab.formid & 0xFFFFFF in opt_forms:
         fail('fear %s: the Conquered ability must not be given by the creator (options.json)' % key)
@@ -691,9 +691,9 @@ for k in ('daedra', 'undead'):
 def _body(src, fn):
     return src.split('Function ' + fn)[1].split('EndFunction')[0] if 'Function ' + fn in src else ''
 if 'Conquer(i)' not in _body(alias_src, 'AddFearProgress(int i, int n)'):
-    fail('WAY_PlayerAlias.AddFearProgress must conquer at FearConquer')
+    fail('WAY_PlayerAlias.AddFearProgress must conquer at FearConquerAt')
 cq = _body(alias_src, 'Conquer(int i)')
-for need in ('fearStage[i] = 3', 'Spell ability = ConquerSpellOf(i)', 'PlayerRef.AddSpell(ability, false)', '"Fear conquered: " + FearName[i]', 'SendFearsToPlugin()',
+for need in ('fearStage[i] = 3', 'Spell ability = ConquerSpellOf(i)', 'PlayerRef.AddSpell(ability, false)', '"Fear conquered: " + FearNames[i]', 'SendFearsToPlugin()',
              'UpdateSummonBoost()', 'UpdateFoes()'):
     if need not in cq:
         fail('WAY_PlayerAlias.Conquer: missing %r' % need)
@@ -1182,15 +1182,15 @@ if 'RegisterForModEvent("WAY_SoulTrapBlocked"' not in alias_src or 'SoulGemFille
 _dll = os.path.join(ROOT, 'Plugin', 'build', 'Release', 'WhoAreYou.dll')
 if os.path.exists(_dll) and os.path.getmtime(_dll) < os.path.getmtime(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp')):
     fail('WhoAreYou.dll is older than Plugin/src/main.cpp: run Plugin/Build-Plugin.ps1')
-if len(ap.get('MatchForm', [])) != len(ap.get('MatchFear', [])) or len(ap.get('MatchForm', [])) != len(ap.get('MatchWeight', [])):
+if len(ap.get('MatchForms', [])) != len(ap.get('MatchFears', [])) or len(ap.get('MatchForms', [])) != len(ap.get('MatchWeights', [])):
     fail('fear match arrays differ in length')
-if [w for f_, w in zip(ap.get('MatchForm', []), ap.get('MatchWeight', [])) if sk_edid.get(f_) == 'NecromancerFaction'] != [2]:
+if [w for f_, w in zip(ap.get('MatchForms', []), ap.get('MatchWeights', [])) if sk_edid.get(f_) == 'NecromancerFaction'] != [2]:
     fail('necromancers should count twice')
 watch_src = open(os.path.join(psc_dir, 'WAY_WatchEffect.psc'), encoding='utf-8').read()
 if watch_src.count('Story.NoteFoe(target)') != 2 or 'Event OnCombatStateChanged' not in watch_src:
     fail('WAY_WatchEffect must tell the alias about foes (on start and when combat starts)')
 for need in ('CountFearKill(victim)', 'If soulTrapOn && !Afraid("undead")', 'FearItemCheck(akBaseItem',
-             'Afraid("daedra") && SummonsDaedra(sp)', 'Function Overcome(int i)', 'PlayerRef.RemoveSpell(FearAbility[i])'):
+             'Afraid("daedra") && SummonsDaedra(sp)', 'Function Overcome(int i)', 'PlayerRef.RemoveSpell(FearAbilities[i])'):
     if need not in alias_src:
         fail('WAY_PlayerAlias: missing %r' % need)
 setup = alias_src.split('Function Setup()')[1].split('EndFunction')[0]
@@ -1214,10 +1214,10 @@ send = alias_src.split('Function SendFearsToPlugin()')[1].split('EndFunction')[0
 if 'SetBanditLootCut(cut, BanditCamp, GemKeyword)' not in send or 'SetSoulTrapBlocked(Afraid("undead"))' not in send:
     fail('SendFearsToPlugin must send both the soul-trap block and the bandit loot cut')
 # testing tools (0.7.2): one spawn per fear, real Skyrim.esm NPCs (the cave fear goes to a cell instead)
-spawn = ap.get('TestSpawn', [])
-if len(spawn) != len(F) or len(ap.get('TestLabel', [])) != len(F) or len(ap.get('TestSpawnCount', [])) != len(F):
-    fail('testing tools: TestSpawn/TestLabel/TestSpawnCount need one slot per fear')
-for (key, *_), fid, n, lab in zip(F, spawn, ap.get('TestSpawnCount', []), ap.get('TestLabel', [])):
+spawn = ap.get('TestSpawns', [])
+if len(spawn) != len(F) or len(ap.get('TestLabels', [])) != len(F) or len(ap.get('TestSpawnCounts', [])) != len(F):
+    fail('testing tools: TestSpawns/TestLabels/TestSpawnCounts need one slot per fear')
+for (key, *_), fid, n, lab in zip(F, spawn, ap.get('TestSpawnCounts', []), ap.get('TestLabels', [])):
     if key == 'caves':
         if fid or ap.get('TestCell') != [bonuses.TEST_CAVE_CELL]:
             fail('testing tools: the cave fear goes to %s' % bonuses.TEST_CAVE_CELL)
@@ -1239,14 +1239,14 @@ if 'Pages[2] = TESTING_PAGE' not in mcm_src or 'If a_page == TESTING_PAGE' not i
 if 'Creator.Story().TestAddAllFears()' not in mcm_src or 'Creator.Story().TestAddFear(' not in mcm_src:
     fail('WAY_MCM: the "Add all fears" and per-fear add buttons')
 _taf = alias_src.split('Function TestAddFear(int i)')[1].split('EndFunction')[0] if 'Function TestAddFear(int i)' in alias_src else ''
-for need in ('AddBonus("fear"', 'AddSpell(FearAbility[i]', 'AddSpell(WatcherAbility', 'testWatcher = true'):
+for need in ('AddBonus("fear"', 'AddSpell(FearAbilities[i]', 'AddSpell(WatcherAbility', 'testWatcher = true'):
     if need not in _taf:
         fail('WAY_PlayerAlias.TestAddFear: missing %r' % need)
 _clr = alias_src.split('Function ClearBonuses()')[1].split('EndFunction')[0]
-if 'RemoveSpell(FearAbility[i])' not in _clr or 'RemoveSpell(WatcherAbility)' not in _clr:
+if 'RemoveSpell(FearAbilities[i])' not in _clr or 'RemoveSpell(WatcherAbility)' not in _clr:
     fail('WAY_PlayerAlias.ClearBonuses must remove test-added fears and the test watcher')
-if ap.get('WatcherAbility') != by_edid['WAY_AbWatcher'].formid or    [t[:-1] for t in ap.get('FearTitle', [])] != [bonuses.B[f[1]][0] for f in F] or    any(not t.endswith(' ') for t in ap.get('FearTitle', [])):
-    fail('WAY_PlayerAlias FearTitle / WatcherAbility wrong')
+if ap.get('WatcherAbility') != by_edid['WAY_AbWatcher'].formid or    [t[:-1] for t in ap.get('FearTitles', [])] != [bonuses.B[f[1]][0] for f in F] or    any(not t.endswith(' ') for t in ap.get('FearTitles', [])):
+    fail('WAY_PlayerAlias FearTitles / WatcherAbility wrong')
 
 # ---- random playthroughs ------------------------------------------------------
 runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
@@ -2477,11 +2477,11 @@ for _edid in ('WAY_SpConqFlee', 'WAY_SpConqBurningSun', 'WAY_SpConqSunBlast'):
 _ch = _body(alias_src, 'ConquerHit(Actor target)')
 _ck = _body(alias_src, 'ConquerKill(Actor victim)')
 _vb = _body(alias_src, 'VampireBlast(Actor victim)')
-for _src, _need, _what in ((_ch, 'Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKey.Find("forsworn"))', 'Forsworn 10% a hit'),
+for _src, _need, _what in ((_ch, 'Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKeys.Find("forsworn"))', 'Forsworn 10% a hit'),
                            (_ch, 'conqSun.Cast(PlayerRef, target)', 'Burning Sun on a hit'),
                            (_ck, 'Utility.RandomInt(1, 100) <= 15', 'bandits 15% a kill'),
                            (_ck, 'NearestOfFear(bandits, victim, 20.0)', 'bandits within 20 m'),
-                           (_ck, 'Utility.RandomInt(1, 100) <= 10 && FearWeight(victim, FearKey.Find("vampires"))', 'vampires 10% a kill'),
+                           (_ck, 'Utility.RandomInt(1, 100) <= 10 && FearWeight(victim, FearKeys.Find("vampires"))', 'vampires 10% a kill'),
                            (_vb, 'WAY_Native.GetHostilesNear(victim, 5.0 * 70.0)', 'the blast within 5 m'),
                            (_vb, 'Game.GetFormFromFile(0x08C1AC, "Skyrim.esm") as Explosion', 'ExplosionTurnUndeadMass01'),
                            (_body(alias_src, 'OnPlayerKill(Actor victim)'), 'ConquerKill(victim)', 'kills reach ConquerKill')):
@@ -2789,6 +2789,26 @@ if 'ShowFamilyNotes() ; Stage 7' not in _body(_creator, 'ApplyStory()') \
         or 'famMsg[famMsgCount] = "Family bonus " + modName + "unlocked: " + note' not in _creator \
         or _body(_creator, 'WorkOutFamily()').count('AddShape(') != 10:
     fail('0.35.0: each family modifier must leave a notification, shown when the story is written')
+
+# ---- Stage 8 (0.36.0): the Thalmor fear --------------------------------------------------------------------------------
+if bonuses.FEARS[-1] != ('thalmor', 'bad_the_thalmor_interrogation', 'the Thalmor', 15, 30, True) \
+        or [f[0] for f in bonuses.FEARS[:12]] != ['bandits', 'falmer', 'caves', 'spiders', 'wolves', 'bears', 'daedra',
+                                                   'vampires', 'werewolves', 'magic', 'undead', 'forsworn']:
+    fail('Stage 8: the Thalmor fear is the 13th (never reorder the fears), 15 to overcome and 30 to conquer')
+if [x[1] for x in bonuses.FEAR_MATCH['thalmor']] != ['ThalmorFaction', 'MGThalmorFaction']:
+    fail('Stage 8: who counts as Thalmor')
+if len(alias_props.get('FearKeys', [])) != len(bonuses.FEARS) or 'FearKey' in alias_props:
+    fail('Stage 8: the per-fear lists are the renamed ones (FearKeys...), so old saves pick up the 13th fear')
+_ts = _body(alias_src, 'ThalmorSoul(Actor victim)')
+if 'Game.GetFormFromFile(0x02E504, "Skyrim.esm") ; SoulGemBlackFilled' not in _ts \
+        or 'Game.AdvanceSkill("Conjuration", %.1f)' % bonuses.THALMOR_CONJ_XP not in _ts \
+        or 'ThalmorSoul(victim)' not in _body(alias_src, 'ConquerKill(Actor victim)'):
+    fail('Stage 8: the Thalmor conquered: a filled black soul gem and Conjuration experience per kill')
+if 'TestSpawnActors(TestSpawns[i], TestSpawnCounts[i], FearKeys[i] == "thalmor")' not in alias_src:
+    fail('Stage 8: the spawned Thalmor must attack')
+_th = [x for x in data['lists']['bad'] if x['id'] == 'bad_the_thalmor_interrogation']
+if not _th or _th[0].get('kind') != 'fear' or 'Kill 15 Thalmor to overcome this fear, and 30 in all' not in _th[0]['desc']:
+    fail('Stage 8: the Thalmor fear in the Bad moments')
 
 if problems:
     print('\nPROBLEMS:')

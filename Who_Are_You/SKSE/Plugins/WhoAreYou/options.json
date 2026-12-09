@@ -3082,6 +3082,37 @@
     "group_label": "Fears "
    },
    {
+    "id": "bad_the_thalmor_interrogation",
+    "name": "The Thalmor interrogation",
+    "desc": "You were interrogated by the Thalmor. Their methods put the Dragon Cult to shame, as they hurt you in ways not even your soul will forget. Take 20% more damage from the Thalmor, and move 5% slower when fighting them. Kill 15 Thalmor to overcome this fear, and 30 in all to conquer it.",
+    "group": "Fears",
+    "kind": "fear",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xC86"
+     },
+     {
+      "type": "script",
+      "what": "fear",
+      "value": 12.0,
+      "who": "thalmor"
+     },
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0x918",
+      "hidden": 1
+     }
+    ],
+    "status": "all",
+    "chunks": [
+     "You were interrogated by the Thalmor. Their methods put the Dragon Cult to shame, as they hurt you in ways not even your soul will forget. Take 20% more damage from the Thalmor,",
+     "and move 5% slower when fighting them. Kill 15 Thalmor to overcome this fear, and 30 in all to conquer it."
+    ],
+    "label": "The Thalmor interrogation ",
+    "group_label": "Fears "
+   },
+   {
     "id": "bad_trying_to_breathe_water",
     "name": "Trying to breathe water",
     "desc": "The fish in the water made you jealous that they could breathe underwater and you could not so you gave it a shot. You woke up in the healer's cabin and had permanently damaged your lungs. Start with -25 stamina, regain stamina 20% slower, move 10% slower.",

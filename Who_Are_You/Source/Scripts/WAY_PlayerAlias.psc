@@ -79,27 +79,29 @@ int Property FoxyHealth = 15 Auto
 {Vanilla SummonTargetFXActivator: the flash and sound of a summon.}
 
 ; ---- Stage 3: fears. One slot per Tools/bonuses.py FEARS entry, in that order.
-Spell[] Property FearAbility Auto
+; 0.36.0 (Stage 8, the 13th fear): the per-fear lists were renamed (FearKey -> FearKeys and so on), so a save made
+; before it picks up the new 13-fear lists from the plugin (a save keeps an existing property's old value).
+Spell[] Property FearAbilities Auto
 {The fear's ability (penalty + its Active Effects text): removed when the fear is overcome.}
-string[] Property FearKey Auto
-string[] Property FearName Auto
+string[] Property FearKeys Auto
+string[] Property FearNames Auto
 {For the notification: "You have overcome your fear of " + this (ends with a period).}
-string[] Property FearRow Auto
+string[] Property FearRows Auto
 {MCM progress row, e.g. "Bandits killed ".}
-int[] Property FearOvercome Auto
-int[] Property FearConquer Auto
-GlobalVariable[] Property FightGlobal Auto
+int[] Property FearOvercomeAt Auto
+int[] Property FearConquerAt Auto
+GlobalVariable[] Property FightGlobals Auto
 {1 while one of "them" is fighting the player (None for fears without "while fighting them").}
 GlobalVariable Property UndergroundGlobal Auto
 Keyword[] Property UndergroundTypes Auto
 Keyword Property BanditCamp Auto
 Keyword Property GemKeyword Auto
 int Property BanditLootCut = 50 Auto
-Form[] Property MatchForm Auto
+Form[] Property MatchForms Auto
 {What a kill counts as: a Faction (in it), Race (is it) or Keyword (has it) ...}
-int[] Property MatchFear Auto
+int[] Property MatchFears Auto
 {... for which fear ...}
-int[] Property MatchWeight Auto
+int[] Property MatchWeights Auto
 {... and how many kills it is (necromancers: 2).}
 string[] Property DlcFile Auto
 int[] Property DlcId Auto
@@ -108,9 +110,9 @@ int[] Property DlcWeight Auto
 string[] Property MagicSchools Auto
 Race Property HagravenRace Auto
 ; MCM testing tools (0.7.2), one slot per fear like the arrays above
-string[] Property TestLabel Auto
-Form[] Property TestSpawn Auto
-int[] Property TestSpawnCount Auto
+string[] Property TestLabels Auto
+Form[] Property TestSpawns Auto
+int[] Property TestSpawnCounts Auto
 int Property TestAdd = 5 Auto
 string[] Property TestCell Auto
 {[0] = the cell "Go to" uses for the cave fear (Swindler's Den: a bandit camp and a cave).}
@@ -130,7 +132,7 @@ Spell Property TestAtronach Auto
 Form[] Property BearParts Auto
 Keyword[] Property DaedraSummonKeywords Auto
 ; ---- Stage 3 step 2 (0.8.0): the Conquered perks
-Spell[] Property ConquerAbility Auto
+Spell[] Property ConquerAbilities Auto
 {The fear's Conquered ability, added at its Conquered number (None: its perk comes later).}
 string[] Property SummonBoostFear Auto
 {Fears whose Conquered perk makes your summons stronger...}
@@ -146,7 +148,7 @@ int Property ConquerUndeadCast = 100 Auto
 {The undead conquered: % faster casting of undead summoning spells (WhoAreYou.dll).}
 Keyword Property SummonUndeadKeyword Auto
 ; ---- MCM Testing page (0.8.1)
-string[] Property FearTitle Auto
+string[] Property FearTitles Auto
 {Each fear's name on the Testing page ("Fear: Bandits ").}
 Spell Property WatcherAbility Auto
 {WAY_AbWatcher (counts kills): a fear added for testing needs it even if the story didn't give it.}
@@ -845,10 +847,10 @@ Function AddBonus(string what, float value, string who, int races)
 		Chains().Start(value as int)
 	ElseIf what == "fear"
 		int f = value as int
-		If f >= 0 && f < FearKey.Length && fearStage[f] == 0
+		If f >= 0 && f < FearKeys.Length && fearStage[f] == 0
 			fearStage[f] = 1
 			fearKills[f] = 0
-			If FearKey[f] == "caves"
+			If FearKeys[f] == "caves"
 				cavesBase = Game.QueryStat("Dungeons Cleared")
 			EndIf
 			SendFearsToPlugin()
@@ -945,16 +947,16 @@ Function ClearBonuses()
 	While i < fearStage.Length
 		If fearStage[i] == 3 && ConquerSpellOf(i)
 			PlayerRef.RemoveSpell(ConquerSpellOf(i))
-			If FearKey[i] == "werewolves" && CallPackPower()
+			If FearKeys[i] == "werewolves" && CallPackPower()
 				PlayerRef.RemoveSpell(CallPackPower()) ; 0.28.0
 			EndIf
-		ElseIf fearStage[i] == 1 && FearAbility[i]
-			PlayerRef.RemoveSpell(FearAbility[i]) ; the creator removes story fears too; this covers test-added ones
+		ElseIf fearStage[i] == 1 && FearAbilities[i]
+			PlayerRef.RemoveSpell(FearAbilities[i]) ; the creator removes story fears too; this covers test-added ones
 		EndIf
 		fearStage[i] = 0
 		fearKills[i] = 0
-		If i < FightGlobal.Length && FightGlobal[i]
-			FightGlobal[i].SetValue(0.0)
+		If i < FightGlobals.Length && FightGlobals[i]
+			FightGlobals[i].SetValue(0.0)
 		EndIf
 		i += 1
 	EndWhile
@@ -1597,7 +1599,7 @@ bool Function Afraid(string which)
 	If !fearStage
 		return false
 	EndIf
-	int i = FearKey.Find(which)
+	int i = FearKeys.Find(which)
 	return i >= 0 && fearStage[i] == 1
 EndFunction
 
@@ -1605,29 +1607,29 @@ bool Function Conquered(string which)
 	If !fearStage
 		return false
 	EndIf
-	int i = FearKey.Find(which)
+	int i = FearKeys.Find(which)
 	return i >= 0 && fearStage[i] == 3
 EndFunction
 
 ; "While fighting them" globals: on for a fear's penalty (afraid) and for its Conquered perk.
 bool Function FightCounts(int i)
-	return FightGlobal[i] && (fearStage[i] == 1 || fearStage[i] == 3)
+	return FightGlobals[i] && (fearStage[i] == 1 || fearStage[i] == 3)
 EndFunction
 
 ; for the MCM
 int Function FearCount()
-	return FearKey.Length
+	return FearKeys.Length
 EndFunction
 
 int Function FearStageOf(int i)
-	If !fearStage || i < 0 || i >= FearKey.Length
+	If !fearStage || i < 0 || i >= FearKeys.Length
 		return 0
 	EndIf
 	return fearStage[i]
 EndFunction
 
 int Function FearProgress(int i)
-	If !fearStage || i < 0 || i >= FearKey.Length
+	If !fearStage || i < 0 || i >= FearKeys.Length
 		return 0
 	EndIf
 	return fearKills[i]
@@ -1777,7 +1779,7 @@ EndFunction
 ; vanilla's Frostbite Venom. Its own death item (one bottle, two for a giant) lands first, so this tops it up to the
 ; roll and never takes any away.
 Function SpiderVenom(Actor spider)
-	If !spider || !fearStage || !Conquered("spiders") || FearWeight(spider, FearKey.Find("spiders")) <= 0
+	If !spider || !fearStage || !Conquered("spiders") || FearWeight(spider, FearKeys.Find("spiders")) <= 0
 		return
 	ElseIf WAY_Native.IsPlayerSummon(spider)
 		return
@@ -1797,19 +1799,19 @@ EndFunction
 
 ; ============================================================ Stage 5 build 5c (0.28.0): friendly animals
 ; The Conquered abilities of wolves, bears and werewolves and the power Call Pack, by their permanent IDs: a save
-; made before 0.28.0 keeps a ConquerAbility list without them.
+; made before 0.28.0 keeps a ConquerAbilities list without them.
 Spell Function ConquerSpellOf(int i)
-	If i < 0 || i >= FearKey.Length
+	If i < 0 || i >= FearKeys.Length
 		return None
-	ElseIf i < ConquerAbility.Length && ConquerAbility[i]
-		return ConquerAbility[i]
+	ElseIf i < ConquerAbilities.Length && ConquerAbilities[i]
+		return ConquerAbilities[i]
 	EndIf
 	int id = 0
-	If FearKey[i] == "wolves"
+	If FearKeys[i] == "wolves"
 		id = 0x000C64 ; WAY_Ab_conquered_wolves
-	ElseIf FearKey[i] == "bears"
+	ElseIf FearKeys[i] == "bears"
 		id = 0x000C65 ; WAY_Ab_conquered_bears
-	ElseIf FearKey[i] == "werewolves"
+	ElseIf FearKeys[i] == "werewolves"
 		id = 0x000C66 ; WAY_Ab_conquered_werewolves
 	EndIf
 	If id
@@ -1838,7 +1840,7 @@ Function ConquerCatchUp()
 			If ability && !PlayerRef.HasSpell(ability)
 				PlayerRef.AddSpell(ability, false)
 			EndIf
-			If FearKey[i] == "werewolves" && CallPackPower() && !PlayerRef.HasSpell(CallPackPower())
+			If FearKeys[i] == "werewolves" && CallPackPower() && !PlayerRef.HasSpell(CallPackPower())
 				PlayerRef.AddSpell(CallPackPower(), true)
 			EndIf
 		EndIf
@@ -1850,17 +1852,17 @@ bool Function BeastsOn()
 	return fearStage && (Conquered("wolves") || Conquered("bears") || Conquered("werewolves"))
 EndFunction
 
-; Which of the three fears' kinds `a` is (its index in FearKey), or -1. Werebears count as werewolves.
+; Which of the three fears' kinds `a` is (its index in FearKeys), or -1. Werebears count as werewolves.
 int Function BeastFear(Actor a)
-	int f = FearKey.Find("wolves")
+	int f = FearKeys.Find("wolves")
 	If FearWeight(a, f) > 0
 		return f
 	EndIf
-	f = FearKey.Find("bears")
+	f = FearKeys.Find("bears")
 	If FearWeight(a, f) > 0
 		return f
 	EndIf
-	f = FearKey.Find("werewolves")
+	f = FearKeys.Find("werewolves")
 	If FearWeight(a, f) > 0
 		return f
 	EndIf
@@ -1901,7 +1903,7 @@ Function NoteBeast(Actor a)
 		EndIf
 		Tame(a, tamed)
 	EndIf
-	If FearKey[f] == "bears"
+	If FearKeys[f] == "bears"
 		BearGift(a)
 	EndIf
 EndFunction
@@ -1999,6 +2001,9 @@ string Function ConquerExtras()
 	If Conquered("forsworn")
 		s += "Forsworn flee, "
 	EndIf
+	If Conquered("thalmor")
+		s += "Thalmor souls, "
+	EndIf
 	If Conquered("vampires")
 		s += "Burning Sun, "
 	EndIf
@@ -2045,11 +2050,11 @@ Function ConquerHit(Actor target)
 	If !fearStage || !target || target.IsDead()
 		return
 	EndIf
-	If Conquered("falmer") && FearWeight(target, FearKey.Find("falmer")) > 0
+	If Conquered("falmer") && FearWeight(target, FearKeys.Find("falmer")) > 0
 		Auras().FalmerHit() ; 0.30.0 (Stage 5e): for 5 s the Falmer can't detect you while you sneak
 	EndIf
-	bool vampire = Conquered("vampires") && FearWeight(target, FearKey.Find("vampires")) > 0
-	bool forsworn = Conquered("forsworn") && Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKey.Find("forsworn")) > 0
+	bool vampire = Conquered("vampires") && FearWeight(target, FearKeys.Find("vampires")) > 0
+	bool forsworn = Conquered("forsworn") && Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKeys.Find("forsworn")) > 0
 	If !vampire && !forsworn
 		return
 	EndIf
@@ -2070,7 +2075,7 @@ Function ConquerKill(Actor victim)
 		return
 	EndIf
 	If Conquered("bandits") && Utility.RandomInt(1, 100) <= 15
-		int bandits = FearKey.Find("bandits")
+		int bandits = FearKeys.Find("bandits")
 		If FearWeight(victim, bandits) > 0
 			Actor other = NearestOfFear(bandits, victim, 20.0)
 			LoadConquerSpells()
@@ -2080,9 +2085,24 @@ Function ConquerKill(Actor victim)
 			EndIf
 		EndIf
 	EndIf
-	If Conquered("vampires") && Utility.RandomInt(1, 100) <= 10 && FearWeight(victim, FearKey.Find("vampires")) > 0
+	If Conquered("vampires") && Utility.RandomInt(1, 100) <= 10 && FearWeight(victim, FearKeys.Find("vampires")) > 0
 		VampireBlast(victim)
 	EndIf
+	If Conquered("thalmor") && FearWeight(victim, FearKeys.Find("thalmor")) > 0
+		ThalmorSoul(victim)
+	EndIf
+EndFunction
+
+; Stage 8 (0.36.0), the Thalmor conquered: a filled black soul gem for each one you kill, and the Conjuration
+; experience of a Soul Trap (its cost in Skyrim.esm, 107, as skill use).
+Function ThalmorSoul(Actor victim)
+	Form gem = Game.GetFormFromFile(0x02E504, "Skyrim.esm") ; SoulGemBlackFilled
+	If gem
+		PlayerRef.AddItem(gem, 1, true)
+	EndIf
+	Game.AdvanceSkill("Conjuration", 107.0)
+	Debug.Notification("You deny them the afterlife: a black soul gem. ")
+	ConquerLog("Thalmor: " + victim.GetDisplayName() + " gave a black soul gem and Conjuration experience")
 EndFunction
 
 ; The nearest living actor of fear `fear`'s kind fighting the player within `meters` of the player (not notThis).
@@ -2113,7 +2133,7 @@ Function VampireBlast(Actor victim)
 	If flash
 		victim.PlaceAtMe(flash)
 	EndIf
-	int vampires = FearKey.Find("vampires")
+	int vampires = FearKeys.Find("vampires")
 	Actor[] near = WAY_Native.GetHostilesNear(victim, 5.0 * 70.0)
 	int hit = 0
 	int i = 0
@@ -2135,7 +2155,7 @@ EndFunction
 
 Function CountFearKill(Actor victim)
 	int i = 0
-	While i < FearKey.Length
+	While i < FearKeys.Length
 		If fearStage[i] == 1 || fearStage[i] == 2 ; keeps counting toward Conquered after overcoming
 			int w = FearWeight(victim, i)
 			If w > 0
@@ -2151,7 +2171,7 @@ int Function FearWeight(Actor a, int fear)
 	If !a || fear < 0
 		return 0
 	EndIf
-	If FearKey[fear] == "magic"
+	If FearKeys[fear] == "magic"
 		If IsMagicUser(a)
 			return 1
 		EndIf
@@ -2159,9 +2179,9 @@ int Function FearWeight(Actor a, int fear)
 	EndIf
 	int best = 0
 	int k = 0
-	While k < MatchForm.Length
-		If MatchFear[k] == fear && MatchWeight[k] > best && Matches(a, MatchForm[k])
-			best = MatchWeight[k]
+	While k < MatchForms.Length
+		If MatchFears[k] == fear && MatchWeights[k] > best && Matches(a, MatchForms[k])
+			best = MatchWeights[k]
 		EndIf
 		k += 1
 	EndWhile
@@ -2225,10 +2245,10 @@ EndFunction
 
 Function AddFearProgress(int i, int n)
 	fearKills[i] = fearKills[i] + n
-	If fearStage[i] == 1 && fearKills[i] >= FearOvercome[i]
+	If fearStage[i] == 1 && fearKills[i] >= FearOvercomeAt[i]
 		Overcome(i)
 	EndIf
-	If fearStage[i] == 2 && fearKills[i] >= FearConquer[i] ; Conquered counts the total, not more after overcoming
+	If fearStage[i] == 2 && fearKills[i] >= FearConquerAt[i] ; Conquered counts the total, not more after overcoming
 		Conquer(i)
 	EndIf
 EndFunction
@@ -2240,14 +2260,14 @@ Function Conquer(int i)
 	If ability
 		PlayerRef.AddSpell(ability, false)
 	EndIf
-	If FearKey[i] == "werewolves" && CallPackPower()
+	If FearKeys[i] == "werewolves" && CallPackPower()
 		PlayerRef.AddSpell(CallPackPower(), true) ; 0.28.0: the power Call Pack
 	EndIf
-	Debug.Notification("Fear conquered: " + FearName[i])
+	Debug.Notification("Fear conquered: " + FearNames[i])
 	SendFearsToPlugin()
 	UpdateSummonBoost()
 	UpdateFoes()
-	If FearKey[i] == "wolves" || FearKey[i] == "bears" || FearKey[i] == "werewolves"
+	If FearKeys[i] == "wolves" || FearKeys[i] == "bears" || FearKeys[i] == "werewolves"
 		TameNear() ; 0.28.0: the ones already around you turn friendly now
 		Auras().Refresh()
 	EndIf
@@ -2324,20 +2344,20 @@ EndFunction
 
 Function Overcome(int i)
 	fearStage[i] = 2
-	If FearAbility[i]
-		PlayerRef.RemoveSpell(FearAbility[i])
+	If FearAbilities[i]
+		PlayerRef.RemoveSpell(FearAbilities[i])
 	EndIf
-	If FightGlobal[i]
-		FightGlobal[i].SetValue(0.0)
+	If FightGlobals[i]
+		FightGlobals[i].SetValue(0.0)
 	EndIf
-	Debug.Notification("You have overcome your fear of " + FearName[i])
+	Debug.Notification("You have overcome your fear of " + FearNames[i])
 	SendFearsToPlugin()
 	UpdateItemFilter()
 EndFunction
 
 ; Trapped in a cave: Skyrim counts "Dungeons Cleared" when a dungeon's "cleared" message shows.
 Function CheckCaves()
-	int i = FearKey.Find("caves")
+	int i = FearKeys.Find("caves")
 	If i < 0 || !fearStage || fearStage[i] == 0
 		return
 	EndIf
@@ -2371,7 +2391,7 @@ Function NoteFoe(Actor a)
 	EndIf
 	bool wanted = false
 	int i = 0
-	While i < FightGlobal.Length && !wanted
+	While i < FightGlobals.Length && !wanted
 		wanted = FightCounts(i) && FearWeight(a, i) > 0
 		i += 1
 	EndWhile
@@ -2395,8 +2415,8 @@ Function UpdateFoes()
 		i += 1
 	EndWhile
 	int f = 0
-	While f < FightGlobal.Length
-		If FightGlobal[f]
+	While f < FightGlobals.Length
+		If FightGlobals[f]
 			bool fighting = false
 			If FightCounts(f)
 				int k = 0
@@ -2405,7 +2425,7 @@ Function UpdateFoes()
 					k += 1
 				EndWhile
 			EndIf
-			FightGlobal[f].SetValue(fighting as float)
+			FightGlobals[f].SetValue(fighting as float)
 		EndIf
 		f += 1
 	EndWhile
@@ -2443,7 +2463,7 @@ bool Function FearItemCheck(Form item, int count, ObjectReference ref, ObjectRef
 		return false ; pickpocketing, a follower's pack, a reward
 	EndIf
 	; The bear attack: pelts and claws stay on the bear
-	If body && Afraid("bears") && BearParts.Find(item) >= 0 && FearWeight(body, FearKey.Find("bears")) > 0
+	If body && Afraid("bears") && BearParts.Find(item) >= 0 && FearWeight(body, FearKeys.Find("bears")) > 0
 		PlayerRef.RemoveItem(item, count, true, body)
 		Debug.Notification("You can't bring yourself to touch it.")
 		return true
@@ -2566,7 +2586,7 @@ EndFunction
 ; gems, potions, ingredients, arrows and soul gems is gone before you loot the body. A short wait
 ; first, so the death items (the gold bandits carry) are on the body.
 Function BanditBodyDied(Actor a)
-	If !Afraid("bandits") || FearWeight(a, FearKey.Find("bandits")) <= 0
+	If !Afraid("bandits") || FearWeight(a, FearKeys.Find("bandits")) <= 0
 		return
 	EndIf
 	Utility.Wait(0.5)
@@ -2608,7 +2628,7 @@ EndFunction
 
 ; Adds TestAdd to fear i's count, as if you had killed (or cleared) that many.
 Function TestAddProgress(int i)
-	If !fearStage || i < 0 || i >= FearKey.Length || fearStage[i] == 0
+	If !fearStage || i < 0 || i >= FearKeys.Length || fearStage[i] == 0
 		return
 	EndIf
 	TestAddCount(i, TestAdd)
@@ -2617,12 +2637,12 @@ EndFunction
 ; Gives the player fear i as if it were in the story: its penalty, its count from 0, and the kill
 ; watcher if the story didn't already give it.
 Function TestAddFear(int i)
-	If !fearStage || i < 0 || i >= FearKey.Length || fearStage[i] != 0
+	If !fearStage || i < 0 || i >= FearKeys.Length || fearStage[i] != 0
 		return
 	EndIf
-	AddBonus("fear", i as float, FearKey[i], 0)
-	If FearAbility[i]
-		PlayerRef.AddSpell(FearAbility[i], false)
+	AddBonus("fear", i as float, FearKeys[i], 0)
+	If FearAbilities[i]
+		PlayerRef.AddSpell(FearAbilities[i], false)
 	EndIf
 	If WatcherAbility && !PlayerRef.HasSpell(WatcherAbility)
 		PlayerRef.AddSpell(WatcherAbility, false)
@@ -2896,7 +2916,7 @@ EndFunction
 
 Function TestAddAllFears()
 	int i = 0
-	While i < FearKey.Length
+	While i < FearKeys.Length
 		TestAddFear(i)
 		i += 1
 	EndWhile
@@ -2904,12 +2924,12 @@ EndFunction
 
 ; The next number fear i is heading for: overcome, then conquer (0 once conquered).
 int Function TestNextNumber(int i)
-	If !fearStage || i < 0 || i >= FearKey.Length
+	If !fearStage || i < 0 || i >= FearKeys.Length
 		return 0
 	ElseIf fearStage[i] == 1
-		return FearOvercome[i]
+		return FearOvercomeAt[i]
 	ElseIf fearStage[i] == 2
-		return FearConquer[i]
+		return FearConquerAt[i]
 	EndIf
 	return 0
 EndFunction
@@ -2923,7 +2943,7 @@ Function TestJump(int i)
 EndFunction
 
 Function TestAddCount(int i, int n)
-	If FearKey[i] == "caves"
+	If FearKeys[i] == "caves"
 		cavesBase -= n ; CheckCaves counts Dungeons Cleared - cavesBase
 		CheckCaves()
 	Else
@@ -2933,24 +2953,30 @@ EndFunction
 
 ; Spawns fear i's test enemies a few steps in front of the player (the cave fear: go to Swindler's Den).
 Function TestSpawnFor(int i)
-	If i < 0 || i >= FearKey.Length
+	If i < 0 || i >= FearKeys.Length
 		return
 	EndIf
-	If !TestSpawn[i]
+	If !TestSpawns[i]
 		Debug.CenterOnCell(TestCell[0])
 		return
 	EndIf
-	TestSpawnActors(TestSpawn[i], TestSpawnCount[i])
+	TestSpawnActors(TestSpawns[i], TestSpawnCounts[i], FearKeys[i] == "thalmor")
 EndFunction
 
-; count of who, side by side about 7 m in front of the player
-Function TestSpawnActors(Form who, int count)
+; count of who, side by side about 7 m in front of the player. attack: make them fight you (Thalmor patrols
+; don't attack on sight).
+Function TestSpawnActors(Form who, int count, bool attack = false)
 	float a = PlayerRef.GetAngleZ()
 	int k = 0
 	While k < count
 		ObjectReference r = PlayerRef.PlaceAtMe(who, 1)
 		float side = (k - (count - 1) / 2.0) * 120.0
 		r.MoveTo(PlayerRef, 500.0 * Math.Sin(a) + side * Math.Cos(a), 500.0 * Math.Cos(a) - side * Math.Sin(a), 0.0)
+		Actor fighter = r as Actor
+		If attack && fighter
+			fighter.SetActorValue("Aggression", 1.0)
+			fighter.StartCombat(PlayerRef)
+		EndIf
 		k += 1
 	EndWhile
 EndFunction

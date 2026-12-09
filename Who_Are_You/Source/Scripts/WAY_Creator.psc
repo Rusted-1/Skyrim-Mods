@@ -379,7 +379,7 @@ string Function AppliedLabel(int i)
 		Spell s = appliedForms[i] as Spell
 		int f = -1
 		If s
-			f = Story().FearAbility.Find(s)
+			f = Story().FearAbilities.Find(s)
 		EndIf
 		If f >= 0 && Story().FearStageOf(f) == 3
 			return s.GetName() + " (conquered) " ; Stage 3: the Conquered perk is on

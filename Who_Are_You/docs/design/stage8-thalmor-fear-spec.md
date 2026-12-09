@@ -1,4 +1,6 @@
-# Stage 8: a new fear, Interrogated by the Thalmor
+# Stage 8: a new fear, The Thalmor interrogation
+
+**Built in 0.36.0** with Rusted-1's answers (below). Testing: `notes/stage8-testing.md`.
 
 Rusted-1's idea from 2026-12-06 (`Docs/Ideas_For_Later.md`), the first of the "build near the end" ideas. It's a
 new Bad moment that works like the other 12 fears: a penalty from the start, overcome by killing them, then a
@@ -52,3 +54,22 @@ messages, Reset my story.
    (for example the hired mercenaries and Thalmor-friendly guards in some quests)?
 4. **Where it goes in the creator:** the new fear needs a Bad moment box. Should I add it from this text (my
    suggestion: it appears in the Bad moments list like the others), or will you add a box to the diagram first?
+
+## Decisions (Rusted-1, 2026-12-09)
+1. **(a)**: each Conquered kill gives the Conjuration experience of a Soul Trap (*picked*: the spell's cost in the
+   game files, 107, as skill use).
+2. **15 and 30**, as in the box.
+3. **Just the Thalmor.** In the game files that's the Thalmor faction plus the College's Thalmor faction (Ancano
+   and Estormo are only in that one); the Embassy guards get the Thalmor faction from their templates. Prisoners
+   don't count.
+4. The Bad moment is the left box of the picture Rusted-1 sent (2026-12-06); it isn't in the diagram file, so the
+   tools add it with that text, spelling fixed.
+
+Built differently from the spec, *picked*:
+- The name is **The Thalmor interrogation** (like "The Forsworn ambush"): "Interrogated by the Thalmor" is too
+  long for the creator's summary list.
+- "20% more damage from the Thalmor": their weapon hits, and damage spells while you fight them (a perk can't
+  tell who cast a spell).
+- The Testing page's spawned Thalmor are made to attack (patrols don't attack on sight).
+- The fears' lists inside the mod were renamed (FearKey to FearKeys and so on) so saves made before this build
+  get the 13th fear.

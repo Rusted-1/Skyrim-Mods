@@ -1051,20 +1051,20 @@ def fear_alias_props(me):
             assert _sk_kind(edid) == t, (k, edid, _sk_kind(edid))
     dlc = bonuses.FEAR_DLC
     return [
-        prop_object_array('FearAbility', [me | formids.get(IDS, bonuses.ability_edid(f[1])) for f in F]),
-        prop_string_array('FearKey', [f[0] for f in F]),
-        prop_string_array('FearName', [f[2] + '.' for f in F]),   # the notification's end
-        prop_string_array('FearRow', [bonuses.FEAR_ROW[f[0]] for f in F]),
-        prop_int_array('FearOvercome', [f[3] for f in F]),
-        prop_int_array('FearConquer', [f[4] for f in F]),
-        prop_object_array('FightGlobal', [me | formids.get(IDS, bonuses.fight_global(f[0])) if f[5] else 0 for f in F]),
+        prop_object_array('FearAbilities', [me | formids.get(IDS, bonuses.ability_edid(f[1])) for f in F]),
+        prop_string_array('FearKeys', [f[0] for f in F]),
+        prop_string_array('FearNames', [f[2] + '.' for f in F]),   # the notification's end
+        prop_string_array('FearRows', [bonuses.FEAR_ROW[f[0]] for f in F]),
+        prop_int_array('FearOvercomeAt', [f[3] for f in F]),
+        prop_int_array('FearConquerAt', [f[4] for f in F]),
+        prop_object_array('FightGlobals', [me | formids.get(IDS, bonuses.fight_global(f[0])) if f[5] else 0 for f in F]),
         prop_object('UndergroundGlobal', me | formids.get(IDS, bonuses.UNDERGROUND_GLOBAL)),
         prop_object_array('UndergroundTypes', [skyrim_id(k) for k in bonuses.UNDERGROUND]),
         prop_object('BanditCamp', skyrim_id(bonuses.BANDIT_CAMP)),
         prop_object('GemKeyword', skyrim_id(bonuses.GEM_KEYWORD)),
-        prop_object_array('MatchForm', [skyrim_id(e) for _, e, _ in match]),
-        prop_int_array('MatchFear', [i for i, _, _ in match]),
-        prop_int_array('MatchWeight', [w for _, _, w in match]),
+        prop_object_array('MatchForms', [skyrim_id(e) for _, e, _ in match]),
+        prop_int_array('MatchFears', [i for i, _, _ in match]),
+        prop_int_array('MatchWeights', [w for _, _, w in match]),
         prop_string_array('DlcFile', [d[1] for d in dlc]),
         prop_int_array('DlcId', [d[2] for d in dlc]),
         prop_int_array('DlcFear', [bonuses.FEAR_INDEX[d[0]] for d in dlc]),
@@ -1072,10 +1072,10 @@ def fear_alias_props(me):
         prop_string_array('MagicSchools', bonuses.MAGIC_SCHOOLS),
         prop_object('HagravenRace', skyrim_id('HagravenRace')),
         # MCM testing tools (0.7.2)
-        prop_string_array('TestLabel', [bonuses.FEAR_TEST[f[0]][0] for f in F]),
-        prop_object_array('TestSpawn', [skyrim_id(bonuses.FEAR_TEST[f[0]][1]) if bonuses.FEAR_TEST[f[0]][1] else 0
+        prop_string_array('TestLabels', [bonuses.FEAR_TEST[f[0]][0] for f in F]),
+        prop_object_array('TestSpawns', [skyrim_id(bonuses.FEAR_TEST[f[0]][1]) if bonuses.FEAR_TEST[f[0]][1] else 0
                                         for f in F]),
-        prop_int_array('TestSpawnCount', [bonuses.FEAR_TEST[f[0]][2] for f in F]),
+        prop_int_array('TestSpawnCounts', [bonuses.FEAR_TEST[f[0]][2] for f in F]),
         prop_int('TestAdd', bonuses.TEST_ADD),
         prop_string_array('TestCell', [bonuses.TEST_CAVE_CELL]),
         prop_object('TestSoulTrap', skyrim_id('SoulTrap')),
@@ -1084,7 +1084,7 @@ def fear_alias_props(me):
         prop_object_array('BearParts', [skyrim_id(x) for x in bonuses.BEAR_PARTS]),
         prop_object_array('DaedraSummonKeywords', [skyrim_id(x) for x in bonuses.DAEDRA_SUMMON_KEYWORDS]),
         # Conquered perks (0.8.0): the ability per fear (none for wolves, bears, werewolves yet)
-        prop_object_array('ConquerAbility', [me | CONQUER_ID[f[0]] if f[0] in CONQUER_ID else 0 for f in F]),
+        prop_object_array('ConquerAbilities', [me | CONQUER_ID[f[0]] if f[0] in CONQUER_ID else 0 for f in F]),
         prop_string_array('SummonBoostFear', list(bonuses.SUMMON_BOOST)),
         prop_object_array('SummonBoost', [me | SUMMON_BOOST_ID[k] for k in bonuses.SUMMON_BOOST]),
         # Good chains (0.15.0): % more Health / Stamina a boosted summon gets (0 = none)
@@ -1113,7 +1113,7 @@ def fear_alias_props(me):
         prop_string_array('GoodTestId', [o for o in bonuses.B if o.startswith('good_')]),
         prop_string_array('GoodTestTitle', [bonuses.B[o][0] + ' ' for o in bonuses.B if o.startswith('good_')]),
         # MCM Testing page (0.8.1)
-        prop_string_array('FearTitle', [bonuses.B[f[1]][0] + ' ' for f in F]),
+        prop_string_array('FearTitles', [bonuses.B[f[1]][0] + ' ' for f in F]),
         prop_object('WatcherAbility', me | HELPER_ID['WAY_AbWatcher']),
         # injuries and losses (0.9.0): the Dwemer ruin global + the Testing page's Injuries section
         prop_object('DwemerGlobal', me | formids.get(IDS, bonuses.DWEMER_GLOBAL)),

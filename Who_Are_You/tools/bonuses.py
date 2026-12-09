@@ -370,6 +370,7 @@ FEARS = [
     ('magic',      'bad_the_melted_magician',        'magic users',  15,  45, False),
     ('undead',     'bad_kidnapped_by_necromancers',  'the undead',   40, 120, False),  # necromancers count 2
     ('forsworn',   'bad_the_forsworn_ambush',        'the Forsworn', 25,  75, True),
+    ('thalmor',    'bad_the_thalmor_interrogation', 'the Thalmor',  15,  30, True),   # Stage 8 (0.36.0): Rusted-1's numbers
 ]
 FEAR_INDEX = {f[0]: i for i, f in enumerate(FEARS)}
 # MCM "Your fears" rows (end in a space: Papyrus pools strings case-insensitively).
@@ -378,6 +379,7 @@ FEAR_ROW = {
     'spiders': 'Spiders killed ', 'wolves': 'Wolves killed ', 'bears': 'Bears killed ',
     'daedra': 'Daedra killed ', 'vampires': 'Vampires killed ', 'werewolves': 'Werewolves killed ',
     'magic': 'Magic users killed ', 'undead': 'Undead killed ', 'forsworn': 'Forsworn killed ',
+    'thalmor': 'Thalmor killed ',
 }
 assert set(FEAR_ROW) == set(FEAR_INDEX)
 # MCM testing tools (0.7.2): per fear, (button text, Skyrim.esm NPC to spawn, how many). Low-level or
@@ -396,6 +398,7 @@ FEAR_TEST = {
     'magic':      ('Spawn 2 fire mages ', 'LvlWarlockFire', 2),
     'undead':     ('Spawn 3 skeletons ', 'EncSkeleton01Melee1H', 3),
     'forsworn':   ('Spawn 3 Forsworn ', 'EncForsworn01Melee1HBretonM04', 3),
+    'thalmor':    ('Spawn 3 Thalmor ', 'EncThalmor01Melee1HM', 3),   # they attack (WAY_PlayerAlias.TestSpawnFor)
 }
 assert set(FEAR_TEST) == set(FEAR_INDEX)
 TEST_CAVE_CELL = 'SwindlersDen01'
@@ -417,6 +420,9 @@ FEAR_MATCH = {
     'werewolves': [('RACE', 'WerewolfBeastRace', 1)],
     'undead':     [('KYWD', 'ActorTypeUndead', 1), ('FACT', 'NecromancerFaction', 2)],
     'forsworn':   [('FACT', 'ForswornFaction', 1)],
+    # Stage 8: the Thalmor (soldiers, wizards, justiciars, the Embassy, Ondolemar, Elenwen) and the College's
+    # Thalmor (Ancano, Estormo). Not their prisoners.
+    'thalmor':    [('FACT', 'ThalmorFaction', 1), ('FACT', 'MGThalmorFaction', 1)],
 }
 # DLC races (always loaded in Skyrim SE, but not masters of the plugin): looked up by the script.
 FEAR_DLC = [('falmer', 'Dawnguard.esm', 0x01AACC, 1),        # FalmerFrozenVampRace
@@ -447,6 +453,7 @@ VAMPIRES = [c('HasKeyword', 'Vampire', OR=True), c('GetInFaction', 'VampireFacti
 WEREWOLVES = [c('GetIsRace', 'WerewolfBeastRace')]
 UNDEAD = KW('ActorTypeUndead')
 FORSWORN = [c('GetInFaction', 'ForswornFaction')]
+THALMOR = any_of('GetInFaction', ['ThalmorFaction', 'MGThalmorFaction'])
 # "incoming spell": the second tab is the SPELL (see DRAGON_BREATH)
 FALMER_POISON = any_of('GetIsID', ['crFalmerPoisonedWeapon%02d' % i for i in range(1, 6)])
 SPIDER_VENOM = any_of('GetIsID', ['crSpider%02dPoison%s' % (i, k) for i in range(1, 4) for k in ('Bite', 'Spit')])
@@ -487,6 +494,12 @@ PERKS.update({
         deal_less(10, UNDEAD)),
     'bad_the_forsworn_ambush': ('Fear of the Forsworn', 'You take 15% more damage from the Forsworn and deal 5% '
         'less to them. Kill 25 Forsworn to overcome it.', hurt_more(15, FORSWORN) + deal_less(5, FORSWORN)),
+    # Stage 8 (0.36.0). A perk can't tell who cast a spell at you, so their spells: damage spells while you fight
+    # the Thalmor (the fight global).
+    'bad_the_thalmor_interrogation': ('Fear of the Thalmor', 'You take 20% more damage from the Thalmor, and '
+        'while you fight them you move 5% slower and damage spells hurt you 20% more. Kill 15 Thalmor to overcome it.',
+        hurt_more(20, THALMOR) + [E('incoming_spell', up(20), t0=[c('GetGlobalValue', fight_global('thalmor'))],
+                                    t1=DAMAGE_EFFECT)]),
 })
 
 # ==========================================================================================
@@ -600,6 +613,11 @@ CONQUERED = {
         'from them, and their armor protects them 15% less. Each hit has a 10% chance to send the Forsworn you '
         'hit fleeing for 15 seconds.',
         damage_to(10, FORSWORN) + damage_from(10, FORSWORN) + [E('target_armor', down(15), t2=FORSWORN)], 'all'),
+    # Stage 8 (0.36.0): the gem and the Conjuration experience are WAY_PlayerAlias.ThalmorSoul
+    'thalmor': ('Conquered: The Thalmor', [], 'The Thalmor Conquered',
+        'You deal 25% more damage to the Thalmor. Each Thalmor you kill gives you a filled black soul gem, as you '
+        'deny them the afterlife they wish for, and Conjuration experience as if you had trapped their soul.',
+        damage_to(25, THALMOR), 'all'),
     # Stage 5 build 5c (0.28.0): friendly animals. "Beside you" = a friendly one of that kind fighting within 20 m
     # while you fight (WAY_ChainAuras' one-second timer sets the WAY_*BesideGlobal globals).
     'wolves': ('Conquered: Wolves', [('boost_speed', 10, 'wolves_beside')], 'Wolves Conquered',
@@ -782,6 +800,7 @@ B.update({
     'bad_the_melted_magician':        ('Fear: Magic', [('fear_magicka', 10)], 'part'),
     'bad_kidnapped_by_necromancers':  ('Fear: The Undead', [], 'part'),
     'bad_the_forsworn_ambush':        ('Fear: The Forsworn', [], 'part'),
+    'bad_the_thalmor_interrogation': ('Fear: The Thalmor', [('fear_speed', 5, 'fight_thalmor')], 'part'),
 })
 # 0.8.0: a fear whose Conquered perk has no "later" parts is now fully built
 for _f in FEARS:
@@ -3175,3 +3194,9 @@ NAMIRA_DEFAULT_KEY = 34       # picked: G (DirectX scan code), unbound in vanill
 # (+1 to each). How?: your race is neither parent's (+1 from each parent, so +2 if both are one race).
 FAMILY_MODS = {'pure_blood': 8, 'favored': 6, 'fifty_fifty': 3, 'intertwined': 2, 'outlier': 1,
                'genetic_soup': 1, 'how': 1}
+
+# ---- Stage 8 (0.36.0): the Thalmor fear (Rusted-1's answers, 2026-12-09) -------------------------------------------------
+# Conquered: each Thalmor kill gives a filled black soul gem (SoulGemBlackFilled) and Conjuration experience as if
+# you had cast Soul Trap: its cost in Skyrim.esm (107) as skill use (Game.AdvanceSkill).
+THALMOR_SOUL_GEM = 'SoulGemBlackFilled'
+THALMOR_CONJ_XP = 107

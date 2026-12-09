@@ -4,6 +4,8 @@ Rusted-1's ideas to build near the end, after the stages in the README.
 
 ## New fear: Interrogated by the Thalmor (Rusted-1, 2026-12-06)
 
+**Built in 0.36.0 as Stage 8** (`docs/design/stage8-thalmor-fear-spec.md`, named "The Thalmor interrogation").
+
 Not in the diagram yet. Rusted-1's boxes, as sent:
 
 - **Fear:** "You were interrogated by the thalmor, there methods put the dragon cults to shame as they

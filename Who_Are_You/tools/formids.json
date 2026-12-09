@@ -1,5 +1,5 @@
 {
- "next": "0xC7D",
+ "next": "0xC87",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1136,7 +1136,17 @@
   "WAY_VaerminaGhost": "0xC79",
   "WAY_SpSheoFlames": "0xC7A",
   "WAY_SpSheoFrost": "0xC7B",
-  "WAY_NamiraKeyGlobal": "0xC7C"
+  "WAY_NamiraKeyGlobal": "0xC7C",
+  "WAY_FxPerk_bad_interrogated_by_the_thalmor": "0xC7D",
+  "WAY_Perk_bad_interrogated_by_the_thalmor": "0xC7E",
+  "WAY_FxPerk_conquered_thalmor": "0xC7F",
+  "WAY_Perk_conquered_thalmor": "0xC80",
+  "WAY_Ab_bad_interrogated_by_the_thalmor": "0xC81",
+  "WAY_Ab_conquered_thalmor": "0xC82",
+  "WAY_Fight_thalmor": "0xC83",
+  "WAY_FxPerk_bad_the_thalmor_interrogation": "0xC84",
+  "WAY_Perk_bad_the_thalmor_interrogation": "0xC85",
+  "WAY_Ab_bad_the_thalmor_interrogation": "0xC86"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

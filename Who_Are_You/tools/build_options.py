@@ -13,6 +13,11 @@ OUT = os.path.join(HERE, '..', 'SKSE', 'Plugins', 'WhoAreYou', 'options.json')
 
 root = ET.parse(sys.argv[1]).getroot()
 cells = {c.get('id'): c for c in root.iter('mxCell')}
+# Stage 8 (0.36.0): Rusted-1's Thalmor fear box, from the picture he sent on 2026-12-06 (not in the diagram file);
+# TEXT_FIXES has the spelling-fixed version.
+cells['WAY_thalmor'] = {'value': 'You were interrogated by the thalmor, there methods put the dragon cults to shame '
+                        'as they hurt you in ways that not even you soul will forget. Take 20% more damage from the '
+                        'thalmore and move 5% slower when fighting them'}
 
 def txt(cid):
     v = cells[cid].get('value') or ''
@@ -204,6 +209,7 @@ for cid, name, kind, req in [
     (QV + '8', 'The haunted house', 'fear', ''), (IQ + '4', 'The vampire in the nursery', 'fear', ''),
     (IQ + '5', 'The werewolf rampage', 'fear', ''), (IQ + '6', 'The melted magician', 'fear', ''),
     (IQ + '7', 'Kidnapped by necromancers', 'fear', ''), (TM + '30', 'The Forsworn ambush', 'fear', ''),
+    ('WAY_thalmor', 'The Thalmor interrogation', 'fear', ''),
     (MI + '3', 'Trying to breathe water', 'injury', ''), (MI + '4', "Ate the alchemist's shop", 'injury', ''),
     (MI + '5', 'The belly-flop', 'injury', ''), (MI + '6', 'Melted the forge', 'injury', ''),
     (MI + '7', 'Allergic to the sun', 'injury', ''), (TM + '1', "Can't swim", 'injury', ''),
@@ -285,6 +291,13 @@ data = {'version': 1, 'steps': steps, 'lists': {
 # The old text MUST still match the diagram: if the box was edited, the build stops so the fix can
 # be checked again (never silently overwrite a newer wording).
 TEXT_FIXES = {
+    'bad_the_thalmor_interrogation': (
+        'You were interrogated by the thalmor, there methods put the dragon cults to shame as they hurt you in ways '
+        'that not even you soul will forget. Take 20% more damage from the thalmore and move 5% slower when fighting '
+        'them',
+        'You were interrogated by the Thalmor. Their methods put the Dragon Cult to shame, as they hurt you in ways '
+        'not even your soul will forget. Take 20% more damage from the Thalmor, and move 5% slower when fighting '
+        'them.'),
     # Rusted-1's rewrite (2026-12-05)
     'bad_the_forsworn_ambush': (
         "Your caravan was attacked by the forsworn, they took great pleasure in killing the young Nord young ones, "
@@ -396,7 +409,7 @@ DESC_UPDATES = {
 FEAR_KILLS = {'bandits': 'bandits', 'falmer': 'Falmer', 'spiders': 'frostbite spiders', 'wolves': 'wolves',
               'bears': 'bears', 'daedra': 'daedra', 'vampires': 'vampires', 'werewolves': 'werewolves',
               'magic': 'people who fight with magic', 'undead': 'undead (necromancers count twice)',
-              'forsworn': 'Forsworn'}
+              'forsworn': 'Forsworn', 'thalmor': 'Thalmor'}
 
 def fear_line(oid):
     for key, fid, name, ov, cq, fight in bonuses.FEARS:

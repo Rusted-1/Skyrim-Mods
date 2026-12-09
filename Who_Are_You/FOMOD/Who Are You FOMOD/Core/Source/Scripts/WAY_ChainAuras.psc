@@ -1000,7 +1000,7 @@ Function BeastsBeside(bool fighting)
 					&& ((tamed && a.IsInFaction(tamed)) || a.IsPlayerTeammate() || WAY_Native.IsPlayerSummon(a))
 				int f = story.BeastFear(a)
 				If f >= 0
-					string kind = story.FearKey[f]
+					string kind = story.FearKeys[f]
 					wolf = wolf || kind == "wolves"
 					bear = bear || kind == "bears"
 					were = were || kind == "werewolves"
