@@ -369,3 +369,46 @@ by an NPC; WhoAreYou.dll was not on the call stack.
   so either it wasn't done or the grindstone doesn't report. The workbench reports improving armor as a
   craft with the first flag false; the grindstone uses the same menu, so it most likely reports the same way.
 
+
+## 5e hook research (2026-12-09)
+Both 5e parts need a hook in the game's own code (parts 11 and 12). Nothing below is built yet.
+
+**What the start-up log shows (0.24.16):**
+- `Actor::IsOverEncumbered` starts `40 53 48 83 EC 30`: save a register, make room on the stack. Nothing else
+  has hooked it.
+- `InventoryChanges::GetInventoryWeight` starts `FF 25 00 00 00 00` and then an address (7FFCF30D58F0 this run):
+  a 14-byte jump that another mod wrote. Its own bytes go on after that (`48 83 EC 70 ...`).
+
+**Which mod it is:** the files alone can't say for sure, because the address only means something while the
+game runs. Reading the plugin folder:
+- That kind of jump is what the SafetyHook library writes when it can't use a short jump. Two of your SKSE
+  plugins use SafetyHook: **Engine Fixes** and **Wait Your Turn**. Engine Fixes' debug symbols name
+  GetInventoryWeight, but that may only be from the shared library both are built on.
+- Equip Enchantment Fix ("RecalcPlayerInventoryWeightOnLoad") most likely calls the function rather than
+  hooking it. Inventory Injector, SkyPatcher and others only name carry weight.
+
+**How the weights would work with it (part 11, Way 2):**
+- Our hook goes in front: it reads where the other mod's jump goes, writes its own jump in its place, and
+  "the original" for us becomes the other mod's hook. Every call goes ours, then theirs, then the game's, so
+  both mods keep working. Nothing of theirs is overwritten except the jump, which we keep calling.
+- Ours lets the total be worked out as usual, then, for the player's pack only, takes off what the light items
+  save. Followers, chests and shops are never touched.
+- If the other mod turns out to need its jump left alone (some check that their hook is still there), the
+  fallback is Way 1 (a carry-weight bonus, no hook).
+
+**How the over-encumbered part would work (part 12):**
+- A normal hook at the start of the check: it runs the two instructions it replaces, then the rest of the
+  game's function. For the player, when the part allows it, it answers "not over".
+- Open question: the same check most likely decides both "walk only" and "no fast travel", and other mods call
+  it too (Papyrus Extender's IsOverEncumbered, OAR conditions). The B part should only lift fast travel, so we
+  need to know which game code asks. That needs a look while the game runs.
+
+**Suggested next build (0.24.17, log only, changes nothing in play):**
+1. Name the module the weight function's jump goes to, and log its first bytes.
+2. A log-only hook on the over-encumbered check: for the player, each place in the game that asks (as an
+   offset into SkyrimSE.exe) is logged once, with the answer and a count. It always gives the game's own answer.
+3. A Testing button to make you over-encumbered and back (carry weight -1000, then +1000), so no heavy items are
+   needed.
+Test (about 3 minutes): press the button, walk, try to run and sprint, jump, open the map and try to fast
+travel, press the button again. Then the log says which mod hooked the weights and which asks are movement and
+which is fast travel.
