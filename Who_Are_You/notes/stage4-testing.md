@@ -60,7 +60,7 @@
   - [ ] 5d: hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5: magic to Magicka (builds 0.24.9 and 0.24.10)
+## Step 5: magic to Magicka (builds 0.24.9 to 0.24.11)
 
 Rusted-1 changed Bending the world B Mastery (2026-12-08): instead of a 15% chance to reflect spells and a 20%
 chance to absorb them, you take 25% less damage from magic, and 80% of the damage magic does to you comes back
@@ -68,9 +68,14 @@ as Magicka. WhoAreYou.dll reads your Health before and after each bit of magic d
 what you really lost. It counts spells, scrolls, staffs, enchanted weapons, powers and shouts cast by someone
 else, and traps' spells; not poisons, potions, diseases or your own spells.
 
+**0.24.10 test (2026-12-08):** no Magicka came back. The log had the Mastery on ("Magic damage back as Magicka:
+80%") and the Novice Fire Mage casting Flames, but not one line from the Magicka hook: the game doesn't go through
+the step it sat on. 0.24.11 moves it to each spell effect's start and per-frame update, which the game always
+goes through, and with the research log on it logs every hostile spell effect that lands on you.
+
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.24.10.zip` over 0.24.8 or 0.24.9. Any save is fine. (0.24.10 adds the
-      "Spawn a weak hostile mage" button.)
+- [x] Install 0.24.10 (2026-12-08): the mage button works (a Novice Fire Mage casting Flames).
+- [ ] Install `Outputs\Who Are You 0.24.11.zip` over 0.24.10. Any save is fine.
 - [ ] Testing: Good chains: give **Bending the world B Mastery**. The new row **"Magic damage back as Magicka"**
       on the "Testing: Good chains" page shows 80% (0% without the Mastery; select it to send it again).
 - [ ] The Your story page text: 25% less damage from magic and 80% back as Magicka; no reflecting or absorbing.
@@ -81,8 +86,9 @@ else, and traps' spells; not poisons, potions, diseases or your own spells.
 - [ ] Testing: Good chains: **"Spawn a weak hostile mage"** (under the Magicka row). Close the menu: a low-level
       fire mage appears in front of you and attacks. Let its Flames or Firebolt hit you: your Magicka goes up as
       your Health goes down.
-- [ ] The log has "Magic to Magicka: lost X Health to magic (Flames), Y Magicka back" lines, Y = 80% of X,
-      at most one a second.
+- [ ] The log has "Magic to Magicka: Fire Damage ... of Flames from Novice Fire Mage landed on you" when a spell
+      starts, and "Magic to Magicka: lost X Health to magic (Flames from Novice Fire Mage), Y Magicka back"
+      lines, Y = 80% of X, at most one a second.
 - [ ] Spells hurt about 25% less than before the Mastery.
 - [ ] Ice Spike and Lightning Bolt work the same (only the Health part counts, not the Stamina or Magicka they drain).
 - [ ] An enchanted weapon's fire or frost, a dragon's breath and a fire trap count too.

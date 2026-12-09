@@ -171,6 +171,10 @@ the DLL; the per-shot log line is research-log only again.
   powers, shouts, enchantments, staffs and scrolls not cast by the player (traps' spells too). Not counted:
   poisons, potions, ingredients, diseases, abilities.
 - The research log adds it up and writes one line a second at most.
+- **0.24.11:** the 0.24.10 test logged nothing from the ModifyActorValue hook (Flames from a Novice Fire Mage
+  hit the player with the Mastery on): the game calls it directly, not through the vtable. Now Update (0x04)
+  and Start (0x14) of the same three vtables are hooked, with Health read around them; Start logs each hostile
+  effect that lands on the player when the research log is on.
 - The earlier reflect notes: a bolt's own vtable could turn it back (Reflect Spell (SKSE) does that); dropped.
 
 ### 9. Bending the world A Mastery: Magelight weakens enemies within 10 m - DLL safe kind + script, sure

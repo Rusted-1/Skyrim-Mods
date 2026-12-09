@@ -2231,13 +2231,17 @@ if 'WAY_Native.SetMagicToMagicka((MagicToMagickaPct() as float) / 100.0)' not in
 if 'Function SetMagicToMagicka(float share) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
     fail('WAY_Native: SetMagicToMagicka')
 for _n in ('RE::VTABLE_ValueModifierEffect[0]', 'RE::VTABLE_DualValueModifierEffect[0]', 'RE::VTABLE_AbsorbEffect[0]',
-           'InstallMagicToMagickaHooks();', 'a_av != RE::ActorValue::kHealth', 'IsHostileMagicFromOthers(a_this, player)',
+           'InstallMagicToMagickaHooks();', 'static constexpr std::size_t idx = 0x04;  // ActiveEffect::Update',
+           'static constexpr std::size_t idx = 0x14;  // ActiveEffect::Start', 'a_effect->GetTargetActor() == a_player',
+           'IsHostileMagicFromOthers(a_effect, a_player)',
            'const float lost = before - values->GetActorValue(RE::ActorValue::kHealth);',
-           'values->RestoreActorValue(RE::ActorValue::kMagicka, back);', 'return caster.get() != a_player;',
+           'RestoreActorValue(RE::ActorValue::kMagicka, back);', 'return caster.get() != a_player;',
            'g_magicToMagicka.store(0.0f, std::memory_order_relaxed);',
            'a_vm->RegisterFunction("SetMagicToMagicka"sv, "WAY_Native"sv, SetMagicToMagicka);'):
     if _n not in _cpp3:
         fail('WhoAreYou.dll (0.24.9): missing %s' % _n)
+if 'MagicHealthChange' in _cpp3:
+    fail('WhoAreYou.dll (0.24.11): the ModifyActorValue hook never ran; Update and Start replace it')
 _mage = sk_id_all.get(bonuses.TEST_WEAK_MAGE)
 if not _mage or sk_type.get(_mage) != 'NPC_' or 'Game.GetFormFromFile(0x%06X, "Skyrim.esm")' % _mage not in _body(alias_src, 'TestSpawnWeak(int which)'):
     fail('WAY_PlayerAlias.TestSpawnWeak(4) must place the Skyrim.esm NPC %s by its ID' % bonuses.TEST_WEAK_MAGE)

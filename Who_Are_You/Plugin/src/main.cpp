@@ -1943,10 +1943,9 @@ namespace
 	// Bending the world B Mastery (Rusted-1, 2026-12-08, in place of reflecting spells and the 20% absorb chance):
 	// 80% of the Health that hostile magic takes from the player comes back as Magicka. The 25% magic resistance
 	// that goes with it is a plain Resist Magic effect on the ability.
-	// How: the game changes a stat by magic in ValueModifierEffect::ModifyActorValue (slot 0x20). The hook sits
-	// on the three kinds that damage Health (Value Modifier, Dual Value Modifier, Absorb); when the target is
-	// the player and the stat is Health, it reads the player's Health before and after the game's own change,
-	// so what comes back is what was really lost (after resistances and difficulty). Counted: hostile or
+	// How: on the three effect kinds that damage Health (Value Modifier, Dual Value Modifier, Absorb), the
+	// player's Health is read before and after the game's own Update and Start of the effect, so what comes
+	// back is what was really lost (after resistances and difficulty). Counted: hostile or
 	// harmful effects of spells, scrolls, staffs, enchantments, powers and shouts not cast by the player.
 	// Not counted: poisons, potions, diseases, abilities.
 	std::atomic<float> g_magicToMagicka{ 0.0f };  // the share (0.8 = 80%) of Health lost to magic that comes back
@@ -1981,43 +1980,92 @@ namespace
 		return caster.get() != a_player;  // the player's own spells don't count
 	}
 
-	template <int N>
-	struct MagicHealthChange
+	// 0.24.11: the 0.24.10 test logged nothing: the game doesn't reach ModifyActorValue through the vtable, so
+	// that hook never ran. Now the hooks sit one level up, on each effect's Update (slot 0x04, every frame,
+	// how Flames and other lasting damage land) and Start (slot 0x14, how Firebolt and other instant damage
+	// land), which the game always calls through the vtable. Health is read around the game's own call; any
+	// drop on the player from hostile magic of someone else gives Magicka back.
+	void GiveMagickaForMagic(RE::ActiveEffect* a_effect, float a_lost, float a_share, RE::PlayerCharacter* a_player)
 	{
-		static void thunk(RE::ValueModifierEffect* a_this, RE::Actor* a_actor, float a_value, RE::ActorValue a_av)
+		const float back = a_lost * a_share;
+		a_player->AsActorValueOwner()->RestoreActorValue(RE::ActorValue::kMagicka, back);
+		if (g_research.load(std::memory_order_relaxed)) {
+			std::unique_lock lock(g_magicLogLock);
+			g_magicLostSum += a_lost;
+			g_magicBackSum += back;
+			const long long now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+			if (now - g_magicLogMs >= 1000) {
+				const auto caster = a_effect->GetCasterActor();
+				SKSE::log::info("Magic to Magicka: lost {:.1f} Health to magic ({} from {}), {:.1f} Magicka back", g_magicLostSum,
+					a_effect->spell ? a_effect->spell->GetName() : "?", caster ? caster->GetName() : "no one", g_magicBackSum);
+				g_magicLostSum = 0.0f;
+				g_magicBackSum = 0.0f;
+				g_magicLogMs = now;
+			}
+		}
+	}
+
+	// true when this effect is hostile magic on the player from someone else, and the Mastery is on
+	bool WatchMagicOnPlayer(RE::ActiveEffect* a_effect, RE::PlayerCharacter*& a_player, float& a_share)
+	{
+		a_share = g_magicToMagicka.load(std::memory_order_relaxed);
+		if (a_share <= 0.0f || !a_effect) {
+			return false;
+		}
+		a_player = RE::PlayerCharacter::GetSingleton();
+		return a_player && a_effect->GetTargetActor() == a_player && IsHostileMagicFromOthers(a_effect, a_player);
+	}
+
+	template <int N>
+	struct MagicEffectUpdate
+	{
+		static void thunk(RE::ActiveEffect* a_this, float a_delta)
 		{
-			const float share = g_magicToMagicka.load(std::memory_order_relaxed);
-			const auto player = RE::PlayerCharacter::GetSingleton();
-			if (share <= 0.0f || !a_this || !player || a_actor != player || a_av != RE::ActorValue::kHealth ||
-				!IsHostileMagicFromOthers(a_this, player)) {
-				func(a_this, a_actor, a_value, a_av);
+			RE::PlayerCharacter* player = nullptr;
+			float share = 0.0f;
+			if (!WatchMagicOnPlayer(a_this, player, share)) {
+				func(a_this, a_delta);
 				return;
 			}
 			const auto values = player->AsActorValueOwner();
 			const float before = values->GetActorValue(RE::ActorValue::kHealth);
-			func(a_this, a_actor, a_value, a_av);
+			func(a_this, a_delta);
 			const float lost = before - values->GetActorValue(RE::ActorValue::kHealth);
-			if (lost <= 0.0f) {
-				return;
-			}
-			const float back = lost * share;
-			values->RestoreActorValue(RE::ActorValue::kMagicka, back);
-			if (g_research.load(std::memory_order_relaxed)) {
-				std::unique_lock lock(g_magicLogLock);
-				g_magicLostSum += lost;
-				g_magicBackSum += back;
-				const long long now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-				if (now - g_magicLogMs >= 1000) {
-					SKSE::log::info("Magic to Magicka: lost {:.1f} Health to magic ({}), {:.1f} Magicka back", g_magicLostSum,
-						a_this->spell ? a_this->spell->GetName() : "?", g_magicBackSum);
-					g_magicLostSum = 0.0f;
-					g_magicBackSum = 0.0f;
-					g_magicLogMs = now;
-				}
+			if (lost > 0.0f) {
+				GiveMagickaForMagic(a_this, lost, share, player);
 			}
 		}
 		static inline REL::Relocation<decltype(thunk)> func;
-		static constexpr std::size_t idx = 0x20;  // ValueModifierEffect::ModifyActorValue
+		static constexpr std::size_t idx = 0x04;  // ActiveEffect::Update
+	};
+
+	template <int N>
+	struct MagicEffectStart
+	{
+		static void thunk(RE::ActiveEffect* a_this)
+		{
+			RE::PlayerCharacter* player = nullptr;
+			float share = 0.0f;
+			if (!WatchMagicOnPlayer(a_this, player, share)) {
+				func(a_this);
+				return;
+			}
+			const auto values = player->AsActorValueOwner();
+			const float before = values->GetActorValue(RE::ActorValue::kHealth);
+			func(a_this);
+			const float lost = before - values->GetActorValue(RE::ActorValue::kHealth);
+			if (g_research.load(std::memory_order_relaxed)) {
+				const auto caster = a_this->GetCasterActor();
+				SKSE::log::info("Magic to Magicka: {} of {} from {} landed on you ({:.1f} Health at the start)",
+					a_this->GetBaseObject() ? a_this->GetBaseObject()->GetName() : "?", a_this->spell ? a_this->spell->GetName() : "?",
+					caster ? caster->GetName() : "no one", lost);
+			}
+			if (lost > 0.0f) {
+				GiveMagickaForMagic(a_this, lost, share, player);
+			}
+		}
+		static inline REL::Relocation<decltype(thunk)> func;
+		static constexpr std::size_t idx = 0x14;  // ActiveEffect::Start
 	};
 
 	void InstallMagicToMagickaHooks()
@@ -2025,10 +2073,13 @@ namespace
 		REL::Relocation<std::uintptr_t> plain{ RE::VTABLE_ValueModifierEffect[0] };
 		REL::Relocation<std::uintptr_t> dual{ RE::VTABLE_DualValueModifierEffect[0] };
 		REL::Relocation<std::uintptr_t> absorb{ RE::VTABLE_AbsorbEffect[0] };
-		MagicHealthChange<0>::func = plain.write_vfunc(MagicHealthChange<0>::idx, MagicHealthChange<0>::thunk);
-		MagicHealthChange<1>::func = dual.write_vfunc(MagicHealthChange<1>::idx, MagicHealthChange<1>::thunk);
-		MagicHealthChange<2>::func = absorb.write_vfunc(MagicHealthChange<2>::idx, MagicHealthChange<2>::thunk);
-		SKSE::log::info("Hooked ModifyActorValue (slot 0x20) of the value-modifier, dual and absorb effects (magic to Magicka)");
+		MagicEffectUpdate<0>::func = plain.write_vfunc(MagicEffectUpdate<0>::idx, MagicEffectUpdate<0>::thunk);
+		MagicEffectUpdate<1>::func = dual.write_vfunc(MagicEffectUpdate<1>::idx, MagicEffectUpdate<1>::thunk);
+		MagicEffectUpdate<2>::func = absorb.write_vfunc(MagicEffectUpdate<2>::idx, MagicEffectUpdate<2>::thunk);
+		MagicEffectStart<0>::func = plain.write_vfunc(MagicEffectStart<0>::idx, MagicEffectStart<0>::thunk);
+		MagicEffectStart<1>::func = dual.write_vfunc(MagicEffectStart<1>::idx, MagicEffectStart<1>::thunk);
+		MagicEffectStart<2>::func = absorb.write_vfunc(MagicEffectStart<2>::idx, MagicEffectStart<2>::thunk);
+		SKSE::log::info("Hooked Update (slot 0x04) and Start (slot 0x14) of the value-modifier, dual and absorb effects (magic to Magicka)");
 	}
 
 	void SetMagicToMagicka(RE::StaticFunctionTag*, float a_share)
@@ -2160,7 +2211,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.10", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.11", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
