@@ -77,7 +77,8 @@
 one in front of Scrambled Bugs', "both run"; the over-encumbered one with 6 bytes copied); the starting bonus sent
 rule 1; A sent "run and fast travel", the slowdown switched on ("really over your limit: TRUE"), and the map's
 fast travel checks (SkyrimSE.exe+731899 and +731AAF) were answered. Not in this log: B and B Mastery (the chain
-took A), so their boxes stay open.
+took A), so their boxes stay open. Rusted-1: "The other part should work since they are very similar" (B uses the same hooks with
+other numbers); they get checked whenever a character takes B.
 
 ### A. How to test fast
 - [x] Install `Outputs\Who Are You 0.24.18.zip` over 0.24.17. The log at the start: "Hooked the start of
