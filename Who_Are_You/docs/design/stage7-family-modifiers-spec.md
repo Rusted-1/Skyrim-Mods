@@ -1,6 +1,7 @@
 # Stage 7: the family tree's unique modifiers
 
-**Built in 0.34.0** with Rusted-1's answers (below). Testing: `notes/stage7-testing.md`.
+**Built in 0.34.0** with Rusted-1's answers (below) and **PASSED**; 0.35.0 adds a notification for each family
+bonus you get. Testing: `notes/stage7-testing.md`.
 
 The family tree (Stage 2) gives each race in it a bonus: the race's **2%** once, plus the generation bonus of
 every pick of that race (ancestors **+1**, great-grandparents **+2**, grandparents **+3**, parents **+4**). An

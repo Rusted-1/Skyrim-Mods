@@ -2784,9 +2784,16 @@ for l, oid, req in follow:
 print('steps: %d   options: %d   runs: %d   largest step menu: %d entries'
       % (N, sum(len(l) for l in lists.values()), runs, worst_menu))
 print('chain follow-ups:', ', '.join('%s<-%s' % (o, q) for _, o, q in follow))
+# ---- 0.35.0: the family bonus notifications ---------------------------------------------------------------------------
+if 'ShowFamilyNotes() ; Stage 7' not in _body(_creator, 'ApplyStory()') \
+        or 'famMsg[famMsgCount] = "Family bonus " + modName + "unlocked: " + note' not in _creator \
+        or _body(_creator, 'WorkOutFamily()').count('AddShape(') != 10:
+    fail('0.35.0: each family modifier must leave a notification, shown when the story is written')
+
 if problems:
     print('\nPROBLEMS:')
     for p in problems:
         print(' -', p)
     sys.exit(1)
 print('all checks passed')
+

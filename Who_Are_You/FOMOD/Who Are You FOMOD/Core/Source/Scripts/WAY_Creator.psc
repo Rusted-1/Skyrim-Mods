@@ -810,6 +810,27 @@ int[] famBonus
 string[] famNote  ; e.g. "Favored +6, How? +1"
 int famCount = 0
 string famShape = "" ; the modifiers' names, e.g. "Favored, How? "
+string[] famMsg      ; 0.35.0: one notification per modifier, e.g. "Family bonus Pure Blood unlocked: +8 to your Nord bonus."
+int famMsgCount = 0
+
+; 0.35.0 (Rusted-1: "a notification to the player to let them know they have one of these perks").
+Function ShowFamilyNotes()
+	int i = 0
+	While famMsg && i < famMsgCount
+		Debug.Notification(famMsg[i])
+		i += 1
+	EndWhile
+EndFunction
+
+; A tree race's name with its trailing space ("Nord "), for the notifications.
+string Function RaceName(string raceId)
+	int list = JMap.getObj(JMap.getObj(data, "lists"), "races")
+	int idx = FindOption(list, raceId)
+	If idx < 0
+		return "family "
+	EndIf
+	return Shown(JArray.getObj(list, idx), "label", "name")
+EndFunction
 
 Function WorkOutFamily()
 	famRace = new string[16]
@@ -817,6 +838,8 @@ Function WorkOutFamily()
 	famNote = new string[16]
 	famCount = 0
 	famShape = ""
+	famMsg = new string[8]
+	famMsgCount = 0
 	string[] male = new string[4]
 	string[] female = new string[4]
 	string[] all = new string[8]
@@ -846,18 +869,18 @@ Function WorkOutFamily()
 	bool femaleAll = female[1] == female[0] && female[2] == female[0] && female[3] == female[0]
 	If maleAll && femaleAll && male[0] == female[0]
 		AddFamilyMod(male[0], 8, "Pure Blood ")
-		AddShape("Pure Blood ")
+		AddShape("Pure Blood ", "+8 to your " + RaceName(male[0]) + "bonus. ")
 	ElseIf maleAll && femaleAll
 		AddFamilyMod(male[0], 2, "Intertwined ")
 		AddFamilyMod(female[0], 2, "Intertwined ")
-		AddShape("Intertwined ")
+		AddShape("Intertwined ", "+2 to your " + RaceName(male[0]) + "and " + RaceName(female[0]) + "bonuses. ")
 	Else
 		If maleAll
 			AddFamilyMod(male[0], 6, "Favored ")
-			AddShape("Favored ")
+			AddShape("Favored ", "+6 to your " + RaceName(male[0]) + "bonus. ")
 		ElseIf femaleAll
 			AddFamilyMod(female[0], 6, "Favored ")
-			AddShape("Favored ")
+			AddShape("Favored ", "+6 to your " + RaceName(female[0]) + "bonus. ")
 		EndIf
 		string other = ""
 		i = 1
@@ -870,14 +893,14 @@ Function WorkOutFamily()
 		If CountIn(all, all[0]) == 4 && CountIn(all, other) == 4
 			AddFamilyMod(all[0], 3, "50-50 ")
 			AddFamilyMod(other, 3, "50-50 ")
-			AddShape("50-50 ")
+			AddShape("50-50 ", "+3 to your " + RaceName(all[0]) + "and " + RaceName(other) + "bonuses. ")
 		EndIf
 		If CountIn(all, father) == 1 && CountIn(all, mother) == 7
 			AddFamilyMod(father, 1, "Outlier ")
-			AddShape("Outlier ")
+			AddShape("Outlier ", "+1 to your " + RaceName(father) + "bonus, from your father. ")
 		ElseIf CountIn(all, mother) == 1 && CountIn(all, father) == 7
 			AddFamilyMod(mother, 1, "Outlier ")
-			AddShape("Outlier ")
+			AddShape("Outlier ", "+1 to your " + RaceName(mother) + "bonus, from your mother. ")
 		EndIf
 		bool soup = true
 		i = 0
@@ -893,18 +916,19 @@ Function WorkOutFamily()
 				AddFamilyMod(all[i], 1, "Genetic Soup ")
 				i += 1
 			EndWhile
-			AddShape("Genetic Soup ")
+			AddShape("Genetic Soup ", "+1 to all eight race bonuses. ")
 		EndIf
 	EndIf
 	string mine = PlayerTreeRace()
 	If mine != father && mine != mother
 		If father == mother
 			AddFamilyMod(father, 2, "How? ")
+			AddShape("How? ", "+2 to your " + RaceName(father) + "bonus, +1 from each parent. ")
 		Else
 			AddFamilyMod(father, 1, "How? ")
 			AddFamilyMod(mother, 1, "How? ")
+			AddShape("How? ", "+1 to your " + RaceName(father) + "and " + RaceName(mother) + "bonuses. ")
 		EndIf
-		AddShape("How? ")
 	EndIf
 	If famShape != "" && WAY_Native.ResearchLogOn()
 		WAY_Native.Log("Family: " + famShape + "(your race: " + mine + ")")
@@ -941,7 +965,12 @@ Function AddFamilyMod(string raceId, int amount, string modName)
 	famNote[i] = famNote[i] + modName + "+" + amount
 EndFunction
 
-Function AddShape(string modName)
+; modName: e.g. "Pure Blood "; note: what it gives, for the notification when the story is written.
+Function AddShape(string modName, string note)
+	If famMsgCount < famMsg.Length
+		famMsg[famMsgCount] = "Family bonus " + modName + "unlocked: " + note
+		famMsgCount += 1
+	EndIf
 	If famShape != ""
 		famShape = famShape + ", "
 	EndIf
@@ -1081,11 +1110,11 @@ Function TestFamilyShape(int shape)
 	Else
 		WorkOutFamily()
 	EndIf
-	string shown = famShape
-	If shown == ""
-		shown = "none "
+	If famMsgCount == 0
+		Debug.Notification("Family test: no family bonus. ")
+	ElseIf !was
+		ShowFamilyNotes() ; when the story is applied again, ApplyStory shows them
 	EndIf
-	Debug.Notification("Family test: " + shown)
 EndFunction
 
 Function FillPicks(string[] picks, string m1, string m2, string m3, string m4, string f1, string f2, string f3, string f4)
@@ -1125,6 +1154,7 @@ Function ApplyStory()
 	WAY_StoryWritten.SetValue(1)
 	PlayerRef.RemoveItem(WAY_JournalBook, PlayerRef.GetItemCount(WAY_JournalBook), true)
 	Debug.Notification("Your past has been written.")
+	ShowFamilyNotes() ; Stage 7: Pure Blood, Favored and the rest
 EndFunction
 
 ; eff: one entry of an option's "effects"; stepIdx: the step that option was picked in. A race
