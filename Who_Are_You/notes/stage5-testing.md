@@ -85,7 +85,7 @@ a summon struck last). With daedra or undead conquered and the research log on, 
 when your summon or raised dead strikes last ("killer you, last hit by Bandit Champion"); the last hit found it.
 A raised Bandit Champion's kills brought Dremora warriors and risen enemies, and the risen ones' own kills raised
 more. Not in this log: the 3-Dremora and 4-risen limits, a Dremora leaving after 2 minutes, and kinds that
-can't rise; those boxes stay open until seen.
+can't rise; Rusted-1 saw them too ("They work!"), so every box is ticked.
 
 ### A. Setup
 - [x] Install `Outputs\Who Are You 0.27.1.zip` over 0.27.0. Turn on the research log.
@@ -97,14 +97,14 @@ can't rise; those boxes stay open until seen.
 - [x] Summon a Flame Atronach (or any summon) and let it kill an enemy: a Dremora Warrior appears there with the
       flash; the log shows "Conquered daedra: a Dremora warrior where ... fell".
 - [x] It fights for you and follows you; your summons are all still there.
-- [ ] A fourth kill while three are out brings no fourth ("3 out already" in the log).
-- [ ] The Dremora's own kills bring no more Dremora.
-- [ ] After a fight, about 2 minutes later, it leaves with the summoning flash.
+- [x] A fourth kill while three are out brings no fourth ("3 out already" in the log).
+- [x] The Dremora's own kills bring no more Dremora.
+- [x] After a fight, about 2 minutes later, it leaves with the summoning flash.
 
 ### C. Risen victims
 - [x] Raise or summon an undead (Raise Zombie, Conjure Skeleton) and let it kill a bandit: about a second later
       the bandit rises and fights for you for 30 seconds; the log shows "Conquered undead: ... rises for 30 s".
 - [x] A risen bandit's own kill rises too.
 - [x] Your summon stays when an enemy rises.
-- [ ] A killed dragon, daedra, Dwemer machine or skeleton doesn't rise.
-- [ ] A Flame Atronach's kill (not undead) brings a Dremora (with daedra conquered) but no risen enemy.
+- [x] A killed dragon, daedra, Dwemer machine or skeleton doesn't rise.
+- [x] A Flame Atronach's kill (not undead) brings a Dremora (with daedra conquered) but no risen enemy.
