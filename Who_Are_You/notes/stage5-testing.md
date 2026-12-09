@@ -20,8 +20,8 @@ Stage 5 builds the Conquered perks' "later" parts (spec: `docs/design/stage5-con
 
 ### A. Setup
 - [ ] Install `Outputs\Who Are You 0.26.0.zip` over 0.25.0. Turn on the research log.
-- [ ] Testing page: add the bandit, Forsworn, vampire and spider fears, and use **jump to its next number**
-      twice on each to reach Conquered. Magic > Active Effects lists the four Conquered perks with their new
+- [ ] Testing page: add the bandit, Forsworn, vampire and spider fears, and select each one's **"Jump to ..."**
+      row twice (overcome, then conquered). Magic > Active Effects lists the four Conquered perks with their new
       texts.
 - [ ] Testing: Good chains: the row **"Conquered extras"** shows "bandits flee, Forsworn flee, Burning Sun,
       stomping".
