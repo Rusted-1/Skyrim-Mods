@@ -59,7 +59,7 @@
   - [ ] 5d: reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5: extra arrows (builds 0.24.2 to 0.24.6)
+## Step 5: extra arrows (builds 0.24.2 to 0.24.7)
 
 Arrow through the window A fires a second arrow with each shot, its A Mastery five in all. Bows and crossbows
 (decision 3). The extras cost no ammo, carry no poison, and vanish after they hit.
@@ -84,12 +84,18 @@ An arrow's speed grows with how far the bow was drawn, and 0.24.5 guessed the dr
 which can guess "barely drawn". 0.24.6 fires the extras from the game's own "the player shot a bow" event,
 which carries the real draw strength, once per real shot. Every shot now logs one line, research log or not.
 
+**0.24.6 test (2026-12-08, research log on):** still short. The log showed why: the game's launch reset the
+extra to the weakest draw (asked 1.00, got 0.35: speed 756, damage 5.1 against the real arrow's 14.7), and
+the aim it was given pointed 50 to 70 degrees up. 0.24.7 puts the real draw back (and the damage with it) and
+aims at the crosshair.
+
 ### A. How to test fast
 - [x] Install 0.24.2 over 0.24.1 (2026-12-08).
 - [x] Install 0.24.3 over 0.24.2 (2026-12-08).
 - [x] Install 0.24.4 over 0.24.3 (2026-12-08); your release shows in the log for every shot.
 - [x] Install 0.24.5 over 0.24.4 (2026-12-08); one extra arrow came out per shot, but weak.
-- [ ] Install `Outputs\Who Are You 0.24.6.zip` over 0.24.5. Any save is fine (a character who already has the
+- [x] Install 0.24.6 over 0.24.5 (2026-12-08); one extra per shot, the draw read right (1.00), still short.
+- [ ] Install `Outputs\Who Are You 0.24.7.zip` over 0.24.6. Any save is fine (a character who already has the
       perks gets the arrows too).
 - [x] Testing: Good chains: give **Arrow through the window A**. The row **"Extra arrows per bow shot"** on the
       "Testing: Good chains" page shows 1 (4 with the Mastery). Select it to send the number again if it shows 0.
@@ -98,10 +104,12 @@ which carries the real draw strength, once per real shot. Every shot now logs on
 
 ### B. Shooting
 - [x] With A: each bow shot sends two arrows (0.24.2).
-- [ ] Every shot brings exactly one extra arrow (0.24.6), never more, and none while you only aim.
+- [ ] Every shot brings exactly one extra arrow, never more, and none while you only aim (0.24.6 log: one per
+      shot; still to see in play).
 - [ ] Both arrows fly the full distance, the second a little to the right. With the research log on, each shot
-      logs "Extra arrows: 1 more ... (draw 1.00, speed ...)"; a quick half-drawn shot shows a lower draw, and
-      both arrows fall short together.
+      logs "Extra arrows: 1 more ... aimed at the crosshair". With the research log on, the arrow line shows
+      "draw 0.35 -> 1.00" and a speed several times 756, and "a frame later: moving ..." about the same speed.
+- [ ] The extra lands near the real arrow (a little to the right), not above or below it.
 - [ ] Your quiver loses only one arrow per shot.
 - [ ] With A Mastery too: five arrows, fanned out (right, left, further right, further left).
 - [ ] A crossbow does the same with bolts.

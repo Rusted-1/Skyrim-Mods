@@ -1818,15 +1818,39 @@ namespace
 			fireNode = weap->IsCrossbow() ? process->GetMagicNode(biped) : process->GetWeaponNode(biped);
 		}
 		RE::NiPoint3 origin;
-		RE::Projectile::ProjectileRot aim{};
 		if (fireNode) {
 			origin = fireNode->world.translate;
-			player->Unk_A0(fireNode, aim.x, aim.z, origin);
 		} else {
 			origin = player->GetPosition();
 			origin.z += 96.0f;
-			aim.x = player->GetAimAngle();
-			aim.z = player->GetAimHeading();
+		}
+		// 0.24.7: aim at the crosshair. The 0.24.6 log showed the game's aim helper (Unk_A0), asked a frame
+		// after the shot, pointing 50 to 70 degrees up. Now: the point the camera looks at, kArrowAimReach
+		// units out, from the bow. If that is far from where the player aims (a camera mod, a wrong reading),
+		// the player's own aim angles are used instead. Skyrim angles: X is pitch (negative = up), Z is heading.
+		constexpr float kArrowAimReach = 4096.0f;  // picked: about 60 m, where the extras cross the crosshair line
+		const float ownPitch = player->GetAimAngle();
+		const float ownHeading = player->GetAimHeading();
+		RE::Projectile::ProjectileRot aim{ ownPitch, ownHeading };
+		const char* aimFrom = "the player's aim";
+		const auto camera = RE::PlayerCamera::GetSingleton();
+		if (camera && camera->cameraRoot) {
+			const auto& cw = camera->cameraRoot->world;
+			const RE::NiPoint3 forward{ cw.rotate.entry[0][1], cw.rotate.entry[1][1], cw.rotate.entry[2][1] };
+			const RE::NiPoint3 d = cw.translate + forward * kArrowAimReach - origin;
+			const float len = d.Length();
+			if (len > 1.0f) {
+				const float pitch = -std::asin(std::clamp(d.z / len, -1.0f, 1.0f));
+				const float heading = std::atan2(d.x, d.y);
+				float turn = std::fabs(heading - ownHeading);
+				if (turn > 3.14159265f) {
+					turn = 6.2831853f - turn;
+				}
+				if (turn < 0.5f && std::fabs(pitch - ownPitch) < 0.5f) {
+					aim = { pitch, heading };
+					aimFrom = "the crosshair";
+				}
+			}
 		}
 		RE::EnchantmentItem* enchant = weap->formEnchanting;
 		for (const bool left : { false, true }) {
@@ -1858,15 +1882,36 @@ namespace
 			}
 			auto& rt = arrow->GetProjectileRuntimeData();
 			rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);  // can't be picked up
-			lastSpeed = arrow->GetSpeed();
+			// 0.24.7: the launch resets the draw to the weakest (the 0.24.6 log: asked 1.00, got 0.35, speed 756,
+			// damage 5.1 against the real arrow's 14.7), most likely because the player's bow is already let go.
+			// Put the real draw back, scale the damage with it, and bring any speed already given up to match.
+			const float launchedPower = rt.power;
+			const float launchedSpeed = arrow->GetSpeed();
+			if (launchedPower > 0.0f && launchedPower != a_power) {
+				rt.weaponDamage *= a_power / launchedPower;
+			}
+			rt.power = a_power;
+			const float speed = arrow->GetSpeed();
+			const float moving = rt.velocity.Length();
+			if (moving > 1.0f && speed > 0.0f) {
+				rt.velocity *= speed / moving;
+			}
+			lastSpeed = speed;
 			if (research) {
-				SKSE::log::info("Extra arrows: arrow {} from ({:.0f}, {:.0f}, {:.0f}), aim {:.3f} / {:.3f}, power {:.2f}, speedMult {:.2f}, range {:.0f}, damage {:.1f}",
-					i + 1, origin.x, origin.y, origin.z, angles.x, angles.z, rt.power, rt.speedMult, rt.range, rt.weaponDamage);
+				SKSE::log::info("Extra arrows: arrow {} from ({:.0f}, {:.0f}, {:.0f}), aim {:.3f} / {:.3f} (player {:.3f} / {:.3f}), draw {:.2f} -> {:.2f}, speed {:.0f} -> {:.0f}, moving {:.0f}, damage {:.1f}",
+					i + 1, origin.x, origin.y, origin.z, angles.x, angles.z, ownPitch, ownHeading, launchedPower, rt.power, launchedSpeed, speed, moving, rt.weaponDamage);
+				// and a frame later: how fast it really flies
+				SKSE::GetTaskInterface()->AddTask([handle, n = i + 1]() {
+					if (const auto later = handle.get()) {
+						const auto& lrt = later->GetProjectileRuntimeData();
+						SKSE::log::info("Extra arrows: arrow {} a frame later: moving {:.0f}, draw {:.2f}, speed {:.0f}", n, lrt.velocity.Length(), lrt.power, later->GetSpeed());
+					}
+				});
 			}
 		}
 		// one line per shot, research log or not, while the arrows are being tested
-		SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, speed {:.0f}, {:.1f} degrees apart, firing point {})", a_count,
-			ammo->GetName(), weap->GetName(), a_power, lastSpeed, a_spreadDeg, fireNode ? fireNode->name.c_str() : "none");
+		SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, speed {:.0f}, {:.1f} degrees apart, firing point {}, aimed at {})", a_count,
+			ammo->GetName(), weap->GetName(), a_power, lastSpeed, a_spreadDeg, fireNode ? fireNode->name.c_str() : "none", aimFrom);
 	}
 
 	class BowShotSink final : public RE::BSTEventSink<RE::TESPlayerBowShotEvent>
@@ -2016,7 +2061,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.6", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.7", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

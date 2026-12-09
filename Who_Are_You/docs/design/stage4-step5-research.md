@@ -138,6 +138,12 @@ the listener when the player's 3D loads again.
 animation events come from two graphs on different threads, and "BowDraw" also fires mid-draw. The animation
 listener is gone: TESPlayerBowShotEvent (ScriptEventSourceHolder, the source of Papyrus OnPlayerBowShot) fires
 the extras with its shotPower and its weapon and ammo. One log line per shot (draw and Projectile::GetSpeed).
+**0.24.7:** the 0.24.6 log: LaunchData power 1.00, but rt.power after Projectile::Launch 0.35 (fArrowMinPower;
+the launch seems to read the player's current draw, already let go), GetSpeed 756, damage 5.1 (= 14.7 * 0.35);
+Unk_A0 aim pitch -0.88 to -1.26 rad (50 to 72 degrees up). Now rt.power is set back after the launch, the
+damage scaled by draw / launched draw, any velocity already set scaled to GetSpeed(); the aim is the camera's
+forward point 4096 units out (picked), seen from the bow, unless it is more than 0.5 rad off the player's
+GetAimAngle/GetAimHeading (then those). The research log adds each arrow's speed a frame later.
 - **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
   the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
   damage and your perks are the game's own.

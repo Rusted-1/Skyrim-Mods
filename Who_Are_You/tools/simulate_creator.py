@@ -2193,7 +2193,7 @@ _cpp3 = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').
 for _n in ('class BowShotSink final', 'AddEventSink<RE::TESPlayerBowShotEvent>(&g_bowShotSink)',
            'std::clamp(a_event->shotPower, 0.0f, 1.0f)', 'LaunchExtraArrows(count, spread, power, weapon, ammo); });',
            'weap->IsBow() || weap->IsCrossbow()', 'player->GetCurrentAmmo()', 'data.power = a_power;',
-           'player->Unk_A0(fireNode, aim.x, aim.z, origin);', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
+           'rt.power = a_power;', 'rt.weaponDamage *= a_power / launchedPower;', 'aimFrom = "the crosshair";', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
            'rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);', 'g_extraArrows.store(0, std::memory_order_relaxed);',
            'a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);'):
     if _n not in _cpp3:
