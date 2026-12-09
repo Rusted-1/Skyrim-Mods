@@ -1773,26 +1773,99 @@ namespace
 	}
 
 	// ------------------------------------------------------------------ Stage 4 step 5 (0.24.2): extra arrows
-	// Arrow through the window A (and its Mastery): each arrow the player shoots from a bow brings extra arrows
-	// with it. A vtable hook on ArrowProjectile::UpdateImpl (slot 0xAB; nothing in the game's code is
-	// overwritten, other mods' hooks on the same slot keep working) notices a player's arrow on its first
-	// update; one frame later (an SKSE task, outside the projectile manager's update) the extras are launched
-	// with the game's own Projectile::Launch: same bow, arrow, draw strength and enchantment, fanned out
-	// sideways. They use no ammo, carry no poison, and vanish after they hit (kDestroyAfterHit). Crossbows count
-	// as bows (decision 3), so their bolts bring extra bolts.
-	std::atomic<int>   g_extraArrows{ 0 };     // how many extra arrows per shot (0 = off)
-	std::atomic<float> g_arrowSpread{ 3.0f };  // degrees between neighbouring arrows
-
-	// 0.24.4: only the player's real shots bring extra arrows. The 0.24.3 log showed another mod launching
-	// test arrows for the player several times a second (no bow name, low damage), and the game reusing the
-	// form IDs the old "seen" list kept. Now the player's own animation event for letting the arrow go
-	// ("arrowRelease"; both first- and third-person graphs) arms one shot; the first matching arrow within half
-	// a second uses it up. Our own extras carry kDestroyAfterHit from the moment they're launched.
-	std::atomic<long long> g_releaseMs{ 0 };  // when the player last let an arrow go (0 = used up)
+	// Arrow through the window A (and its Mastery): each shot the player fires from a bow or crossbow (decision
+	// 3: bows include crossbows) brings extra arrows. They use no ammo, carry no poison, and vanish after they
+	// hit (kDestroyAfterHit).
+	// 0.24.5: no projectile hook any more. 0.24.2 to 0.24.4 matched the player's arrows in the game's arrow
+	// update, but in this load order another mod launches test arrows for the player and the arrow that flies
+	// isn't the one the game launched first, so matching missed or multiplied. Now the player's own animation
+	// event for letting the arrow go ("arrowRelease") fires the extras directly: one frame later (an SKSE task),
+	// from the bow's firing point, aimed the way the game aims the player's shot (the same steps as the
+	// library's Projectile::LaunchArrow), fanned out sideways.
+	std::atomic<int>       g_extraArrows{ 0 };     // how many extra arrows per shot (0 = off)
+	std::atomic<float>     g_arrowSpread{ 3.0f };  // degrees between neighbouring arrows
+	std::atomic<long long> g_releaseMs{ 0 };       // the last release that fired extras (the two graphs both send it)
+	std::atomic<bool>      g_bowDrawn{ false };    // fully drawn ("BowDrawn") since the draw began
 
 	long long NowMs()
 	{
 		return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	}
+
+	void LaunchExtraArrows(int a_count, float a_spreadDeg, float a_power)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player || a_count <= 0 || !player->GetParentCell()) {
+			return;
+		}
+		const auto right = player->GetEquippedObject(false);
+		auto weap = right ? right->As<RE::TESObjectWEAP>() : nullptr;
+		if (!weap || !(weap->IsBow() || weap->IsCrossbow())) {
+			const auto left = player->GetEquippedObject(true);
+			weap = left ? left->As<RE::TESObjectWEAP>() : nullptr;
+		}
+		const auto ammo = player->GetCurrentAmmo();
+		if (!weap || !(weap->IsBow() || weap->IsCrossbow()) || !ammo || !ammo->GetRuntimeData().data.projectile) {
+			return;
+		}
+		if (weap->IsCrossbow()) {
+			a_power = 1.0f;  // a crossbow has no draw
+		}
+		// where and which way: as Projectile::LaunchArrow does it (the bow's firing node, the actor's aim)
+		RE::NiAVObject* fireNode = nullptr;
+		if (const auto process = player->GetActorRuntimeData().currentProcess) {
+			const auto& biped = player->GetCurrentBiped();
+			fireNode = weap->IsCrossbow() ? process->GetMagicNode(biped) : process->GetWeaponNode(biped);
+		}
+		RE::NiPoint3 origin;
+		RE::Projectile::ProjectileRot aim{};
+		if (fireNode) {
+			origin = fireNode->world.translate;
+			player->Unk_A0(fireNode, aim.x, aim.z, origin);
+		} else {
+			origin = player->GetPosition();
+			origin.z += 96.0f;
+			aim.x = player->GetAimAngle();
+			aim.z = player->GetAimHeading();
+		}
+		RE::EnchantmentItem* enchant = weap->formEnchanting;
+		for (const bool left : { false, true }) {
+			const auto entry = player->GetEquippedEntryData(left);
+			if (entry && entry->object == weap) {
+				if (const auto own = entry->GetEnchantment()) {
+					enchant = own;  // an enchantment the player put on the bow
+				}
+				break;
+			}
+		}
+		const bool research = g_research.load(std::memory_order_relaxed);
+		constexpr float DEG = 0.0174532925f;
+		for (int i = 0; i < a_count; ++i) {
+			const int step = i / 2 + 1;                          // 1, 1, 2, 2, ...
+			const float side = (i % 2 == 0) ? 1.0f : -1.0f;      // right, left, right, left
+			RE::Projectile::ProjectileRot angles{ aim.x, aim.z + side * step * a_spreadDeg * DEG };
+			RE::Projectile::LaunchData data(player, origin, angles, ammo, weap);
+			data.power = a_power;
+			data.enchantItem = enchant;
+			data.poison = nullptr;
+			RE::ProjectileHandle handle;
+			RE::Projectile::Launch(&handle, data);
+			const auto arrow = handle.get();
+			if (!arrow) {
+				SKSE::log::info("Extra arrows: the game launched no arrow");
+				continue;
+			}
+			auto& rt = arrow->GetProjectileRuntimeData();
+			rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);  // can't be picked up
+			if (research) {
+				SKSE::log::info("Extra arrows: arrow {} from ({:.0f}, {:.0f}, {:.0f}), aim {:.3f} / {:.3f}, power {:.2f}, speedMult {:.2f}, range {:.0f}, damage {:.1f}",
+					i + 1, origin.x, origin.y, origin.z, angles.x, angles.z, rt.power, rt.speedMult, rt.range, rt.weaponDamage);
+			}
+		}
+		if (research) {
+			SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, {:.1f} degrees apart, firing point {})", a_count,
+				ammo->GetName(), weap->GetName(), a_power, a_spreadDeg, fireNode ? fireNode->name.c_str() : "none");
+		}
 	}
 
 	class ReleaseSink final : public RE::BSTEventSink<RE::BSAnimationGraphEvent>
@@ -1804,13 +1877,27 @@ namespace
 				return RE::BSEventNotifyControl::kContinue;
 			}
 			const std::string_view tag = a_event->tag.c_str();
-			if (tag == "arrowRelease" || tag == "BowRelease") {
-				g_releaseMs.store(NowMs(), std::memory_order_relaxed);
-				if (g_research.load(std::memory_order_relaxed)) {
-					SKSE::log::info("Extra arrows: the player let go ({})", tag);
+			const bool research = g_research.load(std::memory_order_relaxed);
+			if (tag == "bowDrawStart" || tag == "BowDraw") {
+				g_bowDrawn.store(false, std::memory_order_relaxed);
+			} else if (tag == "BowDrawn") {
+				g_bowDrawn.store(true, std::memory_order_relaxed);
+			} else if (tag == "arrowRelease") {
+				const int count = g_extraArrows.load(std::memory_order_relaxed);
+				const long long now = NowMs();
+				const long long last = g_releaseMs.load(std::memory_order_relaxed);
+				if (count > 0 && now - last > 150) {  // the first- and third-person graphs both send it
+					g_releaseMs.store(now, std::memory_order_relaxed);
+					const float power = g_bowDrawn.load(std::memory_order_relaxed) ? 1.0f : 0.35f;
+					const float spread = g_arrowSpread.load(std::memory_order_relaxed);
+					SKSE::GetTaskInterface()->AddTask([count, spread, power]() { LaunchExtraArrows(count, spread, power); });
+					if (research) {
+						SKSE::log::info("Extra arrows: the player let go");
+					}
 				}
-			} else if (g_research.load(std::memory_order_relaxed) &&
-					   (tag.find("rrow") != std::string_view::npos || tag.find("ow") != std::string_view::npos)) {
+			}
+			if (research && tag != "arrowRelease" &&
+				(tag.find("rrow") != std::string_view::npos || tag.find("ow") != std::string_view::npos)) {
 				SKSE::log::info("Research: player animation event {}", tag);
 			}
 			return RE::BSEventNotifyControl::kContinue;
@@ -1856,166 +1943,21 @@ namespace
 		SKSE::log::info("Extra arrows: watching the player's bow release ({} of {} graphs newly)", added, manager->graphs.size());
 	}
 
-	// What a player's shot looked like on its first update: the extras copy it.
-	struct ArrowShot
+	// The player's 3D (and with it the animation graphs) can be built again (a race change, some body mods):
+	// listen again whenever it loads.
+	class PlayerLoadedSink final : public RE::BSTEventSink<RE::TESObjectLoadedEvent>
 	{
-		RE::TESAmmo*       ammo = nullptr;
-		RE::TESObjectWEAP* weap = nullptr;
-		RE::NiPoint3       origin;
-		RE::NiPoint3       velocity;        // runtime 0xF0: how it moves
-		RE::NiPoint3       linearVelocity;  // runtime 0xFC
-		float              angleX = 0.0f;
-		float              angleZ = 0.0f;
-		float              power = 1.0f;       // draw strength
-		float              speedMult = 1.0f;   // 0.24.3: the bow sets it when it fires, not Launch (short flights)
-		float              range = 0.0f;
-		float              weaponDamage = 0.0f;
-		int                count = 0;
-		float              spreadDeg = 3.0f;
-	};
-
-	// a_v turned a_rad about the vertical axis (Skyrim heading: positive turns right, x = sin, y = cos)
-	RE::NiPoint3 TurnRight(const RE::NiPoint3& a_v, float a_rad)
-	{
-		const float c = std::cos(a_rad);
-		const float s = std::sin(a_rad);
-		return RE::NiPoint3(a_v.x * c + a_v.y * s, -a_v.x * s + a_v.y * c, a_v.z);
-	}
-
-	void LaunchExtraArrows(const ArrowShot& a_shot)
-	{
-		const auto player = RE::PlayerCharacter::GetSingleton();
-		const auto ammo = a_shot.ammo;
-		const auto weap = a_shot.weap;
-		if (!player || !ammo || !weap || !ammo->GetRuntimeData().data.projectile || !player->GetParentCell()) {
-			return;
-		}
-		RE::EnchantmentItem* enchant = weap->formEnchanting;
-		if (const auto entry = player->GetEquippedEntryData(false)) {
-			if (const auto own = entry->GetEnchantment()) {
-				enchant = own;  // an enchantment the player put on the bow
-			}
-		}
-		const bool research = g_research.load(std::memory_order_relaxed);
-		constexpr float DEG = 0.0174532925f;
-		for (int i = 0; i < a_shot.count; ++i) {
-			const int step = i / 2 + 1;                          // 1, 1, 2, 2, ...
-			const float side = (i % 2 == 0) ? 1.0f : -1.0f;      // right, left, right, left
-			const float turn = side * step * a_shot.spreadDeg * DEG;
-			RE::Projectile::ProjectileRot angles{ a_shot.angleX, a_shot.angleZ + turn };
-			RE::Projectile::LaunchData data(player, a_shot.origin, angles, ammo, weap);
-			data.power = a_shot.power;
-			data.enchantItem = enchant;
-			data.poison = nullptr;
-			RE::ProjectileHandle handle;
-			RE::Projectile::Launch(&handle, data);
-			const auto arrow = handle.get();
-			if (!arrow) {
-				SKSE::log::info("Extra arrows: the game launched no arrow");
-				continue;
-			}
-			auto& rt = arrow->GetProjectileRuntimeData();
-			rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);  // marks it as ours at once
-			const float speedBefore = rt.velocity.Length();
-			// 0.24.3: Launch alone gives a weak, short flight; the bow's own firing sets these afterwards. Copy
-			// them from the real arrow, its flight turned to this arrow's side.
-			rt.power = a_shot.power;
-			rt.speedMult = a_shot.speedMult;
-			if (a_shot.range > 0.0f) {
-				rt.range = a_shot.range;
-			}
-			if (a_shot.weaponDamage > 0.0f) {
-				rt.weaponDamage = a_shot.weaponDamage;
-			}
-			if (a_shot.velocity.Length() > 1.0f) {
-				rt.velocity = TurnRight(a_shot.velocity, turn);
-				rt.linearVelocity = TurnRight(a_shot.linearVelocity, turn);
-			}
-			if (research) {
-				SKSE::log::info("Extra arrows: arrow {} speed {:.0f} -> {:.0f}, speedMult {:.2f}, range {:.0f}, damage {:.1f}",
-					i + 1, speedBefore, rt.velocity.Length(), rt.speedMult, rt.range, rt.weaponDamage);
-			}
-		}
-		if (research) {
-			SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, speed {:.0f}, speedMult {:.2f}, {:.1f} degrees apart)",
-				a_shot.count, ammo->GetName(), weap->GetName(), a_shot.power, a_shot.velocity.Length(), a_shot.speedMult,
-				a_shot.spreadDeg);
-		}
-	}
-
-	struct ArrowUpdate
-	{
-		static void thunk(RE::ArrowProjectile* a_this, float a_delta)
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::TESObjectLoadedEvent* a_event, RE::BSTEventSource<RE::TESObjectLoadedEvent>*) override
 		{
-			func(a_this, a_delta);
-			const int count = g_extraArrows.load(std::memory_order_relaxed);
-			if (count <= 0 || !a_this) {
-				return;
+			if (a_event && a_event->loaded && a_event->formID == 0x14 && g_extraArrows.load(std::memory_order_relaxed) > 0) {
+				SKSE::GetTaskInterface()->AddTask([]() { WatchReleases(); });
 			}
-			auto& data = a_this->GetProjectileRuntimeData();
-			const auto weap = data.weaponSource;
-			const auto ammo = data.ammoSource;
-			if (!weap || !ammo || !(weap->IsBow() || weap->IsCrossbow()) || data.livingTime > 0.5f) {
-				return;  // bows include crossbows (decision 3)
-			}
-			const auto player = RE::PlayerCharacter::GetSingleton();
-			if (!player || data.shooter.get().get() != player || data.flags.any(RE::Projectile::Flags::kDestroyAfterHit) ||
-				data.flags.any(RE::Projectile::Flags::kIsTracer)) {
-				return;  // not the player's, one of our extras, or a tracer
-			}
-			const auto right = player->GetEquippedObject(false);
-			const auto left = player->GetEquippedObject(true);
-			if ((right != weap && left != weap) || player->GetCurrentAmmo() != ammo) {
-				return;  // not the bow and arrows in the player's hands (another mod's test arrow)
-			}
-			const long long released = g_releaseMs.load(std::memory_order_relaxed);
-			if (released == 0 || NowMs() - released > 500) {
-				// No real shot just now. If the release watcher never got on (the player's animation graphs
-				// weren't there yet when the save loaded), try again, at most every 5 seconds.
-				static std::atomic<long long> lastTry{ 0 };
-				const long long now = NowMs();
-				if (released == 0 && now - lastTry.load(std::memory_order_relaxed) > 5000) {
-					lastTry.store(now, std::memory_order_relaxed);
-					SKSE::GetTaskInterface()->AddTask([]() { WatchReleases(); });
-				}
-				return;
-			}
-			long long expected = released;
-			if (!g_releaseMs.compare_exchange_strong(expected, 0, std::memory_order_relaxed)) {
-				return;  // another arrow took this shot
-			}
-			ArrowShot shot;
-			shot.ammo = ammo;
-			shot.weap = weap;
-			shot.origin = a_this->GetPosition();
-			shot.velocity = data.velocity;
-			shot.linearVelocity = data.linearVelocity;
-			shot.angleX = a_this->GetAngleX();
-			shot.angleZ = a_this->GetAngleZ();
-			const float speed = shot.velocity.Length();
-			if (speed > 1.0f) {  // the direction it flies, from its velocity
-				shot.angleZ = std::atan2(shot.velocity.x, shot.velocity.y);
-				shot.angleX = -std::asin(std::clamp(shot.velocity.z / speed, -1.0f, 1.0f));
-			}
-			shot.power = data.power;
-			shot.speedMult = data.speedMult;
-			shot.range = data.range;
-			shot.weaponDamage = data.weaponDamage;
-			shot.count = count;
-			shot.spreadDeg = g_arrowSpread.load(std::memory_order_relaxed);
-			SKSE::GetTaskInterface()->AddTask([shot]() { LaunchExtraArrows(shot); });
+			return RE::BSEventNotifyControl::kContinue;
 		}
-
-		static inline REL::Relocation<decltype(thunk)> func;
-		static constexpr std::size_t idx = 0xAB;
 	};
 
-	void InstallArrowHook()
-	{
-		REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_ArrowProjectile[0] };
-		ArrowUpdate::func = vtbl.write_vfunc(ArrowUpdate::idx, ArrowUpdate::thunk);
-		SKSE::log::info("Hooked ArrowProjectile::UpdateImpl (slot 0xAB) for extra arrows");
-	}
+	PlayerLoadedSink g_playerLoadedSink;
 
 	void SetExtraArrows(RE::StaticFunctionTag*, std::int32_t a_count, float a_spreadDegrees)
 	{
@@ -2134,6 +2076,7 @@ namespace
 			SKSE::log::info("Watching crafting and harvesting (injuries)");
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESContainerChangedEvent>(&g_containerSink);
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESHitEvent>(&g_hitSink);
+			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESObjectLoadedEvent>(&g_playerLoadedSink);  // 0.24.5
 			SKSE::log::info("Watching the pack (lockpicks) and hits on things (research)");
 			g_undeadKeyword.store(RE::TESForm::LookupByID<RE::BGSKeyword>(0x00013796));  // ActorTypeUndead
 			break;
@@ -2146,13 +2089,12 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.4", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.5", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
 	InstallAttackSpeedHook();
 	InstallStep5Hooks();
-	InstallArrowHook();
 	if (!SKSE::GetPapyrusInterface()->Register(RegisterPapyrus)) {
 		SKSE::log::error("Could not register WAY_Native functions");
 	}

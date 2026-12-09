@@ -128,6 +128,11 @@ nothing), another mod launching test arrows for the player several times a secon
 player's animation event arrowRelease (sinks on every one of the player's graphs, added when the count is
 sent after each load) arms a single shot for half a second; only an arrow from the equipped bow and ammo,
 not a tracer and not one of ours (kDestroyAfterHit), can use it.
+**0.24.5:** the 0.24.4 log showed arrowRelease and BowRelease (each twice: both graphs) on every shot, but no
+arrow passed the checks. The projectile hook is gone: arrowRelease (once per 150 ms) queues a task that fires
+the extras from the bow's firing node with the actor's aim (Unk_A0, as Projectile::LaunchArrow), power 1.0
+when "BowDrawn" came since the draw began, else 0.35 (crossbows 1.0). A TESObjectLoadedEvent sink re-attaches
+the listener when the player's 3D loads again.
 - **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
   the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
   damage and your perks are the game's own.

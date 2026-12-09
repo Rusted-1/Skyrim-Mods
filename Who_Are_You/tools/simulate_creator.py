@@ -2190,18 +2190,16 @@ if 'WAY_Native.SetExtraArrows(ExtraArrows(), spread)' not in _body(alias_src, 'S
 if 'Function SetExtraArrows(int count, float spreadDegrees) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
     fail('WAY_Native: SetExtraArrows')
 _cpp3 = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
-for _n in ('InstallArrowHook();', 'RE::VTABLE_ArrowProjectile[0]', 'static constexpr std::size_t idx = 0xAB;',
-           '!(weap->IsBow() || weap->IsCrossbow())', 'data.shooter.get().get() != player', 'data.flags.any(RE::Projectile::Flags::kIsTracer)',
-           'player->GetCurrentAmmo() != ammo', 'g_releaseMs.compare_exchange_strong(expected, 0', 'tag == "arrowRelease"',
-           'source->AddEventSink(&g_releaseSink);', 'WatchReleases(); });',
-           'SKSE::GetTaskInterface()->AddTask(', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
-           'flags.set(RE::Projectile::Flags::kDestroyAfterHit)', 'rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);  // marks it as ours at once',
-           'g_extraArrows.store(0, std::memory_order_relaxed);',
-           'rt.speedMult = a_shot.speedMult;', 'rt.velocity = TurnRight(a_shot.velocity, turn);',  # 0.24.3: full flight
-           'shot.speedMult = data.speedMult;', 'rt.weaponDamage = a_shot.weaponDamage;',
+for _n in ('class ReleaseSink final', 'tag == "arrowRelease"', 'now - last > 150', 'source->AddEventSink(&g_releaseSink);',
+           'LaunchExtraArrows(count, spread, power); });', 'weap->IsBow() || weap->IsCrossbow()', 'player->GetCurrentAmmo()',
+           'player->Unk_A0(fireNode, aim.x, aim.z, origin);', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
+           'rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);', 'g_extraArrows.store(0, std::memory_order_relaxed);',
+           'AddEventSink<RE::TESObjectLoadedEvent>(&g_playerLoadedSink)', 'WatchReleases(); });',
            'a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);'):
     if _n not in _cpp3:
         fail('WhoAreYou.dll (0.24.2): missing %s' % _n)
+if 'InstallArrowHook' in _cpp3 or 'VTABLE_ArrowProjectile' in _cpp3:
+    fail('WhoAreYou.dll (0.24.5): the arrow-update hook is gone; extras come from the release event')
 if 'arrowsId = AddTextOption("Extra arrows per bow shot "' not in mcm_src:
     fail('the Testing page: the extra arrows row')
 
