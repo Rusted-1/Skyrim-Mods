@@ -23,8 +23,8 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-09): 0.35.0, Stages 1 to 7 are complete** (Stage 6: the last three Daedric pacts, Namira,
-Vaermina and Sheogorath). Every choice in the creator now does something, Ideas for later: `docs/design/ideas-for-later.md`.
+**Status (2026-12-09): 0.35.0, Stages 1 to 7 are complete** (Stage 7: the family tree's unique modifiers).
+Every choice in the creator now does something. Ideas for later: `docs/design/ideas-for-later.md`.
 
 ## Progress
 - [x] **Stage 1** – the creator, MCM, journal and start-room pedestals (0.1.16)
