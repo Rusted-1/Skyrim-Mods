@@ -18,8 +18,13 @@ Stage 5 builds the Conquered perks' "later" parts (spec: `docs/design/stage5-con
 - Fleeing is vanilla Fear's effect, so it doesn't work on undead, daedra, dragons or Dwemer machines (none of
   these four kinds are).
 
+**First test (2026-12-09), from the log:** 0.26.0 loaded. Bandits, spiders and the Forsworn were conquered
+(the undead too); the spiders' cloak was on. Three small frostbite spiders were stepped on, and one Forsworn
+fled. No bandit fled (15% a kill, and the log doesn't say how many bandits died). Vampires weren't conquered
+in this test.
+
 ### A. Setup
-- [ ] Install `Outputs\Who Are You 0.26.0.zip` over 0.25.0. Turn on the research log.
+- [x] Install `Outputs\Who Are You 0.26.0.zip` over 0.25.0. Turn on the research log.
 - [ ] Testing page: add the bandit, Forsworn, vampire and spider fears, and select each one's **"Jump to ..."**
       row twice (overcome, then conquered). Magic > Active Effects lists the four Conquered perks with their new
       texts.
@@ -31,7 +36,7 @@ Stage 5 builds the Conquered perks' "later" parts (spec: `docs/design/stage5-con
       "Conquered bandits: ... flees for 15 s". About 15 seconds later it comes back to fight.
 
 ### C. The Forsworn
-- [ ] Fight the Forsworn. Now and then the one you hit runs; the log shows "Conquered Forsworn: ... flees".
+- [x] Fight the Forsworn. Now and then the one you hit runs; the log shows "Conquered Forsworn: ... flees".
 
 ### D. Vampires
 - [ ] Hit a vampire with a weapon and with a spell: it burns (flames on it) and loses health for 10 seconds.
@@ -40,7 +45,7 @@ Stage 5 builds the Conquered perks' "later" parts (spec: `docs/design/stage5-con
 - [ ] A vampire killed by Burning Sun counts as your kill (its count and the 10% explosion still happen).
 
 ### E. Spiders
-- [ ] Let a small frostbite spider come at you: it dies when it gets close, and the log shows "Conquered
+- [x] Let a small frostbite spider come at you: it dies when it gets close, and the log shows "Conquered
       spiders: stepped on ...". A large or giant one doesn't.
 - [ ] A spider that isn't hostile (a summoned or calmed one) is left alone.
 
