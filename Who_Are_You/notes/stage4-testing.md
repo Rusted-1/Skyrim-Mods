@@ -58,51 +58,54 @@
   - [x] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.8) - PASSED (list below)
   - [x] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.12)
         - PASSED (list below)
-  - [ ] 5d: hitting locked chests open, Illusion's bigger area, double undead (build 0.24.14) (list below)
+  - [ ] 5d: hitting locked chests open (PASSED), Illusion's bigger area (PASSED), two skeletons when you raise a corpse (build 0.24.16) (list below)
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5d: combat (build 0.24.14)
+## Step 5d: combat (builds 0.24.14 to 0.24.16)
 
 - **The useful lockpick B Mastery:** a hit with a sword, axe, mace, dagger, greatsword, battleaxe or warhammer on a
   locked chest has a 10% chance to break it open. Not fists, bows or staffs, and not locks that need a key.
 - **The ice cream prank B / B Mastery:** Illusion spells that work on an area (Rout, Pacify, Rally and the like)
   cover a 10% bigger area, 35% with both (the B Mastery's 25% adding to B's is picked). WhoAreYou.dll changes the
   spell records, so an NPC casting the same spell gets the bigger area too.
-- **Kinship with the dead B:** raising a corpse with a Novice or Apprentice spell (Raise Zombie, Reanimate Corpse,
-  or an overhaul's spell of that level) raises the nearest other corpse it can, within 15 meters of the first
-  (15 m is picked). "Another body rises with it: ..." shows.
+- **Kinship with the dead B (changed in 0.24.16, Rusted-1):** raising a corpse with a Novice or Apprentice spell
+  (Raise Zombie, Reanimate Corpse, or an overhaul's spell of that level) makes two of the mod's weak skeletons rise
+  beside you to fight for 30 seconds. "Skeletons rise beside you to help." shows.
 - **Also fixed:** a part built after a save was made (like this Lockpick B Mastery) had no ability on that save,
   because the save keeps the old list. The abilities now come from a file read fresh (chain_abilities.json).
   The Lucky break's opened lock is now kept in the save too.
 
-**0.24.14 test (2026-12-09):** Pacify worked (+10%: only B was given). The chest and the Illusion B Mastery
-weren't given yet (the log: lock hit 0%, areas +10%). Two undead failed: the mod looked for the first zombie for
-only 3 frames, but a raised body joins your side about a second later. **0.24.15** waits up to 3 seconds and also
-spots the first zombie as the newly raised one.
+**0.24.14 test (2026-12-09):** Pacify worked (+10%: only B was given then). Two undead failed.
+**0.24.15 test (2026-12-09): chests and Illusion PASSED** (Rusted-1: "the lock part works, along with the pacify
+part"). The log: lock hit 10%, the chest broke open on the 6th hit (roll 6.1); Illusion areas +35% (157 spell
+effects). Raising a second corpse still failed: the mod's retries all ran in the same frame, so it never waited
+for the first zombie to get up. Rusted-1: "lets change it so that instead of rising the same type of enemy, it
+will simply spawn two weak skeletons who will fight for you." Built in **0.24.16**.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.24.15.zip` over 0.24.14. Your current save is fine.
-- [ ] Testing: Good chains: give **The useful lockpick B Mastery**, **The ice cream prank B** and **B Mastery**,
-      and **Kinship with the dead B**. Turn on the research log.
-- [ ] The new row **"Locks / Illusion / undead"** shows hit 10%, area +35%, second body 15 m.
-- [ ] The perk texts (Magic > Active Effects): no "still to come" for these four.
+- [x] Install 0.24.15; give the four parts; the row shows hit 10%, area +35%.
+- [ ] Install `Outputs\Who Are You 0.24.16.zip` over 0.24.15. Your current save is fine.
+- [ ] The row **"Locks / Illusion / undead"** now shows "skeletons 2" (0 without Kinship with the dead B).
+- [ ] Kinship with the dead B's text (Magic > Active Effects): "two weak skeletons rise beside you to fight for 30
+      seconds".
 
-### B. Locked chests
-- [ ] Hit a locked chest with a melee weapon until it opens (about 1 hit in 10): "The lock gave way under the blow."
-      The log: "Lock hit: ... roll ..." for each hit, then "broke ... open".
+### B. Locked chests - PASSED (0.24.15)
+- [x] Hit a locked chest with a melee weapon until it opens: "The lock gave way under the blow." The log: "Lock
+      hit: ... roll ..." for each hit, then "broke ... open".
 - [ ] Fists and arrows do nothing; a chest that needs a key never opens.
 - [ ] Save, load: the chest stays unlocked.
 
-### C. Illusion areas
-- [ ] The log at load: "Illusion areas: N spell effects cover an area" and "35% bigger".
-- [ ] Cast Rout or Pacify into a group: enemies a little farther out are caught too.
+### C. Illusion areas - PASSED (0.24.15)
+- [x] The log at load: "Illusion areas: N spell effects cover an area" and "35% bigger".
+- [x] Cast Rout or Pacify into a group: enemies a little farther out are caught too.
 
-### D. Double undead
-- [ ] (0.24.15) Kill two weak enemies close together (Testing: Good chains has spawn buttons), then cast **Raise Zombie** or
-      **Reanimate Corpse** on one: the other rises too, with the message. The log: "Double undead: ... casting it
-      at ..." then "... rose too" (or "didn't rise": tell me).
-- [ ] With only one corpse: the log says "no other corpse"; nothing breaks.
-- [ ] Revenant (Adept) and stronger spells raise only one.
+### D. Two skeletons (0.24.16)
+- [ ] Kill a weak enemy (Testing: Good chains has spawn buttons) and cast **Raise Zombie** or **Reanimate Corpse**
+      on it: it rises, and two skeletons appear in front of you with the summoning flash and fight for you.
+      The log: "Raised skeletons: Raise Zombie raised a body; 2 skeletons rise".
+- [ ] They leave after 30 seconds. They don't use up your summon limit.
+- [ ] One cast gives two skeletons, not four (a dual cast too).
+- [ ] Revenant (Adept) and stronger spells give no skeletons.
 
 ## Step 5c: alchemy (build 0.24.13) - PASSED
 

@@ -267,6 +267,11 @@ You asked for the lower weights only in your own pack (2026-12-06). Two ways:
 - **Built in 0.24.14 in the DLL:** AdjustActiveEffect sees the player's reanimate effect (minimum skill under 50,
   a spell); a frame later the first corpse is found through the player's commanded actors, and the same spell is
   cast (CastSpellImmediate) at the nearest dead body within 15 m whose level the spell can raise.
+- **Changed in 0.24.16 (Rusted-1, after 0.24.14 and 0.24.15 never raised the second body):** "spawn two weak
+  skeletons who will fight for you". The DLL still spots the raise in AdjustActiveEffect (once per second at
+  most) and sends WAY_UndeadRaised; WAY_PlayerAlias places two of the mod's 30 s skeletons (WAY_SummonSkeleton)
+  in front of you. The 0.24.15 failure: SKSE runs tasks added from a task in the same frame, so the 180 retries
+  all ran at once and never waited.
 
 ### 14. A vampire friend B Mastery: vampires give up and bring a gift - Script, built in 0.24.1
 **Rusted-1's answer (2026-12-08):** no lines; they walk up to you and give you something of value.

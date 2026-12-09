@@ -387,7 +387,7 @@ Function Setup()
 	RegisterForModEvent("WAY_HarvestLost", "OnHarvestLost")
 	RegisterForModEvent("WAY_IngredientKept", "OnIngredientKept") ; 0.24.13
 	RegisterForModEvent("WAY_LockHit", "OnLockHit") ; 0.24.14
-	RegisterForModEvent("WAY_UndeadDouble", "OnUndeadDouble") ; 0.24.14
+	RegisterForModEvent("WAY_UndeadRaised", "OnUndeadRaised") ; 0.24.16
 	UpdateInjuryWatch()
 EndFunction
 
@@ -491,7 +491,7 @@ int Function IngredientKeepPct()
 EndFunction
 
 ; 0.24.14 (5d): combat. By the abilities' permanent IDs too. Numbers: bonuses.LOCK_HIT_OPEN_PCT,
-; ILLUSION_AREA_B, ILLUSION_AREA_BM and UNDEAD_DOUBLE_METERS.
+; ILLUSION_AREA_B, ILLUSION_AREA_BM and RAISED_SKELETONS.
 ; the chance, in percent, that a melee hit breaks a locked chest open
 int Function LockHitOpenPct()
 	If HasAbilityId(0x000C42) ; WAY_Ab_chain_the_useful_lockpick_bm
@@ -512,10 +512,10 @@ int Function IllusionAreaPct()
 	return n
 EndFunction
 
-; how far (meters) from a corpse you raised with a Novice or Apprentice spell a second one may rise (0 = off)
-int Function UndeadDoubleMeters()
+; how many weak skeletons rise when you raise a corpse with a Novice or Apprentice spell (0.24.16)
+int Function RaisedSkeletons()
 	If HasAbilityId(0x000AEF) ; WAY_Ab_chain_kinship_with_the_dead_b
-		return 15
+		return 2
 	EndIf
 	return 0
 EndFunction
@@ -530,7 +530,7 @@ Function SendSpeed()
 	WAY_Native.SetExtraArrows(ExtraArrows(), spread)
 	WAY_Native.SetMagicToMagicka((MagicToMagickaPct() as float) / 100.0)
 	WAY_Native.SetAlchemyBonuses(PotionLongerPct() as float, PoisonLongerPct() as float, IngredientKeepPct() as float)
-	WAY_Native.SetCombatBonuses(LockHitOpenPct() as float, IllusionAreaPct() as float, UndeadDoubleMeters() as float)
+	WAY_Native.SetCombatBonuses(LockHitOpenPct() as float, IllusionAreaPct() as float, RaisedSkeletons() as float)
 	If !attackPct
 		return
 	EndIf
@@ -2171,9 +2171,14 @@ Event OnLockHit(string eventName, string strArg, float numArg, Form sender)
 	Debug.Notification("The lock gave way under the blow.")
 EndEvent
 
-; 0.24.14: WhoAreYou.dll raised a second corpse (Kinship with the dead B; strArg: its name).
-Event OnUndeadDouble(string eventName, string strArg, float numArg, Form sender)
-	Debug.Notification("Another body rises with it: " + strArg)
+; 0.24.16: Kinship with the dead B. You raised a corpse with a Novice or Apprentice spell (WhoAreYou.dll):
+; numArg of the mod's weak skeletons rise beside you (WAY_SummonSkeleton, by its permanent ID; 30 seconds).
+Event OnUndeadRaised(string eventName, string strArg, float numArg, Form sender)
+	ActorBase skeleton = Game.GetFormFromFile(0x000924, "WhoAreYou.esp") as ActorBase
+	If skeleton && numArg > 0.0
+		Debug.Notification("Skeletons rise beside you to help.")
+		Chains().SpawnBeside(skeleton, numArg as int)
+	EndIf
 EndEvent
 
 ; 0.24.13: WhoAreYou.dll gave back ingredients a brew didn't use up (strArg: their names).

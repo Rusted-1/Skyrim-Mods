@@ -139,6 +139,6 @@ Function SetMagicToMagicka(float share) global native
 Function SetAlchemyBonuses(float potionPct, float poisonPct, float keepPct) global native
 
 ; 0.24.14 (5d): a melee hit on a locked chest opens it at lockHitPct percent; Illusion spells' areas are areaPct
-; percent bigger (the spell records, so for everyone); raising a corpse with a Novice or Apprentice spell raises the
-; nearest other one within undeadMeters (0 = off). WAY_PlayerAlias sends them on every load.
-Function SetCombatBonuses(float lockHitPct, float areaPct, float undeadMeters) global native
+; percent bigger (the spell records, so for everyone); raising a corpse with a Novice or Apprentice spell sends
+; WAY_UndeadRaised for that many skeletons (0.24.16; 0 = off). WAY_PlayerAlias sends them on every load.
+Function SetCombatBonuses(float lockHitPct, float areaPct, float skeletons) global native

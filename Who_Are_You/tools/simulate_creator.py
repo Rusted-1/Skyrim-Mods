@@ -2298,7 +2298,7 @@ if 'alchemyId = AddTextOption("Alchemy: longer / kept "' not in mcm_src:
     fail('the Testing page: the alchemy row')
 
 # ---- Stage 4 step 5d (0.24.14): combat ------------------------------------------------------------------------
-if (bonuses.LOCK_HIT_OPEN_PCT, bonuses.ILLUSION_AREA_B, bonuses.ILLUSION_AREA_BM, bonuses.UNDEAD_DOUBLE_METERS) != (10, 10, 25, 15):
+if (bonuses.LOCK_HIT_OPEN_PCT, bonuses.ILLUSION_AREA_B, bonuses.ILLUSION_AREA_BM, bonuses.RAISED_SKELETONS) != (10, 10, 25, 2):
     fail('5d: the numbers changed; WAY_PlayerAlias has them written in (LockHitOpenPct and the others)')
 _5d = (('good_the_useful_lockpick', 'bm'), ('good_the_ice_cream_prank', 'b'), ('good_the_ice_cream_prank', 'bm'),
        ('good_kinship_with_the_dead', 'b'))
@@ -2308,12 +2308,12 @@ for _k in _5d:
     if ('combat_dll', 1, None) not in bonuses.CHAIN_PERKS[_k][4]:
         fail('%s %s: missing its combat_dll script bonus' % _k)
 for _k, _w in ((_5d[0], '10% chance per hit'), (_5d[1], '10% bigger area'), (_5d[2], '25% bigger area again'),
-               (_5d[3], 'within 15 meters, rises too')):
+               (_5d[3], 'two weak skeletons rise beside you to fight for 30 seconds')):
     if _w not in bonuses.CHAIN_PERKS[_k][1]:
         fail('%s %s text: missing "%s"' % (_k + (_w,)))
 _alias_fns = {'LockHitOpenPct()': [('good_the_useful_lockpick', 'bm', 'return 10')],
               'IllusionAreaPct()': [('good_the_ice_cream_prank', 'b', 'n += 10'), ('good_the_ice_cream_prank', 'bm', 'n += 25')],
-              'UndeadDoubleMeters()': [('good_kinship_with_the_dead', 'b', 'return 15')]}
+              'RaisedSkeletons()': [('good_kinship_with_the_dead', 'b', 'return 2')]}
 for _fn, _rows in _alias_fns.items():
     _b = _body(alias_src, _fn)
     for _oid, _p, _v in _rows:
@@ -2323,11 +2323,11 @@ for _fn, _rows in _alias_fns.items():
             fail('WAY_PlayerAlias.%s: must look up %s by its permanent ID (%s)' % (_fn, _edid, _fid and hex(_fid)))
         if _v not in _b:
             fail('WAY_PlayerAlias.%s: %s gives "%s"' % (_fn, _edid, _v))
-if 'WAY_Native.SetCombatBonuses(LockHitOpenPct() as float, IllusionAreaPct() as float, UndeadDoubleMeters() as float)' not in _body(alias_src, 'SendSpeed()'):
+if 'WAY_Native.SetCombatBonuses(LockHitOpenPct() as float, IllusionAreaPct() as float, RaisedSkeletons() as float)' not in _body(alias_src, 'SendSpeed()'):
     fail('WAY_PlayerAlias.SendSpeed must send the combat bonuses')
-if 'Function SetCombatBonuses(float lockHitPct, float areaPct, float undeadMeters) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
+if 'Function SetCombatBonuses(float lockHitPct, float areaPct, float skeletons) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
     fail('WAY_Native: SetCombatBonuses')
-for _ev in ('RegisterForModEvent("WAY_LockHit", "OnLockHit")', 'RegisterForModEvent("WAY_UndeadDouble", "OnUndeadDouble")'):
+for _ev in ('RegisterForModEvent("WAY_LockHit", "OnLockHit")', 'RegisterForModEvent("WAY_UndeadRaised", "OnUndeadRaised")'):
     if _ev not in alias_src:
         fail('WAY_PlayerAlias: ' + _ev)
 for _n in ('TryLockHit(a_event);', 'lock->GetLockLevel(target) == RE::LOCK_LEVEL::kRequiresKey',
@@ -2335,10 +2335,8 @@ for _n in ('TryLockHit(a_event);', 'lock->GetLockLevel(target) == RE::LOCK_LEVEL
            'effect->baseEffect->GetMagickSkill() == RE::ActorValue::kIllusion',
            'effect->effectItem.area = static_cast<std::uint32_t>(std::lround(area * (1.0f + pct / 100.0f)));',
            'mgef->HasArchetype(RE::EffectSetting::Archetype::kReanimate)', 'mgef->GetMinimumSkillLevel() < 50',
-           '!g_undeadDoubling.exchange(true)', 'magic->CastSpellImmediate(spell, false, best, 1.0f, false, 0.0f, player);',
+           'SKSE::ModCallbackEvent e{ "WAY_UndeadRaised", "", count, nullptr };', 'now - last >= 1000 && g_raisedLast.compare_exchange_strong(last, now)',
            'ApplyIllusionArea();  // the records back to their own areas',
-           'if (a_try < 180) {  // about three seconds for the body to get up',
-           '(isNew && actor->AsActorState()->IsReanimated())',
            'a_vm->RegisterFunction("SetCombatBonuses"sv, "WAY_Native"sv, SetCombatBonuses);'):
     if _n not in _cpp3:
         fail('WhoAreYou.dll (0.24.14): missing %s' % _n)
@@ -2356,6 +2354,10 @@ if 'story.SendCastSpeed() ; 0.24.14' not in open(os.path.join(psc_dir, 'WAY_Good
     fail('WAY_GoodChains.Grant must send the DLL numbers again')
 if "'SKSE/Plugins/WhoAreYou/chain_abilities.json'" not in open(os.path.join(ROOT, 'Tools', 'package.py'), encoding='utf-8').read():
     fail('package.py must ship chain_abilities.json')
+if 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as ActorBase' % int(_ids['WAY_SummonSkeleton'], 16) not in alias_src:
+    fail('WAY_PlayerAlias.OnUndeadRaised: the skeleton by its permanent ID')
+if 'Function SpawnBeside(ActorBase who, int count)' not in open(os.path.join(psc_dir, 'WAY_GoodChains.psc'), encoding='utf-8').read():
+    fail('WAY_GoodChains.SpawnBeside')
 if 'combatId = AddTextOption("Locks / Illusion / undead "' not in mcm_src:
     fail('the Testing page: the combat row')
 

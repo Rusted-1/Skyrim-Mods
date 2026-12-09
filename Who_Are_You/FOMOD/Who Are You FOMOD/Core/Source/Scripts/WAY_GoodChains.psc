@@ -1374,6 +1374,35 @@ Function KillReact(Actor victim, Form source)
 	EndIf
 EndFunction
 
+; 0.24.16: Kinship with the dead B. count helpers in a row in front of the player, each with the summoning flash
+; (the mod's summons leave on their own; not counted against HitHelperMax).
+Function SpawnBeside(ActorBase who, int count)
+	If !who || count <= 0
+		return
+	EndIf
+	If count > 4
+		count = 4
+	EndIf
+	float a = PlayerRef.GetAngleZ()
+	ObjectReference[] fx = new ObjectReference[4]
+	int k = 0
+	While k < count
+		float side = 90.0 * k - 45.0 * (count - 1) ; side by side, 90 units apart
+		fx[k] = PlayerRef.PlaceAtMe(SummonFX, 1, false, true)
+		fx[k].MoveTo(PlayerRef, 150.0 * Math.Sin(a) + side * Math.Cos(a), 150.0 * Math.Cos(a) - side * Math.Sin(a), 0.0)
+		fx[k].Enable()
+		k += 1
+	EndWhile
+	Utility.Wait(0.33)
+	k = 0
+	While k < count
+		Actor helper = fx[k].PlaceAtMe(who, 1, false, true) as Actor
+		helper.SetAngle(0.0, 0.0, a)
+		helper.Enable()
+		k += 1
+	EndWhile
+EndFunction
+
 ; An atronach where the body lies, with the summoning flash; at most HitHelperMax at once.
 Function SpawnHelper(ActorBase who, ObjectReference at)
 	Init()
