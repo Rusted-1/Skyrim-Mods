@@ -1527,6 +1527,7 @@ Function OnPlayerKill(Actor victim)
 	If vampireDustExtra > 0 && (victim.HasKeyword(VampireKeyword) || victim.IsInFaction(VampireFaction))
 		victim.AddItem(VampireDust, vampireDustExtra, true) ; A vampire friend: more dust on the body
 	EndIf
+	ConquerKill(victim) ; Stage 5a (0.26.0): bandits fleeing, exploding vampires
 	CountFearKill(victim)
 	Chains().CountKill(victim, source)
 EndFunction
@@ -1622,6 +1623,143 @@ int Function FearProgress(int i)
 		return 0
 	EndIf
 	return fearKills[i]
+EndFunction
+
+; ============================================================ Stage 5 build 5a (0.26.0)
+; The Conquered perks' "later" parts (Docs/Stage5_Conquered_Later_Spec.md). The spells are found by their
+; permanent IDs (Tools/formids.json; saves keep old property values), once.
+Spell conqFlee
+Spell conqSun
+Spell conqBlast
+
+Function LoadConquerSpells()
+	If !conqFlee
+		conqFlee = Game.GetFormFromFile(0x000C59, "WhoAreYou.esp") as Spell  ; WAY_SpConqFlee
+		conqSun = Game.GetFormFromFile(0x000C5A, "WhoAreYou.esp") as Spell   ; WAY_SpConqBurningSun
+		conqBlast = Game.GetFormFromFile(0x000C5B, "WhoAreYou.esp") as Spell ; WAY_SpConqSunBlast
+	EndIf
+EndFunction
+
+bool Function IsConquerSpell(Form f)
+	return f && conqFlee && (f == conqFlee || f == conqSun || f == conqBlast)
+EndFunction
+
+; For the MCM: the Stage 5 extras on now ("none" if no fear with one is conquered).
+string Function ConquerExtras()
+	string s = ""
+	If Conquered("bandits")
+		s += "bandits flee, "
+	EndIf
+	If Conquered("forsworn")
+		s += "Forsworn flee, "
+	EndIf
+	If Conquered("vampires")
+		s += "Burning Sun, "
+	EndIf
+	If Conquered("spiders")
+		s += "stomping, "
+	EndIf
+	If s == ""
+		return "none"
+	EndIf
+	return StringUtil.Substring(s, 0, StringUtil.GetLength(s) - 2)
+EndFunction
+
+Function ConquerLog(string line)
+	If WAY_Native.ResearchLogOn()
+		WAY_Native.Log("Conquered " + line)
+	EndIf
+EndFunction
+
+; From WAY_WatchEffect: the player hit `target` with a weapon, spell or scroll.
+; Vampires: every hit gives Burning Sun (a new hit restarts it). The Forsworn: 10% a hit, the one hit flees for 15 s.
+Function ConquerHit(Actor target)
+	If !fearStage || !target || target.IsDead()
+		return
+	EndIf
+	bool vampire = Conquered("vampires") && FearWeight(target, FearKey.Find("vampires")) > 0
+	bool forsworn = Conquered("forsworn") && Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKey.Find("forsworn")) > 0
+	If !vampire && !forsworn
+		return
+	EndIf
+	LoadConquerSpells()
+	If vampire && conqSun
+		conqSun.Cast(PlayerRef, target)
+	EndIf
+	If forsworn && conqFlee
+		conqFlee.Cast(PlayerRef, target)
+		ConquerLog("Forsworn: " + target.GetDisplayName() + " flees for 15 s")
+	EndIf
+EndFunction
+
+; From OnPlayerKill. Bandits: 15% a kill, the nearest other bandit fighting you within 20 m flees for 15 s.
+; Vampires: 10% a kill, the body bursts into sunlight (VampireBlast).
+Function ConquerKill(Actor victim)
+	If !fearStage || !victim
+		return
+	EndIf
+	If Conquered("bandits") && Utility.RandomInt(1, 100) <= 15
+		int bandits = FearKey.Find("bandits")
+		If FearWeight(victim, bandits) > 0
+			Actor other = NearestOfFear(bandits, victim, 20.0)
+			LoadConquerSpells()
+			If other && conqFlee
+				conqFlee.Cast(PlayerRef, other)
+				ConquerLog("bandits: " + other.GetDisplayName() + " flees for 15 s")
+			EndIf
+		EndIf
+	EndIf
+	If Conquered("vampires") && Utility.RandomInt(1, 100) <= 10 && FearWeight(victim, FearKey.Find("vampires")) > 0
+		VampireBlast(victim)
+	EndIf
+EndFunction
+
+; The nearest living actor of fear `fear`'s kind fighting the player within `meters` of the player (not notThis).
+Actor Function NearestOfFear(int fear, Actor notThis, float meters)
+	Actor[] near = WAY_Native.GetHostilesNear(PlayerRef, meters * 70.0) ; 70 units = 1 m
+	Actor best = None
+	float bestDist = 0.0
+	int i = 0
+	While i < near.Length
+		Actor a = near[i]
+		If a && a != notThis && a.IsInCombat() && FearWeight(a, fear) > 0
+			float d = a.GetDistance(PlayerRef)
+			If !best || d < bestDist
+				best = a
+				bestDist = d
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+	return best
+EndFunction
+
+; A flash of light at the body (vanilla Turn Undead's mass explosion, no damage of its own), then 150 sun damage
+; and Burning Sun to every hostile undead (and vampire) within 5 m of it.
+Function VampireBlast(Actor victim)
+	LoadConquerSpells()
+	Explosion flash = Game.GetFormFromFile(0x08C1AC, "Skyrim.esm") as Explosion ; ExplosionTurnUndeadMass01
+	If flash
+		victim.PlaceAtMe(flash)
+	EndIf
+	int vampires = FearKey.Find("vampires")
+	Actor[] near = WAY_Native.GetHostilesNear(victim, 5.0 * 70.0)
+	int hit = 0
+	int i = 0
+	While i < near.Length
+		Actor a = near[i]
+		If a && a != victim && (a.HasKeyword(ActorTypeUndead) || FearWeight(a, vampires) > 0)
+			If conqBlast
+				conqBlast.Cast(PlayerRef, a)
+			EndIf
+			If conqSun
+				conqSun.Cast(PlayerRef, a)
+			EndIf
+			hit += 1
+		EndIf
+		i += 1
+	EndWhile
+	ConquerLog("vampires: " + victim.GetDisplayName() + " exploded, " + hit + " undead hit")
 EndFunction
 
 Function CountFearKill(Actor victim)

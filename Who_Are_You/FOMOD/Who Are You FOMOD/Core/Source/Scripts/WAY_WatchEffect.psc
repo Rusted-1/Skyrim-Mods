@@ -35,8 +35,12 @@ Event OnHit(ObjectReference akAggressor, Form akSource, Projectile akProjectile,
 	If akAggressor != PlayerRef || !target
 		return
 	EndIf
+	If Story.IsConquerSpell(akSource)
+		return ; 0.26.0: the mod's own Burning Sun, sun blast and fleeing: no reactions to them
+	EndIf
 	If akSource as Weapon || akSource as Spell || akSource as Scroll
 		Story.NoteHit(target, akSource)
+		Story.ConquerHit(target) ; Stage 5a: Burning Sun on vampires, the Forsworn fleeing
 	EndIf
 	Story.Chains().PlayerHit(target, akSource, abPowerAttack) ; the Good chains' perks (0.13.0)
 	If target.HasKeyword(ActorTypeAnimal)

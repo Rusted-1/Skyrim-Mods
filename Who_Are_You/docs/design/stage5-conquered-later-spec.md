@@ -1,6 +1,6 @@
 # Who Are You? – Stage 5: the Conquered perks' "later" parts
 
-Status: **spec written, waiting for Rusted-1's answers** (2026-12-09). Nothing is built yet.
+Status: **spec agreed** (2026-12-09, Rusted-1: "Yes, use them"). The answers are in **Decisions** at the bottom.
 
 ## What Stage 5 covers
 In Stage 3 every Conquered perk got its "now" parts: things a perk, an ability or a short script can do
@@ -95,9 +95,10 @@ marked *picked* are mine; change any of them.
 - Everything uses only `Skyrim.esm` (and the DLCs found at run time, as in Stage 3), stays in the
   ESL range, and works with overhauls the same way Stage 4 did.
 
-## Suggested build order
+## Build order
 1. **5a, fleeing and burning:** bandits and the Forsworn fleeing, Burning sun and the exploding
-   vampires, stomping spiders. Short scripts and hit perks, the surest parts.
+   vampires, stomping spiders. **Built in 0.26.0** (testing: `notes/stage5-testing.md`). Burning Sun is a
+   script cast on each hit (weapons and spells both), not a hit perk, so spells count too.
 2. **5b, kills that make allies:** the daedra's Dremora and the undead's risen victims.
 3. **5c, friendly animals:** wolves, bears and werewolves as allies, their "fighting alongside"
    bonuses, the bears' gift and Call Pack.
@@ -119,5 +120,13 @@ marked *picked* are mine; change any of them.
 6. **The Forsworn fleeing:** a 10% chance per hit (the one you hit flees) or per kill (another one
    nearby flees, like the bandits)?
 
-## Decisions
-(Rusted-1's answers go here.)
+## Decisions (Rusted-1, 2026-12-09: "Yes, use them")
+All the suggestions and picked numbers above stand:
+1. **Falmer tracking:** for 5 seconds after you hit a Falmer, Falmer can't detect you at any distance while
+   you sneak.
+2. **Venom bottles:** each frostbite spider you loot has 1 to 5 bottles of a new **Frostbite Venom** poison;
+   on your weapon it is three times as strong.
+3. **Friendly animals:** only the wild wolves, bears and werewolves; quest characters keep their own side.
+4. **The bears' gift:** at most once a day, with the 15% roll.
+5. **The daedra's Dremora:** at most 3 at once; each leaves after 2 minutes out of combat.
+6. **The Forsworn fleeing:** 10% per hit; the Forsworn you hit flees for 15 seconds.

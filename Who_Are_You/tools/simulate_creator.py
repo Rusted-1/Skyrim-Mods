@@ -1032,6 +1032,7 @@ if 'Actor[] Function GetHostilesNear(ObjectReference center, float radius) globa
     fail('WAY_Native.GetHostilesNear: declared and registered in the DLL')
 # ---- 0.14.0: auras and reactions (Stage 4 step 3b build 2a) --------------------------------------
 _used = {e[0] for v in bonuses.CHAIN_PERKS.values() for e in v[2]}
+_used |= {e[0] for v in bonuses.CONQUERED.values() for e in v[1]}   # 0.26.0: Conquered spiders' stomping
 for _k, (_cloak, _applied, _effs) in bonuses.AURAS.items():
     _cr, _sr = by_edid.get(_cloak), by_edid.get(_applied)
     if not _cr or not _sr or _st.unpack_from('<I', _cr.get('DATA'), 0x40)[0] != 35 \
@@ -2452,6 +2453,44 @@ for _n in ('void ApplyRecipeMaterials(int a_divisor)', 'constexpr RE::FormID SMI
         fail('WhoAreYou.dll (0.25.0): missing %s' % _n)
 if 'smithId = AddTextOption("Smithing: materials / refunds / made "' not in mcm_src:
     fail('the Testing page: the Born to smith row')
+
+# ---- Stage 5 build 5a (0.26.0): the Conquered perks' later parts, fleeing and burning ----------------------------
+if (bonuses.CONQ_BANDIT_FLEE, bonuses.CONQ_FORSWORN_FLEE, bonuses.CONQ_FLEE_SECONDS, bonuses.CONQ_FLEE_METERS,
+        bonuses.CONQ_SUN_DPS, bonuses.CONQ_SUN_SECONDS, bonuses.CONQ_VAMP_BLAST_CHANCE, bonuses.CONQ_VAMP_BLAST,
+        bonuses.CONQ_VAMP_BLAST_METERS, bonuses.CONQ_STOMP_FEET) != (15, 10, 15, 20, 5, 10, 10, 150, 5, 5):
+    fail('5a: a number changed; WAY_PlayerAlias, the texts and the MCM say 15% / 10% / 15 s / 20 m / 5 a second '
+         'for 10 s / 10% / 150 / 5 m / 1.5 m')
+for _k in ('bandits', 'vampires', 'forsworn'):
+    if bonuses.CONQUERED[_k][5] != 'all':
+        fail('5a: Conquered %s is whole now ("all")' % _k)
+if bonuses.CONQUERED['spiders'][5] != 'part':
+    fail('5a: Conquered spiders still waits for the venom bottles (5d): "part"')
+_conq_src = _body(alias_src, 'LoadConquerSpells()')
+for _edid in ('WAY_SpConqFlee', 'WAY_SpConqBurningSun', 'WAY_SpConqSunBlast'):
+    _fid = int(_ids.get(_edid, '0'), 16)
+    if not _fid or 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell' % _fid not in _conq_src:
+        fail('WAY_PlayerAlias.LoadConquerSpells: %s must be 0x%06X' % (_edid, _fid))
+_ch = _body(alias_src, 'ConquerHit(Actor target)')
+_ck = _body(alias_src, 'ConquerKill(Actor victim)')
+_vb = _body(alias_src, 'VampireBlast(Actor victim)')
+for _src, _need, _what in ((_ch, 'Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKey.Find("forsworn"))', 'Forsworn 10% a hit'),
+                           (_ch, 'conqSun.Cast(PlayerRef, target)', 'Burning Sun on a hit'),
+                           (_ck, 'Utility.RandomInt(1, 100) <= 15', 'bandits 15% a kill'),
+                           (_ck, 'NearestOfFear(bandits, victim, 20.0)', 'bandits within 20 m'),
+                           (_ck, 'Utility.RandomInt(1, 100) <= 10 && FearWeight(victim, FearKey.Find("vampires"))', 'vampires 10% a kill'),
+                           (_vb, 'WAY_Native.GetHostilesNear(victim, 5.0 * 70.0)', 'the blast within 5 m'),
+                           (_vb, 'Game.GetFormFromFile(0x08C1AC, "Skyrim.esm") as Explosion', 'ExplosionTurnUndeadMass01'),
+                           (_body(alias_src, 'OnPlayerKill(Actor victim)'), 'ConquerKill(victim)', 'kills reach ConquerKill')):
+    if _need not in _src:
+        fail('WAY_PlayerAlias (5a): %s (%s)' % (_what, _need))
+for _n in ('If Story.IsConquerSpell(akSource)', 'Story.ConquerHit(target)'):
+    if _n not in watch_src:
+        fail('WAY_WatchEffect (5a): missing %s' % _n)
+_stomp = open(os.path.join(psc_dir, 'WAY_AuraStompEffect.psc'), encoding='utf-8').read()
+if 'akTarget.Kill(PlayerRef)' not in _stomp or bonuses.AURA_EFFECTS['WAY_FxAuraStompCheck'][4] != 'stomp':
+    fail('Conquered spiders: WAY_AuraStompEffect must kill the spider as the player')
+if 'conquerExtrasId = AddTextOption("Conquered extras ", story.ConquerExtras() + " ", 0)' not in mcm_src:
+    fail('the Testing page: the Conquered extras row')
 
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')

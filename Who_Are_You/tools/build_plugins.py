@@ -970,6 +970,8 @@ def chain_aura_records(me):
             blob = script('WAY_AuraTurnEffect', [prop_object('PlayerRef', PLAYER_REF),
                                                  prop_object('TurnSpell', ids['WAY_SpChainTurn']),
                                                  prop_int('Chance', bonuses.AURA_TURN_CHANCE)])
+        elif scr == 'stomp':   # Stage 5a (0.26.0): Conquered spiders step on small frostbite spiders
+            blob = script('WAY_AuraStompEffect', [prop_object('PlayerRef', PLAYER_REF)])
         mgef += helper_effect(ids[edid], edid, arch, av, CAST_CONCENTRATION, DELIVERY_AIMED,
                               ['hide', 'no_area', 'no_duration', 'no_hit_event'] + list(flags),
                               conds=[ctda(cd) for cd in conds], script_blob=blob)

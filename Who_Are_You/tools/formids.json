@@ -1,5 +1,5 @@
 {
- "next": "0xC54",
+ "next": "0xC5C",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1095,7 +1095,15 @@
   "WAY_Ab_chain_born_to_smith_a": "0xC50",
   "WAY_Ab_chain_born_to_smith_am": "0xC51",
   "WAY_Ab_chain_born_to_smith_b": "0xC52",
-  "WAY_Ab_chain_born_to_smith_bm": "0xC53"
+  "WAY_Ab_chain_born_to_smith_bm": "0xC53",
+  "WAY_FxCloakStomp": "0xC54",
+  "WAY_FxConqFlee": "0xC55",
+  "WAY_FxConqBurningSun": "0xC56",
+  "WAY_FxAuraStompCheck": "0xC57",
+  "WAY_SpAuraStomp": "0xC58",
+  "WAY_SpConqFlee": "0xC59",
+  "WAY_SpConqBurningSun": "0xC5A",
+  "WAY_SpConqSunBlast": "0xC5B"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

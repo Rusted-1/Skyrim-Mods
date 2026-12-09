@@ -2655,7 +2655,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your",
      "head. You take 10% more damage from bandits, and you find only half the gold, gems, potions, ingredients and arrows on their bodies and in their camps. Kill 25 bandits to overcome",
@@ -2874,7 +2874,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting",
      "vampires deal 10% less damage to them and take 5% more damage as well. Kill 8 vampires to overcome this fear, and 24 in all to conquer it."
@@ -3000,7 +3000,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the",
      "forsworn and deal 5% less. Kill 25 Forsworn to overcome this fear, and 75 in all to conquer it."

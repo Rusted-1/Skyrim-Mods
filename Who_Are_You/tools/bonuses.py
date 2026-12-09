@@ -548,8 +548,9 @@ CONQUER_UNDEAD_CAST = 100     # % faster casting of undead summoning spells: "2x
 CONQUERED = {
     'bandits': ('Conquered: Bandits', [('boost_speed', 10, 'fight_bandits')], 'Bandits Conquered',
         'While you fight bandits you move 10% faster and deal 10% more damage to them, and the first time '
-        'you open a chest in a bandit camp it holds 50% more gold and gems.',
-        damage_to(10, BANDITS), 'part'),
+        'you open a chest in a bandit camp it holds 50% more gold and gems. When you kill a bandit, there is a '
+        '15% chance another bandit fighting you flees for 15 seconds.',
+        damage_to(10, BANDITS), 'all'),
     'falmer': ('Conquered: The Falmer', [], 'The Falmer Conquered',
         "The Falmer can't detect you while you sneak more than 1.5 meters away from them. You deal 10% more "
         'damage to them, and their poisons hurt you 10% less.',
@@ -559,16 +560,20 @@ CONQUERED = {
     'caves': ('Conquered: Caves', [('boost_speed', 10, 'underground'), ('boost_stamina', 20, 'underground'),
                                    ('boost_magicka', 20, 'underground')], 'Caves Conquered',
         'In caves and dungeons you move 10% faster and have 20 more Stamina and Magicka.', [], 'all'),
-    'spiders': ('Conquered: Spiders', [], 'Spiders Conquered',
-        "Frostbite spider venom can't hurt you, and you take 10% less damage from spiders.",
+    'spiders': ('Conquered: Spiders', [('aura_stomp', 5)], 'Spiders Conquered',   # 5 feet: 1.5 m (Stage 5a)
+        "Frostbite spider venom can't hurt you, and you take 10% less damage from spiders. Small frostbite spiders "
+        'that come at you and get within 1.5 meters are stepped on and die at once.',
         damage_from(10, SPIDERS) + [E('incoming_spell', 0.0, t1=SPIDER_VENOM)], 'part'),
     'daedra': ('Conquered: Daedra', [], 'Daedra Conquered',
         'You can summon one more daedra, you deal 20% more damage to daedra, and daedra summoning spells '
         'cost 15% less. Your summons take 10% less damage and move 5% faster.',
         damage_to(20, DAEDRA) + [E('summon_count', 1, func='add', t1=SUMMON_DAEDRA, prio=1),
                                  E('spell_cost', down(15), t1=SUMMON_DAEDRA)], 'part'),
-    'vampires': ('Conquered: Vampires', [], 'Vampires Conquered', 'You deal 10% more damage to vampires.',
-        damage_to(10, VAMPIRES), 'part'),
+    'vampires': ('Conquered: Vampires', [], 'Vampires Conquered', 'You deal 10% more damage to vampires. Every '
+        'hit you land on a vampire gives it Burning Sun: 5 sun damage a second for 10 seconds. When you kill one, '
+        'there is a 10% chance it explodes, dealing 150 sun damage to hostile undead within 5 meters and giving '
+        'them Burning Sun.',
+        damage_to(10, VAMPIRES), 'all'),
     'magic': ('Conquered: Magic', [('boost_magicka', 20)], 'Magic Conquered',
         'You have 20 more Magicka, and your spells are 5% stronger and cost 20% less.',
         [E('spell_magnitude', up(5)), E('spell_cost', down(20))], 'all'),
@@ -579,8 +584,9 @@ CONQUERED = {
          E('spell_cost', down(15), t1=SUMMON_UNDEAD)], 'part'),
     'forsworn': ('Conquered: The Forsworn', [('boost_speed', 15, 'fight_forsworn')], 'The Forsworn Conquered',
         'While you fight the Forsworn you move 15% faster. You deal 10% more damage to them, take 10% less '
-        'from them, and their armor protects them 15% less.',
-        damage_to(10, FORSWORN) + damage_from(10, FORSWORN) + [E('target_armor', down(15), t2=FORSWORN)], 'part'),
+        'from them, and their armor protects them 15% less. Each hit has a 10% chance to send the Forsworn you '
+        'hit fleeing for 15 seconds.',
+        damage_to(10, FORSWORN) + damage_from(10, FORSWORN) + [E('target_armor', down(15), t2=FORSWORN)], 'all'),
 }
 CONQUER_LATER_ONLY = {'wolves', 'bears', 'werewolves'}
 # Your summons (and raised dead) get these when the watcher cloak reaches them
@@ -2963,3 +2969,35 @@ for _p in ('a', 'am', 'b', 'bm'):
         PERKS[chain_key(*_key)] = (_name, _text, _entries)
     else:
         SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)
+
+# ==========================================================================================
+# STAGE 5 build 5a (0.26.0): the Conquered perks' "later" parts, fleeing and burning
+# (Docs/Stage5_Conquered_Later_Spec.md). WAY_PlayerAlias hears the player's hits and kills (WAY_WatchEffect):
+# - Bandits: a bandit kill, 15%: the nearest other bandit fighting you within 20 m flees for 15 s.
+# - The Forsworn: each hit, 10%: the Forsworn you hit flees for 15 s.
+# - Vampires: every hit gives Burning Sun (5 a second for 10 s; a new hit restarts it). A vampire kill, 10%: a
+#   flash of light, 150 sun damage and Burning Sun to hostile undead within 5 m of the body.
+# - Spiders: a 1.5 m cloak (texts above); a hostile small frostbite spider it reaches dies at once, your kill.
+# Fleeing is vanilla Fear's effect (InfluenceConfDownFFAimed) for any level. Burning Sun copies the fire damage
+# effect for its look, without fire's keywords or Fire Resistance, so it's "sun" damage nothing resists.
+# ==========================================================================================
+CONQ_BANDIT_FLEE = 15         # % per bandit kill (design)
+CONQ_FORSWORN_FLEE = 10       # % per hit (design; per hit: Rusted-1, 2026-12-09)
+CONQ_FLEE_SECONDS = 15        # design (bandits); the Forsworn too
+CONQ_FLEE_METERS = 20         # picked: how near the bandit that flees must be
+CONQ_SUN_DPS, CONQ_SUN_SECONDS = 5, 10          # design
+CONQ_VAMP_BLAST_CHANCE, CONQ_VAMP_BLAST = 10, 150   # design
+CONQ_VAMP_BLAST_METERS = 5    # picked
+CONQ_STOMP_FEET = 5           # picked: 1.5 m (the spider's middle to yours)
+CHAIN_HIT_EFFECTS.update({
+    'WAY_FxConqFlee': ('InfluenceConfDownFFAimed', 'Fleeing', {}),
+    'WAY_FxConqBurningSun': ('FireDamageFFAimed', 'Burning Sun', {'drop': ('KSIZ', 'KWDA'), 'resist': -1}),
+})
+AURA_SPELLS.update({
+    'WAY_SpConqFlee': (None, 'Fleeing', 3, [('WAY_FxConqFlee', 1000, CONQ_FLEE_SECONDS)]),
+    'WAY_SpConqBurningSun': (None, 'Burning Sun', 3, [('WAY_FxConqBurningSun', CONQ_SUN_DPS, CONQ_SUN_SECONDS)]),
+    'WAY_SpConqSunBlast': (None, 'Sun Blast', 3, [('WAY_FxConqBurningSun', CONQ_VAMP_BLAST, 0)]),
+})
+AURA_EFFECTS['WAY_FxAuraStompCheck'] = (1, -1, (), [c('GetIsRace', 'FrostbiteSpiderRace')] + HOSTILE, 'stomp')
+AURAS['aura_stomp'] = ('WAY_FxCloakStomp', 'WAY_SpAuraStomp', [('WAY_FxAuraStompCheck', 0)])
+assert CONQUERED['spiders'][1] == [('aura_stomp', CONQ_STOMP_FEET)]
