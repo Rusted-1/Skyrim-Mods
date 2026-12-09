@@ -2820,3 +2820,42 @@ if _entries:
     PERKS[chain_key(*_bm)] = (_name, _text, _entries)
 else:
     SCRIPT_CARRIERS[chain_key(*_bm)] = (_name, _text)
+
+# ---- Stage 4 step 5c (0.24.13): alchemy (Docs/Stage4_Step5_Research.md, parts 2 and 3) ----------------------
+# WhoAreYou.dll does both:
+# - Ingredients not used up: at an alchemy lab, after each brew, each ingredient used has a chance to come back
+#   (The ingredient hunter: 50% from the start; its A Mastery gives every used-up one a second 50% roll).
+# - Potions and poisons you make last longer, as each effect lands (the effect hook): the freezing Argonian 10%
+#   from the start; its A Mastery 15% more for potions, its B 15% more for poisons. Only ones you made (their
+#   forms are made in the game, index FF); bought and found ones keep their time.
+# WAY_PlayerAlias reads the abilities by their permanent IDs, so older saves get these too.
+INGREDIENT_KEEP_START = 50   # the design ("a 50% chance to not use an ingredient")
+INGREDIENT_KEEP_AM = 50      # picked: the A Mastery's "chance to get half an ingredient back" as a second 50% roll
+ALCHEMY_LONGER_START = 10    # the design (the freezing Argonian: "last for 10% longer")
+POTION_LONGER_AM = 15        # the design (A Mastery)
+POISON_LONGER_B = 15         # the design (B)
+SPEED_WHATS.add('alchemy_dll')
+_n, _t, _e = PERKS['good_the_ingredient_hunter']
+PERKS['good_the_ingredient_hunter'] = (_n, 'Potions you make are 25% stronger. A plant you harvest, or ingredients '
+                                       'you take from a container or body, have a 50% chance to give you double, and '
+                                       'each ingredient you brew with has a 50% chance not to be used up.', _e)
+_n, _t, _e = PERKS['good_the_freezing_argonian']
+PERKS['good_the_freezing_argonian'] = (_n, 'Potions and poisons you make are 15% stronger and last 10% longer.', _e)
+for _oid in ('good_the_ingredient_hunter', 'good_the_freezing_argonian'):
+    SCRIPTS[_oid].append(('alchemy_dll', 1, None))
+for _key, _text in ((('good_the_ingredient_hunter', 'am'), 'Each brew makes five potions, and an ingredient that is '
+                     'used up gets a second 50% chance to come back (75% in all).'),
+                    (('good_the_freezing_argonian', 'am'), 'Potions you make are 30% stronger again and last 15% '
+                     'longer again, and when you drink one, your followers and summons within 10 meters get it too.'),
+                    (('good_the_freezing_argonian', 'b'), 'Poisons you make are 30% stronger and last 15% longer '
+                     'again, and an enemy that dies poisoned by you spreads the poison to enemies within 5 meters.')):
+    _name, _old, _effs, _entries, _sc = CHAIN_PERKS[_key]
+    CHAIN_PERKS[_key] = (_name, _text, _effs, _entries, _sc)
+    CHAIN_PERKS[_key][4].append(('alchemy_dll', 1, None))
+    CHAIN_LATER.pop(_key, None)
+    _name, _text, _effs, _entries, _sc = CHAIN_PERKS[_key]
+    if _entries:
+        SCRIPT_CARRIERS.pop(chain_key(*_key), None)
+        PERKS[chain_key(*_key)] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)

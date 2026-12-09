@@ -385,6 +385,7 @@ Function Setup()
 	RegisterForMenu("Crafting Menu")
 	RegisterForModEvent("WAY_Crafted", "OnCrafted")
 	RegisterForModEvent("WAY_HarvestLost", "OnHarvestLost")
+	RegisterForModEvent("WAY_IngredientKept", "OnIngredientKept") ; 0.24.13
 	UpdateInjuryWatch()
 EndFunction
 
@@ -443,6 +444,50 @@ int Function MagicToMagickaPct()
 	return 0
 EndFunction
 
+; 0.24.13 (5c): alchemy. Read from the abilities the player has, by their permanent IDs (Tools/formids.json),
+; so older saves get them too. Numbers: bonuses.ALCHEMY_LONGER_START, POTION_LONGER_AM, POISON_LONGER_B,
+; INGREDIENT_KEEP_START and INGREDIENT_KEEP_AM.
+bool Function HasAbilityId(int id)
+	Spell s = Game.GetFormFromFile(id, "WhoAreYou.esp") as Spell
+	return s && PlayerRef.HasSpell(s)
+EndFunction
+
+; how much longer potions you make last, in percent
+int Function PotionLongerPct()
+	int n = 0
+	If HasAbilityId(0x0009EC) ; WAY_Ab_good_the_freezing_argonian
+		n += 10
+	EndIf
+	If HasAbilityId(0x000AF4) ; WAY_Ab_chain_the_freezing_argonian_am
+		n += 15
+	EndIf
+	return n
+EndFunction
+
+; how much longer poisons you make last, in percent
+int Function PoisonLongerPct()
+	int n = 0
+	If HasAbilityId(0x0009EC) ; WAY_Ab_good_the_freezing_argonian
+		n += 10
+	EndIf
+	If HasAbilityId(0x000AF5) ; WAY_Ab_chain_the_freezing_argonian_b
+		n += 15
+	EndIf
+	return n
+EndFunction
+
+; the chance, in percent, that an ingredient a brew uses isn't used up (two rolls: 50% and 50% = 75%)
+int Function IngredientKeepPct()
+	float lost = 100.0
+	If HasAbilityId(0x0009EF) ; WAY_Ab_good_the_ingredient_hunter
+		lost = lost * (100 - 50) / 100.0
+	EndIf
+	If HasAbilityId(0x000C39) ; WAY_Ab_chain_the_ingredient_hunter_am
+		lost = lost * (100 - 50) / 100.0
+	EndIf
+	return (100.0 - lost) as int
+EndFunction
+
 ; 0.16.0: swing, draw and attack speed, the undead's slower attacks, casting speed by keyword.
 Function SendSpeed()
 	WAY_Native.SetAttackSpeedOn(!attackHookOff)
@@ -452,6 +497,7 @@ Function SendSpeed()
 	EndIf
 	WAY_Native.SetExtraArrows(ExtraArrows(), spread)
 	WAY_Native.SetMagicToMagicka((MagicToMagickaPct() as float) / 100.0)
+	WAY_Native.SetAlchemyBonuses(PotionLongerPct() as float, PoisonLongerPct() as float, IngredientKeepPct() as float)
 	If !attackPct
 		return
 	EndIf
@@ -656,6 +702,8 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "extra_arrows" ; 0.24.2: Arrow through the window A and its Mastery (ExtraArrows counts them)
 		SendCastSpeed()
 	ElseIf what == "magic_to_magicka" ; 0.24.9: Bending the world B Mastery (MagicToMagickaPct reads it)
+		SendCastSpeed()
+	ElseIf what == "alchemy_dll" ; 0.24.13: the alchemy parts (PotionLongerPct and the others read them)
 		SendCastSpeed()
 	ElseIf what == "attack_speed" ; 0.16.0: who = the kind ("" = all); Stiff Fingers is -15
 		int kind = AttackKindIndex(who)
@@ -2081,6 +2129,11 @@ EndEvent
 ; WhoAreYou.dll took back what a plant gave (Alchemy disaster).
 Event OnHarvestLost(string eventName, string strArg, float numArg, Form sender)
 	Debug.Notification("It crumbled in your hands. You got nothing.")
+EndEvent
+
+; 0.24.13: WhoAreYou.dll gave back ingredients a brew didn't use up (strArg: their names).
+Event OnIngredientKept(string eventName, string strArg, float numArg, Form sender)
+	Debug.Notification("Not used up: " + strArg)
 EndEvent
 
 ; The game is paused while crafting, so the fire and the paralysis come when you leave the station.

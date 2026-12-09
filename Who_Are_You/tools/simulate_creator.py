@@ -2251,6 +2251,52 @@ for _n in ('spawnMageId = AddTextOption("Spawn a weak hostile mage "', 'pendingC
 if 'magickaBackId = AddTextOption("Magic damage back as Magicka "' not in mcm_src:
     fail('the Testing page: the magic-to-Magicka row')
 
+# ---- Stage 4 step 5c (0.24.13): alchemy ----------------------------------------------------------------------
+if (bonuses.INGREDIENT_KEEP_START, bonuses.INGREDIENT_KEEP_AM, bonuses.ALCHEMY_LONGER_START, bonuses.POTION_LONGER_AM,
+        bonuses.POISON_LONGER_B) != (50, 50, 10, 15, 15):
+    fail('5c: the numbers changed; WAY_PlayerAlias has them written in (PotionLongerPct and the others)')
+for _k in (('good_the_ingredient_hunter', 'am'), ('good_the_freezing_argonian', 'am'), ('good_the_freezing_argonian', 'b')):
+    if _k in bonuses.CHAIN_LATER:
+        fail('%s %s is built in 0.24.13: it must leave CHAIN_LATER' % _k)
+    if ('alchemy_dll', 1, None) not in bonuses.CHAIN_PERKS[_k][4]:
+        fail('%s %s: missing its alchemy_dll script bonus' % _k)
+for _oid in ('good_the_ingredient_hunter', 'good_the_freezing_argonian'):
+    if ('alchemy_dll', 1, None) not in bonuses.SCRIPTS[_oid]:
+        fail('%s: missing its alchemy_dll script bonus' % _oid)
+for _k, _w in ((('good_the_ingredient_hunter', 'am'), '75% in all'), (('good_the_freezing_argonian', 'am'), 'last 15% longer'),
+               (('good_the_freezing_argonian', 'b'), 'last 15% longer')):
+    if _w not in bonuses.CHAIN_PERKS[_k][1]:
+        fail('%s %s text: missing "%s"' % (_k + (_w,)))
+if '50% chance not to be used up' not in bonuses.PERKS['good_the_ingredient_hunter'][1] or         'last 10% longer' not in bonuses.PERKS['good_the_freezing_argonian'][1]:
+    fail('5c: the starting texts must tell about ingredients not used up and lasting 10% longer')
+_alias_fns = {'PotionLongerPct()': [('good_the_freezing_argonian', None, 10), ('good_the_freezing_argonian', 'am', 15)],
+              'PoisonLongerPct()': [('good_the_freezing_argonian', None, 10), ('good_the_freezing_argonian', 'b', 15)],
+              'IngredientKeepPct()': [('good_the_ingredient_hunter', None, 50), ('good_the_ingredient_hunter', 'am', 50)]}
+for _fn, _rows in _alias_fns.items():
+    _b = _body(alias_src, _fn)
+    for _oid, _p, _v in _rows:
+        _edid = 'WAY_Ab_' + (bonuses.chain_key(_oid, _p) if _p else _oid)
+        _fid = int(_ids.get(_edid, '0'), 16)
+        if not _fid or 'HasAbilityId(0x%06X)' % _fid not in _b:
+            fail('WAY_PlayerAlias.%s: must look up %s by its permanent ID (%s)' % (_fn, _edid, _fid and hex(_fid)))
+        if ('n += %d' % _v) not in _b and ('(100 - %d)' % _v) not in _b:
+            fail('WAY_PlayerAlias.%s: %s gives %d' % (_fn, _edid, _v))
+if 'WAY_Native.SetAlchemyBonuses(PotionLongerPct() as float, PoisonLongerPct() as float, IngredientKeepPct() as float)' not in _body(alias_src, 'SendSpeed()'):
+    fail('WAY_PlayerAlias.SendSpeed must send the alchemy bonuses')
+if 'Function SetAlchemyBonuses(float potionPct, float poisonPct, float keepPct) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
+    fail('WAY_Native: SetAlchemyBonuses')
+if 'RegisterForModEvent("WAY_IngredientKept", "OnIngredientKept")' not in alias_src:
+    fail('WAY_PlayerAlias: the "not used up" notification')
+for _n in ('(made->GetFormID() >> 24) == 0xFF', 'a_caster->actor == player && a_effect->duration > 0.0f',
+           'a_effect->duration = was * (1.0f + pct / 100.0f);', 'made->IsPoison() ? g_poisonLonger : g_potionLonger',
+           'KeepIngredients(0); });', 'AtAlchemyLab(player)', 'player->AddObjectToContainer(item, nullptr, back, nullptr);',
+           'ui->AddEventSink<RE::MenuOpenCloseEvent>(&g_craftingMenuSink);', 'g_ingredientKeep.store(0.0f, std::memory_order_relaxed);',
+           'a_vm->RegisterFunction("SetAlchemyBonuses"sv, "WAY_Native"sv, SetAlchemyBonuses);'):
+    if _n not in _cpp3:
+        fail('WhoAreYou.dll (0.24.13): missing %s' % _n)
+if 'alchemyId = AddTextOption("Alchemy: longer / kept "' not in mcm_src:
+    fail('the Testing page: the alchemy row')
+
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')
 _later = json.load(open(_lp, encoding='utf-8')) if os.path.exists(_lp) else {}

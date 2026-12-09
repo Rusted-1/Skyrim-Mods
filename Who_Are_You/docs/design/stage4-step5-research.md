@@ -63,6 +63,12 @@ ingredient leave your pack, then give it back on a 50% roll (A Mastery: its own 
 the game: the ingredients leave your pack before the game reports the potion (the first build logs this).
 - **"Half an ingredient"** can't exist, since ingredients are whole items. *Suggestion:* a 50% chance
   for each ingredient used to come back.
+- **Built in 0.24.13:** the research never showed ingredients leaving the pack as events, so the DLL notes the
+  ingredient counts when the crafting menu opens (MenuOpenCloseEvent) and, a frame after each brew (ItemCrafted,
+  an AlchemyItem that isn't food, at a lab whose bench type is Alchemy), compares them (up to 3 frames later
+  if nothing went down yet). Each piece used rolls the keep chance; kept ones go back with AddObjectToContainer
+  and a "WAY_IngredientKept" mod event shows a notification. Starting 50%; the A Mastery a second 50% roll
+  (picked), 75% in all.
 
 ### 3. Potions and poisons lasting longer (starting 10%; Argonian A Mastery potions 15%, B poisons 15%) - DLL safe kind, test needed
 No vanilla perk effect changes how long a potion lasts without also making it stronger. But every
@@ -73,6 +79,10 @@ table the casting-speed hook uses). The DLL can lengthen the effect there, but o
 
 To check in the game: that drinking a potion and a poison hit both go through that function. The
 first build logs every effect's duration there.
+- **Built in 0.24.13:** in AdjustActiveEffect (ActorMagicCaster slot 0x1C), after the game sets the duration:
+  caster = the player, an AlchemyItem that isn't food, made in the game (form index FF), duration > 0 ->
+  duration x (1 + pct). Potions 10% (the freezing Argonian) + 15% (A Mastery); poisons 10% + 15% (B). The
+  research log's "on ?" now reads the target from the MagicTarget.
 
 ### 4. Born to smith (all of it, plus its starting bonus) - Perk + DLL safe kind, test needed
 These are the choices you made on 2026-12-06 (decision 5), now with how each is built:

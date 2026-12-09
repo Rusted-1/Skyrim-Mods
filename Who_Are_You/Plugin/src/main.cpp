@@ -614,6 +614,151 @@ namespace
 		return false;
 	}
 
+	// ------------------------------------------------------------------ Stage 4 step 5c (0.24.13): alchemy
+	// The freezing Argonian: potions and poisons the player made last longer (in AdjustActiveEffect below).
+	// The ingredient hunter: at an alchemy lab, each ingredient a brew uses has a chance to come back. The
+	// ingredient counts are noted when the crafting menu opens and after each brew; a frame after a brew is
+	// reported the counts are compared, and each ingredient that went down rolls once per piece used. (This
+	// doesn't depend on the game reporting ingredients leaving the pack, which the research never showed.)
+	std::atomic<float> g_potionLonger{ 0.0f };    // % longer for potions the player made
+	std::atomic<float> g_poisonLonger{ 0.0f };    // % longer for poisons the player made
+	std::atomic<float> g_ingredientKeep{ 0.0f };  // % chance an ingredient a brew uses comes back
+	std::mutex                                   g_ingrLock;
+	std::unordered_map<RE::FormID, std::int32_t> g_ingrBefore;  // ingredient counts before the next brew
+	bool                                         g_ingrNoted = false;
+
+	bool AtAlchemyLab(RE::PlayerCharacter* a_player)
+	{
+		const auto furniture = a_player->GetOccupiedFurniture().get();
+		const auto base = furniture ? furniture->GetBaseObject() : nullptr;
+		const auto lab = base ? base->As<RE::TESFurniture>() : nullptr;
+		if (!lab) {
+			return false;
+		}
+		using Bench = RE::TESFurniture::WorkBenchData::BenchType;
+		const auto type = lab->workBenchData.benchType.get();
+		return type == Bench::kAlchemy || type == Bench::kAlchemyExperiment;
+	}
+
+	std::unordered_map<RE::FormID, std::int32_t> IngredientCounts(RE::PlayerCharacter* a_player)
+	{
+		std::unordered_map<RE::FormID, std::int32_t> out;
+		for (const auto& [obj, n] : a_player->GetInventoryCounts([](RE::TESBoundObject& o) { return o.Is(RE::FormType::Ingredient); })) {
+			if (obj && n > 0) {
+				out[obj->GetFormID()] = n;
+			}
+		}
+		return out;
+	}
+
+	void NoteIngredients()
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player) {
+			return;
+		}
+		auto now = IngredientCounts(player);
+		std::unique_lock lock(g_ingrLock);
+		g_ingrBefore = std::move(now);
+		g_ingrNoted = true;
+	}
+
+	void KeepIngredients(int a_try)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const float keep = g_ingredientKeep.load(std::memory_order_relaxed);
+		if (!player || keep <= 0.0f) {
+			return;
+		}
+		auto now = IngredientCounts(player);
+		std::vector<std::pair<RE::FormID, std::int32_t>> used;
+		{
+			std::unique_lock lock(g_ingrLock);
+			if (!g_ingrNoted) {
+				g_ingrBefore = now;
+				g_ingrNoted = true;
+				SKSE::log::info("Ingredients kept: no counts from before this brew (noted now for the next one)");
+				return;
+			}
+			for (const auto& [id, had] : g_ingrBefore) {
+				const auto it = now.find(id);
+				const std::int32_t has = it == now.end() ? 0 : it->second;
+				if (has < had) {
+					used.emplace_back(id, had - has);
+				}
+			}
+		}
+		if (used.empty()) {
+			if (a_try < 3) {  // the game may take the ingredients a frame after it reports the potion
+				SKSE::GetTaskInterface()->AddTask([a_try]() { KeepIngredients(a_try + 1); });
+			} else {
+				SKSE::log::info("Ingredients kept: no ingredient went down after the brew");
+				std::unique_lock lock(g_ingrLock);
+				g_ingrBefore = std::move(now);
+			}
+			return;
+		}
+		static std::mt19937 rng{ std::random_device{}() };
+		std::uniform_real_distribution<float> roll(0.0f, 100.0f);
+		std::string names;
+		int kept = 0;
+		int usedAll = 0;
+		for (const auto& [id, n] : used) {
+			const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(id);
+			if (!item) {
+				continue;
+			}
+			int back = 0;
+			for (int k = 0; k < n; ++k) {
+				if (roll(rng) < keep) {
+					++back;
+				}
+			}
+			usedAll += n;
+			if (back > 0) {
+				player->AddObjectToContainer(item, nullptr, back, nullptr);
+				now[id] += back;
+				kept += back;
+				names += (names.empty() ? "" : ", ") + std::string(item->GetName()) + (back > 1 ? std::format(" x{}", back) : "");
+			}
+		}
+		{
+			std::unique_lock lock(g_ingrLock);
+			g_ingrBefore = std::move(now);
+		}
+		SKSE::log::info("Ingredients kept: {} of {} used came back ({:.0f}% each){}{}", kept, usedAll, keep,
+			names.empty() ? "" : ": ", names);
+		if (kept > 0) {
+			SKSE::ModCallbackEvent e{ "WAY_IngredientKept", RE::BSFixedString(names.c_str()), static_cast<float>(kept), nullptr };
+			SKSE::GetModCallbackEventSource()->SendEvent(&e);  // WAY_PlayerAlias shows a notification
+		}
+	}
+
+	// Notes the ingredient counts as the crafting menu opens (at an alchemy lab, when the ingredient hunter is on)
+	class CraftingMenuSink final : public RE::BSTEventSink<RE::MenuOpenCloseEvent>
+	{
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* a_event, RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
+		{
+			if (a_event && a_event->opening && a_event->menuName == RE::CraftingMenu::MENU_NAME &&
+				g_ingredientKeep.load(std::memory_order_relaxed) > 0.0f) {
+				SKSE::GetTaskInterface()->AddTask([]() { NoteIngredients(); });
+			}
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
+
+	CraftingMenuSink g_craftingMenuSink;
+
+	void SetAlchemyBonuses(RE::StaticFunctionTag*, float a_potionPct, float a_poisonPct, float a_keepPct)
+	{
+		g_potionLonger.store(std::clamp(a_potionPct, 0.0f, 500.0f), std::memory_order_relaxed);
+		g_poisonLonger.store(std::clamp(a_poisonPct, 0.0f, 500.0f), std::memory_order_relaxed);
+		g_ingredientKeep.store(std::clamp(a_keepPct, 0.0f, 100.0f), std::memory_order_relaxed);
+		SKSE::log::info("Alchemy: potions you make last {}% longer, poisons {}% longer; ingredients kept {}%", a_potionPct,
+			a_poisonPct, a_keepPct);
+	}
+
 	// Something was crafted: things made at a forge, and potions and poisons (not food: the cooking pot
 	// makes AlchemyItems too) go to WAY_PlayerAlias as the "WAY_Crafted" mod event.
 	class CraftSink final : public RE::BSTEventSink<RE::ItemCrafted::Event>
@@ -630,6 +775,12 @@ namespace
 				SKSE::log::info("Research: crafted {} ({:08X}, {}), flags {} {} {}, at {} ({:08X})", a_event->item->GetName(),
 					a_event->item->GetFormID(), RE::FormTypeToString(a_event->item->GetFormType()), a_event->unk08,
 					a_event->unk09, a_event->unk0A, station ? station->GetName() : "?", station ? station->GetFormID() : 0);
+			}
+			if (a_event && a_event->item && player && g_ingredientKeep.load(std::memory_order_relaxed) > 0.0f) {  // 0.24.13
+				const auto brewed = a_event->item->As<RE::AlchemyItem>();
+				if (brewed && !brewed->IsFood() && AtAlchemyLab(player)) {
+					SKSE::GetTaskInterface()->AddTask([]() { KeepIngredients(0); });
+				}
 			}
 			if ((!forge && !alchemy) || !a_event || !a_event->item || !player) {
 				return RE::BSEventNotifyControl::kContinue;
@@ -1611,12 +1762,29 @@ namespace
 		static void thunk(RE::ActorMagicCaster* a_caster, RE::ActiveEffect* a_effect, float a_power, bool a_arg3)
 		{
 			func(a_caster, a_effect, a_power, a_arg3);
+			const auto player = RE::PlayerCharacter::GetSingleton();
+			if (a_caster && a_effect && player && a_caster->actor == player && a_effect->duration > 0.0f) {
+				// 0.24.13 (5c): potions and poisons the player made last longer. Made in the game = index FF;
+				// bought and found ones (from a plugin) keep their time.
+				const auto made = a_effect->spell ? a_effect->spell->As<RE::AlchemyItem>() : nullptr;
+				if (made && !made->IsFood() && (made->GetFormID() >> 24) == 0xFF) {
+					const float pct = (made->IsPoison() ? g_poisonLonger : g_potionLonger).load(std::memory_order_relaxed);
+					if (pct > 0.0f) {
+						const float was = a_effect->duration;
+						a_effect->duration = was * (1.0f + pct / 100.0f);
+						if (g_research.load(std::memory_order_relaxed)) {
+							SKSE::log::info("Alchemy: {} of {} ({}) lasts {:.1f} s instead of {:.1f} (+{:.0f}%)",
+								a_effect->GetBaseObject() ? a_effect->GetBaseObject()->GetName() : "?", made->GetName(),
+								made->IsPoison() ? "your poison" : "your potion", a_effect->duration, was, pct);
+						}
+					}
+				}
+			}
 			if (!g_research.load(std::memory_order_relaxed) || !a_caster || !a_effect) {
 				return;
 			}
-			const auto player = RE::PlayerCharacter::GetSingleton();
-			const auto target = a_effect->GetTargetActor();
-			if (a_caster->actor != player && target != player) {
+			const auto target = a_effect->target ? a_effect->target->GetTargetStatsObject() : nullptr;
+			if (a_caster->actor != player && target != player) {  // target: 0.24.13 reads it from the MagicTarget
 				return;
 			}
 			const auto spell = a_effect->spell;
@@ -1654,7 +1822,7 @@ namespace
 	{
 		REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_ActorMagicCaster[0] };
 		AdjustActiveEffect::func = vtbl.write_vfunc(AdjustActiveEffect::idx, AdjustActiveEffect::thunk);
-		SKSE::log::info("Hooked ActorMagicCaster::AdjustActiveEffect (slot 0x1C; logs only, for the research)");
+		SKSE::log::info("Hooked ActorMagicCaster::AdjustActiveEffect (slot 0x1C; potions and poisons lasting longer, research log)");
 		LogFunctionStart("Actor::IsOverEncumbered", REL::RelocationID(36457, 37453));
 		LogFunctionStart("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));
 	}
@@ -2135,6 +2303,7 @@ namespace
 		a_vm->RegisterFunction("StretchBreath"sv, "WAY_Native"sv, StretchBreath);
 		a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);  // 0.24.2
 		a_vm->RegisterFunction("SetMagicToMagicka"sv, "WAY_Native"sv, SetMagicToMagicka);  // 0.24.9
+		a_vm->RegisterFunction("SetAlchemyBonuses"sv, "WAY_Native"sv, SetAlchemyBonuses);  // 0.24.13
 		return true;
 	}
 
@@ -2181,6 +2350,14 @@ namespace
 			g_breathLast = -1.0f;
 			g_extraArrows.store(0, std::memory_order_relaxed);  // 0.24.2: WAY_PlayerAlias sends it again
 			g_magicToMagicka.store(0.0f, std::memory_order_relaxed);  // 0.24.9: WAY_PlayerAlias sends it again
+			g_potionLonger.store(0.0f, std::memory_order_relaxed);  // 0.24.13: WAY_PlayerAlias sends these again
+			g_poisonLonger.store(0.0f, std::memory_order_relaxed);
+			g_ingredientKeep.store(0.0f, std::memory_order_relaxed);
+			{
+				std::unique_lock lock(g_ingrLock);
+				g_ingrBefore.clear();
+				g_ingrNoted = false;
+			}
 			{
 				std::unique_lock lock(g_hasteLock);
 				g_hasteCenter = RE::ActorHandle();
@@ -2199,6 +2376,9 @@ namespace
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESContainerChangedEvent>(&g_containerSink);
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESHitEvent>(&g_hitSink);
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESPlayerBowShotEvent>(&g_bowShotSink);  // 0.24.6: extra arrows
+			if (const auto ui = RE::UI::GetSingleton()) {
+				ui->AddEventSink<RE::MenuOpenCloseEvent>(&g_craftingMenuSink);  // 0.24.13: ingredients kept
+			}
 			SKSE::log::info("Watching the pack (lockpicks) and hits on things (research)");
 			g_undeadKeyword.store(RE::TESForm::LookupByID<RE::BGSKeyword>(0x00013796));  // ActorTypeUndead
 			break;
@@ -2211,7 +2391,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.12", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.13", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

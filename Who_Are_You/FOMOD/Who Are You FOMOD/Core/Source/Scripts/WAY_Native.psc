@@ -133,3 +133,7 @@ Function SetExtraArrows(int count, float spreadDegrees) global native
 ; 0.24.9: Bending the world B Mastery: the share (0.8 = 80%) of the Health hostile magic takes from the player
 ; that comes back as Magicka (0 = off). WAY_PlayerAlias sends it on every load and every change.
 Function SetMagicToMagicka(float share) global native
+
+; 0.24.13 (5c): potions and poisons the player made last potionPct / poisonPct percent longer; at an alchemy lab,
+; each ingredient a brew uses has a keepPct percent chance to come back. WAY_PlayerAlias sends them on every load.
+Function SetAlchemyBonuses(float potionPct, float poisonPct, float keepPct) global native

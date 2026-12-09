@@ -1955,6 +1955,11 @@
       "value": 6.0
      },
      {
+      "type": "script",
+      "what": "alchemy_dll",
+      "value": 1.0
+     },
+     {
       "type": "spell",
       "form": "__formData|WhoAreYou.esp|0x918",
       "hidden": 1
@@ -2062,6 +2067,11 @@
       "type": "script",
       "what": "good_chain",
       "value": 9.0
+     },
+     {
+      "type": "script",
+      "what": "alchemy_dll",
+      "value": 1.0
      }
     ],
     "status": "part",

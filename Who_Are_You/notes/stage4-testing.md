@@ -54,12 +54,47 @@
   - [x] 5a: brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies, holding your breath,
         and the log-only research; then vampires giving up and bringing a gift (0.24.1) - PASSED with 0.24.1 (list below)
   - [ ] 5b: Born to smith (on hold: Rusted-1 is finding out why improving at a grindstone or workbench is blocked)
-  - [ ] 5c: ingredients back, potions and poisons lasting longer
+  - [ ] 5c: ingredients not used up, potions and poisons lasting longer (build 0.24.13) (list below)
   - [x] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.8) - PASSED (list below)
   - [x] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.12)
         - PASSED (list below)
   - [ ] 5d: hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
+
+## Step 5c: alchemy (build 0.24.13)
+
+The ingredient hunter: each ingredient you brew with has a 50% chance not to be used up (from the start); its
+A Mastery gives every used-up one a second 50% chance (75% in all; the second 50% is picked). The freezing
+Argonian: potions and poisons you make last 10% longer (from the start); its A Mastery adds 15% for potions, its
+B 15% for poisons. Only potions and poisons you made yourself; bought and found ones keep their time.
+WhoAreYou.dll notes your ingredients when the alchemy menu opens and compares them after each brew, so this
+works with alchemy overhauls (Ordinator, CACO and the like). The "still to come" notes on both moments' rows are gone.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.24.13.zip` over 0.24.12. Any save is fine.
+- [ ] Testing: Good moments: add **The ingredient hunter** and **The freezing Argonian**. Testing: Good chains:
+      give **The ingredient hunter A Mastery**, **The freezing Argonian A Mastery** and **B**.
+- [ ] The new row **"Alchemy: longer / kept"** on the "Testing: Good chains" page shows potions +25%, poisons
+      +25%, ingredients 75% (with only the two moments: +10%, +10%, 50%). Select it to send them again.
+- [ ] The texts (Magic > Active Effects, and the moments' rows): ingredients not used up, lasting 10% / 15% longer.
+- [ ] Turn on the research log ("Step 5 research log").
+
+### B. Brewing
+- [ ] Brew a few potions at an alchemy lab. About 3 in 4 times (1 in 2 without the A Mastery) an ingredient comes
+      back. Leaving the lab shows "Not used up: ..." with their names.
+- [ ] The log has "Ingredients kept: N of M used came back (75% each): ..." after each brew.
+- [ ] The ingredient counts are right once you leave and come back to the lab (the open menu may show the old
+      count until then; say if it shows something odd).
+- [ ] Making poisons works the same.
+- [ ] The cooking pot (food) is left alone.
+
+### C. Drinking and poisoning
+- [ ] Drink a potion you made (Restore Health won't show; try Fortify or Resist): Magic > Active Effects shows
+      25% more time than its label (10% with only the Argonian moment). The log: "Alchemy: ... lasts X s instead
+      of Y (+25%)".
+- [ ] A bought potion keeps its normal time (no "Alchemy:" line).
+- [ ] Put a poison you made on a weapon and hit an enemy: the log shows it lasting 25% longer.
+- [ ] A bought poison keeps its normal time.
 
 ## Step 5: magic to Magicka (builds 0.24.9 to 0.24.12) - PASSED
 
