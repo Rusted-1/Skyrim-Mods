@@ -109,7 +109,7 @@ can't rise; Rusted-1 saw them too ("They work!"), so every box is ticked.
 - [x] A killed dragon, daedra, Dwemer machine or skeleton doesn't rise.
 - [x] A Flame Atronach's kill (not undead) brings a Dremora (with daedra conquered) but no risen enemy.
 
-## Build 5c: friendly animals (build 0.28.0)
+## Build 5c: friendly animals (build 0.28.0) - PASSED with 0.28.0
 
 - **Wolves:** wild wolves are no longer hostile to you and help you when you fight near them. While a friendly
   wolf fights within 20 m of you, you move 10% faster and deal 5% more damage (weapons and damage spells).
@@ -128,29 +128,29 @@ can't rise; Rusted-1 saw them too ("They work!"), so every box is ticked.
 - A save with these fears already conquered gets the new perks (and Call Pack) when it loads.
 
 ### A. Setup
-- [ ] Install `Outputs\Who Are You 0.28.0.zip` over 0.27.1. Turn on the research log.
-- [ ] Testing page: add the wolf, bear and werewolf fears and select each "Jump to ..." row twice. Magic >
+- [x] Install `Outputs\Who Are You 0.28.0.zip` over 0.27.1. Turn on the research log.
+- [x] Testing page: add the wolf, bear and werewolf fears and select each "Jump to ..." row twice. Magic >
       Active Effects shows Wolves / Bears / Werewolves Conquered with the new texts; Magic > Powers has Call Pack.
-- [ ] Testing: Good chains: "Conquered extras" adds "friendly wolves, friendly bears, friendly werewolves, Call
+- [x] Testing: Good chains: "Conquered extras" adds "friendly wolves, friendly bears, friendly werewolves, Call
       Pack".
 
 ### B. Friendly wolves, bears and werewolves
-- [ ] Testing page's spawn buttons (or the wild): wolves, a bear and a werewolf don't attack you; the log shows
+- [x] Testing page's spawn buttons (or the wild): wolves, a bear and a werewolf don't attack you; the log shows
       "Conquered beasts: ... is friendly now".
-- [ ] Start a fight near them (bandits, or spawn something hostile): they join in on your side.
-- [ ] Beside a fighting wolf you run faster (and hit 5% harder); beside a bear you take less damage; beside a
+- [x] Start a fight near them (bandits, or spawn something hostile): they join in on your side.
+- [x] Beside a fighting wolf you run faster (and hit 5% harder); beside a bear you take less damage; beside a
       werewolf your melee hits harder.
-- [ ] Your followers and summons don't attack them.
+- [x] Your followers and summons don't attack them.
 
 ### C. The bears' gift
-- [ ] Meet friendly bears while not fighting: now and then (15%), one walks up to you and you get honey and 10
+- [x] Meet friendly bears while not fighting: now and then (15%), one walks up to you and you get honey and 10
       Bear Claws, with "A friendly bear brings you a gift." Not twice in one game day.
 
 ### D. Call Pack
-- [ ] In the day (console `set gamehour to 12`): "Call Pack answers only at night, from 8 pm to 6 am."
-- [ ] At night (`set gamehour to 22`): six werewolves appear around you, fight for you, and leave after 60
+- [x] In the day (console `set gamehour to 12`): "Call Pack answers only at night, from 8 pm to 6 am."
+- [x] At night (`set gamehour to 22`): six werewolves appear around you, fight for you, and leave after 60
       seconds. Your summons stay.
-- [ ] Again the same night: "can be used again in N hours" (the Testing page's once-a-day switch skips this).
+- [x] Again the same night: "can be used again in N hours" (the Testing page's once-a-day switch skips this).
 
 ### E. Reset
-- [ ] Reset your story: the Conquered perks and Call Pack are gone; wolves you meet again are wild.
+- [x] Reset your story: the Conquered perks and Call Pack are gone; wolves you meet again are wild.
