@@ -442,15 +442,35 @@ Function GrantAll()
 	UpdateReactions() ; a save from before 0.13.0 doesn't know its reacting perks yet
 EndFunction
 
+string Property ABILITY_PATH = "Data/SKSE/Plugins/WhoAreYou/chain_abilities.json" AutoReadOnly
+
+; 0.24.14: a part built after the save was made is None in the save's ChainAbility arrays (a save keeps property
+; values), so its ability comes from chain_abilities.json (Tools/build_plugins.py writes the permanent IDs).
 Spell Function PartAbility(int i, int part)
+	Spell ab
 	If part == 0
-		return ChainAbilityA[i]
+		ab = ChainAbilityA[i]
 	ElseIf part == 1
-		return ChainAbilityAM[i]
+		ab = ChainAbilityAM[i]
 	ElseIf part == 2
-		return ChainAbilityB[i]
+		ab = ChainAbilityB[i]
+	Else
+		ab = ChainAbilityBM[i]
 	EndIf
-	return ChainAbilityBM[i]
+	If ab
+		return ab
+	EndIf
+	int abilities = JValue.readFromFile(ABILITY_PATH)
+	If abilities && JValue.isMap(abilities) && ChainKey && i >= 0 && i < ChainKey.Length
+		int row = JMap.getObj(abilities, ChainKey[i])
+		If row && JValue.isArray(row) && part >= 0 && part < JArray.count(row)
+			int id = JArray.getInt(row, part)
+			If id > 0
+				return Game.GetFormFromFile(id, "WhoAreYou.esp") as Spell
+			EndIf
+		EndIf
+	EndIf
+	return None
 EndFunction
 
 string Property LATER_PATH = "Data/SKSE/Plugins/WhoAreYou/chain_later.json" AutoReadOnly
@@ -507,6 +527,7 @@ Function Grant(int i, int part)
 		EndIf
 		k += 1
 	EndWhile
+	story.SendCastSpeed() ; 0.24.14: the parts WhoAreYou.dll reads by ability ID (an older save's ChainScript arrays lack them)
 	UpdateReactions()
 EndFunction
 

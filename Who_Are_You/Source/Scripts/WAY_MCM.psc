@@ -60,6 +60,7 @@ int vampTestId = -1       ; 0.24.1: every vampire who can give up does (testing)
 int arrowsId = -1         ; 0.24.2: extra arrows per bow shot (information; select to send it again)
 int magickaBackId = -1    ; 0.24.9: magic damage back as Magicka (information; select to send it again)
 int spawnMageId = -1      ; 0.24.10: a hostile low-level fire mage to test it against
+int combatId = -1         ; 0.24.14: lock hits, Illusion areas, double undead (information; select to send again)
 int alchemyId = -1        ; 0.24.13: potions / poisons lasting longer, ingredients kept (information; select to send again)
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
@@ -278,6 +279,7 @@ Function ClearChainIds()
 	magickaBackId = -1
 	spawnMageId = -1
 	alchemyId = -1
+	combatId = -1
 	breachLookId = -1
 EndFunction
 
@@ -370,6 +372,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	arrowsId = AddTextOption("Extra arrows per bow shot ", story.ExtraArrows() + " ", 0)
 	magickaBackId = AddTextOption("Magic damage back as Magicka ", story.MagicToMagickaPct() + "% ", 0)
 	spawnMageId = AddTextOption("Spawn a weak hostile mage ", "", 0)
+	combatId = AddTextOption("Locks / Illusion / undead ", "hit " + story.LockHitOpenPct() + "%, area +" + story.IllusionAreaPct() + "%, second body " + story.UndeadDoubleMeters() + " m ", 0)
 	alchemyId = AddTextOption("Alchemy: longer / kept ", "potions +" + story.PotionLongerPct() + "%, poisons +" + story.PoisonLongerPct() + "%, ingredients " + story.IngredientKeepPct() + "% ", 0)
 EndFunction
 
@@ -784,6 +787,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("Breach of Oblivion: the most daedra out at once (30, 25, 20, 15, 10 or 5). Lower it if the game slows down with many of them fighting.")
 	ElseIf a_option == breachBeamId
 		SetInfoText("Testing: switch the Breach of Oblivion's fire beam off or on (the open gate and the next ones). With it off, save during a fight near the gate to see whether the beam is what froze saving.")
+	ElseIf a_option == combatId
+		SetInfoText("The useful lockpick B Mastery: the chance a melee hit breaks a locked chest open (10%). The ice cream prank B / B Mastery: how much bigger Illusion spells' areas are (10%, 35% with both). Kinship with the dead B: how far from a corpse you raise with a Novice or Apprentice spell a second one may rise (15 m). Select to send them to WhoAreYou.dll again; with the research log on, the log shows each one.")
 	ElseIf a_option == alchemyId
 		SetInfoText("The freezing Argonian and The ingredient hunter: how much longer the potions and poisons you make last (10% from the start, +15% potions with A Mastery, +15% poisons with B), and the chance each ingredient a brew uses isn't used up (50% from the start, 75% with A Mastery). Select to send them to WhoAreYou.dll again. With the research log on, the log shows each change.")
 	ElseIf a_option == spawnMageId
@@ -855,7 +860,7 @@ bool Function ChainSelect(int a_option)
 	ElseIf a_option == breachRingId
 		WAY_ChainAuras ar = Creator.Story().Auras()
 		ar.SetBreachTest(ar.BreachTestNoBeam, !ar.BreachTestNoRing)
-	ElseIf a_option == arrowsId || a_option == magickaBackId || a_option == alchemyId
+	ElseIf a_option == arrowsId || a_option == magickaBackId || a_option == alchemyId || a_option == combatId
 		Creator.Story().SendCastSpeed()
 		ForcePageReset()
 	ElseIf a_option == vampTestId

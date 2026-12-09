@@ -386,6 +386,8 @@ Function Setup()
 	RegisterForModEvent("WAY_Crafted", "OnCrafted")
 	RegisterForModEvent("WAY_HarvestLost", "OnHarvestLost")
 	RegisterForModEvent("WAY_IngredientKept", "OnIngredientKept") ; 0.24.13
+	RegisterForModEvent("WAY_LockHit", "OnLockHit") ; 0.24.14
+	RegisterForModEvent("WAY_UndeadDouble", "OnUndeadDouble") ; 0.24.14
 	UpdateInjuryWatch()
 EndFunction
 
@@ -488,6 +490,36 @@ int Function IngredientKeepPct()
 	return (100.0 - lost) as int
 EndFunction
 
+; 0.24.14 (5d): combat. By the abilities' permanent IDs too. Numbers: bonuses.LOCK_HIT_OPEN_PCT,
+; ILLUSION_AREA_B, ILLUSION_AREA_BM and UNDEAD_DOUBLE_METERS.
+; the chance, in percent, that a melee hit breaks a locked chest open
+int Function LockHitOpenPct()
+	If HasAbilityId(0x000C42) ; WAY_Ab_chain_the_useful_lockpick_bm
+		return 10
+	EndIf
+	return 0
+EndFunction
+
+; how much bigger the areas of Illusion spells are, in percent
+int Function IllusionAreaPct()
+	int n = 0
+	If HasAbilityId(0x000B1F) ; WAY_Ab_chain_the_ice_cream_prank_b
+		n += 10
+	EndIf
+	If HasAbilityId(0x000B20) ; WAY_Ab_chain_the_ice_cream_prank_bm
+		n += 25
+	EndIf
+	return n
+EndFunction
+
+; how far (meters) from a corpse you raised with a Novice or Apprentice spell a second one may rise (0 = off)
+int Function UndeadDoubleMeters()
+	If HasAbilityId(0x000AEF) ; WAY_Ab_chain_kinship_with_the_dead_b
+		return 15
+	EndIf
+	return 0
+EndFunction
+
 ; 0.16.0: swing, draw and attack speed, the undead's slower attacks, casting speed by keyword.
 Function SendSpeed()
 	WAY_Native.SetAttackSpeedOn(!attackHookOff)
@@ -498,6 +530,7 @@ Function SendSpeed()
 	WAY_Native.SetExtraArrows(ExtraArrows(), spread)
 	WAY_Native.SetMagicToMagicka((MagicToMagickaPct() as float) / 100.0)
 	WAY_Native.SetAlchemyBonuses(PotionLongerPct() as float, PoisonLongerPct() as float, IngredientKeepPct() as float)
+	WAY_Native.SetCombatBonuses(LockHitOpenPct() as float, IllusionAreaPct() as float, UndeadDoubleMeters() as float)
 	If !attackPct
 		return
 	EndIf
@@ -704,6 +737,8 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "magic_to_magicka" ; 0.24.9: Bending the world B Mastery (MagicToMagickaPct reads it)
 		SendCastSpeed()
 	ElseIf what == "alchemy_dll" ; 0.24.13: the alchemy parts (PotionLongerPct and the others read them)
+		SendCastSpeed()
+	ElseIf what == "combat_dll" ; 0.24.14: the combat parts (LockHitOpenPct and the others read them)
 		SendCastSpeed()
 	ElseIf what == "attack_speed" ; 0.16.0: who = the kind ("" = all); Stiff Fingers is -15
 		int kind = AttackKindIndex(who)
@@ -2129,6 +2164,16 @@ EndEvent
 ; WhoAreYou.dll took back what a plant gave (Alchemy disaster).
 Event OnHarvestLost(string eventName, string strArg, float numArg, Form sender)
 	Debug.Notification("It crumbled in your hands. You got nothing.")
+EndEvent
+
+; 0.24.14: WhoAreYou.dll broke a locked chest open (The useful lockpick B Mastery).
+Event OnLockHit(string eventName, string strArg, float numArg, Form sender)
+	Debug.Notification("The lock gave way under the blow.")
+EndEvent
+
+; 0.24.14: WhoAreYou.dll raised a second corpse (Kinship with the dead B; strArg: its name).
+Event OnUndeadDouble(string eventName, string strArg, float numArg, Form sender)
+	Debug.Notification("Another body rises with it: " + strArg)
 EndEvent
 
 ; 0.24.13: WhoAreYou.dll gave back ingredients a brew didn't use up (strArg: their names).

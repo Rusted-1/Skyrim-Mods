@@ -2859,3 +2859,36 @@ for _key, _text in ((('good_the_ingredient_hunter', 'am'), 'Each brew makes five
         PERKS[chain_key(*_key)] = (_name, _text, _entries)
     else:
         SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)
+
+# ---- Stage 4 step 5d (0.24.14): combat (Docs/Stage4_Step5_Research.md, parts 6, 10 and 13) ----------------------
+# WhoAreYou.dll does all three; WAY_PlayerAlias reads the parts by their permanent ability IDs and sends the numbers.
+# - The useful lockpick B Mastery: hitting a locked chest with a melee weapon has a 10% chance per hit to open it
+#   (the hit event; not locks that need a key).
+# - The ice cream prank B / B Mastery: Illusion spells' areas 10% / 25% bigger (Rusted-1: "Bigger area", option (b)).
+#   The DLL changes the spell records while you have the part, so NPCs casting the same spells get it too.
+# - Kinship with the dead B: when you raise a corpse with a Novice or Apprentice spell, the nearest other corpse that
+#   spell can raise, within 15 meters of the first, rises too (the DLL casts the same spell at it).
+LOCK_HIT_OPEN_PCT = 10        # the design ("10% chance per swing")
+ILLUSION_AREA_B = 10          # the design (B "10% more")
+ILLUSION_AREA_BM = 25         # the design (B Mastery "25% more"); picked: it adds to B's (35% in all), like its cost
+UNDEAD_DOUBLE_METERS = 15     # picked (the research's suggestion): how far from the first corpse the second may be
+SPEED_WHATS.add('combat_dll')
+_chain_set('good_the_useful_lockpick', 'bm', 'Lockpick Mastery: Brute Force',
+           'Hitting a locked chest with a melee weapon has a 10% chance per hit to break the lock open (not locks '
+           'that need a key).')
+_chain_set('good_the_ice_cream_prank', 'b', text='Illusion spells cost 20% less, and those that work on an area '
+           '(such as Rout, Pacify and Mayhem) cover a 10% bigger area.')
+_chain_set('good_the_ice_cream_prank', 'bm', text='Illusion spells cost 25% less again and cover a 25% bigger area '
+           'again, and they have a 15% chance to paralyze the enemy for 5 seconds.')
+_chain_set('good_kinship_with_the_dead', 'b', text=CHAIN_PERKS[('good_kinship_with_the_dead', 'b')][1] + ' When you '
+           'raise a corpse with a Novice or Apprentice spell, the nearest other corpse it can raise, within 15 meters, '
+           'rises too.')
+for _key in (('good_the_useful_lockpick', 'bm'), ('good_the_ice_cream_prank', 'b'), ('good_the_ice_cream_prank', 'bm'),
+             ('good_kinship_with_the_dead', 'b')):
+    CHAIN_PERKS[_key][4].append(('combat_dll', 1, None))
+    _name, _text, _effs, _entries, _sc = CHAIN_PERKS[_key]
+    if _entries:
+        SCRIPT_CARRIERS.pop(chain_key(*_key), None)
+        PERKS[chain_key(*_key)] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)

@@ -1714,6 +1714,7 @@ namespace
 							return;
 						}
 						lock->SetLocked(false);
+						target->AddChange(RE::TESObjectREFR::ChangeFlags::kLockExtra);  // 0.24.14: kept in the save
 						if (const auto queue = RE::UIMessageQueue::GetSingleton()) {
 							queue->AddMessage(RE::LockpickingMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
 						}
@@ -1729,12 +1730,194 @@ namespace
 
 	ContainerSink g_containerSink;
 
+	// ------------------------------------------------------------------ Stage 4 step 5d (0.24.14): combat
+	// The useful lockpick B Mastery: a melee hit on a locked chest may break it open (the hit event).
+	// The ice cream prank B / B Mastery: Illusion spells' areas are bigger (the spell records, for everyone).
+	// Kinship with the dead B: raising a corpse with a Novice or Apprentice spell raises the nearest other one
+	// too (AdjustActiveEffect below sees the spell land; the same spell is cast at the second corpse).
+	std::atomic<float> g_lockHitOpen{ 0.0f };   // % chance per melee hit
+	std::atomic<float> g_illusionArea{ 0.0f };  // % bigger
+	std::atomic<float> g_undeadDouble{ 0.0f };  // meters from the first corpse; 0 = off
+	std::atomic<bool>  g_undeadDoubling{ false };  // our own second cast is on its way: it doesn't double again
+
+	void TryLockHit(const RE::TESHitEvent* a_event)
+	{
+		const float pct = g_lockHitOpen.load(std::memory_order_relaxed);
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (pct <= 0.0f || !player || !a_event->target || !a_event->cause || a_event->cause.get() != player) {
+			return;
+		}
+		const auto target = a_event->target.get();
+		const auto base = target->GetBaseObject();
+		const auto lock = target->GetLock();
+		if (!base || !base->Is(RE::FormType::Container) || !lock || !lock->IsLocked() ||
+			lock->GetLockLevel(target) == RE::LOCK_LEVEL::kRequiresKey) {
+			return;
+		}
+		const auto weapon = RE::TESForm::LookupByID<RE::TESObjectWEAP>(a_event->source);
+		using W = RE::WEAPON_TYPE;
+		const auto type = weapon ? weapon->GetWeaponType() : W::kHandToHandMelee;
+		if (type < W::kOneHandSword || type > W::kTwoHandAxe) {
+			return;  // swords to warhammers; not fists, bows or staffs
+		}
+		static std::mt19937 rng{ std::random_device{}() };
+		std::uniform_real_distribution<float> roll(0.0f, 100.0f);
+		const float r = roll(rng);
+		SKSE::log::info("Lock hit: {} ({:08X}) with {}, roll {:.1f} (needs below {:.1f})", target->GetName(),
+			target->GetFormID(), weapon->GetName(), r, pct);
+		if (r >= pct) {
+			return;
+		}
+		const RE::ObjectRefHandle handle = target->GetHandle();
+		SKSE::GetTaskInterface()->AddTask([handle]() {
+			const auto ref = handle.get();
+			const auto lk = ref ? ref->GetLock() : nullptr;
+			if (!lk || !lk->IsLocked()) {
+				return;
+			}
+			lk->SetLocked(false);
+			ref->AddChange(RE::TESObjectREFR::ChangeFlags::kLockExtra);  // kept in the save
+			SKSE::log::info("Lock hit: broke {} ({:08X}) open", ref->GetName(), ref->GetFormID());
+			SKSE::ModCallbackEvent e{ "WAY_LockHit", "", 0.0f, ref.get() };
+			SKSE::GetModCallbackEventSource()->SendEvent(&e);  // WAY_PlayerAlias shows the message
+		});
+	}
+
+	// The Illusion effects that cover an area, with their own areas (noted once; the game keeps the records in
+	// memory, so a load in the same session starts from what we left: always work from these). Main thread only.
+	std::vector<std::pair<RE::Effect*, std::uint32_t>> g_illusionAreas;
+	bool  g_illusionScanned = false;
+	float g_illusionApplied = 0.0f;
+
+	void ApplyIllusionArea()
+	{
+		const float pct = g_illusionArea.load(std::memory_order_relaxed);
+		if (!g_illusionScanned) {
+			g_illusionScanned = true;
+			if (const auto data = RE::TESDataHandler::GetSingleton()) {
+				for (const auto spell : data->GetFormArray<RE::SpellItem>()) {
+					if (!spell || spell->GetSpellType() != RE::MagicSystem::SpellType::kSpell) {
+						continue;
+					}
+					for (const auto effect : spell->effects) {
+						if (effect && effect->baseEffect && effect->effectItem.area > 0 &&
+							effect->baseEffect->GetMagickSkill() == RE::ActorValue::kIllusion) {
+							g_illusionAreas.emplace_back(effect, effect->effectItem.area);
+						}
+					}
+				}
+			}
+			SKSE::log::info("Illusion areas: {} spell effects cover an area", g_illusionAreas.size());
+		}
+		if (pct == g_illusionApplied) {
+			return;
+		}
+		for (const auto& [effect, area] : g_illusionAreas) {
+			effect->effectItem.area = static_cast<std::uint32_t>(std::lround(area * (1.0f + pct / 100.0f)));
+		}
+		g_illusionApplied = pct;
+		SKSE::log::info("Illusion areas: {:.0f}% bigger ({} spell effects)", pct, g_illusionAreas.size());
+	}
+
+	// The second corpse: the nearest dead body within the meters of the first that the spell can raise.
+	void CheckSecondRise(RE::ActorHandle a_corpse, int a_try)
+	{
+		const auto corpse = a_corpse.get();
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (corpse && player && corpse->IsCommandedActor() && corpse->GetCommandingActor().get() == player) {
+			g_undeadDoubling.store(false, std::memory_order_relaxed);
+			SKSE::log::info("Double undead: {} rose too", corpse->GetName());
+			SKSE::ModCallbackEvent e{ "WAY_UndeadDouble", RE::BSFixedString(corpse->GetName()), 0.0f, nullptr };
+			SKSE::GetModCallbackEventSource()->SendEvent(&e);  // WAY_PlayerAlias shows the message
+			return;
+		}
+		if (a_try < 120) {  // about two seconds for the spell to fly there
+			SKSE::GetTaskInterface()->AddTask([a_corpse, a_try]() { CheckSecondRise(a_corpse, a_try + 1); });
+			return;
+		}
+		g_undeadDoubling.store(false, std::memory_order_relaxed);
+		SKSE::log::info("Double undead: {} didn't rise", corpse ? corpse->GetName() : "the second corpse");
+	}
+
+	void RaiseSecond(RE::ActiveEffect* a_first, RE::FormID a_spell, float a_maxLevel, int a_try)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		const float meters = g_undeadDouble.load(std::memory_order_relaxed);
+		const auto spell = RE::TESForm::LookupByID<RE::SpellItem>(a_spell);
+		const auto process = player ? player->GetActorRuntimeData().currentProcess : nullptr;
+		if (!player || !spell || meters <= 0.0f || !process || !process->middleHigh) {
+			g_undeadDoubling.store(false, std::memory_order_relaxed);
+			return;
+		}
+		// the first corpse: the one the player now commands through that effect (compared, never read)
+		RE::NiPointer<RE::Actor> first;
+		for (const auto& data : process->middleHigh->commandedActors) {
+			if (data.activeEffect == a_first) {
+				first = data.commandedActor.get();
+				break;
+			}
+		}
+		if (!first) {
+			if (a_try < 3) {
+				SKSE::GetTaskInterface()->AddTask([a_first, a_spell, a_maxLevel, a_try]() { RaiseSecond(a_first, a_spell, a_maxLevel, a_try + 1); });
+			} else {
+				g_undeadDoubling.store(false, std::memory_order_relaxed);
+				SKSE::log::info("Double undead: {} raised no one, so no second body", spell->GetName());
+			}
+			return;
+		}
+		RE::Actor* best = nullptr;
+		float bestDist = meters * 70.0f;  // 70 units = 1 m
+		const auto from = first->GetPosition();
+		if (const auto tes = RE::TES::GetSingleton()) {
+			tes->ForEachReferenceInRange(first.get(), bestDist, [&](RE::TESObjectREFR* a_ref) {
+				const auto actor = a_ref ? a_ref->As<RE::Actor>() : nullptr;
+				if (actor && actor != first.get() && actor != player && actor->Is3DLoaded() && actor->IsDead() &&
+					actor->AsActorState()->GetLifeState() == RE::ACTOR_LIFE_STATE::kDead && !actor->IsCommandedActor() &&
+					actor->GetLevel() <= a_maxLevel) {
+					const float d = from.GetDistance(actor->GetPosition());
+					if (d <= bestDist) {
+						bestDist = d;
+						best = actor;
+					}
+				}
+				return RE::BSContainer::ForEachResult::kContinue;
+			});
+		}
+		if (!best) {
+			g_undeadDoubling.store(false, std::memory_order_relaxed);
+			SKSE::log::info("Double undead: {} raised {}; no other corpse up to level {:.0f} within {:.0f} m", spell->GetName(),
+				first->GetName(), a_maxLevel, meters);
+			return;
+		}
+		SKSE::log::info("Double undead: {} raised {}; casting it at {} ({:.1f} m away, level {})", spell->GetName(),
+			first->GetName(), best->GetName(), bestDist / 70.0f, best->GetLevel());
+		if (const auto magic = player->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant)) {
+			magic->CastSpellImmediate(spell, false, best, 1.0f, false, 0.0f, player);
+		}
+		const RE::ActorHandle handle = best->GetHandle();
+		SKSE::GetTaskInterface()->AddTask([handle]() { CheckSecondRise(handle, 0); });
+	}
+
+	void SetCombatBonuses(RE::StaticFunctionTag*, float a_lockHitPct, float a_areaPct, float a_undeadMeters)
+	{
+		g_lockHitOpen.store(std::clamp(a_lockHitPct, 0.0f, 100.0f), std::memory_order_relaxed);
+		g_illusionArea.store(std::clamp(a_areaPct, 0.0f, 500.0f), std::memory_order_relaxed);
+		g_undeadDouble.store(std::clamp(a_undeadMeters, 0.0f, 100.0f), std::memory_order_relaxed);
+		SKSE::log::info("Combat: lock hit {}%, Illusion areas +{}%, second body within {} m", a_lockHitPct, a_areaPct,
+			a_undeadMeters);
+		SKSE::GetTaskInterface()->AddTask([]() { ApplyIllusionArea(); });
+	}
+
 	// Research: hits on something that isn't a person (The useful lockpick B Mastery: hitting a locked chest).
 	class HitSink final : public RE::BSTEventSink<RE::TESHitEvent>
 	{
 	public:
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESHitEvent* a_event, RE::BSTEventSource<RE::TESHitEvent>*) override
 		{
+			if (a_event) {
+				TryLockHit(a_event);  // 0.24.14
+			}
 			if (!g_research.load(std::memory_order_relaxed) || !a_event || !a_event->target) {
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -1778,6 +1961,21 @@ namespace
 								made->IsPoison() ? "your poison" : "your potion", a_effect->duration, was, pct);
 						}
 					}
+				}
+			}
+			if (a_caster && a_effect && player && a_caster->actor == player &&
+				g_undeadDouble.load(std::memory_order_relaxed) > 0.0f) {
+				// 0.24.14 (5d): Kinship with the dead B. The player's Novice or Apprentice reanimate spell (its
+				// effect's minimum skill under 50: Raise Zombie, Reanimate Corpse, and overhauls' spells alike).
+				const auto mgef = a_effect->GetBaseObject();
+				const auto spell = a_effect->spell ? a_effect->spell->As<RE::SpellItem>() : nullptr;
+				if (mgef && spell && mgef->HasArchetype(RE::EffectSetting::Archetype::kReanimate) &&
+					spell->GetSpellType() == RE::MagicSystem::SpellType::kSpell && mgef->GetMinimumSkillLevel() < 50 &&
+					!g_undeadDoubling.exchange(true)) {
+					const auto first = a_effect;
+					const auto id = spell->GetFormID();
+					const float level = a_effect->magnitude;
+					SKSE::GetTaskInterface()->AddTask([first, id, level]() { RaiseSecond(first, id, level, 0); });
 				}
 			}
 			if (!g_research.load(std::memory_order_relaxed) || !a_caster || !a_effect) {
@@ -2304,6 +2502,7 @@ namespace
 		a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);  // 0.24.2
 		a_vm->RegisterFunction("SetMagicToMagicka"sv, "WAY_Native"sv, SetMagicToMagicka);  // 0.24.9
 		a_vm->RegisterFunction("SetAlchemyBonuses"sv, "WAY_Native"sv, SetAlchemyBonuses);  // 0.24.13
+		a_vm->RegisterFunction("SetCombatBonuses"sv, "WAY_Native"sv, SetCombatBonuses);  // 0.24.14
 		return true;
 	}
 
@@ -2353,6 +2552,11 @@ namespace
 			g_potionLonger.store(0.0f, std::memory_order_relaxed);  // 0.24.13: WAY_PlayerAlias sends these again
 			g_poisonLonger.store(0.0f, std::memory_order_relaxed);
 			g_ingredientKeep.store(0.0f, std::memory_order_relaxed);
+			g_lockHitOpen.store(0.0f, std::memory_order_relaxed);  // 0.24.14: WAY_PlayerAlias sends these again
+			g_undeadDouble.store(0.0f, std::memory_order_relaxed);
+			g_undeadDoubling.store(false, std::memory_order_relaxed);
+			g_illusionArea.store(0.0f, std::memory_order_relaxed);
+			ApplyIllusionArea();  // the records back to their own areas until the save says otherwise
 			{
 				std::unique_lock lock(g_ingrLock);
 				g_ingrBefore.clear();
@@ -2391,7 +2595,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.13", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.14", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

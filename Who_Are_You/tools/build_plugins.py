@@ -1336,6 +1336,11 @@ def main_plugin():
     _later = {c[0]: [bonuses.CHAIN_LATER.get((c[0], part), '') for part in parts] for c in G}
     with open(os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json'), 'w', encoding='utf-8', newline='\n') as _f:
         json.dump(_later, _f, indent=1, ensure_ascii=True, sort_keys=True)
+    # 0.24.14: each part's ability by its permanent ID, also read fresh: a save made before a part was built has
+    # None for it in the ChainAbility arrays, so granting it gave nothing (WAY_GoodChains.PartAbility).
+    _abil = {c[0]: [CHAIN_ABILITY_ID.get(bonuses.chain_key(c[0], part), 0) for part in parts] for c in G}
+    with open(os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_abilities.json'), 'w', encoding='utf-8', newline='\n') as _f:
+        json.dump(_abil, _f, indent=1, ensure_ascii=True, sort_keys=True)
     chain_props += [prop_int_array('ChainScriptPart', [x[0] for x in chain_scripts]),
                     prop_string_array('ChainScriptWhat', [x[1] for x in chain_scripts]),
                     prop_int_array('ChainScriptValue', [x[2] for x in chain_scripts]),

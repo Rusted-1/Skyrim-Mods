@@ -2297,6 +2297,66 @@ for _n in ('(made->GetFormID() >> 24) == 0xFF', 'a_caster->actor == player && a_
 if 'alchemyId = AddTextOption("Alchemy: longer / kept "' not in mcm_src:
     fail('the Testing page: the alchemy row')
 
+# ---- Stage 4 step 5d (0.24.14): combat ------------------------------------------------------------------------
+if (bonuses.LOCK_HIT_OPEN_PCT, bonuses.ILLUSION_AREA_B, bonuses.ILLUSION_AREA_BM, bonuses.UNDEAD_DOUBLE_METERS) != (10, 10, 25, 15):
+    fail('5d: the numbers changed; WAY_PlayerAlias has them written in (LockHitOpenPct and the others)')
+_5d = (('good_the_useful_lockpick', 'bm'), ('good_the_ice_cream_prank', 'b'), ('good_the_ice_cream_prank', 'bm'),
+       ('good_kinship_with_the_dead', 'b'))
+for _k in _5d:
+    if _k in bonuses.CHAIN_LATER:
+        fail('%s %s is built in 0.24.14: it must leave CHAIN_LATER' % _k)
+    if ('combat_dll', 1, None) not in bonuses.CHAIN_PERKS[_k][4]:
+        fail('%s %s: missing its combat_dll script bonus' % _k)
+for _k, _w in ((_5d[0], '10% chance per hit'), (_5d[1], '10% bigger area'), (_5d[2], '25% bigger area again'),
+               (_5d[3], 'within 15 meters, rises too')):
+    if _w not in bonuses.CHAIN_PERKS[_k][1]:
+        fail('%s %s text: missing "%s"' % (_k + (_w,)))
+_alias_fns = {'LockHitOpenPct()': [('good_the_useful_lockpick', 'bm', 'return 10')],
+              'IllusionAreaPct()': [('good_the_ice_cream_prank', 'b', 'n += 10'), ('good_the_ice_cream_prank', 'bm', 'n += 25')],
+              'UndeadDoubleMeters()': [('good_kinship_with_the_dead', 'b', 'return 15')]}
+for _fn, _rows in _alias_fns.items():
+    _b = _body(alias_src, _fn)
+    for _oid, _p, _v in _rows:
+        _edid = 'WAY_Ab_' + bonuses.chain_key(_oid, _p)
+        _fid = int(_ids.get(_edid, '0'), 16)
+        if not _fid or 'HasAbilityId(0x%06X)' % _fid not in _b:
+            fail('WAY_PlayerAlias.%s: must look up %s by its permanent ID (%s)' % (_fn, _edid, _fid and hex(_fid)))
+        if _v not in _b:
+            fail('WAY_PlayerAlias.%s: %s gives "%s"' % (_fn, _edid, _v))
+if 'WAY_Native.SetCombatBonuses(LockHitOpenPct() as float, IllusionAreaPct() as float, UndeadDoubleMeters() as float)' not in _body(alias_src, 'SendSpeed()'):
+    fail('WAY_PlayerAlias.SendSpeed must send the combat bonuses')
+if 'Function SetCombatBonuses(float lockHitPct, float areaPct, float undeadMeters) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
+    fail('WAY_Native: SetCombatBonuses')
+for _ev in ('RegisterForModEvent("WAY_LockHit", "OnLockHit")', 'RegisterForModEvent("WAY_UndeadDouble", "OnUndeadDouble")'):
+    if _ev not in alias_src:
+        fail('WAY_PlayerAlias: ' + _ev)
+for _n in ('TryLockHit(a_event);', 'lock->GetLockLevel(target) == RE::LOCK_LEVEL::kRequiresKey',
+           'type < W::kOneHandSword || type > W::kTwoHandAxe', 'ref->AddChange(RE::TESObjectREFR::ChangeFlags::kLockExtra);',
+           'effect->baseEffect->GetMagickSkill() == RE::ActorValue::kIllusion',
+           'effect->effectItem.area = static_cast<std::uint32_t>(std::lround(area * (1.0f + pct / 100.0f)));',
+           'mgef->HasArchetype(RE::EffectSetting::Archetype::kReanimate)', 'mgef->GetMinimumSkillLevel() < 50',
+           '!g_undeadDoubling.exchange(true)', 'magic->CastSpellImmediate(spell, false, best, 1.0f, false, 0.0f, player);',
+           'ApplyIllusionArea();  // the records back to their own areas',
+           'a_vm->RegisterFunction("SetCombatBonuses"sv, "WAY_Native"sv, SetCombatBonuses);'):
+    if _n not in _cpp3:
+        fail('WhoAreYou.dll (0.24.14): missing %s' % _n)
+_ap = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_abilities.json')
+_abil = json.load(open(_ap, encoding='utf-8')) if os.path.exists(_ap) else {}
+for _k in _5d + (('good_the_ingredient_hunter', 'am'), ('good_the_freezing_argonian', 'b')):
+    _want = int(_ids.get('WAY_Ab_' + bonuses.chain_key(*_k), '0'), 16)
+    _row = _abil.get(_k[0], [])
+    if not _want or len(_row) != 4 or _row[bonuses.CHAIN_PARTS.index(_k[1])] != _want:
+        fail('chain_abilities.json: %s %s must give its ability ID (%s): rebuild the plugins' % (_k + (hex(_want),)))
+_pa = _body(chains_src, 'PartAbility(int i, int part)') if 'chains_src' in dir() else open(os.path.join(psc_dir, 'WAY_GoodChains.psc'), encoding='utf-8').read()
+if 'JValue.readFromFile(ABILITY_PATH)' not in _pa or 'Game.GetFormFromFile(id, "WhoAreYou.esp") as Spell' not in _pa:
+    fail('WAY_GoodChains.PartAbility must fall back on chain_abilities.json')
+if 'story.SendCastSpeed() ; 0.24.14' not in open(os.path.join(psc_dir, 'WAY_GoodChains.psc'), encoding='utf-8').read():
+    fail('WAY_GoodChains.Grant must send the DLL numbers again')
+if "'SKSE/Plugins/WhoAreYou/chain_abilities.json'" not in open(os.path.join(ROOT, 'Tools', 'package.py'), encoding='utf-8').read():
+    fail('package.py must ship chain_abilities.json')
+if 'combatId = AddTextOption("Locks / Illusion / undead "' not in mcm_src:
+    fail('the Testing page: the combat row')
+
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')
 _later = json.load(open(_lp, encoding='utf-8')) if os.path.exists(_lp) else {}
