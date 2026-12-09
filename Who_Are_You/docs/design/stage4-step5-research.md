@@ -144,6 +144,8 @@ Unk_A0 aim pitch -0.88 to -1.26 rad (50 to 72 degrees up). Now rt.power is set b
 damage scaled by draw / launched draw, any velocity already set scaled to GetSpeed(); the aim is the camera's
 forward point 4096 units out (picked), seen from the bow, unless it is more than 0.5 rad off the player's
 GetAimAngle/GetAimHeading (then those). The research log adds each arrow's speed a frame later.
+0.24.7 test (2026-12-08): works. Four shots, one extra each, draw 1.00, GetSpeed 3780, aimed at the crosshair
+(the camera aim passed the 0.5 rad check every time).
 - **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
   the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
   damage and your perks are the game's own.
