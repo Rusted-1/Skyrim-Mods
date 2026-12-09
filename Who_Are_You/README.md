@@ -43,7 +43,7 @@ the Conquered perks' "later" parts.
 - [x] **Stage 4** – the 35 Good chains (spec: `docs/design/stage4-good-chains-spec.md`): milestones, perk
       choices, Mastery perks, custom powers and spells such as Breach of Oblivion and Summon the Legion, and the
       research parts (extra arrows, item weights, over-encumbered travel, Born to smith and more) (0.25.0)
-- [ ] **Stage 5** – the Conquered perks' "later" parts (spec: `docs/design/stage5-conquered-later-spec.md`; 5a, fleeing and burning, 0.26.0; 5b, kills that make allies, 0.27.1; 5c, friendly animals, 0.28.0) (friendly wolves and bears, fleeing enemies,
+- [ ] **Stage 5** – the Conquered perks' "later" parts (spec: `docs/design/stage5-conquered-later-spec.md`; 5a, fleeing and burning, 0.26.0; 5b, kills that make allies, 0.27.1; 5c, friendly animals, 0.28.0; 5d, frostbite venom, 0.29.0) (friendly wolves and bears, fleeing enemies,
       the Dremora spawn, Burning sun, the exploding vampires, Call Pack, stomping spiders and the
       venom bottles)
 - [ ] **Not scheduled yet** – the 3 Daedric pacts not started (Namira, Sheogorath, Vaermina) and the

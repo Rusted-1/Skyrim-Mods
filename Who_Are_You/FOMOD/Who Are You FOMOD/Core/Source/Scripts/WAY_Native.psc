@@ -156,3 +156,7 @@ Function SetSmithing(int divisor, float improveRefund, float makeRefund, int mad
 
 ; 0.24.18: the game's own answer to "is the player over-encumbered?" (the lighter weights included).
 bool Function PlayerReallyOver() global native
+
+; 0.29.0 (Stage 5d): Conquered spiders. venom (vanilla Frostbite Venom) the player poisons with is mult times as
+; strong; 1.0 = off.
+Function SetVenomBoost(float mult, Potion venom) global native

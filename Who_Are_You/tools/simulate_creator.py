@@ -2465,8 +2465,7 @@ if (bonuses.CONQ_BANDIT_FLEE, bonuses.CONQ_FORSWORN_FLEE, bonuses.CONQ_FLEE_SECO
 for _k in ('bandits', 'vampires', 'forsworn'):
     if bonuses.CONQUERED[_k][5] != 'all':
         fail('5a: Conquered %s is whole now ("all")' % _k)
-if bonuses.CONQUERED['spiders'][5] != 'part':
-    fail('5a: Conquered spiders still waits for the venom bottles (5d): "part"')
+# (5a checked Conquered spiders stayed "part" until the venom bottles; 5d, 0.29.0, makes it whole: see below)
 _conq_src = _body(alias_src, 'LoadConquerSpells()')
 for _edid in ('WAY_SpConqFlee', 'WAY_SpConqBurningSun', 'WAY_SpConqSunBlast'):
     _fid = int(_ids.get(_edid, '0'), 16)
@@ -2560,6 +2559,28 @@ if 'WAY_Native.GetActorsNear(PlayerRef, 20.0 * 70.0)' not in _body(_ausrc, 'Beas
     fail('5c: "beside you" is 20 m')
 if 'bool perkLater = !story.ConquerSpellOf(f)' not in mcm_src:
     fail('5c: the MCM must ask ConquerSpellOf (older saves)')
+
+# ---- Stage 5 build 5d (0.29.0): frostbite venom -------------------------------------------------------------------
+if (bonuses.CONQ_VENOM_MAX, bonuses.CONQ_VENOM_MULT, bonuses.CONQ_VENOM_ITEM) != (5, 3, 0x0E41B8):
+    fail('5d: a number changed; the scripts and texts say 1 to 5 bottles, x3, vanilla FrostbiteVenom 0x0E41B8')
+if bonuses.CONQUERED['spiders'][5] != 'all' or 'three times as strong' not in bonuses.CONQUERED['spiders'][3]:
+    fail('5d: Conquered spiders is whole now, and its text names the venom')
+_sv = _body(alias_src, 'SpiderVenom(Actor spider)')
+for _n in ('Utility.RandomInt(1, 5)', 'Game.GetFormFromFile(0x0E41B8, "Skyrim.esm") as Potion ; FrostbiteVenom',
+           'If want > have', 'spider.AddItem(venom, want - have, true)', 'Conquered("spiders")'):
+    if _n not in _sv:
+        fail('5d: WAY_PlayerAlias.SpiderVenom (%s)' % _n)
+_sf = _body(alias_src, 'SendFearsToPlugin()')
+if 'venom = 3.0' not in _sf or 'WAY_Native.SetVenomBoost(venom, Game.GetFormFromFile(0x0E41B8, "Skyrim.esm") as Potion)' not in _sf:
+    fail('5d: SendFearsToPlugin must send the venom boost')
+if 'Story.SpiderVenom(target)' not in watch_src:
+    fail('5d: the watcher must hand dead spiders to SpiderVenom')
+_cpp = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+for _n in ('RegisterFunction("SetVenomBoost"sv', 'a_effect->magnitude = was * mult;', 'g_venomBoost.store(1.0f, std::memory_order_relaxed);'):
+    if _n not in _cpp:
+        fail('5d: WhoAreYou.dll (%s)' % _n)
+if 'Function SetVenomBoost(float mult, Potion venom) global native' not in open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Native.psc'), encoding='utf-8').read():
+    fail('5d: WAY_Native.SetVenomBoost')
 
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')

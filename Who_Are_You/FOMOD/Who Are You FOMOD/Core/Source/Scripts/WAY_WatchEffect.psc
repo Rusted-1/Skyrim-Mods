@@ -71,6 +71,7 @@ Event OnDying(Actor akKiller)
 	EndIf
 	If target
 		Story.BanditBodyDied(target) ; the bandit fear's loot cut, whoever killed them
+		Story.SpiderVenom(target) ; 0.29.0: Conquered spiders' bottles of Frostbite Venom (waits a second: last)
 	EndIf
 EndEvent
 

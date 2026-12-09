@@ -154,3 +154,31 @@ can't rise; Rusted-1 saw them too ("They work!"), so every box is ticked.
 
 ### E. Reset
 - [x] Reset your story: the Conquered perks and Call Pack are gone; wolves you meet again are wild.
+
+## Build 5d: frostbite venom (build 0.29.0)
+
+- **The bottles:** the game's own Frostbite Venom poison, the one frostbite spiders already drop (one, or two from
+  a giant). With spiders conquered, every dead frostbite spider (any size) carries 1 to 5 of them. A spider that
+  already had more keeps them all.
+- **Three times as strong:** Frostbite Venom you put on your weapon hits three times as hard (WhoAreYou.dll's
+  effect hook, the one that makes your own poisons last longer). Other poisons are unchanged. The inventory still
+  shows the bottle's normal numbers.
+- Conquered: Spiders is now whole; its text names the venom.
+
+### A. Setup
+- [ ] Install `Outputs\Who Are You 0.29.0.zip` over 0.28.0. Turn on the research log.
+- [ ] Testing page: add the spider fear and select its "Jump to ..." row twice. Magic > Active Effects shows the
+      new Spiders Conquered text. "Conquered extras" adds "venom x3 (1 to 5 bottles)".
+
+### B. The bottles
+- [ ] Spawn frostbite spiders (Testing page) and kill them. Each corpse has 1 to 5 Frostbite Venom; across a
+      few spiders the counts differ. The log shows "Conquered spiders: ... carries N bottles of venom".
+
+### C. Three times as strong
+- [ ] The log (on load) shows "Venom: Frostbite Venom on your weapon is 3x as strong".
+- [ ] Coat a weapon with Frostbite Venom and hit an enemy: the log shows "Venom: Frostbite Venom on ...:
+      magnitude 15.0 instead of 5.0 (x3)" (more if your poison perks raise it first).
+- [ ] Another poison on your weapon is unchanged (no "Venom:" line).
+
+### D. Reset
+- [ ] Reset your story: spiders drop their normal one bottle again, and the log on load says "1x".

@@ -562,8 +562,9 @@ CONQUERED = {
         'In caves and dungeons you move 10% faster and have 20 more Stamina and Magicka.', [], 'all'),
     'spiders': ('Conquered: Spiders', [('aura_stomp', 5)], 'Spiders Conquered',   # 5 feet: 1.5 m (Stage 5a)
         "Frostbite spider venom can't hurt you, and you take 10% less damage from spiders. Small frostbite spiders "
-        'that come at you and get within 1.5 meters are stepped on and die at once.',
-        damage_from(10, SPIDERS) + [E('incoming_spell', 0.0, t1=SPIDER_VENOM)], 'part'),
+        'that come at you and get within 1.5 meters are stepped on and die at once. Dead frostbite spiders carry '
+        'up to five bottles of Frostbite Venom, and Frostbite Venom on your weapon is three times as strong.',
+        damage_from(10, SPIDERS) + [E('incoming_spell', 0.0, t1=SPIDER_VENOM)], 'all'),
     'daedra': ('Conquered: Daedra', [], 'Daedra Conquered',
         'You can summon one more daedra, you deal 20% more damage to daedra, and daedra summoning spells '
         'cost 15% less. Your summons take 10% less damage and move 5% faster. When one of your summons kills an '
@@ -3075,3 +3076,15 @@ CALL_PACK_TEXT = ('Six werewolves fight for you for 60 seconds. Only at night (8
 ARMY_POWERS['callPack'] = (15, 'lesser', 'Call Pack', 'WAY_PowerCallPack', None, 0, 'NN01PerkEffect', CALL_PACK_TEXT)
 ALL_POWERS = sorted(list(GOOD_POWERS.values()) + list(CHAIN_POWERS.values()) + list(ARMY_POWERS.values()))
 assert [v[0] for v in ALL_POWERS] == list(range(3, 3 + len(ALL_POWERS)))
+
+# ==========================================================================================
+# STAGE 5 build 5d (0.29.0): frostbite venom (Docs/Stage5_Conquered_Later_Spec.md)
+# - The bottles: vanilla's own Frostbite Venom poison (Skyrim.esm FrostbiteVenom, ALCH 0x0E41B8), the one a
+#   frostbite spider already drops (one; two from a giant). With spiders conquered, a dead frostbite spider ends up
+#   with 1 to 5 of them (WAY_PlayerAlias.SpiderVenom tops its own up to a 1-5 roll; it never takes any away).
+# - Three times as strong: WhoAreYou.dll multiplies the magnitude of Frostbite Venom the player puts on a target
+#   (the AdjustActiveEffect hook that already makes your poisons last longer; WAY_Native.SetVenomBoost).
+# ==========================================================================================
+CONQ_VENOM_MAX = 5            # design ("up to five bottles")
+CONQ_VENOM_MULT = 3           # design ("three times more powerful")
+CONQ_VENOM_ITEM = 0x0E41B8    # Skyrim.esm FrostbiteVenom (ALCH, poison)

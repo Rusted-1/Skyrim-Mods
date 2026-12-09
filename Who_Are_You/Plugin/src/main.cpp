@@ -626,6 +626,9 @@ namespace
 	// doesn't depend on the game reporting ingredients leaving the pack, which the research never showed.)
 	std::atomic<float> g_potionLonger{ 0.0f };    // % longer for potions the player made
 	std::atomic<float> g_poisonLonger{ 0.0f };    // % longer for poisons the player made
+	// 0.29.0 (Stage 5d): Conquered spiders. Frostbite Venom the player puts on a target is this many times as strong.
+	std::atomic<float> g_venomBoost{ 1.0f };
+	std::atomic<RE::FormID> g_venomId{ 0 };
 	std::atomic<float> g_ingredientKeep{ 0.0f };  // % chance an ingredient a brew uses comes back
 	std::mutex                                   g_ingrLock;
 	std::unordered_map<RE::FormID, std::int32_t> g_ingrBefore;  // ingredient counts before the next brew
@@ -953,6 +956,15 @@ namespace
 		g_ingredientKeep.store(std::clamp(a_keepPct, 0.0f, 100.0f), std::memory_order_relaxed);
 		SKSE::log::info("Alchemy: potions you make last {}% longer, poisons {}% longer; ingredients kept {}%", a_potionPct,
 			a_poisonPct, a_keepPct);
+	}
+
+	// 0.29.0 (Stage 5d): Conquered spiders: a_venom (vanilla Frostbite Venom) the player poisons with is a_mult
+	// times as strong (1 = off). WAY_PlayerAlias.SendFearsToPlugin sends it on every load and change.
+	void SetVenomBoost(RE::StaticFunctionTag*, float a_mult, RE::AlchemyItem* a_venom)
+	{
+		g_venomBoost.store(std::clamp(a_mult, 1.0f, 10.0f), std::memory_order_relaxed);
+		g_venomId.store(a_venom ? a_venom->GetFormID() : 0, std::memory_order_relaxed);
+		SKSE::log::info("Venom: {} on your weapon is {}x as strong", a_venom ? a_venom->GetName() : "none", a_mult);
 	}
 
 	// Something was crafted: things made at a forge, and potions and poisons (not food: the cooking pot
@@ -2083,6 +2095,19 @@ namespace
 		{
 			func(a_caster, a_effect, a_power, a_arg3);
 			const auto player = RE::PlayerCharacter::GetSingleton();
+			if (a_caster && a_effect && player && a_caster->actor == player && a_effect->spell) {
+				// 0.29.0 (Stage 5d): Conquered spiders: Frostbite Venom you put on a target is stronger (after the
+				// game and perks set its magnitude).
+				const float mult = g_venomBoost.load(std::memory_order_relaxed);
+				const auto venomId = g_venomId.load(std::memory_order_relaxed);
+				if (mult > 1.0f && venomId != 0 && a_effect->spell->GetFormID() == venomId) {
+					const float was = a_effect->magnitude;
+					a_effect->magnitude = was * mult;
+					const auto target = a_effect->target ? a_effect->target->GetTargetStatsObject() : nullptr;
+					SKSE::log::info("Venom: {} on {}: magnitude {:.1f} instead of {:.1f} (x{})", a_effect->spell->GetName(),
+						target ? target->GetName() : "?", a_effect->magnitude, was, mult);
+				}
+			}
 			if (a_caster && a_effect && player && a_caster->actor == player && a_effect->duration > 0.0f) {
 				// 0.24.13 (5c): potions and poisons the player made last longer. Made in the game = index FF;
 				// bought and found ones (from a plugin) keep their time.
@@ -2996,6 +3021,7 @@ namespace
 		a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);  // 0.24.2
 		a_vm->RegisterFunction("SetMagicToMagicka"sv, "WAY_Native"sv, SetMagicToMagicka);  // 0.24.9
 		a_vm->RegisterFunction("SetAlchemyBonuses"sv, "WAY_Native"sv, SetAlchemyBonuses);  // 0.24.13
+		a_vm->RegisterFunction("SetVenomBoost"sv, "WAY_Native"sv, SetVenomBoost);  // 0.29.0
 		a_vm->RegisterFunction("SetCombatBonuses"sv, "WAY_Native"sv, SetCombatBonuses);  // 0.24.14
 		a_vm->RegisterFunction("SetPockets"sv, "WAY_Native"sv, SetPockets);  // 0.24.18
 		a_vm->RegisterFunction("SetSmithing"sv, "WAY_Native"sv, SetSmithing);  // 0.25.0
@@ -3048,6 +3074,7 @@ namespace
 			g_magicToMagicka.store(0.0f, std::memory_order_relaxed);  // 0.24.9: WAY_PlayerAlias sends it again
 			g_potionLonger.store(0.0f, std::memory_order_relaxed);  // 0.24.13: WAY_PlayerAlias sends these again
 			g_poisonLonger.store(0.0f, std::memory_order_relaxed);
+			g_venomBoost.store(1.0f, std::memory_order_relaxed);  // 0.29.0: WAY_PlayerAlias sends it again
 			g_ingredientKeep.store(0.0f, std::memory_order_relaxed);
 			g_lockHitOpen.store(0.0f, std::memory_order_relaxed);  // 0.24.14: WAY_PlayerAlias sends these again
 			g_raisedSkeletons.store(0.0f, std::memory_order_relaxed);
@@ -3097,7 +3124,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 256 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.28.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.29.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

@@ -1770,6 +1770,29 @@ Function SpawnDremora(Actor victim)
 	ConquerLog("daedra: a Dremora warrior where " + victim.GetDisplayName() + " fell")
 EndFunction
 
+; ============================================================ Stage 5 build 5d (0.29.0): frostbite venom
+; From WAY_WatchEffect when anything dies: a dead frostbite spider (any size) ends up with 1 to 5 bottles of
+; vanilla's Frostbite Venom. Its own death item (one bottle, two for a giant) lands first, so this tops it up to the
+; roll and never takes any away.
+Function SpiderVenom(Actor spider)
+	If !spider || !fearStage || !Conquered("spiders") || FearWeight(spider, FearKey.Find("spiders")) <= 0
+		return
+	ElseIf WAY_Native.IsPlayerSummon(spider)
+		return
+	EndIf
+	Utility.Wait(1.0)
+	Potion venom = Game.GetFormFromFile(0x0E41B8, "Skyrim.esm") as Potion ; FrostbiteVenom
+	If !venom
+		return
+	EndIf
+	int have = spider.GetItemCount(venom)
+	int want = Utility.RandomInt(1, 5)
+	If want > have
+		spider.AddItem(venom, want - have, true)
+	EndIf
+	ConquerLog("spiders: " + spider.GetDisplayName() + " carries " + spider.GetItemCount(venom) + " bottles of venom (had " + have + ", rolled " + want + ")")
+EndFunction
+
 ; ============================================================ Stage 5 build 5c (0.28.0): friendly animals
 ; The Conquered abilities of wolves, bears and werewolves and the power Call Pack, by their permanent IDs: a save
 ; made before 0.28.0 keeps a ConquerAbility list without them.
@@ -1978,7 +2001,7 @@ string Function ConquerExtras()
 		s += "Burning Sun, "
 	EndIf
 	If Conquered("spiders")
-		s += "stomping, "
+		s += "stomping, venom x3 (1 to 5 bottles), "
 	EndIf
 	If Conquered("daedra")
 		s += "Dremora warriors, "
@@ -2480,6 +2503,11 @@ Function SendFearsToPlugin()
 			summonCast = ConquerUndeadCast
 		EndIf
 		WAY_Native.SetSummonCastSpeed(summonCast, SummonUndeadKeyword)
+		float venom = 1.0
+		If Conquered("spiders")
+			venom = 3.0 ; 0.29.0 (Stage 5d): Frostbite Venom on your weapon is three times as strong
+		EndIf
+		WAY_Native.SetVenomBoost(venom, Game.GetFormFromFile(0x0E41B8, "Skyrim.esm") as Potion) ; FrostbiteVenom
 	EndIf
 EndFunction
 
