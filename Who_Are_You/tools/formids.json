@@ -1,5 +1,5 @@
 {
- "next": "0xC43",
+ "next": "0xC48",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1078,7 +1078,12 @@
   "WAY_FxVampireGift": "0xC3F",
   "WAY_SpVampireGift": "0xC40",
   "WAY_FxPerk_chain_the_useful_lockpick_bm": "0xC41",
-  "WAY_Ab_chain_the_useful_lockpick_bm": "0xC42"
+  "WAY_Ab_chain_the_useful_lockpick_bm": "0xC42",
+  "WAY_FxPerk_chain_pockets_and_pouches_b": "0xC43",
+  "WAY_FxPerk_chain_pockets_and_pouches_bm": "0xC44",
+  "WAY_Ab_chain_pockets_and_pouches_b": "0xC45",
+  "WAY_Ab_chain_pockets_and_pouches_bm": "0xC46",
+  "WAY_OverLimitGlobal": "0xC47"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

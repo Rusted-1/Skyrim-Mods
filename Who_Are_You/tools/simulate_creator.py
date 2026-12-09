@@ -2149,7 +2149,7 @@ if 'vampBM' not in bonuses.AURA_REACTS or bonuses.CHAIN_REACTS.get('vampBM') != 
 if 'vampBM = chains.Reacts("vampBM")' not in _body(_ausrc, 'Refresh()'):
     fail('WAY_ChainAuras.Refresh: vampBM')
 _tick = _ausrc.split('Event OnUpdate()')[1].split('EndEvent')[0]
-if _tick.count('breath || vampBM)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM)') != 2:
+if _tick.count('breath || vampBM || pocketsRun)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM || pocketsRun)') != 2:
     fail('WAY_ChainAuras.OnUpdate: the vampire roll must keep the timer running and run while fighting')
 _vt = _body(_ausrc, 'VampireTurn()')
 for _n in ('GetHostilesNear(PlayerRef, AuraVampireTurnMeters * 70.0)', 'vampRolled.Find(v) < 0',
@@ -2363,16 +2363,55 @@ if 'combatId = AddTextOption("Locks / Illusion / undead "' not in mcm_src:
 
 # ---- 0.24.17: step 5e research (log only) ---------------------------------------------------------------------
 for _n in ('LogJumpOwner("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));',
-           'static constexpr std::uint8_t PROLOGUE[] = { 0x40, 0x53, 0x48, 0x83, 0xEC, 0x30 };',
-           'std::memcmp(reinterpret_cast<const void*>(address), PROLOGUE, sizeof(PROLOGUE)) != 0',
-           'trampoline.write_branch<5>(address, OverEncumberedWatch::thunk);', '.trampolineSize = 128',
+           'std::size_t PrologueLength(const std::uint8_t* a_code, std::size_t a_need)',
+           'reinterpret_cast<std::uintptr_t>(&OverEncumberedWatch::thunk)', '.trampolineSize = 256',
            'const bool result = func(a_this);'):
     if _n not in _cpp3:
         fail('WhoAreYou.dll (0.24.17): missing %s' % _n)
 if 'return result;' not in _cpp3.split('struct OverEncumberedWatch')[1].split('InstallOverEncumberedWatch')[0]:
-    fail('the over-encumbered watch must always give the game its own answer')
+    fail('the over-encumbered hook must give the game its own answer unless a Pockets part changes it')
 if 'heavyId = AddTextOption("Make me over-encumbered "' not in mcm_src or 'PlayerRef.ModActorValue("CarryWeight", -1000.0)' not in alias_src:
     fail('the Testing page: the over-encumbered button')
+
+# ---- Stage 4 step 5e (0.24.18): Pockets and pouches -----------------------------------------------------------
+if (bonuses.POCKETS_SLOW_A, bonuses.POCKETS_SLOW_AM) != (30, 15):
+    fail('5e: the slowdown numbers changed; the perk texts say 30% and 15%')
+for _p in ('a', 'am', 'b', 'bm'):
+    _k = ('good_pockets_and_pouches', _p)
+    if _k in bonuses.CHAIN_LATER:
+        fail('Pockets and pouches %s is built in 0.24.18: it must leave CHAIN_LATER' % _p)
+    if ('pockets_dll', 1, None) not in bonuses.CHAIN_PERKS[_k][4]:
+        fail('Pockets and pouches %s: missing its pockets_dll script bonus' % _p)
+if ('pockets_dll', 1, None) not in bonuses.SCRIPTS['good_pockets_and_pouches']:
+    fail('Pockets and pouches (start): missing its pockets_dll script bonus')
+if ('chain_speed', -30, 'over_limit') not in bonuses.CHAIN_PERKS[('good_pockets_and_pouches', 'a')][2] or         ('chain_speed', 15, 'over_limit') not in bonuses.CHAIN_PERKS[('good_pockets_and_pouches', 'am')][2]:
+    fail('Pockets A / A Mastery: the slowdown while over your limit (-30, then +15 back)')
+_alias_fns = {'PocketsWeightRules()': [('WAY_Ab_good_pockets_and_pouches', 'rules += 1'),
+                                       ('WAY_Ab_chain_pockets_and_pouches_b', 'rules += 2'),
+                                       ('WAY_Ab_chain_pockets_and_pouches_bm', 'rules += 4')],
+              'PocketsOverMode()': [('WAY_Ab_chain_pockets_and_pouches_a', 'return 2'),
+                                    ('WAY_Ab_chain_pockets_and_pouches_b', 'return 1')]}
+for _fn, _rows in _alias_fns.items():
+    _b = _body(alias_src, _fn)
+    for _edid, _v in _rows:
+        _fid = int(_ids.get(_edid, '0'), 16)
+        if not _fid or 'HasAbilityId(0x%06X)' % _fid not in _b or _v not in _b:
+            fail('WAY_PlayerAlias.%s: %s (%s) must give "%s"' % (_fn, _edid, _fid and hex(_fid), _v))
+if 'WAY_Native.SetPockets(PocketsWeightRules(), PocketsOverMode())' not in _body(alias_src, 'SendSpeed()'):
+    fail('WAY_PlayerAlias.SendSpeed must send the Pockets settings')
+_auras = open(os.path.join(psc_dir, 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+if 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as GlobalVariable' % int(_ids['WAY_OverLimitGlobal'], 16) not in _auras or         'SetOverLimit(WAY_Native.PlayerReallyOver())' not in _auras or _auras.count('|| pocketsRun') != 2:
+    fail('WAY_ChainAuras: the over-limit global, by its permanent ID, every second while Pockets A is on')
+for _n in ('std::uintptr_t HookStart(std::uintptr_t a_address, std::uintptr_t a_thunk, const char* a_name)',
+           'REL::safe_write(a_address + 6, a_thunk);', 'a_this->owner != player', 'kModArmorWeight',
+           'ui->IsMenuOpen(RE::MapMenu::MENU_NAME)', 'InstallPackWeightHook();',
+           'a_vm->RegisterFunction("SetPockets"sv, "WAY_Native"sv, SetPockets);',
+           'a_vm->RegisterFunction("PlayerReallyOver"sv, "WAY_Native"sv, PlayerReallyOver);',
+           'g_weightRules.store(0, std::memory_order_relaxed);'):
+    if _n not in _cpp3:
+        fail('WhoAreYou.dll (0.24.18): missing %s' % _n)
+if 'pocketsId = AddTextOption("Pockets: weights / over limit "' not in mcm_src:
+    fail('the Testing page: the Pockets row')
 
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')

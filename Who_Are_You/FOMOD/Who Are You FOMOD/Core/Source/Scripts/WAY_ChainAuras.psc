@@ -147,6 +147,7 @@ bool bendAM = false    ; Magelight weakens enemies near where it lands
 bool breath = false    ; East Empire sailor: holding your breath longer
 bool research = false  ; the Testing page's step 5 research log
 bool vampBM = false    ; 0.24.1: A vampire friend B Mastery (vampires giving up)
+bool pocketsRun = false ; 0.24.18: Pockets and pouches A: running over your limit is slower (WAY_OverLimitGlobal)
 Actor[] vampRolled     ; vampires that had their roll this fight
 bool rageB = false
 bool rageBM = false
@@ -231,6 +232,10 @@ Function Refresh()
 		heartAt = -10.0 ; a Reset (or no part) starts the day fresh
 	EndIf
 	WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+	pocketsRun = story.PocketsOverMode() == 2
+	If !pocketsRun
+		SetOverLimit(false)
+	EndIf
 	foxyHelp = story.StartOn("small_animals_help")
 	healPulse = story.StartOn("heal_pulse")
 	comeback = story.StartOn("shocking_comeback")
@@ -290,7 +295,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -299,12 +304,15 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun)
 		ticking = false
 		return
 	EndIf
 	tick += 1
 	bool fighting = PlayerRef.IsInCombat()
+	If pocketsRun
+		SetOverLimit(WAY_Native.PlayerReallyOver())
+	EndIf
 	If WatchUndead()
 		bool undeadNear = UndeadNear()
 		UndeadNearGlobal.SetValue(undeadNear as float)
@@ -438,6 +446,18 @@ Function VampireTurn()
 		EndIf
 		i += 1
 	EndWhile
+EndFunction
+
+; 0.24.18: Pockets and pouches A / A Mastery. WAY_OverLimitGlobal (by its permanent ID) switches the hidden
+; slowdown on the parts' abilities while the player is really over their limit (the game's own answer).
+Function SetOverLimit(bool over)
+	GlobalVariable g = Game.GetFormFromFile(0x000C47, "WhoAreYou.esp") as GlobalVariable
+	If g && (g.GetValue() >= 1.0) != over
+		g.SetValue(over as float)
+		If research
+			WAY_Native.Log("Pockets: really over your limit: " + over)
+		EndIf
+	EndIf
 EndFunction
 
 ; The useful lockpick B: WhoAreYou.dll opened the lock when a lockpick broke.

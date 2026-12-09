@@ -142,3 +142,11 @@ Function SetAlchemyBonuses(float potionPct, float poisonPct, float keepPct) glob
 ; percent bigger (the spell records, so for everyone); raising a corpse with a Novice or Apprentice spell sends
 ; WAY_UndeadRaised for that many skeletons (0.24.16; 0 = off). WAY_PlayerAlias sends them on every load.
 Function SetCombatBonuses(float lockHitPct, float areaPct, float skeletons) global native
+
+; 0.24.18 (5e): Pockets and pouches. weightRules (bits): 1 items of 10 lb or less weigh half, 2 items under 10 lb
+; weigh 1 lb, 4 everything half and under 5 lb nothing (only in the player's pack). overMode: 2 the player is never
+; over-encumbered to anyone who asks (run and fast travel), 1 only while the map is open (fast travel), 0 normal.
+Function SetPockets(int weightRules, int overMode) global native
+
+; 0.24.18: the game's own answer to "is the player over-encumbered?" (the lighter weights included).
+bool Function PlayerReallyOver() global native

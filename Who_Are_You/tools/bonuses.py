@@ -2892,3 +2892,37 @@ for _key in (('good_the_useful_lockpick', 'bm'), ('good_the_ice_cream_prank', 'b
         PERKS[chain_key(*_key)] = (_name, _text, _entries)
     else:
         SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)
+
+# ---- Stage 4 step 5e (0.24.18): Pockets and pouches (Docs/Stage4_Step5_Research.md, parts 11 and 12) -----------
+# WhoAreYou.dll (WAY_PlayerAlias reads the parts by their permanent ability IDs and sends WAY_Native.SetPockets):
+# - Item weights, only in the player's pack (a hook on the pack-weight total, in front of Scrambled Bugs' fix):
+#   the starting bonus, items of 10 lb or less weigh half; B, items under 10 lb weigh 1 lb; B Mastery, everything
+#   half and items under 5 lb nothing. Where rules overlap, the lowest weight wins (picked).
+# - Over-encumbered (a hook on the game's check): A / A Mastery, you can run and fast travel; B, fast travel (the
+#   check says "not over" while the map is open).
+# - Running over your limit is slower: A 30%, A Mastery 15% (picked; the Stamina cost in the design is set aside).
+#   A hidden speed effect on A (-30) and A Mastery (+15 back) while WAY_OverLimitGlobal is 1; WAY_ChainAuras sets
+#   it every second from the game's own answer (WAY_Native.PlayerReallyOver).
+POCKETS_SLOW_A = 30           # picked (Docs/Stage4_Step5_Research.md, Rusted-1's answers)
+POCKETS_SLOW_AM = 15          # picked
+CHAIN_GLOBALS.append('WAY_OverLimitGlobal')
+EFFECT_CONDITIONS['over_limit'] = [c('GetGlobalValue', 'WAY_OverLimitGlobal', '>=', 1)]
+SPEED_WHATS.add('pockets_dll')
+_chain_set('good_pockets_and_pouches', 'a', text='You can carry 50 more. When you are over-encumbered you can still '
+           'run (30% slower than usual) and fast travel.', add_effs=[('chain_speed', -POCKETS_SLOW_A, 'over_limit')])
+_chain_set('good_pockets_and_pouches', 'am', text='You can carry 100 more again, and running while over-encumbered is '
+           'only 15% slower than usual.', add_effs=[('chain_speed', POCKETS_SLOW_A - POCKETS_SLOW_AM, 'over_limit')])
+_chain_set('good_pockets_and_pouches', 'b', 'Pockets: Featherweight', 'In your pack, items under 10 pounds weigh only '
+           '1 pound, and you can fast travel while over-encumbered.')
+_chain_set('good_pockets_and_pouches', 'bm', 'Pockets Mastery: Weightless', 'In your pack, everything weighs half as '
+           'much and items under 5 pounds weigh nothing.')
+for _p in ('a', 'am', 'b', 'bm'):
+    _key = ('good_pockets_and_pouches', _p)
+    CHAIN_PERKS[_key][4].append(('pockets_dll', 1, None))
+    _name, _text, _effs, _entries, _sc = CHAIN_PERKS[_key]
+    if _entries:
+        SCRIPT_CARRIERS.pop(chain_key(*_key), None)
+        PERKS[chain_key(*_key)] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)
+SCRIPTS['good_pockets_and_pouches'].append(('pockets_dll', 1, None))

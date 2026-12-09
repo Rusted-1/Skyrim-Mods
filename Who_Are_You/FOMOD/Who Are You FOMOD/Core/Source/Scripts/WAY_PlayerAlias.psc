@@ -520,6 +520,31 @@ int Function RaisedSkeletons()
 	return 0
 EndFunction
 
+; 0.24.18 (5e): Pockets and pouches, by the abilities' permanent IDs. Item weight rules (bits): 1 the starting
+; bonus, 2 B, 4 B Mastery. Over-encumbered: 2 = A (run and fast travel), 1 = B (fast travel), 0 = normal.
+int Function PocketsWeightRules()
+	int rules = 0
+	If HasAbilityId(0x0009F6) ; WAY_Ab_good_pockets_and_pouches
+		rules += 1
+	EndIf
+	If HasAbilityId(0x000C45) ; WAY_Ab_chain_pockets_and_pouches_b
+		rules += 2
+	EndIf
+	If HasAbilityId(0x000C46) ; WAY_Ab_chain_pockets_and_pouches_bm
+		rules += 4
+	EndIf
+	return rules
+EndFunction
+
+int Function PocketsOverMode()
+	If HasAbilityId(0x000B12) ; WAY_Ab_chain_pockets_and_pouches_a
+		return 2
+	ElseIf HasAbilityId(0x000C45) ; WAY_Ab_chain_pockets_and_pouches_b
+		return 1
+	EndIf
+	return 0
+EndFunction
+
 ; 0.16.0: swing, draw and attack speed, the undead's slower attacks, casting speed by keyword.
 Function SendSpeed()
 	WAY_Native.SetAttackSpeedOn(!attackHookOff)
@@ -531,6 +556,7 @@ Function SendSpeed()
 	WAY_Native.SetMagicToMagicka((MagicToMagickaPct() as float) / 100.0)
 	WAY_Native.SetAlchemyBonuses(PotionLongerPct() as float, PoisonLongerPct() as float, IngredientKeepPct() as float)
 	WAY_Native.SetCombatBonuses(LockHitOpenPct() as float, IllusionAreaPct() as float, RaisedSkeletons() as float)
+	WAY_Native.SetPockets(PocketsWeightRules(), PocketsOverMode())
 	If !attackPct
 		return
 	EndIf
@@ -739,6 +765,8 @@ Function AddBonus(string what, float value, string who, int races)
 	ElseIf what == "alchemy_dll" ; 0.24.13: the alchemy parts (PotionLongerPct and the others read them)
 		SendCastSpeed()
 	ElseIf what == "combat_dll" ; 0.24.14: the combat parts (LockHitOpenPct and the others read them)
+		SendCastSpeed()
+	ElseIf what == "pockets_dll" ; 0.24.18: Pockets and pouches (PocketsWeightRules and PocketsOverMode read them)
 		SendCastSpeed()
 	ElseIf what == "attack_speed" ; 0.16.0: who = the kind ("" = all); Stiff Fingers is -15
 		int kind = AttackKindIndex(who)

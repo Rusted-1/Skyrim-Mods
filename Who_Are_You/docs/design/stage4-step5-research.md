@@ -438,3 +438,13 @@ which is fast travel.
     code address (it differs between game versions), and running stays blocked.
   - Still to see in the game: that "no" really lets you run (the walk-only rule might also read a stored flag).
     The real build's test shows it.
+- **Built in 0.24.18 (Rusted-1: "Yes, build it").** One helper puts our function at a game function's start: in front
+  of another mod's 14-byte or 5-byte jump (that mod's function becomes our "original", so both run), or, when
+  nothing is there, by copying the game's first whole instructions (only simple stack set-up ones; anything else
+  isn't hooked and the log says so). The exe on disk is packed, so the game's own first bytes of the weight
+  function can't be read beforehand; players without Scrambled Bugs get the copy path.
+  - Weights: the total from the game (and Scrambled Bugs) minus what the player's light items save, worked out
+    again only when the total changes, something enters or leaves the pack, or something is equipped. A worn
+    armor piece counts as the Mod Armor Weight perk entry makes it (the Steed Stone), never lower than our rule.
+  - The slowdown: A -30 SpeedMult and A Mastery +15 back, conditioned on WAY_OverLimitGlobal, with the usual
+    carry-weight nudge; WAY_ChainAuras sets the global every second from the game's own answer.

@@ -66,6 +66,9 @@ namespace
 	// and the % chance that a harvested plant gives nothing.
 	std::atomic<bool>  g_watchForge{ false };
 	std::atomic<bool> g_research{ false };  // 0.24.0: the step 5 research log (Testing page)
+	std::atomic<int>  g_overMode{ 0 };      // 0.24.18: Pockets and pouches, see "Stage 4 step 5e" below
+	std::atomic<int>  g_weightRules{ 0 };   // 0.24.18
+	void              PackChanged();        // 0.24.18
 	std::atomic<bool>  g_watchAlchemy{ false };
 	std::atomic<float> g_harvestLoss{ 0.0f };
 	std::atomic<float> g_harvestDouble{ 0.0f };  // The ingredient hunter: % chance a plant gives double
@@ -1683,6 +1686,9 @@ namespace
 			if (!a_event || (a_event->oldContainer != 0x14 && a_event->newContainer != 0x14)) {
 				return RE::BSEventNotifyControl::kContinue;
 			}
+			if (g_weightRules.load(std::memory_order_relaxed)) {
+				PackChanged();  // 0.24.18: the pack weight is worked out again
+			}
 			const bool research = g_research.load(std::memory_order_relaxed);
 			const float open = g_lockBreakOpen.load(std::memory_order_relaxed);
 			if (!research && open <= 0.0f) {
@@ -1992,6 +1998,93 @@ namespace
 		}
 	}
 
+	// 0.24.18 (5e): the length of a game function's first instructions, if they are simple stack set-up ones
+	// (pushes, "mov reg, rsp", "sub rsp", stores to the stack), so at least a_need bytes can be copied out whole.
+	// 0 = something else (then nothing is hooked). None of these refer to other addresses, so a copy runs the same.
+	std::size_t PrologueLength(const std::uint8_t* a_code, std::size_t a_need)
+	{
+		std::size_t n = 0;
+		while (n < a_need) {
+			const auto* b = a_code + n;
+			if (b[0] >= 0x50 && b[0] <= 0x57) {  // push rax..rdi
+				n += 1;
+			} else if ((b[0] == 0x40 || b[0] == 0x41) && b[1] >= 0x50 && b[1] <= 0x57) {  // push with REX
+				n += 2;
+			} else if ((b[0] == 0x48 || b[0] == 0x4C) && b[1] == 0x8B && (b[2] == 0xC4 || b[2] == 0xDC || b[2] == 0xEC)) {
+				n += 3;  // mov rax/r11/rbp, rsp
+			} else if (b[0] == 0x48 && b[1] == 0x83 && b[2] == 0xEC) {  // sub rsp, imm8
+				n += 4;
+			} else if (b[0] == 0x48 && b[1] == 0x81 && b[2] == 0xEC) {  // sub rsp, imm32
+				n += 7;
+			} else if ((b[0] == 0x48 || b[0] == 0x4C) && b[1] == 0x89 && (b[2] & 0xC0) == 0x40 && (b[2] & 0x07) == 0x04 &&
+					   b[3] == 0x24) {
+				n += 5;  // mov [rsp+disp8], reg
+			} else if ((b[0] == 0x48 || b[0] == 0x4C) && b[1] == 0x89 && (b[2] & 0xC0) == 0x40 && (b[2] & 0x07) != 0x04) {
+				n += 4;  // mov [reg+disp8], reg
+			} else {
+				return 0;
+			}
+		}
+		return n;
+	}
+
+	// 0.24.18 (5e): puts a_thunk at the start of a game function and returns what "the original" is now:
+	// - another mod's 14-byte jump there (FF 25, like Scrambled Bugs' SafetyHook): its address is pointed at us,
+	//   and the original becomes that mod's function, so both run (ours first);
+	// - another mod's 5-byte jump (E9): ours replaces it and the original becomes where it went;
+	// - the game's own start: its first whole instructions are copied out (PrologueLength) and run from there.
+	// 0 = not hooked (logged).
+	std::uintptr_t HookStart(std::uintptr_t a_address, std::uintptr_t a_thunk, const char* a_name)
+	{
+		const auto b = reinterpret_cast<const std::uint8_t*>(a_address);
+		if (!b) {
+			SKSE::log::error("{}: not found, not hooked", a_name);
+			return 0;
+		}
+		auto& trampoline = SKSE::GetTrampoline();
+		if (b[0] == 0xFF && b[1] == 0x25 && *reinterpret_cast<const std::int32_t*>(b + 2) == 0) {
+			const auto next = *reinterpret_cast<const std::uintptr_t*>(b + 6);
+			REL::safe_write(a_address + 6, a_thunk);
+			SKSE::log::info("Hooked the start of {} in front of another mod's hook ({:X}); both run", a_name, next);
+			return next;
+		}
+		if (b[0] == 0xE9) {
+			const auto next = a_address + 5 + *reinterpret_cast<const std::int32_t*>(b + 1);
+			trampoline.write_branch<5>(a_address, a_thunk);
+			SKSE::log::info("Hooked the start of {} in front of another mod's jump ({:X}); both run", a_name, next);
+			return next;
+		}
+		const std::size_t n = PrologueLength(b, 5);
+		if (n == 0) {
+			std::string hex;
+			for (std::size_t i = 0; i < 16; ++i) {
+				hex += std::format("{:02X} ", b[i]);
+			}
+			SKSE::log::error("{}: starts in a way this mod doesn't know ({}), not hooked", a_name, hex);
+			return 0;
+		}
+		auto stub = static_cast<std::uint8_t*>(trampoline.allocate(n + 14));
+		std::memcpy(stub, b, n);
+		stub[n] = 0xFF;
+		stub[n + 1] = 0x25;
+		*reinterpret_cast<std::int32_t*>(stub + n + 2) = 0;
+		*reinterpret_cast<std::uintptr_t*>(stub + n + 6) = a_address + n;
+		trampoline.write_branch<5>(a_address, a_thunk);
+		for (std::size_t i = 5; i < n; ++i) {
+			REL::safe_write(a_address + i, std::uint8_t{ 0x90 });  // never reached
+		}
+		SKSE::log::info("Hooked the start of {} ({} bytes copied)", a_name, n);
+		return reinterpret_cast<std::uintptr_t>(stub);
+	}
+
+	// ------------------------------------------------------------------ Stage 4 step 5e (0.24.18): Pockets and pouches
+	// g_overMode: 2 = Deep Pockets (A): the player is never "over-encumbered" to anyone who asks, so they can run
+	// and fast travel (the slowdown is a conditioned speed effect on A / A Mastery, switched by WAY_ChainAuras);
+	// 1 = B: only while the map is open (fast travel). g_weightRules (bits): 1 = the starting bonus, items of 10 lb
+	// or less weigh half; 2 = B, items under 10 lb weigh 1 lb; 4 = B Mastery, everything half and under 5 lb nothing.
+	// Only items in the player's pack (the pack-weight hook below); the lowest weight of the rules that apply wins.
+	// (g_overMode and g_weightRules are near the top: the pack watcher uses them too)
+
 	// 0.24.17 (5e research): a watch-only hook at the start of Actor::IsOverEncumbered. For the player, with the
 	// research log on, each place in SkyrimSE.exe (or another module) that asks is logged once with its answer,
 	// and a count every 5 seconds. It always returns the game's own answer.
@@ -2050,6 +2143,18 @@ namespace
 					}
 				}
 			}
+			if (result && a_this && a_this == RE::PlayerCharacter::GetSingleton()) {  // 0.24.18: Pockets and pouches
+				const int mode = g_overMode.load(std::memory_order_relaxed);
+				if (mode == 2) {
+					return false;
+				}
+				if (mode == 1) {
+					const auto ui = RE::UI::GetSingleton();
+					if (ui && ui->IsMenuOpen(RE::MapMenu::MENU_NAME)) {
+						return false;
+					}
+				}
+			}
 			return result;
 		}
 		static inline REL::Relocation<decltype(thunk)> func;
@@ -2057,25 +2162,140 @@ namespace
 
 	void InstallOverEncumberedWatch()
 	{
-		const auto address = REL::RelocationID(36457, 37453).address();
-		static constexpr std::uint8_t PROLOGUE[] = { 0x40, 0x53, 0x48, 0x83, 0xEC, 0x30 };  // push rbx; sub rsp, 30h
-		if (!address || std::memcmp(reinterpret_cast<const void*>(address), PROLOGUE, sizeof(PROLOGUE)) != 0) {
-			SKSE::log::info("Over-encumbered watch NOT installed: Actor::IsOverEncumbered doesn't start as expected "
-							"(another mod hooked it, or another game version)");
-			return;
+		const auto original = HookStart(REL::RelocationID(36457, 37453).address(),
+			reinterpret_cast<std::uintptr_t>(&OverEncumberedWatch::thunk), "Actor::IsOverEncumbered (Pockets and pouches; research log)");
+		if (original) {
+			OverEncumberedWatch::func = original;
 		}
-		// "the original": the 6 bytes we cover, then a jump to the rest of the game's function
-		auto& trampoline = SKSE::GetTrampoline();
-		auto stub = static_cast<std::uint8_t*>(trampoline.allocate(sizeof(PROLOGUE) + 14));
-		std::memcpy(stub, PROLOGUE, sizeof(PROLOGUE));
-		stub[6] = 0xFF;
-		stub[7] = 0x25;
-		*reinterpret_cast<std::int32_t*>(stub + 8) = 0;
-		*reinterpret_cast<std::uintptr_t*>(stub + 12) = address + sizeof(PROLOGUE);
-		OverEncumberedWatch::func = reinterpret_cast<std::uintptr_t>(stub);
-		trampoline.write_branch<5>(address, OverEncumberedWatch::thunk);
-		REL::safe_write(address + 5, std::uint8_t{ 0x90 });  // the 6th byte: a no-op, never reached
-		SKSE::log::info("Hooked the start of Actor::IsOverEncumbered (watch only, research log; 0.24.17)");
+	}
+
+	// 0.24.18: the game's own answer (the parts and the weights included), for WAY_ChainAuras' slowdown
+	bool PlayerReallyOver(RE::StaticFunctionTag*)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player) {
+			return false;
+		}
+		return OverEncumberedWatch::func.address() ? OverEncumberedWatch::func(player) : player->IsOverEncumbered();
+	}
+
+	// The pack-weight total: the game (and Scrambled Bugs, if it's there) work it out; for the player's pack we then
+	// take off what the light items save. Worked out again only when the total or the pack changes.
+	std::mutex    g_weightLock;
+	std::uint64_t g_packGeneration = 1;  // bumped when something enters or leaves the pack, or is equipped
+	std::uint64_t g_savedGeneration = 0;
+	float         g_savedFor = -1.0f;
+	float         g_saved = 0.0f;
+	int           g_savedRules = 0;
+
+	float PocketWeight(float a_weight, int a_rules)
+	{
+		float w = a_weight;
+		if ((a_rules & 1) && a_weight <= 10.0f) {
+			w = (std::min)(w, a_weight / 2.0f);
+		}
+		if ((a_rules & 2) && a_weight < 10.0f) {
+			w = (std::min)(w, (std::min)(a_weight, 1.0f));
+		}
+		if (a_rules & 4) {
+			w = (std::min)(w, a_weight < 5.0f ? 0.0f : a_weight / 2.0f);
+		}
+		return w;
+	}
+
+	float PackSavings(RE::PlayerCharacter* a_player, int a_rules)
+	{
+		float saved = 0.0f;
+		for (const auto& [obj, data] : a_player->GetInventory()) {
+			const auto count = data.first;
+			const float w = obj ? obj->GetWeight() : 0.0f;
+			if (count <= 0 || w <= 0.0f) {
+				continue;
+			}
+			const float lighter = PocketWeight(w, a_rules);
+			std::int32_t loose = count;
+			if (obj->IsArmor() && data.second && data.second->IsWorn()) {
+				// the worn copy counts as the game counts it (perks such as the Steed Stone's): never below what we'd make it
+				float counted = w;
+				RE::BGSEntryPoint::HandleEntryPoint(RE::BGSEntryPoint::ENTRY_POINT::kModArmorWeight, a_player, obj, &counted);
+				saved += (std::max)(0.0f, counted - (std::min)(counted, lighter));
+				loose -= 1;
+			}
+			saved += static_cast<float>(loose) * (w - lighter);
+		}
+		return saved;
+	}
+
+	struct InventoryWeight
+	{
+		static float thunk(RE::InventoryChanges* a_this)
+		{
+			const float total = func(a_this);
+			const int rules = g_weightRules.load(std::memory_order_relaxed);
+			const auto player = RE::PlayerCharacter::GetSingleton();
+			if (!rules || !a_this || !player || a_this->owner != player) {
+				return total;
+			}
+			static thread_local bool inside = false;
+			if (inside) {
+				return total;
+			}
+			std::unique_lock guard(g_weightLock);
+			if (total != g_savedFor || g_packGeneration != g_savedGeneration || rules != g_savedRules) {
+				inside = true;
+				const float saved = PackSavings(player, rules);
+				inside = false;
+				if (g_research.load(std::memory_order_relaxed) && std::abs(saved - g_saved) >= 0.05f) {
+					SKSE::log::info("Pockets: your pack weighs {:.1f} instead of {:.1f} (light items save {:.1f})",
+						(std::max)(0.0f, total - saved), total, saved);
+				}
+				g_saved = saved;
+				g_savedFor = total;
+				g_savedGeneration = g_packGeneration;
+				g_savedRules = rules;
+			}
+			return (std::max)(0.0f, total - g_saved);
+		}
+		static inline REL::Relocation<decltype(thunk)> func;
+	};
+
+	void PackChanged()
+	{
+		std::unique_lock guard(g_weightLock);
+		++g_packGeneration;
+	}
+
+	class EquipSink final : public RE::BSTEventSink<RE::TESEquipEvent>
+	{
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::TESEquipEvent* a_event, RE::BSTEventSource<RE::TESEquipEvent>*) override
+		{
+			if (a_event && a_event->actor && a_event->actor->IsPlayerRef() && g_weightRules.load(std::memory_order_relaxed)) {
+				PackChanged();
+			}
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
+
+	EquipSink g_equipSink;
+
+	void InstallPackWeightHook()
+	{
+		const auto original = HookStart(REL::RelocationID(15883, 16123).address(),
+			reinterpret_cast<std::uintptr_t>(&InventoryWeight::thunk), "InventoryChanges::GetInventoryWeight (Pockets and pouches)");
+		if (original) {
+			InventoryWeight::func = original;
+		}
+	}
+
+	void SetPockets(RE::StaticFunctionTag*, std::int32_t a_weightRules, std::int32_t a_overMode)
+	{
+		g_weightRules.store(a_weightRules & 7, std::memory_order_relaxed);
+		g_overMode.store(std::clamp(a_overMode, 0, 2), std::memory_order_relaxed);
+		PackChanged();
+		SKSE::log::info("Pockets: weight rules {} (1 start, 2 B, 4 B Mastery), over-encumbered {} (0 normal, 1 fast travel "
+						"from the map, 2 run and fast travel){}", a_weightRules, a_overMode,
+			InventoryWeight::func.address() ? "" : "; the pack-weight hook is NOT in, so weights stay normal");
 	}
 
 	void InstallStep5Hooks()
@@ -2087,6 +2307,7 @@ namespace
 		LogFunctionStart("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));
 		LogJumpOwner("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));  // 0.24.17
 		InstallOverEncumberedWatch();                                                            // 0.24.17
+		InstallPackWeightHook();                                                                 // 0.24.18
 	}
 
 	void SetLockBreakOpen(RE::StaticFunctionTag*, float a_percent)
@@ -2567,6 +2788,8 @@ namespace
 		a_vm->RegisterFunction("SetMagicToMagicka"sv, "WAY_Native"sv, SetMagicToMagicka);  // 0.24.9
 		a_vm->RegisterFunction("SetAlchemyBonuses"sv, "WAY_Native"sv, SetAlchemyBonuses);  // 0.24.13
 		a_vm->RegisterFunction("SetCombatBonuses"sv, "WAY_Native"sv, SetCombatBonuses);  // 0.24.14
+		a_vm->RegisterFunction("SetPockets"sv, "WAY_Native"sv, SetPockets);  // 0.24.18
+		a_vm->RegisterFunction("PlayerReallyOver"sv, "WAY_Native"sv, PlayerReallyOver);  // 0.24.18
 		return true;
 	}
 
@@ -2618,6 +2841,8 @@ namespace
 			g_ingredientKeep.store(0.0f, std::memory_order_relaxed);
 			g_lockHitOpen.store(0.0f, std::memory_order_relaxed);  // 0.24.14: WAY_PlayerAlias sends these again
 			g_raisedSkeletons.store(0.0f, std::memory_order_relaxed);
+			g_weightRules.store(0, std::memory_order_relaxed);  // 0.24.18: WAY_PlayerAlias sends these again
+			g_overMode.store(0, std::memory_order_relaxed);
 			g_illusionArea.store(0.0f, std::memory_order_relaxed);
 			ApplyIllusionArea();  // the records back to their own areas until the save says otherwise
 			{
@@ -2641,6 +2866,7 @@ namespace
 			}
 			SKSE::log::info("Watching crafting and harvesting (injuries)");
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESContainerChangedEvent>(&g_containerSink);
+			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESEquipEvent>(&g_equipSink);  // 0.24.18: worn armor
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESHitEvent>(&g_hitSink);
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESPlayerBowShotEvent>(&g_bowShotSink);  // 0.24.6: extra arrows
 			if (const auto ui = RE::UI::GetSingleton()) {
@@ -2657,8 +2883,8 @@ namespace
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
-	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 128 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.17", REL::Module::get().version().string());
+	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 256 });
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.18", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
