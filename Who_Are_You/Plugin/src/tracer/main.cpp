@@ -92,10 +92,66 @@ namespace
 		return file ? std::string(file->GetFilename()) : "?"s;
 	}
 
+	// 0.1.1: checks before touching anything. 0.1.0 crashed because the improve list holds each item one step
+	// further away than the library says (an inventory entry, not the item), so every pointer is checked first.
+	bool Readable(const void* a_address, std::size_t a_size)
+	{
+		MEMORY_BASIC_INFORMATION info{};
+		if (!a_address || reinterpret_cast<std::uintptr_t>(a_address) < 0x10000 ||
+			!VirtualQuery(a_address, &info, sizeof(info)) || info.State != MEM_COMMIT ||
+			(info.Protect & (PAGE_NOACCESS | PAGE_GUARD)) ||
+			!(info.Protect & (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE))) {
+			return false;
+		}
+		return reinterpret_cast<std::uintptr_t>(a_address) + a_size <=
+		       reinterpret_cast<std::uintptr_t>(info.BaseAddress) + info.RegionSize;
+	}
+
+	bool IsGameObject(const void* a_address)  // its first 8 bytes point at a vtable inside SkyrimSE.exe
+	{
+		if (!Readable(a_address, 0x20)) {
+			return false;
+		}
+		const auto vtbl = *reinterpret_cast<const std::uintptr_t*>(a_address);
+		const auto rdata = REL::Module::get().segment(REL::Segment::rdata);
+		return vtbl >= rdata.address() && vtbl < rdata.address() + rdata.size();  // vtables live in .rdata
+	}
+
+	// A form, if the pointer is one (checked), else nullptr.
+	const RE::TESForm* AsForm(const void* a_address)
+	{
+		if (!IsGameObject(a_address)) {
+			return nullptr;
+		}
+		const auto form = static_cast<const RE::TESForm*>(a_address);
+		const auto type = static_cast<std::uint32_t>(form->GetFormType());
+		return type > 0 && type < static_cast<std::uint32_t>(RE::FormType::Max) ? form : nullptr;
+	}
+
+	// An entry's "item": the form itself, or an inventory entry whose first 8 bytes are the item.
+	const RE::TESForm* EntryItem(const void* a_address, bool* a_wasInventoryEntry = nullptr)
+	{
+		if (const auto form = AsForm(a_address)) {
+			return form;
+		}
+		if (Readable(a_address, 8)) {
+			if (const auto form = AsForm(*reinterpret_cast<void* const*>(a_address))) {
+				if (a_wasInventoryEntry) {
+					*a_wasInventoryEntry = true;
+				}
+				return form;
+			}
+		}
+		return nullptr;
+	}
+
 	std::string FormText(const RE::TESForm* a_form)
 	{
 		if (!a_form) {
 			return "none";
+		}
+		if (!AsForm(a_form)) {
+			return std::format("[not a form: {:X}]", reinterpret_cast<std::uintptr_t>(a_form));
 		}
 		std::string name = a_form->GetName() ? a_form->GetName() : "";
 		std::string edid = a_form->GetFormEditorID() ? a_form->GetFormEditorID() : "";
@@ -190,18 +246,21 @@ namespace
 		const auto player = RE::PlayerCharacter::GetSingleton();
 		int n = 0;
 		for (auto item = a_conditions.head; item; item = item->next, ++n) {
-			RE::ConditionCheckParams params(player, player);
-			const bool result = item->IsTrue(params);
 			const auto& d = item->data;
 			const auto fn = static_cast<std::uint16_t>(d.functionData.function.get());
+			// 659 / 660 (EPTemperingItemIsEnchanted / HasKeyword) read the item the menu is working on; outside the
+			// game's own check they may not be safe, so they are only shown.
+			const bool skip = fn == 659 || fn == 660;
+			RE::ConditionCheckParams params(player, player);
+			const bool result = skip ? false : item->IsTrue(params);
 			const auto param = static_cast<RE::TESForm*>(d.functionData.params[0]);
 			const bool isForm = param && reinterpret_cast<std::uintptr_t>(param) > 0x10000;
 			const float value = d.flags.global ? (d.comparisonValue.g ? d.comparisonValue.g->value : 0.0f) : d.comparisonValue.f;
 			static constexpr const char* OPS[] = { "==", "!=", ">", ">=", "<", "<=", "?", "?" };
 			SKSE::log::info("        condition {}: function {}{} {} {}{} -> {}{}", n, fn,
-				fn == 659 ? " (EPTemperingItemIsEnchanted)" : fn == 448 ? " (HasPerk)" : "",
+				fn == 659 ? " (EPTemperingItemIsEnchanted)" : fn == 660 ? " (EPTemperingItemHasKeyword)" : fn == 448 ? " (HasPerk)" : "",
 				OPS[static_cast<int>(d.flags.opCode) & 7], value, isForm ? " with " + FormText(param) : "",
-				result ? "TRUE" : "false", d.flags.isOR ? "  [OR]" : "");
+				skip ? "(only the game can check this one)" : (result ? "TRUE" : "false"), d.flags.isOR ? "  [OR]" : "");
 		}
 		if (n == 0) {
 			SKSE::log::info("        no conditions");
@@ -222,10 +281,8 @@ namespace
 			}
 			++found;
 			const bool fits = BenchHas(a_bench, cobj->benchKeyword);
-			SKSE::log::info("      recipe {} for bench {} - this bench {}; checked like the game does: fits {}, conditions pass {}",
-				FormText(cobj), FormText(cobj->benchKeyword), fits ? "HAS that keyword" : "does NOT have that keyword",
-				cobj->CanBeCreatedOnWorkbench(a_bench, false) ? "yes" : "no",
-				cobj->CanBeCreatedOnWorkbench(a_bench, true) ? "yes" : "no");
+			SKSE::log::info("      recipe {} for bench {} - this bench {}", FormText(cobj), FormText(cobj->benchKeyword),
+				fits ? "HAS that keyword" : "does NOT have that keyword");
 			if (fits) {
 				LogConditions(cobj->conditions);
 			}
@@ -237,9 +294,19 @@ namespace
 
 	void LogEntry(const char* a_label, const RE::CraftingSubMenus::SmithingMenu::SmithingItemEntry& a_entry)
 	{
-		SKSE::log::info("    {}: {} | recipe the game picked: {} | values {:.2f} {:.2f} {} {} | flags {:02X} {:02X} {:02X}", a_label,
-			FormText(a_entry.item), FormText(a_entry.constructibleObject), a_entry.unk18, a_entry.unk1C, a_entry.unk20,
-			a_entry.unk24, static_cast<int>(a_entry.unk28), static_cast<int>(a_entry.unk29), static_cast<int>(a_entry.unk2A));
+		bool inventoryEntry = false;
+		const auto item = EntryItem(a_entry.item, &inventoryEntry);
+		const auto recipe = AsForm(a_entry.constructibleObject);
+		std::string raw;
+		const auto words = reinterpret_cast<const std::uint64_t*>(&a_entry);
+		for (int i = 0; i < 6; ++i) {
+			raw += std::format("{}{:X}", i ? " " : "", words[i]);
+		}
+		SKSE::log::info("    {}: {}{} | recipe the game picked: {} | raw {}", a_label,
+			item ? FormText(item) : std::format("[unreadable {:X}]", reinterpret_cast<std::uintptr_t>(a_entry.item)),
+			inventoryEntry ? " (held in an inventory entry)" : "",
+			recipe ? FormText(recipe) : (a_entry.constructibleObject ? std::format("[not a form: {:X}]", reinterpret_cast<std::uintptr_t>(a_entry.constructibleObject)) : "none"s),
+			raw);
 	}
 
 	void DumpState(const std::string& a_when, bool a_wholeList)
@@ -274,7 +341,7 @@ namespace
 		if (menu->currentIndex < menu->recipes.size()) {
 			const auto& entry = menu->recipes[menu->currentIndex];
 			LogEntry("SELECTED", entry);
-			LogRecipesFor(entry.item, bench);
+			LogRecipesFor(EntryItem(entry.item), bench);
 		}
 	}
 
@@ -502,7 +569,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 64 });
-	SKSE::log::info("Smithing Tracer {} (a test tool; it only watches), game {}", "0.1.0", REL::Module::get().version().string());
+	SKSE::log::info("Smithing Tracer {} (a test tool; it only watches), game {}", "0.1.1", REL::Module::get().version().string());
 	SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* a_msg) {
 		if (a_msg->type == SKSE::MessagingInterface::kDataLoaded) {
 			Install();

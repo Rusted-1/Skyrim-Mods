@@ -29,7 +29,7 @@ target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
 add_commonlibsse_plugin(SmithingTracer
     NAME "SmithingTracer"
     AUTHOR "Rusted-1"
-    VERSION 0.1.0
+    VERSION 0.1.1
     USE_ADDRESS_LIBRARY
     SOURCES src/tracer/main.cpp)
 target_compile_features(SmithingTracer PRIVATE cxx_std_23)
