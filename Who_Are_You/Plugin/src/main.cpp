@@ -1839,6 +1839,10 @@ namespace
 		SKSE::log::info("Double undead: {} didn't rise", corpse ? corpse->GetName() : "the second corpse");
 	}
 
+	// 0.24.15: the player's commanded actors when the spell landed. The raised body only joins them about a
+	// second later (after it gets up), so the first corpse is the one that wasn't there before. Main thread only.
+	std::vector<RE::ActorHandle> g_undeadBefore;
+
 	void RaiseSecond(RE::ActiveEffect* a_first, RE::FormID a_spell, float a_maxLevel, int a_try)
 	{
 		const auto player = RE::PlayerCharacter::GetSingleton();
@@ -1849,20 +1853,32 @@ namespace
 			g_undeadDoubling.store(false, std::memory_order_relaxed);
 			return;
 		}
-		// the first corpse: the one the player now commands through that effect (compared, never read)
+		// the first corpse: the one the player now commands through that effect (compared, never read), or a
+		// raised one that wasn't commanded when the spell landed
+		if (a_try == 0) {
+			g_undeadBefore.clear();
+			for (const auto& data : process->middleHigh->commandedActors) {
+				g_undeadBefore.push_back(data.commandedActor);
+			}
+		}
 		RE::NiPointer<RE::Actor> first;
 		for (const auto& data : process->middleHigh->commandedActors) {
-			if (data.activeEffect == a_first) {
-				first = data.commandedActor.get();
+			const auto actor = data.commandedActor.get();
+			if (!actor) {
+				continue;
+			}
+			const bool isNew = std::find(g_undeadBefore.begin(), g_undeadBefore.end(), data.commandedActor) == g_undeadBefore.end();
+			if (data.activeEffect == a_first || (isNew && actor->AsActorState()->IsReanimated())) {
+				first = actor;
 				break;
 			}
 		}
 		if (!first) {
-			if (a_try < 3) {
+			if (a_try < 180) {  // about three seconds for the body to get up
 				SKSE::GetTaskInterface()->AddTask([a_first, a_spell, a_maxLevel, a_try]() { RaiseSecond(a_first, a_spell, a_maxLevel, a_try + 1); });
 			} else {
 				g_undeadDoubling.store(false, std::memory_order_relaxed);
-				SKSE::log::info("Double undead: {} raised no one, so no second body", spell->GetName());
+				SKSE::log::info("Double undead: {} raised no one within 3 seconds, so no second body", spell->GetName());
 			}
 			return;
 		}
@@ -2595,7 +2611,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.14", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.15", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

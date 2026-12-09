@@ -75,8 +75,13 @@
   because the save keeps the old list. The abilities now come from a file read fresh (chain_abilities.json).
   The Lucky break's opened lock is now kept in the save too.
 
+**0.24.14 test (2026-12-09):** Pacify worked (+10%: only B was given). The chest and the Illusion B Mastery
+weren't given yet (the log: lock hit 0%, areas +10%). Two undead failed: the mod looked for the first zombie for
+only 3 frames, but a raised body joins your side about a second later. **0.24.15** waits up to 3 seconds and also
+spots the first zombie as the newly raised one.
+
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.24.14.zip` over 0.24.13. Your current save is fine.
+- [ ] Install `Outputs\Who Are You 0.24.15.zip` over 0.24.14. Your current save is fine.
 - [ ] Testing: Good chains: give **The useful lockpick B Mastery**, **The ice cream prank B** and **B Mastery**,
       and **Kinship with the dead B**. Turn on the research log.
 - [ ] The new row **"Locks / Illusion / undead"** shows hit 10%, area +35%, second body 15 m.
@@ -93,7 +98,7 @@
 - [ ] Cast Rout or Pacify into a group: enemies a little farther out are caught too.
 
 ### D. Double undead
-- [ ] Kill two weak enemies close together (Testing: Good chains has spawn buttons), then cast **Raise Zombie** or
+- [ ] (0.24.15) Kill two weak enemies close together (Testing: Good chains has spawn buttons), then cast **Raise Zombie** or
       **Reanimate Corpse** on one: the other rises too, with the message. The log: "Double undead: ... casting it
       at ..." then "... rose too" (or "didn't rise": tell me).
 - [ ] With only one corpse: the log says "no other corpse"; nothing breaks.

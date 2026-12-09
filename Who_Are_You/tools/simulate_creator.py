@@ -2337,6 +2337,8 @@ for _n in ('TryLockHit(a_event);', 'lock->GetLockLevel(target) == RE::LOCK_LEVEL
            'mgef->HasArchetype(RE::EffectSetting::Archetype::kReanimate)', 'mgef->GetMinimumSkillLevel() < 50',
            '!g_undeadDoubling.exchange(true)', 'magic->CastSpellImmediate(spell, false, best, 1.0f, false, 0.0f, player);',
            'ApplyIllusionArea();  // the records back to their own areas',
+           'if (a_try < 180) {  // about three seconds for the body to get up',
+           '(isNew && actor->AsActorState()->IsReanimated())',
            'a_vm->RegisterFunction("SetCombatBonuses"sv, "WAY_Native"sv, SetCombatBonuses);'):
     if _n not in _cpp3:
         fail('WhoAreYou.dll (0.24.14): missing %s' % _n)
