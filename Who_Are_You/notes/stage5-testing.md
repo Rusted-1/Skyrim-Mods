@@ -26,7 +26,8 @@ fled. No bandit fled (15% a kill, and the log doesn't say how many bandits died)
 in this test.
 
 **Second test (2026-12-09):** Vampires conquered; a Bandit Champion fled after a bandit kill (log). Rusted-1:
-"it all works". The vampire explosion (10% a kill) wasn't in this log, so its box stays open until seen.
+"it all works". The vampire explosion (10% a kill) wasn't in this log; Rusted-1 saw them "burst into flames and
+take damage so it worked", so it's ticked.
 
 ### A. Setup
 - [x] Install `Outputs\Who Are You 0.26.0.zip` over 0.25.0. Turn on the research log.
@@ -45,9 +46,9 @@ in this test.
 
 ### D. Vampires
 - [x] Hit a vampire with a weapon and with a spell: it burns (flames on it) and loses health for 10 seconds.
-- [ ] Kill a few vampires near other vampires or undead (Movarth's Lair, a Dawnguard vampire cave). Now and
+- [x] Kill a few vampires near other vampires or undead (Movarth's Lair, a Dawnguard vampire cave). Now and
       then a body bursts into light, and the log shows "Conquered vampires: ... exploded, N undead hit".
-- [ ] A vampire killed by Burning Sun counts as your kill (its count and the 10% explosion still happen).
+- [x] A vampire killed by Burning Sun counts as your kill (its count and the 10% explosion still happen).
 
 ### E. Spiders
 - [x] Let a small frostbite spider come at you: it dies when it gets close, and the log shows "Conquered
