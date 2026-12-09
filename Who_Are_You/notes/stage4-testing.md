@@ -58,10 +58,10 @@
   - [x] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.8) - PASSED (list below)
   - [x] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.12)
         - PASSED (list below)
-  - [ ] 5d: hitting locked chests open (PASSED), Illusion's bigger area (PASSED), two skeletons when you raise a corpse (build 0.24.16) (list below)
+  - [x] 5d: hitting locked chests open, Illusion's bigger area, two skeletons when you raise a corpse (builds 0.24.14 to 0.24.16) - PASSED (list below)
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5d: combat (builds 0.24.14 to 0.24.16)
+## Step 5d: combat (builds 0.24.14 to 0.24.16) - PASSED
 
 - **The useful lockpick B Mastery:** a hit with a sword, axe, mace, dagger, greatsword, battleaxe or warhammer on a
   locked chest has a 10% chance to break it open. Not fists, bows or staffs, and not locks that need a key.
@@ -81,11 +81,14 @@ part"). The log: lock hit 10%, the chest broke open on the 6th hit (roll 6.1); I
 effects). Raising a second corpse still failed: the mod's retries all ran in the same frame, so it never waited
 for the first zombie to get up. Rusted-1: "lets change it so that instead of rising the same type of enemy, it
 will simply spawn two weak skeletons who will fight for you." Built in **0.24.16**.
+**0.24.16 test (2026-12-09): PASSED** (Rusted-1: "It worked!"). The log: the row sent 2 skeletons once Kinship
+with the dead B was given; one Raise Zombie gave one "Raised skeletons: ... 2 skeletons rise" line, and the
+raised Bandit Champion joined you. Not in the log: Revenant giving none (left open).
 
 ### A. How to test fast
 - [x] Install 0.24.15; give the four parts; the row shows hit 10%, area +35%.
-- [ ] Install `Outputs\Who Are You 0.24.16.zip` over 0.24.15. Your current save is fine.
-- [ ] The row **"Locks / Illusion / undead"** now shows "skeletons 2" (0 without Kinship with the dead B).
+- [x] Install `Outputs\Who Are You 0.24.16.zip` over 0.24.15. Your current save is fine.
+- [x] The row **"Locks / Illusion / undead"** now shows "skeletons 2" (0 without Kinship with the dead B).
 - [ ] Kinship with the dead B's text (Magic > Active Effects): "two weak skeletons rise beside you to fight for 30
       seconds".
 
@@ -99,12 +102,12 @@ will simply spawn two weak skeletons who will fight for you." Built in **0.24.16
 - [x] The log at load: "Illusion areas: N spell effects cover an area" and "35% bigger".
 - [x] Cast Rout or Pacify into a group: enemies a little farther out are caught too.
 
-### D. Two skeletons (0.24.16)
-- [ ] Kill a weak enemy (Testing: Good chains has spawn buttons) and cast **Raise Zombie** or **Reanimate Corpse**
+### D. Two skeletons (0.24.16) - PASSED
+- [x] Kill a weak enemy (Testing: Good chains has spawn buttons) and cast **Raise Zombie** or **Reanimate Corpse**
       on it: it rises, and two skeletons appear in front of you with the summoning flash and fight for you.
       The log: "Raised skeletons: Raise Zombie raised a body; 2 skeletons rise".
-- [ ] They leave after 30 seconds. They don't use up your summon limit.
-- [ ] One cast gives two skeletons, not four (a dual cast too).
+- [x] They leave after 30 seconds. They don't use up your summon limit.
+- [x] One cast gives two skeletons, not four (a dual cast too).
 - [ ] Revenant (Adept) and stronger spells give no skeletons.
 
 ## Step 5c: alchemy (build 0.24.13) - PASSED
