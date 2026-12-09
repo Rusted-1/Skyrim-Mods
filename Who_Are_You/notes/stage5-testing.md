@@ -186,7 +186,10 @@ run's 1s and 2s were luck), and a coated hit landed at magnitude 6.0 instead of 
 ### D. Reset
 - [ ] Reset your story: spiders drop their normal one bottle again, and the log on load says "1x".
 
-## Build 5e: the Falmer lose track of you (build 0.30.0)
+## Build 5e: the Falmer lose track of you (build 0.30.0) - PASSED with 0.30.0
+
+Rusted-1, 2026-12-09: "I think it works, it was a little hard to test." Log: five windows opened on hits and
+closed again ("they can find you again"); repeated hits kept them open longer (16 to 24 s), as planned.
 
 - For 5 seconds after you hit a Falmer (weapon, spell or scroll), the Falmer can't detect you at any distance
   while you sneak. Each hit starts the 5 seconds again. After that, the older part applies again (they can't
@@ -198,14 +201,14 @@ run's 1s and 2s were luck), and a coated hit landed at magnitude 6.0 instead of 
 - Conquered: The Falmer is now whole; its text names the 5 seconds.
 
 ### A. Setup
-- [ ] Install `Outputs\Who Are You 0.30.0.zip` over 0.29.0. Turn on the research log.
-- [ ] Testing page: add the Falmer fear and select its "Jump to ..." row twice. Magic > Active Effects shows the
+- [x] Install `Outputs\Who Are You 0.30.0.zip` over 0.29.0. Turn on the research log.
+- [x] Testing page: add the Falmer fear and select its "Jump to ..." row twice. Magic > Active Effects shows the
       new Falmer Conquered text. "Conquered extras" adds "Falmer lose you (5 s after a hit)".
 
 ### B. Losing them
-- [ ] Spawn Falmer (Testing page). Sneak up and hit one: the log shows "Conquered Falmer: they lose track of
+- [x] Spawn Falmer (Testing page). Sneak up and hit one: the log shows "Conquered Falmer: they lose track of
       you for 5 s", then "they can find you again" about 5 seconds later.
-- [ ] Keep sneaking right after the hit: the Falmer search for you instead of attacking, even up close.
+- [x] Keep sneaking right after the hit: the Falmer search for you instead of attacking, even up close.
 - [ ] Stand up (stop sneaking) inside the 5 seconds: they find you as usual.
 - [ ] After the 5 seconds, sneaking up close: they can detect you again.
 

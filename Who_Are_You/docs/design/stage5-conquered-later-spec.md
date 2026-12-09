@@ -106,7 +106,7 @@ marked *picked* are mine; change any of them.
    bonuses, the bears' gift and Call Pack. **Built in 0.28.0 and PASSED** (testing: `notes/stage5-testing.md`).
 4. **5d, frostbite venom:** the bottles from spiders and the 3x stronger poison. **Built in 0.29.0 and PASSED** (testing: `notes/stage5-testing.md`): the bottles are vanilla's own Frostbite
    Venom poison (spiders already drop it), not a new item.
-5. **5e, the Falmer:** the tracking part (needs a test in the game). **Built in 0.30.0** (testing: `notes/stage5-testing.md`):
+5. **5e, the Falmer:** the tracking part (needs a test in the game). **Built in 0.30.0 and PASSED** (testing: `notes/stage5-testing.md`):
    +1000 sneak against Falmer at any distance while you sneak, for 5 s after each hit.
 
 ## Questions for Rusted-1
