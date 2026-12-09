@@ -126,6 +126,9 @@ lockpicks nothing breaks, so this never triggers; that's fine.
   your crosshair and within reach.
 
 *Suggestion:* Way 2, unless the log shows Way 1 works.
+- **Built in 0.24.14** on the hit event (Way 1; the second research log showed chest hits arrive): the player
+  hitting a locked container with a sword to warhammer, not a key-only lock, rolls 10%; the lock is opened next
+  frame and marked changed so the save keeps it.
 
 ### 7. Arrow through the window A / A Mastery: two and five arrows per shot - built in 0.24.2 (moved ahead, Rusted-1)
 **As built:** the research log showed OnPlayerBowShot misses crossbows, so the DLL watches the arrows instead:
@@ -214,6 +217,8 @@ the DLL; the per-shot log line is research-log only again.
   It changes the spell records, so an NPC casting the same spell gets the bigger area too. Few NPCs cast
   Illusion area spells.
 - *Suggestion:* (b).
+- **Built in 0.24.14 as (b):** every Illusion spell effect with an area (spells only) is noted with its own area
+  once, then set to area x (1 + pct); B 10%, B Mastery 25% more (35%, picked). Reset at every load.
 
 ### 11. Pockets and pouches: item weights (starting bonus, B, B Mastery) - needs your choice
 You asked for the lower weights only in your own pack (2026-12-06). Two ways:
@@ -259,6 +264,9 @@ You asked for the lower weights only in your own pack (2026-12-06). Two ways:
 - The script casts the same spell at it, so it's a normal raised dead with your perks. B's +2 to your
   summon limit leaves room.
 - To check in the game: a script-cast reanimate works on a corpse.
+- **Built in 0.24.14 in the DLL:** AdjustActiveEffect sees the player's reanimate effect (minimum skill under 50,
+  a spell); a frame later the first corpse is found through the player's commanded actors, and the same spell is
+  cast (CastSpellImmediate) at the nearest dead body within 15 m whose level the spell can raise.
 
 ### 14. A vampire friend B Mastery: vampires give up and bring a gift - Script, built in 0.24.1
 **Rusted-1's answer (2026-12-08):** no lines; they walk up to you and give you something of value.
