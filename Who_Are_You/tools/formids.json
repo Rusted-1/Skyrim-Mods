@@ -1,5 +1,5 @@
 {
- "next": "0xC7C",
+ "next": "0xC7D",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1135,7 +1135,8 @@
   "WAY_FxSheoFrost": "0xC78",
   "WAY_VaerminaGhost": "0xC79",
   "WAY_SpSheoFlames": "0xC7A",
-  "WAY_SpSheoFrost": "0xC7B"
+  "WAY_SpSheoFrost": "0xC7B",
+  "WAY_NamiraKeyGlobal": "0xC7C"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

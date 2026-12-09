@@ -1,5 +1,8 @@
 # Stage 6: the last three Daedric pacts (Namira, Sheogorath, Vaermina)
 
+**Stage 6 complete: all three PASSED with 0.32.0** (Rusted-1, 2026-12-09). 0.33.0 adds a setting to feed with a key
+instead of the Activate button (Rusted-1's request).
+
 The other 14 pacts were built in Stage 2. These three do nothing yet (status "none"): choosing one in the creator
 gives no bonus. This spec says how each could work; the questions at the end need Rusted-1's answers before
 building. *Picked* marks numbers I chose.

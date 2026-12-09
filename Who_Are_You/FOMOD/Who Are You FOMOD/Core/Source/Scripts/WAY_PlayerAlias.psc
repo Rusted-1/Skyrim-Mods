@@ -332,6 +332,7 @@ Event OnLocationChange(Location akOldLoc, Location akNewLoc)
 EndEvent
 
 Function Setup()
+	UpdateNamiraKey() ; 0.33.0
 	If !persuadeRaces
 		persuadeRaces = new Race[32]
 		persuadeRaceValue = new float[32]
@@ -3130,6 +3131,82 @@ Function TestPassive(string what)
 		Chains().UpdateReactions()
 	Else
 		AddStartWhat(what)
+	EndIf
+EndFunction
+
+; ============================================================ 0.33.0: Namira's feed key (a setting)
+; "Namira: feed with" on the Good moments page: the Activate button (the perk's Feed choice) or a key of your own.
+; With the key, WAY_NamiraKeyGlobal is 1 (the perk's Feed choice is off) and the key feeds on the dead person
+; under the crosshair. Both ways end in NamiraFeed (the perk's fragment calls it too).
+bool namiraUseKey = false
+int namiraKey = 34 ; G
+Actor[] namiraFed
+int namiraFedNext = 0
+
+bool Function NamiraUseKey()
+	return namiraUseKey
+EndFunction
+
+int Function NamiraKey()
+	return namiraKey
+EndFunction
+
+Function SetNamiraUseKey(bool on)
+	namiraUseKey = on
+	GlobalVariable g = Game.GetFormFromFile(0x000C7C, "WhoAreYou.esp") as GlobalVariable ; WAY_NamiraKeyGlobal
+	If g
+		g.SetValue(on as float)
+	EndIf
+	UpdateNamiraKey()
+EndFunction
+
+Function SetNamiraKey(int code)
+	namiraKey = code
+	UpdateNamiraKey()
+EndFunction
+
+Function UpdateNamiraKey()
+	UnregisterForAllKeys()
+	If namiraUseKey && namiraKey > 0
+		RegisterForKey(namiraKey)
+	EndIf
+EndFunction
+
+Event OnKeyDown(int keyCode)
+	If keyCode != namiraKey || !namiraUseKey || Utility.IsInMenuMode()
+		return
+	EndIf
+	Perk hunger = Game.GetFormFromFile(0x000C70, "WhoAreYou.esp") as Perk ; WAY_Perk_daedric_namira
+	Actor body = Game.GetCurrentCrosshairRef() as Actor
+	Keyword person = Game.GetFormFromFile(0x013794, "Skyrim.esm") as Keyword ; ActorTypeNPC
+	If !body || !hunger || !PlayerRef.HasPerk(hunger) || !body.IsDead() || !body.HasKeyword(person)
+		return
+	ElseIf namiraFed && namiraFed.Find(body) >= 0
+		Debug.Notification("You have already fed on this body.")
+		return
+	EndIf
+	NamiraFeed(body)
+EndEvent
+
+; The game's own feeding (it marks the body as eaten), then Namira's Feast (+10 Health, Stamina and Magicka for
+; 30 s; again starts it over). The last 64 bodies are remembered for the key, which can't read "eaten".
+Function NamiraFeed(Actor body)
+	If !body
+		return
+	EndIf
+	If !namiraFed
+		namiraFed = new Actor[64]
+	EndIf
+	namiraFed[namiraFedNext] = body
+	namiraFedNext = (namiraFedNext + 1) % 64
+	PlayerRef.StartCannibal(body)
+	Spell feast = Game.GetFormFromFile(0x000C72, "WhoAreYou.esp") as Spell ; WAY_SpNamiraFeast
+	If feast
+		PlayerRef.DispelSpell(feast)
+		feast.Cast(PlayerRef, PlayerRef)
+	EndIf
+	If WAY_Native.ResearchLogOn()
+		WAY_Native.Log("Namira: fed on " + body.GetDisplayName())
 	EndIf
 EndFunction
 

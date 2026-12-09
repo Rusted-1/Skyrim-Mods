@@ -2614,11 +2614,12 @@ _np = by_edid.get('WAY_Perk_daedric_namira')
 _nv = _np.get('VMAD') if _np else b''
 if not _np or b'WAY_PRKF_NamiraFeed' not in _nv or not _nv.endswith(bytes([10, 0]) + b'Fragment_0') or _np.get('EPF2') != b'Feed' + bytes([0]):
     fail('6a: the Namira perk needs its Feed button and fragment script')
-elif [struct.unpack_from('<H', cd, 8)[0] for cd in _np.all('CTDA')] != [72, 127, 560, 46]:
+elif [struct.unpack_from('<H', cd, 8)[0] for cd in _np.all('CTDA')] != [72, 74, 127, 560, 46]:
     fail('6a: the Namira perk needs vanilla DA11Cannibalism conditions (player; not eaten, a person, dead)')
 _nsrc = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_PRKF_NamiraFeed.psc'), encoding='utf-8').read()
 _nid = int(_ids.get('WAY_SpNamiraFeast', '0'), 16)
-if not _nid or 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell ; WAY_SpNamiraFeast' % _nid not in _nsrc         or 'player.StartCannibal(akTargetRef as Actor)' not in _nsrc:
+_nfeed = _body(alias_src, 'NamiraFeed(Actor body)')   # 0.33.0: the fragment and the feed key both use it
+if not _nid or 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell ; WAY_SpNamiraFeast' % _nid not in _nfeed         or 'PlayerRef.StartCannibal(body)' not in _nfeed or 'story.NamiraFeed(akTargetRef as Actor)' not in _nsrc         or 'Game.GetFormFromFile(0x000803, "WhoAreYou.esp") as Quest).GetAlias(0) as WAY_PlayerAlias' not in _nsrc:
     fail('6a: WAY_PRKF_NamiraFeed must feed and cast WAY_SpNamiraFeast (0x%06X)' % _nid)
 if 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell ; WAY_Ab_daedric_namira' % int(_ids.get('WAY_Ab_daedric_namira', '0'), 16) not in alias_src         or 'namiraId = AddTextOption("Namira' not in mcm_src or 'deadBanditId = AddTextOption("Spawn a dead bandit "' not in mcm_src:
     fail('6a: the Testing page needs its Namira rows (pact on/off by ID, a dead bandit)')
@@ -2664,6 +2665,14 @@ for _n in ('vaerminaId = AddTextOption', 'vaerminaAllId = AddTextOption', 'vaerm
            'sheoId = AddTextOption', 'sheoTripId = AddTextOption', 'sheoBurstId = AddTextOption'):
     if _n not in mcm_src:
         fail('6b/6c: Testing page row %s' % _n)
+
+# ---- 0.33.0: Namira's feed key ---------------------------------------------------------------------------------------
+if 'WAY_NamiraKeyGlobal' not in bonuses.CHAIN_GLOBALS or _ids.get('WAY_NamiraKeyGlobal') != '0xC7C'         or 'Game.GetFormFromFile(0x000C7C, "WhoAreYou.esp") as GlobalVariable ; WAY_NamiraKeyGlobal' not in _body(alias_src, 'SetNamiraUseKey(bool on)'):
+    fail('0.33.0: WAY_NamiraKeyGlobal must be 0xC7C and set by SetNamiraUseKey')
+if _ids.get('WAY_Perk_daedric_namira') != '0xC70' or 'Game.GetFormFromFile(0x000C70, "WhoAreYou.esp") as Perk ; WAY_Perk_daedric_namira' not in alias_src:
+    fail('0.33.0: the feed key must check the Namira perk (0xC70)')
+if 'UpdateNamiraKey()' not in _body(alias_src, 'Setup()') or 'namiraKeyId = AddKeyMapOption(' not in mcm_src         or 'Event OnOptionKeyMapChange' not in mcm_src or bonuses.NAMIRA_DEFAULT_KEY != 34 or 'int namiraKey = 34 ; G' not in alias_src:
+    fail('0.33.0: the feed key setting (MCM key map, default G, registered on load)')
 
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')

@@ -58,3 +58,11 @@ Function ForcePageReset()
 EndFunction
 Function SetInfoText(string a_text)
 EndFunction
+; 0.33.0: key map options (names checked against the real SKI_ConfigBase.pex in SkyUI_SE.bsa)
+Event OnOptionKeyMapChange(int a_option, int a_keyCode, string a_conflictControl, string a_conflictName)
+EndEvent
+int Function AddKeyMapOption(string a_text, int a_keyCode, int a_flags = 0)
+	return 0
+EndFunction
+Function SetKeyMapOptionValue(int a_option, int a_keyCode, bool a_noUpdate = false)
+EndFunction

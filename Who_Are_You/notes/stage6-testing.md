@@ -1,5 +1,8 @@
 # Stage 6 testing: the last three Daedric pacts
 
+**Builds 6a to 6c PASSED with 0.32.0** (Rusted-1, 2026-12-09: "It works."). Stage 6 is complete; 0.33.0 adds the
+feed key setting (below).
+
 Spec: `docs/design/stage6-daedric-pacts-spec.md`.
 
 ## Build 6a: Namira (built in 0.31.0; test it with 0.32.0)
@@ -14,19 +17,19 @@ Spec: `docs/design/stage6-daedric-pacts-spec.md`.
   says) and **Spawn a dead bandit** (lies in front of you when the menu closes; not your kill).
 
 ### A. Setup
-- [ ] Install `Outputs\Who Are You 0.32.0.zip` over 0.30.0 or 0.31.0. Turn on the research log.
-- [ ] Testing page: "Namira's pact" switches to On. Magic > Active Effects shows Namira's Pact and its text.
+- [x] Install `Outputs\Who Are You 0.32.0.zip` over 0.30.0 or 0.31.0. Turn on the research log.
+- [x] Testing page: "Namira's pact" switches to On. Magic > Active Effects shows Namira's Pact and its text.
 
 ### B. Feeding
-- [ ] "Spawn a dead bandit": looking at the body shows Feed (as well as Search).
-- [ ] Feed: the feeding animation plays; Active Effects shows Namira's Feast (Fortify Health, Stamina and
+- [x] "Spawn a dead bandit": looking at the body shows Feed (as well as Search).
+- [x] Feed: the feeding animation plays; Active Effects shows Namira's Feast (Fortify Health, Stamina and
       Magicka, 10 each, 30 s). The log shows "Namira: fed on Bandit".
-- [ ] The same body has no Feed button any more. A second body works and starts the 30 seconds over.
-- [ ] A dead animal (a wolf, a skeever) has no Feed button.
+- [x] The same body has no Feed button any more. A second body works and starts the 30 seconds over.
+- [x] A dead animal (a wolf, a skeever) has no Feed button.
 
 ### C. Off again
-- [ ] Testing page: "Namira's pact" to Off: dead people show no Feed button.
-- [ ] A new character who picks Namira in the creator gets the pact (Active Effects) and can feed.
+- [x] Testing page: "Namira's pact" to Off: dead people show no Feed button.
+- [x] A new character who picks Namira in the creator gets the pact (Active Effects) and can feed.
 
 ## Builds 6b and 6c: Vaermina and Sheogorath (build 0.32.0)
 
@@ -49,23 +52,37 @@ Picked: the ghost's look (a generic warrior, "Nightmare Ghost"); the burst's fre
 jails, barracks, cellars, halls of the dead, the orphanage, Calixto's house or the Jarl's longhouse).
 
 ### D. Vaermina
-- [ ] Testing page: "Vaermina's pact" to On. Active Effects shows Vaermina's Pact and its text.
-- [ ] "Vaermina: raise a ghost now": a Nightmare Ghost appears next to you with the ghost glow, follows you and
+- [x] Testing page: "Vaermina's pact" to On. Active Effects shows Vaermina's Pact and its text.
+- [x] "Vaermina: raise a ghost now": a Nightmare Ghost appears next to you with the ghost glow, follows you and
       fights for you.
-- [ ] Leave it out of combat: it fades after about 30 seconds.
-- [ ] The real thing: a bandit camp at night (or Swindler's Den), sneak up on a sleeping bandit and kill them:
+- [x] Leave it out of combat: it fades after about 30 seconds.
+- [x] The real thing: a bandit camp at night (or Swindler's Den), sneak up on a sleeping bandit and kill them:
       a ghost rises. The log shows "Vaermina: ... died; asleep TRUE, hostile TRUE".
-- [ ] Kill an awake bandit: no ghost (log "asleep FALSE"). With "Vaermina: any hostile kill counts" On: a ghost.
-- [ ] Six ghosts in a row (the test row): only 5 are out at once (log "no ghost (5 out already)").
+- [x] Kill an awake bandit: no ghost (log "asleep FALSE"). With "Vaermina: any hostile kill counts" On: a ghost.
+- [x] Six ghosts in a row (the test row): only 5 are out at once (log "no ghost (5 out already)").
 
 ### E. Sheogorath
-- [ ] Testing page: "Sheogorath's pact" to On. Active Effects shows Sheogorath's Pact and its text.
-- [ ] "Sheogorath: a trip now": the message, a loading screen, you stand inside someone's house, and 5 seconds
+- [x] Testing page: "Sheogorath's pact" to On. Active Effects shows Sheogorath's Pact and its text.
+- [x] "Sheogorath: a trip now": the message, a loading screen, you stand inside someone's house, and 5 seconds
       later you're back where you were, facing the same way. The log names the house. Try it 2 or 3 times.
-- [ ] "Sheogorath: a burst now": flames or frost on you and "Sheogorath sets you on fire!" (or "covers you in
+- [x] "Sheogorath: a burst now": flames or frost on you and "Sheogorath sets you on fire!" (or "covers you in
       frost!"); Active Effects shows Sheogorath's Flames (or Frost); you lose 5 Health a second for 20 seconds.
-- [ ] Wait a game day or two (console `set timescale to 2000`, or wait/sleep): a burst and a trip happen on their
+- [x] Wait a game day or two (console `set timescale to 2000`, or wait/sleep): a burst and a trip happen on their
       own. No trip while fighting or in a conversation.
 
 ### F. Off again
-- [ ] Testing page: both pacts to Off: no more ghosts, trips or bursts.
+- [x] Testing page: both pacts to Off: no more ghosts, trips or bursts.
+
+## 0.33.0: Namira's feed key (Rusted-1: "an option to use a different button bind for the feeding")
+
+Good moments page, Settings: **"Namira: feed with"** switches between **Activate button** (the Feed choice when
+you activate a dead person, as before) and **Feed key**. With Feed key, the Feed choice leaves the Activate button
+(it only searches), and **"Namira: feed key"** (default G, *picked*: unbound in vanilla) feeds on the dead person
+under your crosshair. Both ways feed the same way (the game's feeding, then Namira's Feast).
+
+- [ ] Install `Outputs\Who Are You 0.33.0.zip`. Good moments page: the two new rows under Settings.
+- [ ] "Namira: feed with" to Feed key: activating a dead bandit only searches; G feeds.
+- [ ] Pick another key under "Namira: feed key": that key feeds, G doesn't. A key that's already in use asks first.
+- [ ] The same body can't be fed on twice ("You have already fed on this body.").
+- [ ] Back to Activate button: the Feed choice is back, and the key does nothing.
+- [ ] Save, load: the setting and the key stay.

@@ -74,6 +74,8 @@ int sheoId = -1
 int sheoTripId = -1
 int sheoBurstId = -1
 int alchemyId = -1        ; 0.24.13: potions / poisons lasting longer, ingredients kept (information; select to send again)
+int namiraWithId = -1     ; 0.33.0: Namira: feed with the Activate button or a key
+int namiraKeyId = -1
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
 bool pendingHeartTest = false
@@ -305,6 +307,8 @@ Function ClearChainIds()
 	smithId = -1
 	conquerExtrasId = -1
 	breachLookId = -1
+	namiraWithId = -1
+	namiraKeyId = -1
 EndFunction
 
 ; Stage 4 step 2 (0.11.0): the Good moments page - each chain in the story with its goal, and the
@@ -322,6 +326,12 @@ Function AddGoodPage(bool testing)
 		popupId = AddTextOption("Choice pop-up ", onOff, 0)
 		breachMaxId = AddTextOption("Breach of Oblivion: most daedra ", Creator.Story().Auras().BreachMax + " ", 0)
 		breachLookId = AddTextOption("Breach of Oblivion: gate look ", Creator.Story().Auras().BreachLookText() + " ", 0)
+		string feedWith = "Activate button "
+		If Creator.Story().NamiraUseKey()
+			feedWith = "Feed key "
+		EndIf
+		namiraWithId = AddTextOption("Namira: feed with ", feedWith, 0)
+		namiraKeyId = AddKeyMapOption("Namira: feed key ", Creator.Story().NamiraKey(), 0)
 		AddEmptyOption()
 		AddHeaderOption("Your Good moments ", 0)
 	Else
@@ -865,6 +875,10 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("Testing: switch the Breach of Oblivion's fire ring (its fire and its burn) off or on, the same way.")
 	ElseIf a_option == breachTestId
 		SetInfoText("When you close the menu, the Breach of Oblivion opens in front of you, free of the once-a-day limit (or, if it is open, it closes). Needs Scamps for chores B Mastery, and WhoAreYou.dll for the beam, the fire cloak and no collision.")
+	ElseIf a_option == namiraWithId
+		SetInfoText("Namira's pact: how you feed on a dead person. Activate button: the Feed choice when you activate the body (like the Ring of Namira). Feed key: the key below feeds on the body under your crosshair, and the Activate button only searches it.")
+	ElseIf a_option == namiraKeyId
+		SetInfoText("Namira's pact: the key that feeds on the dead person under your crosshair, when \"Namira: feed with\" is set to Feed key. Select to pick another key.")
 	ElseIf a_option == breachLookId
 		SetInfoText("Breach of Oblivion: which gate opens. Automatic uses the first one installed: The Cause seen through (with See Through Portals and Oblivion Gates), The Cause (Creation Club), s6o6t Lore - Oblivion Gates, Oblivion Gates Remade, then the conjuration ball (always there). Only installed gates can be picked. It applies to the next gate.")
 	ElseIf a_option == gateTestId
@@ -960,6 +974,9 @@ bool Function ChainSelect(int a_option)
 		pendingBreachTest = true
 		ShowMessage("This happens when you close the menu.", false, "OK", "")
 		return true
+	ElseIf a_option == namiraWithId
+		Creator.Story().SetNamiraUseKey(!Creator.Story().NamiraUseKey())
+		ForcePageReset()
 	ElseIf a_option == breachLookId
 		Creator.Story().Auras().NextBreachLook()
 	ElseIf a_option == breachMaxId
@@ -1104,4 +1121,15 @@ EndEvent
 
 Event OnUpdate()
 	Creator.OpenCreator()
+EndEvent
+
+; 0.33.0: Namira's feed key
+Event OnOptionKeyMapChange(int a_option, int a_keyCode, string a_conflictControl, string a_conflictName)
+	If a_option == namiraKeyId
+		If a_conflictControl != "" && !ShowMessage("This key is already used for \"" + a_conflictControl + "\". Use it anyway?", true, "Yes", "No")
+			return
+		EndIf
+		Creator.Story().SetNamiraKey(a_keyCode)
+		SetKeyMapOptionValue(namiraKeyId, a_keyCode, false)
+	EndIf
 EndEvent

@@ -23,9 +23,9 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-09): 0.30.0, Stages 1 to 5 are complete** (Stage 5: the Conquered perks' "later" parts:
-fleeing enemies, Burning Sun, summon kills, friendly animals and Call Pack, venom bottles, the Falmer). Next: the
-three Daedric pacts (Namira, Sheogorath, Vaermina), starting with a spec.
+**Status (2026-12-09): 0.33.0, Stages 1 to 6 are complete** (Stage 6: the last three Daedric pacts, Namira,
+Vaermina and Sheogorath). Every choice in the creator now does something, except the family-tree unique modifiers
+(on hold). Ideas for later: `docs/design/ideas-for-later.md`.
 
 ## Progress
 - [x] **Stage 1** – the creator, MCM, journal and start-room pedestals (0.1.16)
@@ -46,8 +46,8 @@ three Daedric pacts (Namira, Sheogorath, Vaermina), starting with a spec.
 - [x] **Stage 5** – the Conquered perks' "later" parts (spec: `docs/design/stage5-conquered-later-spec.md`; 5a, fleeing and burning, 0.26.0; 5b, kills that make allies, 0.27.1; 5c, friendly animals, 0.28.0; 5d, frostbite venom, 0.29.0; 5e, the Falmer, 0.30.0; all passed) (friendly wolves and bears, fleeing enemies,
       the Dremora spawn, Burning sun, the exploding vampires, Call Pack, stomping spiders and the
       venom bottles)
-- [ ] **Stage 6** – the last 3 Daedric pacts: Namira, Sheogorath, Vaermina (spec with questions:
-      `docs/design/stage6-daedric-pacts-spec.md`; 6a, Namira, 0.31.0; 6b and 6c, Vaermina and Sheogorath, 0.32.0)
+- [x] **Stage 6** – the last 3 Daedric pacts: Namira, Sheogorath, Vaermina (spec with questions:
+      `docs/design/stage6-daedric-pacts-spec.md`; 6a, Namira, 0.31.0; 6b and 6c, Vaermina and Sheogorath, 0.32.0; all passed; 0.33.0 adds a feed key for Namira)
 - [ ] **Not scheduled yet** – the family-tree unique modifiers (on hold)
 
 Testing checklists: `notes/stage6-testing.md` (latest), `notes/stage5-testing.md`, `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.

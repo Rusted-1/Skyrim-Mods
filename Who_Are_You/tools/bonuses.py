@@ -3118,7 +3118,7 @@ AURA_SPELLS['WAY_SpNamiraFeast'] = (None, "Namira's Feast", 0,
 PERKS['daedric_namira'] = ("Namira's Hunger",
     'You can feed on dead people, like the Ring of Namira: each body once, for 10 more Health, Stamina and '
     'Magicka for 30 seconds.',
-    [E('activate', NAMIRA_BUTTON, func='activate', t0=[c('GetIsID', 'Player')],
+    [E('activate', NAMIRA_BUTTON, func='activate', t0=[c('GetIsID', 'Player'), c('GetGlobalValue', 'WAY_NamiraKeyGlobal', value=0)],
        t1=[c('HasBeenEaten', value=0), c('HasKeyword', 'ActorTypeNPC'), c('GetDead')])])
 B['daedric_namira'] = ("Namira's Pact", [], 'all')
 
@@ -3159,3 +3159,10 @@ AURA_SPELLS.update({
     'WAY_SpSheoFlames': (None, "Sheogorath's Flames", 0, [('WAY_FxSheoFlames', SHEO_BURST[0], SHEO_BURST[1])]),
     'WAY_SpSheoFrost': (None, "Sheogorath's Frost", 0, [('WAY_FxSheoFrost', SHEO_BURST[0], SHEO_BURST[1])]),
 })
+
+# 0.33.0 (Rusted-1: "an option to use a different button bind for the feeding"): the Good moments page's setting
+# "Namira: feed with" - the Activate button (the perk's Feed choice, as before) or a key of your own (default G).
+# With the key, WAY_NamiraKeyGlobal is 1, the Feed choice leaves the Activate button, and the key feeds on the
+# dead person under the crosshair (WAY_PlayerAlias.OnKeyDown).
+CHAIN_GLOBALS.append('WAY_NamiraKeyGlobal')
+NAMIRA_DEFAULT_KEY = 34       # picked: G (DirectX scan code), unbound in vanilla Skyrim
