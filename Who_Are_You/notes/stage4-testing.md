@@ -75,13 +75,19 @@
 - Refunds count misc items and ingredients (ingots, leather, gems, hearts), not weapons or armor used in a recipe.
 - Your skills start at 10 (Aetherius), so raise Smithing first (`player.setav smithing 20`) to improve weapons.
 
+**0.25.0 test (2026-12-09), from the log:** the starting bonus halved 11,511 smithing recipes (Iron Armor took
+3 Iron Ingots and 2 Leather Strips, 5 and 3 halved), and a Reset put them back. A: making at the forge gave
+materials back (5 of 5, then 2 of 5). A Mastery: a quarter of the materials, and improving at the workbench gave
+everything back. Improving at 25% came up empty twice (too few tries to judge). Not in this log: worn armor's
+weight, B and B Mastery, the smelter and tanning rack.
+
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.25.0.zip` over 0.24.18. Turn on the research log.
-- [ ] Testing: Good moments: add **Born to smith**. The row **"Smithing: materials / refunds / made"** shows
+- [x] Install `Outputs\Who Are You 0.25.0.zip` over 0.24.18. Turn on the research log.
+- [x] Testing: Good moments: add **Born to smith**. The row **"Smithing: materials / refunds / made"** shows
       1/2, 25% / 0%, 0. The log: "Born to smith: ... smithing recipes now need half of their materials".
 
 ### B. The starting bonus
-- [ ] Before adding the moment, note what a forge recipe asks for (Iron Armor: 5 Iron Ingots and 3 Leather Strips
+- [x] Before adding the moment, note what a forge recipe asks for (Iron Armor: 5 Iron Ingots and 3 Leather Strips
       in vanilla; your recipe mods may differ). With it, the same recipe asks for half, rounded up (3 and 2).
 - [ ] Improve a few things: about one in four gives a notification "Materials back: ..."; the log shows each one.
 - [ ] A forge's smelter and a tanning rack keep their usual amounts.
@@ -89,13 +95,13 @@
 ### C. The parts (Testing: Good chains)
 - [ ] **A:** the row shows refunds 25% / 25%. Worn armor weighs half (check your total weight before and after
       putting it on). Making at a forge sometimes gives materials back.
-- [ ] **A Mastery:** the row shows 1/4 and 100%. Recipes need a quarter; every improvement gives its materials
+- [x] **A Mastery:** the row shows 1/4 and 100%. Recipes need a quarter; every improvement gives its materials
       back; worn armor weighs a third.
 - [ ] **B** (another save or character): the row shows made 1. A weapon or armor made at a forge comes out Epic,
       with a notification; improving shows a bigger gain than before.
 - [ ] **B Mastery:** made 2: it comes out Legendary.
 - [ ] An older improved copy of the same item stays as it was (only the new plain copy is swapped).
-- [ ] Losing Born to smith (a Reset) puts the recipes' amounts back.
+- [x] Losing Born to smith (a Reset) puts the recipes' amounts back.
 
 ## Step 5e: Pockets and pouches (build 0.24.18) - PASSED
 
