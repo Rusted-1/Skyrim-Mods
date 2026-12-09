@@ -2776,3 +2776,23 @@ if _entries:
     PERKS[chain_key('good_a_vampire_friend', 'bm')] = (_name, _text, _entries)
 else:
     SCRIPT_CARRIERS[chain_key('good_a_vampire_friend', 'bm')] = (_name, _text)
+
+# ---- Stage 4 step 5 (0.24.2): extra arrows (Arrow through the window A and A Mastery) --------------------
+# WhoAreYou.dll fires the extra arrows (Docs/Stage4_Step5_Research.md, part 1): each arrow the player shoots
+# from a bow brings ARROW_EXTRA more with it, fanned out sideways ARROW_SPREAD degrees apart. They use no ammo,
+# carry no poison and vanish after they hit. Crossbows count as bows (decision 3: bows include crossbows).
+ARROW_EXTRA = {'a': 1, 'am': 3}     # the design: two arrows per shot, five with the Mastery
+ARROW_SPREAD = 3.0                  # picked: degrees between neighbouring arrows (about 1 m apart at 20 m)
+SPEED_WHATS.add('extra_arrows')
+_chain_set('good_arrow_through_the_window', 'a', text='Bows deal 10% more damage and draw 25% faster, and each '
+           'shot from a bow or crossbow fires a second arrow beside the first that costs no ammo.')
+_chain_set('good_arrow_through_the_window', 'am', text='Bows draw 30% faster again, and each shot fires five '
+           'arrows in all, fanned out a little; only the first costs ammo.')
+for _p, _n in ARROW_EXTRA.items():
+    CHAIN_PERKS[('good_arrow_through_the_window', _p)][4].append(('extra_arrows', _n, None))
+    _name, _text, _effs, _entries, _sc = CHAIN_PERKS[('good_arrow_through_the_window', _p)]
+    if _entries:
+        SCRIPT_CARRIERS.pop(chain_key('good_arrow_through_the_window', _p), None)
+        PERKS[chain_key('good_arrow_through_the_window', _p)] = (_name, _text, _entries)
+    else:
+        SCRIPT_CARRIERS[chain_key('good_arrow_through_the_window', _p)] = (_name, _text)

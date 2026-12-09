@@ -177,6 +177,8 @@ Form Property IronDagger Auto
 int Property ForgeDaggerChance Auto
 int Property ForgeFireChance Auto
 Spell Property ForgeFireSpell Auto
+float Property ArrowSpreadDeg = 3.0 Auto
+{0.24.2: Arrow through the window: degrees between neighbouring arrows of one shot (bonuses.ARROW_SPREAD).}
 float Property JumpStamina Auto
 int Property MagicFireChance Auto
 Spell Property MagicFireSpell Auto
@@ -415,9 +417,30 @@ Function SendCastSpeed()
 	EndIf
 EndFunction
 
+; 0.24.2: extra arrows per bow shot: 1 with Arrow through the window A, 3 more with its Mastery. Read from the
+; abilities the player has, looked up by their permanent IDs (Tools/formids.json), so a save made before
+; 0.24.2 (whose WAY_GoodChains lists lack "extra_arrows") gets them too.
+int Function ExtraArrows()
+	int n = 0
+	Spell a = Game.GetFormFromFile(0x000AF0, "WhoAreYou.esp") as Spell  ; WAY_Ab_chain_arrow_through_the_window_a
+	Spell am = Game.GetFormFromFile(0x000B6F, "WhoAreYou.esp") as Spell ; WAY_Ab_chain_arrow_through_the_window_am
+	If a && PlayerRef.HasSpell(a)
+		n += 1
+	EndIf
+	If am && PlayerRef.HasSpell(am)
+		n += 3
+	EndIf
+	return n
+EndFunction
+
 ; 0.16.0: swing, draw and attack speed, the undead's slower attacks, casting speed by keyword.
 Function SendSpeed()
 	WAY_Native.SetAttackSpeedOn(!attackHookOff)
+	float spread = ArrowSpreadDeg
+	If spread <= 0.0
+		spread = 3.0 ; a save from before 0.24.2
+	EndIf
+	WAY_Native.SetExtraArrows(ExtraArrows(), spread)
 	If !attackPct
 		return
 	EndIf
@@ -618,6 +641,8 @@ Function AddBonus(string what, float value, string who, int races)
 		ElseIf who == "5"
 			harvestMore5 += value
 		EndIf
+		SendCastSpeed()
+	ElseIf what == "extra_arrows" ; 0.24.2: Arrow through the window A and its Mastery (ExtraArrows counts them)
 		SendCastSpeed()
 	ElseIf what == "attack_speed" ; 0.16.0: who = the kind ("" = all); Stiff Fingers is -15
 		int kind = AttackKindIndex(who)

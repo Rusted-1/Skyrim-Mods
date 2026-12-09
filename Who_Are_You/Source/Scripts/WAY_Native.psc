@@ -125,3 +125,7 @@ bool Function ResearchLogOn() global native
 Actor[] Function MagelightFoes(float radius) global native
 ; East Empire sailor: call every second while swimming; the breath timer runs down percent % slower.
 Function StretchBreath(float percent) global native
+
+; 0.24.2: Arrow through the window: each arrow the player shoots from a bow brings this many extra
+; arrows (0 = off), fanned out sideways spreadDegrees apart. They use no ammo and vanish after they hit.
+Function SetExtraArrows(int count, float spreadDegrees) global native

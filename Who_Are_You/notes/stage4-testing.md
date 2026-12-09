@@ -55,8 +55,32 @@
         and the log-only research; then vampires giving up and bringing a gift (0.24.1) - PASSED with 0.24.1 (list below)
   - [ ] 5b: Born to smith
   - [ ] 5c: ingredients back, potions and poisons lasting longer
-  - [ ] 5d: extra arrows, reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
+  - [ ] Extra arrows (moved ahead of 5b at Rusted-1's request, build 0.24.2) (list below)
+  - [ ] 5d: reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
+
+## Step 5: extra arrows (build 0.24.2)
+
+Arrow through the window A fires a second arrow with each shot, its A Mastery five in all. Bows and crossbows
+(decision 3). The extras cost no ammo, carry no poison, and vanish after they hit.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.24.2.zip` over 0.24.1. Any save is fine (a character who already has the
+      perks gets the arrows too).
+- [ ] Testing: Good chains: give **Arrow through the window A**. The row **"Extra arrows per bow shot"** on the
+      "Testing: Good chains" page shows 1 (4 with the Mastery). Select it to send the number again if it shows 0.
+- [ ] The perk texts on the Your story page tell about the second arrow and the five arrows, with no "still to
+      come".
+
+### B. Shooting
+- [ ] With A: each bow shot sends two arrows, the second a little to the right. Your quiver loses one.
+- [ ] With A Mastery too: five arrows, fanned out (right, left, further right, further left).
+- [ ] A crossbow does the same with bolts.
+- [ ] The extra arrows hurt enemies like normal ones (sneak attacks, enchanted bows).
+- [ ] They vanish where they hit: only your real arrow can be picked up from walls and bodies.
+- [ ] A poison on your bow stays on the first arrow only.
+- [ ] With the research log on, `WhoAreYou.log` has an "Extra arrows: ..." line for each shot.
+- [ ] Enemy archers still shoot one arrow.
 
 ## Step 5 build 5a: the first research parts (builds 0.24.0 and 0.24.1) - PASSED
 
@@ -91,7 +115,7 @@ The research report (`docs/design/stage4-step5-research.md`) has what each step 
 - [x] Dive and stay under: you can hold your breath about 5% longer than before (a second or so more).
       With the research log on, "Research: breath timer" lines show the timer running down while you swim.
 
-### F. The research log (Testing page: Good chains, **"Step 5 research log"**) - still wanted
+### F. The research log (MCM page **"Testing: Good chains"**, row **"Step 5 research log"**, next to "Breach of Oblivion: the fire ring") - still wanted
 The game starts a new `WhoAreYou.log` at every launch, so send it (or tell me to read it) right after a
 session with the log on, before starting the game again.
 Switch it on and do each of these once (about 5 minutes), then send me `WhoAreYou.log`:
@@ -107,7 +131,7 @@ Switch it on and do each of these once (about 5 minutes), then send me `WhoAreYo
 - [ ] Switch it off again (it stays as you leave it, even after loading).
 
 ### G. A vampire gives up (A vampire friend B Mastery, 0.24.1)
-Testing: give **A vampire friend B Mastery**. On the Testing page, switch on **"Vampire Mastery: every vampire
+Testing: give **A vampire friend B Mastery**. On the **"Testing: Good chains"** page, switch on **"Vampire Mastery: every vampire
 gives up"** (instead of 1 in 4), then use **Spawn a weak vampire** (it may be either sex; spawn again until it
 is the opposite one).
 - [x] Fight it to below half Health: "<name> lowers their guard and stops fighting." It stops attacking, and

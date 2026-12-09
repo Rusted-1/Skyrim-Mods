@@ -113,7 +113,12 @@ lockpicks nothing breaks, so this never triggers; that's fine.
 
 *Suggestion:* Way 2, unless the log shows Way 1 works.
 
-### 7. Arrow through the window A / A Mastery: two and five arrows per shot - DLL safe kind + script, test needed
+### 7. Arrow through the window A / A Mastery: two and five arrows per shot - built in 0.24.2 (moved ahead, Rusted-1)
+**As built:** the research log showed OnPlayerBowShot misses crossbows, so the DLL watches the arrows instead:
+a vtable hook on ArrowProjectile::UpdateImpl (slot 0xAB) sees each of your arrows or bolts on its first update,
+and one frame later (an SKSE task) launches the extras with Projectile::Launch: same bow, ammo, draw strength
+and enchantment, no poison, 3 degrees apart, gone after they hit. The count comes from the abilities you have
+(looked up by ID, so older saves get it too). Crossbows count, per decision 3. The notes below are the plan.
 - **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
   the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
   damage and your perks are the game's own.
@@ -263,3 +268,35 @@ WhoAreYou.dll logs the first bytes of two game functions at every start (read on
   that jump; it has to go through the address it jumps to (or hook the callers instead), so both mods keep
   working. Which mod it is can be found by looking up the address against the loaded DLLs (the research
   log can do that in 5e).
+
+## The first research log (0.24.1, 2026-12-08, about 15 minutes before a crash)
+The crash (18:27) was in the game's own mesh update of a goblin necklace from 1Goblins_AnatCorr.esp, worn
+by an NPC; WhoAreYou.dll was not on the call stack.
+- **Crafting (5b):** every forge and smelter make is logged with its station; improving armor at a workbench
+  arrives as the same event with the first flag false. Improving a weapon at a grindstone: not done yet.
+- **Brewing:** "came into your pack: ... x3" for a potion and a poison, so the 3x works for poisons too. The
+  crafted event names a base potion ("Unknown Potion"); the real one (an FF... form) is what enters the pack.
+- **Drinking (5c):** the effect hook sees the duration and magnitude as the effect starts (a made potion:
+  10 s, magnitude 8; a bought one: 10 s, 5), so lasting longer can be done there.
+- **Lockpicks:** two breaks, the second rolled 0.1 and opened the chest.
+- **Bows (5d):** OnPlayerBowShot fires for the bow but **not for the crossbow**; crossbow bolts show up only as
+  hits. Extra arrows for crossbows need another trigger.
+- **Magelight:** a landed Magelight arrives as a hit event on the wall ("hit ... with Magelight"), a simpler
+  sign of landing than watching projectiles.
+- **Effect hook:** every line says "on ?": the target isn't read yet, and the log is mostly another mod's
+  behaviour spells ("move on", "combat loop off"). To fix before 5c.
+- **Still missing:** see the second log below.
+
+## The second research log (0.24.1, 2026-12-08, 18:30 to 18:39)
+- **Locked chests (5d):** sword and axe hits on a locked chest arrive as hit events with the lock state
+  ("Chest, base type CONT, locked"), so hitting a chest open can be built on the hit event.
+- **Poisons (5c):** a poisoned dagger hit shows the poison's effect as it lands ("Damage Stamina of Poison of
+  Damage Stamina, poison, 10 s, magnitude 4"), so poisons lasting longer can use the same hook as potions.
+- **Your spells:** Flames on an enemy shows as "Fire Damage of Flames, 4 s, magnitude 8"; the same hook sees
+  the player's spells.
+- **Breath:** the timer starts at 20 s, counts down while underwater and jumps back to 20 on surfacing. With
+  East Empire sailor it fell about 0.91 to 0.96 per second, so the 5% stretch is working.
+- **Grindstone:** no crafting lines at all this session (nothing left the pack with the Crafting Menu open),
+  so either it wasn't done or the grindstone doesn't report. The workbench reports improving armor as a
+  craft with the first flag false; the grindstone uses the same menu, so it most likely reports the same way.
+

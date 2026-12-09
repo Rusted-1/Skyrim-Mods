@@ -2164,6 +2164,43 @@ if 'pct += Auras().AuraVampirePersuadePct as float' not in _body(alias_src, 'Per
 if 'vt.VampireTestAlways = !vt.VampireTestAlways' not in mcm_src:
     fail('the Testing page: the "every vampire gives up" switch')
 
+# ---- Stage 4 step 5 (0.24.2): extra arrows (Arrow through the window A and A Mastery) ---------------------
+_arrow = {p: ('good_arrow_through_the_window', p) for p in ('a', 'am')}
+if bonuses.ARROW_EXTRA != {'a': 1, 'am': 3}:
+    fail('Extra arrows: the design says two arrows per shot, five with the Mastery (1 and 3 more extra)')
+for _p, _k in _arrow.items():
+    if _k in bonuses.CHAIN_LATER:
+        fail('Arrow through the window %s is built in 0.24.2: it must leave CHAIN_LATER' % _p)
+    if ('extra_arrows', bonuses.ARROW_EXTRA[_p], None) not in bonuses.CHAIN_PERKS[_k][4]:
+        fail('Arrow through the window %s: missing its extra_arrows script bonus' % _p)
+if 'second arrow' not in bonuses.CHAIN_PERKS[_arrow['a']][1] or 'five arrows' not in bonuses.CHAIN_PERKS[_arrow['am']][1]:
+    fail('Arrow through the window: the perk texts must tell about the extra arrows')
+_ids = json.load(open(os.path.join(ROOT, 'Tools', 'formids.json'), encoding='utf-8'))['ids']
+_ea = _body(alias_src, 'ExtraArrows()')
+for _p, _add in (('a', 1), ('am', 3)):
+    _fid = int(_ids.get('WAY_Ab_' + bonuses.chain_key('good_arrow_through_the_window', _p), '0'), 16)
+    if not _fid or 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell' % _fid not in _ea:
+        fail('WAY_PlayerAlias.ExtraArrows: must look up WAY_Ab_..._%s by its permanent ID (%s)' % (_p, _fid and hex(_fid)))
+    if 'n += %d' % _add not in _ea:
+        fail('WAY_PlayerAlias.ExtraArrows: %s adds %d' % (_p, _add))
+if 'float Property ArrowSpreadDeg = %.1f Auto' % bonuses.ARROW_SPREAD not in alias_src:
+    fail('WAY_PlayerAlias.ArrowSpreadDeg must match bonuses.ARROW_SPREAD')
+if 'WAY_Native.SetExtraArrows(ExtraArrows(), spread)' not in _body(alias_src, 'SendSpeed()'):
+    fail('WAY_PlayerAlias.SendSpeed must send the extra arrows (every load and every change)')
+if 'Function SetExtraArrows(int count, float spreadDegrees) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
+    fail('WAY_Native: SetExtraArrows')
+_cpp3 = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+for _n in ('InstallArrowHook();', 'RE::VTABLE_ArrowProjectile[0]', 'static constexpr std::size_t idx = 0xAB;',
+           '!(weap->IsBow() || weap->IsCrossbow())', 'data.shooter.get().get() != player', 'ArrowSeen(a_this->GetFormID())',
+           'SKSE::GetTaskInterface()->AddTask(', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
+           'flags.set(RE::Projectile::Flags::kDestroyAfterHit)', 'ArrowSeen(arrow->GetFormID());',
+           'g_extraArrows.store(0, std::memory_order_relaxed);',
+           'a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);'):
+    if _n not in _cpp3:
+        fail('WhoAreYou.dll (0.24.2): missing %s' % _n)
+if 'arrowsId = AddTextOption("Extra arrows per bow shot "' not in mcm_src:
+    fail('the Testing page: the extra arrows row')
+
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]
 for l, oid, req in follow:

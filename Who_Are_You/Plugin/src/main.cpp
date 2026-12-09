@@ -1772,6 +1772,124 @@ namespace
 		g_breathLast = now;
 	}
 
+	// ------------------------------------------------------------------ Stage 4 step 5 (0.24.2): extra arrows
+	// Arrow through the window A (and its Mastery): each arrow the player shoots from a bow brings extra arrows
+	// with it. A vtable hook on ArrowProjectile::UpdateImpl (slot 0xAB; nothing in the game's code is
+	// overwritten, other mods' hooks on the same slot keep working) notices a player's arrow on its first
+	// update; one frame later (an SKSE task, outside the projectile manager's update) the extras are launched
+	// with the game's own Projectile::Launch: same bow, arrow, draw strength and enchantment, fanned out
+	// sideways. They use no ammo, carry no poison, and vanish after they hit (kDestroyAfterHit). Crossbows count
+	// as bows (decision 3), so their bolts bring extra bolts.
+	std::atomic<int>   g_extraArrows{ 0 };     // how many extra arrows per shot (0 = off)
+	std::atomic<float> g_arrowSpread{ 3.0f };  // degrees between neighbouring arrows
+
+	std::mutex                   g_arrowLock;
+	std::array<RE::FormID, 64>   g_arrowSeen{};  // arrows already handled (ours and the player's), newest last
+	std::size_t                  g_arrowNext = 0;
+
+	// true if the arrow was already seen; otherwise remembers it and returns false
+	bool ArrowSeen(RE::FormID a_id)
+	{
+		std::scoped_lock lock(g_arrowLock);
+		if (std::find(g_arrowSeen.begin(), g_arrowSeen.end(), a_id) != g_arrowSeen.end()) {
+			return true;
+		}
+		g_arrowSeen[g_arrowNext] = a_id;
+		g_arrowNext = (g_arrowNext + 1) % g_arrowSeen.size();
+		return false;
+	}
+
+	void LaunchExtraArrows(RE::TESAmmo* a_ammo, RE::TESObjectWEAP* a_weap, RE::NiPoint3 a_origin, float a_angleX,
+		float a_angleZ, float a_power, int a_count, float a_spreadDeg)
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player || !a_ammo || !a_weap || !a_ammo->GetRuntimeData().data.projectile || !player->GetParentCell()) {
+			return;
+		}
+		RE::EnchantmentItem* enchant = a_weap->formEnchanting;
+		if (const auto entry = player->GetEquippedEntryData(false)) {
+			if (const auto own = entry->GetEnchantment()) {
+				enchant = own;  // an enchantment the player put on the bow
+			}
+		}
+		constexpr float DEG = 0.0174532925f;
+		for (int i = 0; i < a_count; ++i) {
+			const int step = i / 2 + 1;                          // 1, 1, 2, 2, ...
+			const float side = (i % 2 == 0) ? 1.0f : -1.0f;      // right, left, right, left
+			RE::Projectile::ProjectileRot angles{ a_angleX, a_angleZ + side * step * a_spreadDeg * DEG };
+			RE::Projectile::LaunchData data(player, a_origin, angles, a_ammo, a_weap);
+			data.power = a_power;
+			data.enchantItem = enchant;
+			data.poison = nullptr;
+			RE::ProjectileHandle handle;
+			RE::Projectile::Launch(&handle, data);
+			const auto arrow = handle.get();
+			if (!arrow) {
+				SKSE::log::info("Extra arrows: the game launched no arrow");
+				continue;
+			}
+			ArrowSeen(arrow->GetFormID());
+			arrow->GetProjectileRuntimeData().flags.set(RE::Projectile::Flags::kDestroyAfterHit);
+		}
+		if (g_research.load(std::memory_order_relaxed)) {
+			SKSE::log::info("Extra arrows: {} more {} from {} (draw {:.2f}, {:.1f} degrees apart)", a_count,
+				a_ammo->GetName(), a_weap->GetName(), a_power, a_spreadDeg);
+		}
+	}
+
+	struct ArrowUpdate
+	{
+		static void thunk(RE::ArrowProjectile* a_this, float a_delta)
+		{
+			func(a_this, a_delta);
+			const int count = g_extraArrows.load(std::memory_order_relaxed);
+			if (count <= 0 || !a_this) {
+				return;
+			}
+			auto& data = a_this->GetProjectileRuntimeData();
+			const auto weap = data.weaponSource;
+			const auto ammo = data.ammoSource;
+			if (!weap || !ammo || !(weap->IsBow() || weap->IsCrossbow()) || data.livingTime > 0.5f) {
+				return;  // bows include crossbows (decision 3)
+			}
+			const auto player = RE::PlayerCharacter::GetSingleton();
+			if (!player || data.shooter.get().get() != player || ArrowSeen(a_this->GetFormID())) {
+				return;
+			}
+			float angleX = a_this->GetAngleX();
+			float angleZ = a_this->GetAngleZ();
+			const auto v = data.velocity;
+			const float speed = v.Length();
+			if (speed > 1.0f) {  // the direction it flies, from its velocity
+				angleZ = std::atan2(v.x, v.y);
+				angleX = -std::asin(std::clamp(v.z / speed, -1.0f, 1.0f));
+			}
+			const auto origin = a_this->GetPosition();
+			const float power = data.power;
+			const float spread = g_arrowSpread.load(std::memory_order_relaxed);
+			SKSE::GetTaskInterface()->AddTask([ammo, weap, origin, angleX, angleZ, power, count, spread]() {
+				LaunchExtraArrows(ammo, weap, origin, angleX, angleZ, power, count, spread);
+			});
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+		static constexpr std::size_t idx = 0xAB;
+	};
+
+	void InstallArrowHook()
+	{
+		REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_ArrowProjectile[0] };
+		ArrowUpdate::func = vtbl.write_vfunc(ArrowUpdate::idx, ArrowUpdate::thunk);
+		SKSE::log::info("Hooked ArrowProjectile::UpdateImpl (slot 0xAB) for extra arrows");
+	}
+
+	void SetExtraArrows(RE::StaticFunctionTag*, std::int32_t a_count, float a_spreadDegrees)
+	{
+		g_extraArrows.store(std::clamp(a_count, 0, 8), std::memory_order_relaxed);
+		g_arrowSpread.store(std::clamp(a_spreadDegrees, 0.0f, 30.0f), std::memory_order_relaxed);
+		SKSE::log::info("Extra arrows per shot: {} ({} degrees apart)", a_count, a_spreadDegrees);
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
@@ -1816,6 +1934,7 @@ namespace
 		a_vm->RegisterFunction("ResearchLogOn"sv, "WAY_Native"sv, ResearchLogOn);
 		a_vm->RegisterFunction("MagelightFoes"sv, "WAY_Native"sv, MagelightFoes);
 		a_vm->RegisterFunction("StretchBreath"sv, "WAY_Native"sv, StretchBreath);
+		a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);  // 0.24.2
 		return true;
 	}
 
@@ -1860,6 +1979,7 @@ namespace
 			g_lockBreakOpen.store(0.0f, std::memory_order_relaxed);  // 0.24.0: WAY_ChainAuras sends it again
 			g_research.store(false, std::memory_order_relaxed);      // WAY_ChainAuras sends the switch again
 			g_breathLast = -1.0f;
+			g_extraArrows.store(0, std::memory_order_relaxed);  // 0.24.2: WAY_PlayerAlias sends it again
 			{
 				std::unique_lock lock(g_hasteLock);
 				g_hasteCenter = RE::ActorHandle();
@@ -1889,12 +2009,13 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.1", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.2", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
 	InstallAttackSpeedHook();
 	InstallStep5Hooks();
+	InstallArrowHook();
 	if (!SKSE::GetPapyrusInterface()->Register(RegisterPapyrus)) {
 		SKSE::log::error("Could not register WAY_Native functions");
 	}
