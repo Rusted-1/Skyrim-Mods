@@ -15,7 +15,7 @@ Pedestal positions live in PEDESTAL_* - change them and re-run.
 """
 import os, sys, struct, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from esp import (Plugin, record, group, header, zstr, vmad, script, prop_object, prop_int, prop_float,
+from esp import (Plugin, record, group, header, zstr, wstr, vmad, script, prop_object, prop_int, prop_float,
                  prop_object_array, prop_string_array, prop_int_array)
 import bonuses, formids
 
@@ -232,6 +232,16 @@ def _sk_record(edid, type_):
 def perk_record(formid, edid, name, entries, me):
     """A hidden, non-playable perk with entry points (layout checked against vanilla perks)."""
     subs = [('EDID', zstr(edid)), ('FULL', zstr(name)), ('DESC', zstr('')), ('DATA', bytes([0, 0, 1, 0, 1]))]
+    frags = [e for e in entries if e['func'] == 'activate']
+    if frags:
+        # 0.31.0 (Stage 6a): an activate entry's script, laid out as vanilla DA11Cannibalism's: the fragment
+        # script, then fragments version 2, the file name, the count, and per fragment index, 0, 1, script, name.
+        assert len(frags) == 1 and entries[0] is frags[0], edid   # its fragment index is 0
+        name_ = bonuses.NAMIRA_FRAGMENT
+        vm = struct.pack('<hhH', 5, 2, 1) + script(name_, [])
+        vm += struct.pack('<b', 2) + wstr(name_) + struct.pack('<H', 1)
+        vm += struct.pack('<HHB', 0, 0, 1) + wstr(name_) + wstr('Fragment_0')
+        subs.insert(1, ('VMAD', vm))
     for e in entries:
         ep, tabs = bonuses.EP[e['ep']]
         func = bonuses.FUNC[e['func']]
@@ -243,6 +253,8 @@ def perk_record(formid, edid, name, entries, me):
                 subs += [('CTDA', ctda(cnd)) for cnd in conds]
         if e['func'] == 'spell':
             subs += [('EPFT', bytes([5])), ('EPFD', struct.pack('<I', me | HIT_SPELL_ID[e['value']]))]
+        elif e['func'] == 'activate':   # the button: text, then flags 0 (adds a choice, keeps the default one)
+            subs += [('EPFT', bytes([4])), ('EPF2', zstr(e['value'])), ('EPF3', struct.pack('<I', 0))]
         elif e['func'] == 'add_av':     # (actor value, multiplier), as vanilla AlchemySkillBoosts writes it
             subs += [('EPFT', bytes([2])), ('EPFD', struct.pack('<ff', float(e['value'][0]), float(e['value'][1])))]
         else:

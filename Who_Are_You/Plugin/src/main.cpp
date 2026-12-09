@@ -3124,7 +3124,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 256 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.30.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.31.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

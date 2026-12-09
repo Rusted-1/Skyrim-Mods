@@ -197,7 +197,8 @@ COND_TYPES = {69: {'RACE'}, 71: {'FACT'}, 72: {'SPEL', 'WEAP', 'ARMO', 'ALCH', '
               501: {'KYWD'}, 560: {'KYWD'}, 693: {'KYWD'}, 713: {'PERK'}, 74: {'GLOB'},   # 74 GetGlobalValue (0.14.0)
               214: {'MGEF'}}   # 214 HasMagicEffect (0.24.0: Bending Mastery's Magelight mark)
 FORM_FUNCS = {69, 71, 72, 74, 214, 501, 560, 693, 713}      # condition functions whose first parameter is a form
-KNOWN_FUNCS = FORM_FUNCS | {1, 18, 70, 77, 286, 430, 500, 596, 597, 627, 673, 681, 719}   # 596 SpellHasKeyword (hand, keyword), 627 IsDualCasting (0.16.0)   # 719 IsHostileToActor (the player; 0.14.0)   # 430 GetHealthPercentage (0.12.0)   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
+KNOWN_FUNCS = FORM_FUNCS | {46, 127,   # 46 GetDead, 127 HasBeenEaten (Namira, as vanilla DA11Cannibalism; 0.31.0)
+                             1, 18, 70, 77, 286, 430, 500, 596, 597, 627, 673, 681, 719}   # 596 SpellHasKeyword (hand, keyword), 627 IsDualCasting (0.16.0)   # 719 IsHostileToActor (the player; 0.14.0)   # 430 GetHealthPercentage (0.12.0)   # 77 GetRandomPercent (as vanilla Bullseye)   # 1 = GetDistance (to the player only), 673 IsPowerAttacking
 reached = set()
 for r in full.records:
     if r.type == 'MGEF' and r.edid.startswith('WAY_FxPerk_'):
@@ -241,7 +242,9 @@ for r in full.records:
                     fail('%s: SpellHasKeyword needs a hand (0/1) and a keyword, got %s %s' % (r.edid, p1, hex(p2)))
             if func == 1 and p1 != 0x14:
                 fail('%s: GetDistance should measure to the player (0x14), not %s' % (r.edid, hex(p1)))
-            if func in FORM_FUNCS and p1 not in sk_ids and p1 not in mine:
+            if func == 72 and p1 == 0x7:
+                pass   # GetIsID Player (NPC_ 0x7, which the record reader doesn't load): Namira, as vanilla (0.31.0)
+            elif func in FORM_FUNCS and p1 not in sk_ids and p1 not in mine:
                 fail('%s: condition %d points at a missing form %s' % (r.edid, func, hex(p1)))
             elif func in FORM_FUNCS:
                 kind = mine[p1].type if p1 in mine else sk_kind.get(p1)
@@ -2603,6 +2606,24 @@ for _n in ('falmerUntil = Utility.GetCurrentRealTime() + 5.0', 'hidden.SetValue(
 for _n in ('If left <= 0.0 || left > 5.0', 'hidden.SetValue(0.0)'):
     if _n not in _body(_ausrc, 'FalmerTick()'):
         fail('5e: WAY_ChainAuras.FalmerTick (%s)' % _n)
+
+# ---- Stage 6 build 6a (0.31.0): Namira's pact ----------------------------------------------------------------------
+if bonuses.NAMIRA_FEAST != (10, 30) or bonuses.B.get('daedric_namira', (0, 0, ''))[2] != 'all':
+    fail('6a: Namira is whole, +10 for 30 s')
+_np = by_edid.get('WAY_Perk_daedric_namira')
+_nv = _np.get('VMAD') if _np else b''
+if not _np or b'WAY_PRKF_NamiraFeed' not in _nv or not _nv.endswith(bytes([10, 0]) + b'Fragment_0') or _np.get('EPF2') != b'Feed' + bytes([0]):
+    fail('6a: the Namira perk needs its Feed button and fragment script')
+elif [struct.unpack_from('<H', cd, 8)[0] for cd in _np.all('CTDA')] != [72, 127, 560, 46]:
+    fail('6a: the Namira perk needs vanilla DA11Cannibalism conditions (player; not eaten, a person, dead)')
+_nsrc = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_PRKF_NamiraFeed.psc'), encoding='utf-8').read()
+_nid = int(_ids.get('WAY_SpNamiraFeast', '0'), 16)
+if not _nid or 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell ; WAY_SpNamiraFeast' % _nid not in _nsrc         or 'player.StartCannibal(akTargetRef as Actor)' not in _nsrc:
+    fail('6a: WAY_PRKF_NamiraFeed must feed and cast WAY_SpNamiraFeast (0x%06X)' % _nid)
+if 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell ; WAY_Ab_daedric_namira' % int(_ids.get('WAY_Ab_daedric_namira', '0'), 16) not in alias_src         or 'namiraId = AddTextOption("Namira' not in mcm_src or 'deadBanditId = AddTextOption("Spawn a dead bandit "' not in mcm_src:
+    fail('6a: the Testing page needs its Namira rows (pact on/off by ID, a dead bandit)')
+if not os.path.exists(os.path.join(ROOT, 'Scripts', 'WAY_PRKF_NamiraFeed.pex')):
+    fail('6a: WAY_PRKF_NamiraFeed.pex is missing')
 
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')

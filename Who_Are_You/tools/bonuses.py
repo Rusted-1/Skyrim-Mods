@@ -89,7 +89,7 @@ SPEED_KEYS = {'speed', 'fear_speed', 'boost_speed'}   # a conditioned speed effe
 
 # condition functions (indices as Skyrim.esm uses them; checked with Tools/perk_dump.py)
 F = {'GetCurrentTime': 18, 'GetIsRace': 69, 'GetIsSex': 70, 'GetInFaction': 71, 'GetIsID': 72,
-     'IsSneaking': 286, 'HasKeyword': 560, 'GetEquippedItemType': 597, 'IsAdvanceSkill': 681,
+     'IsSneaking': 286, 'HasKeyword': 560, 'HasBeenEaten': 127, 'GetDead': 46, 'GetEquippedItemType': 597, 'IsAdvanceSkill': 681,
      'SpellHasKeyword': 693, 'SpellHasCastingPerk': 713,
      'GetGlobalValue': 74, 'IsInInterior': 300,   # both checked in vanilla MGEF/SPEL conditions
      'GetDistance': 1,                            # parameter: a reference (the player)
@@ -121,8 +121,9 @@ EP = {'buy_price': (8, 2),            # tab 1 merchant
       'smithing': (76, 2),              # tab 1 item
       'armor_rating': (85, 2),          # tab 1 armor
       'target_armor': (37, 3),          # tab 1 weapon, 2 target; like Bone Breaker (x0.75 = ignores 25%)
-      'summon_count': (68, 2)}          # tab 1 spell; like Twin Souls (which SETS 2)
-FUNC = {'set': 1, 'add': 2, 'mul': 3, 'spell': 10}
+      'summon_count': (68, 2),          # tab 1 spell; like Twin Souls (which SETS 2)
+      'activate': (14, 2)}              # tab 1 what you look at; a button with a script (like the Ring of Namira)
+FUNC = {'set': 1, 'add': 2, 'mul': 3, 'spell': 10, 'activate': 9}
 
 def c(func, p1=0, op='==', value=1.0, OR=False):
     """One condition. p1 may be an editor id from Skyrim.esm (resolved by build_plugins)."""
@@ -3102,3 +3103,21 @@ CONQ_VENOM_ITEM = 0x0E41B8    # Skyrim.esm FrostbiteVenom (ALCH, poison)
 CONQ_FALMER_SECONDS = 5       # picked (agreed 2026-12-09)
 CONQ_FALMER_HIDE = 1000       # picked: far above any sneak skill, so even right beside you they can't tell
 CHAIN_GLOBALS.append('WAY_FalmerHiddenGlobal')
+
+# ==========================================================================================
+# STAGE 6 build 6a (0.31.0): Namira's pact (Docs/Stage6_Daedric_Pacts_Spec.md; Rusted-1: "Just people")
+# A perk with a Feed button on dead people, built like vanilla's DA11Cannibalism (the Ring of Namira): the same
+# conditions (a dead person - ActorTypeNPC - not eaten yet; you, the player), and a fragment script
+# (WAY_PRKF_NamiraFeed) that plays the game's own feeding (Actor.StartCannibal) and casts Namira's Feast.
+# ==========================================================================================
+NAMIRA_FEAST = (10, 30)       # design: +10 Health, Stamina and Magicka for 30 s
+NAMIRA_BUTTON = 'Feed'        # vanilla's own button text
+NAMIRA_FRAGMENT = 'WAY_PRKF_NamiraFeed'
+AURA_SPELLS['WAY_SpNamiraFeast'] = (None, "Namira's Feast", 0,
+    [(m, NAMIRA_FEAST[0], NAMIRA_FEAST[1]) for m in ('AlchFortifyHealth', 'AlchFortifyStamina', 'AlchFortifyMagicka')])
+PERKS['daedric_namira'] = ("Namira's Hunger",
+    'You can feed on dead people, like the Ring of Namira: each body once, for 10 more Health, Stamina and '
+    'Magicka for 30 seconds.',
+    [E('activate', NAMIRA_BUTTON, func='activate', t0=[c('GetIsID', 'Player')],
+       t1=[c('HasBeenEaten', value=0), c('HasKeyword', 'ActorTypeNPC'), c('GetDead')])])
+B['daedric_namira'] = ("Namira's Pact", [], 'all')

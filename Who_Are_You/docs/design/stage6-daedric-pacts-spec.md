@@ -55,7 +55,7 @@ Spelling for the player text: "magic" becomes "Magicka", and the stats get capit
   not, the mod remembers who was asleep when you got near them.
 
 ## Build order (suggestion)
-1. **6a, Namira** (the perk and feeding).
+1. **6a, Namira** (the perk and feeding). **Built in 0.31.0** (testing: `notes/stage6-testing.md`).
 2. **6b, Vaermina** (the ghosts; one in-game check on sleeping).
 3. **6c, Sheogorath** (the bursts, then the teleport and its house list).
 
@@ -74,3 +74,12 @@ days for a random moment.
    and the like), or anyone you kill in their sleep?
 6. **Vaermina, the ghost:** a ghost copy of the person you killed (suggested), or a generic ghost?
 7. **Vaermina, "until it is dead":** is at most 3 at a time, leaving after 2 minutes without a fight, OK?
+
+## Decisions (Rusted-1, 2026-12-09)
+1. **Namira:** only people.
+2. **Sheogorath, how often:** as suggested (the teleport about once every 1 to 3 days, the bursts about once a day).
+3. **Sheogorath, the bursts:** they hurt **only you**, not the people around you.
+4. **Sheogorath, deadly:** yes, a burst can kill you.
+5. **Vaermina, sleeping enemies:** only hostile groups and factions (bandits, Forsworn, necromancers and the like).
+6. **Vaermina, the ghost:** a generic ghost, not a copy of the person.
+7. **Vaermina, the limits:** at most **5** ghosts at a time; one leaves after **30 seconds** without a fight.

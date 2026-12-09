@@ -47,10 +47,10 @@ three Daedric pacts (Namira, Sheogorath, Vaermina), starting with a spec.
       the Dremora spawn, Burning sun, the exploding vampires, Call Pack, stomping spiders and the
       venom bottles)
 - [ ] **Stage 6** – the last 3 Daedric pacts: Namira, Sheogorath, Vaermina (spec with questions:
-      `docs/design/stage6-daedric-pacts-spec.md`)
+      `docs/design/stage6-daedric-pacts-spec.md`; 6a, Namira, 0.31.0)
 - [ ] **Not scheduled yet** – the family-tree unique modifiers (on hold)
 
-Testing checklists: `notes/stage5-testing.md` (latest), `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
+Testing checklists: `notes/stage6-testing.md` (latest), `notes/stage5-testing.md`, `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate

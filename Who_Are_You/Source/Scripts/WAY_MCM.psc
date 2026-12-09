@@ -38,7 +38,7 @@ int speedHookId = -1       ; Testing: Good chains (0.16.0): the attack-speed hoo
 int speedInfoId = -1       ; ...the speed factors now
 int spawnUndeadId = -1     ; ...weak undead / a weak vampire to test against
 int spawnVampireId = -1
-int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes, 4 a fire mage: spawned when the menu closes
+int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes, 4 a fire mage, 5 a dead bandit: spawned when the menu closes
 int heartTestId = -1       ; 0.18.0: Second Heart test
 int comebackTestId = -1    ; 0.19.0: Shocking Comeback test
 int spawnDaedraId = -1     ; 0.19.0: three weak flame atronachs
@@ -65,6 +65,8 @@ int conquerExtrasId = -1  ; 0.26.0: Stage 5a, the Conquered extras on now (infor
 int smithId = -1          ; 0.25.0: Born to smith (information; select to send again)
 int pocketsId = -1        ; 0.24.18: Pockets and pouches (information; select to send again)
 int combatId = -1         ; 0.24.14: lock hits, Illusion areas, double undead (information; select to send again)
+int namiraId = -1         ; 0.31.0 (Stage 6a): Namira's pact on or off
+int deadBanditId = -1     ; 0.31.0: a dead bandit to feed on
 int alchemyId = -1        ; 0.24.13: potions / poisons lasting longer, ingredients kept (information; select to send again)
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
@@ -268,6 +270,8 @@ Function ClearChainIds()
 	comebackTestId = -1
 	spawnDaedraId = -1
 	spawnFoxId = -1
+	namiraId = -1
+	deadBanditId = -1
 	gateTestId = -1
 	legionTestId = -1
 	legionFallId = -1
@@ -386,6 +390,8 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	pocketsId = AddTextOption("Pockets: weights / over limit ", "rules " + story.PocketsWeightRules() + ", over " + story.PocketsOverMode() + " ", 0)
 	combatId = AddTextOption("Locks / Illusion / undead ", "hit " + story.LockHitOpenPct() + "%, area +" + story.IllusionAreaPct() + "%, skeletons " + story.RaisedSkeletons() + " ", 0)
 	alchemyId = AddTextOption("Alchemy: longer / kept ", "potions +" + story.PotionLongerPct() + "%, poisons +" + story.PoisonLongerPct() + "%, ingredients " + story.IngredientKeepPct() + "% ", 0)
+	namiraId = AddTextOption("Namira's pact ", OnOff(story.TestNamiraOn()), 0)
+	deadBanditId = AddTextOption("Spawn a dead bandit ", "", 0)
 EndFunction
 
 string Function OnOff(bool on)
@@ -809,6 +815,10 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("The useful lockpick B Mastery: the chance a melee hit breaks a locked chest open (10%). The ice cream prank B / B Mastery: how much bigger Illusion spells' areas are (10%, 35% with both). Kinship with the dead B: how many weak skeletons rise beside you when you raise a corpse with a Novice or Apprentice spell (2, for 30 seconds). Select to send them to WhoAreYou.dll again; with the research log on, the log shows each one.")
 	ElseIf a_option == alchemyId
 		SetInfoText("The freezing Argonian and The ingredient hunter: how much longer the potions and poisons you make last (10% from the start, +15% potions with A Mastery, +15% poisons with B), and the chance each ingredient a brew uses isn't used up (50% from the start, 75% with A Mastery). Select to send them to WhoAreYou.dll again. With the research log on, the log shows each change.")
+	ElseIf a_option == namiraId
+		SetInfoText("Namira's pact (Stage 6): select to give it to you or take it away, whatever your past says. With it, looking at a dead person shows a Feed button: you feed like with the Ring of Namira and get 10 more Health, Stamina and Magicka for 30 seconds. Each body once.")
+	ElseIf a_option == deadBanditId
+		SetInfoText("When you close the menu, a dead bandit lies in front of you, to feed on with Namira's pact. It isn't your kill, so it doesn't count toward any fear.")
 	ElseIf a_option == spawnMageId
 		SetInfoText("When you close the menu, a low-level hostile fire mage appears in front of you and attacks with fire spells, to test Bending the world B Mastery (magic damage back as Magicka).")
 	ElseIf a_option == magickaBackId
@@ -880,6 +890,13 @@ bool Function ChainSelect(int a_option)
 	ElseIf a_option == breachRingId
 		WAY_ChainAuras ar = Creator.Story().Auras()
 		ar.SetBreachTest(ar.BreachTestNoBeam, !ar.BreachTestNoRing)
+	ElseIf a_option == namiraId
+		Creator.Story().TestNamira()
+		ForcePageReset()
+	ElseIf a_option == deadBanditId
+		pendingChainSpawn = 5
+		ShowMessage("It appears when you close the menu.", false, "OK", "")
+		return true
 	ElseIf a_option == arrowsId || a_option == magickaBackId || a_option == alchemyId || a_option == combatId || a_option == pocketsId || a_option == smithId
 		Creator.Story().SendCastSpeed()
 		ForcePageReset()

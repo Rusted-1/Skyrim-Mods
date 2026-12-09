@@ -949,12 +949,17 @@
    {
     "id": "daedric_namira",
     "name": "Namira",
-    "desc": "Feed on corpses to gain +10 to health, stamina, and magic, for 30 seconds.",
+    "desc": "Feed on corpses to gain +10 to Health, Stamina and Magicka for 30 seconds.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xC71"
+     }
+    ],
+    "status": "all",
     "chunks": [
-     "Feed on corpses to gain +10 to health, stamina, and magic, for 30 seconds."
+     "Feed on corpses to gain +10 to Health, Stamina and Magicka for 30 seconds."
     ],
     "label": "Namira ",
     "group_label": "A pact with a Daedric Prince "

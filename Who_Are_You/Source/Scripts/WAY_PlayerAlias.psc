@@ -2979,6 +2979,8 @@ Function TestSpawnWeak(int which)
 		TestSpawnActors(TestWeakVampire, 1)
 	ElseIf which == 2
 		TestSpawnActors(TestWeakDaedra, 3)
+	ElseIf which == 5
+		TestDeadBandit() ; 0.31.0
 	ElseIf which == 4
 		; 0.24.10: a hostile low-level fire mage (Skyrim.esm EncWarlockFire01ImperialM), to test Bending the
 		; world B Mastery. Looked up by ID, so older saves get it too.
@@ -2989,6 +2991,38 @@ Function TestSpawnWeak(int which)
 	Else
 		TestSpawnActors(TestFox, 3)
 	EndIf
+EndFunction
+
+; Stage 6a (0.31.0) testing: Namira's pact on or off (its ability, by ID, whatever the past says), and a dead
+; bandit to feed on (Skyrim.esm EncBandit01Melee2HNordM, killed by no one: no fear counts it).
+Spell Function NamiraPact()
+	return Game.GetFormFromFile(0x000C71, "WhoAreYou.esp") as Spell ; WAY_Ab_daedric_namira
+EndFunction
+
+bool Function TestNamiraOn()
+	return NamiraPact() && PlayerRef.HasSpell(NamiraPact())
+EndFunction
+
+Function TestNamira()
+	Spell pact = NamiraPact()
+	If !pact
+		return
+	ElseIf PlayerRef.HasSpell(pact)
+		PlayerRef.RemoveSpell(pact)
+	Else
+		PlayerRef.AddSpell(pact, false)
+	EndIf
+EndFunction
+
+Function TestDeadBandit()
+	ActorBase bandit = Game.GetFormFromFile(0x03CF5D, "Skyrim.esm") as ActorBase ; EncBandit01Melee2HNordM
+	If !bandit
+		return
+	EndIf
+	float angle = PlayerRef.GetAngleZ()
+	Actor body = PlayerRef.PlaceActorAtMe(bandit)
+	body.MoveTo(PlayerRef, 150.0 * Math.Sin(angle), 150.0 * Math.Cos(angle), 0.0)
+	body.Kill()
 EndFunction
 
 ; Build 4c (0.19.0): a Good moment's passive that WAY_GoodChains or WAY_ChainAuras runs.

@@ -328,6 +328,7 @@ TEXT_FIXES = {
     # typos and grammar only - the meaning is unchanged
     'daedric_hermaeus_mora': [('5% faster - Start', '5% faster. Start')],
     'daedric_sheogorath': [('a random persons house', "a random person's house")],
+    'daedric_namira': [('+10 to health, stamina, and magic,', '+10 to Health, Stamina and Magicka')],
     'creature_giant': [(', You move', ', you move')],
     'creature_dark_seducer_mazken': [('Persuasions are 5% easier', 'Persuasion is 5% easier')],
     'youth_street_thief': [('you Find', 'you find')],
