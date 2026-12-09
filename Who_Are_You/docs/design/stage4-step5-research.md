@@ -133,6 +133,11 @@ arrow passed the checks. The projectile hook is gone: arrowRelease (once per 150
 the extras from the bow's firing node with the actor's aim (Unk_A0, as Projectile::LaunchArrow), power 1.0
 when "BowDrawn" came since the draw began, else 0.35 (crossbows 1.0). A TESObjectLoadedEvent sink re-attaches
 the listener when the player's 3D loads again.
+**0.24.6:** the 0.24.5 extras flew weakly. Arrow speed = projectile speed * fArrowSpeedMult * (fArrowWeakSpeed
++ (1 - fArrowWeakSpeed) * draw) (UESP, FArrowSpeedMult), so a wrong draw guess (0.35) gives a weak arrow; the
+animation events come from two graphs on different threads, and "BowDraw" also fires mid-draw. The animation
+listener is gone: TESPlayerBowShotEvent (ScriptEventSourceHolder, the source of Papyrus OnPlayerBowShot) fires
+the extras with its shotPower and its weapon and ammo. One log line per shot (draw and Projectile::GetSpeed).
 - **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
   the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
   damage and your perks are the game's own.

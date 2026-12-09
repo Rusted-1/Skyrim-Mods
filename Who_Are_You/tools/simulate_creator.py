@@ -2190,11 +2190,11 @@ if 'WAY_Native.SetExtraArrows(ExtraArrows(), spread)' not in _body(alias_src, 'S
 if 'Function SetExtraArrows(int count, float spreadDegrees) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
     fail('WAY_Native: SetExtraArrows')
 _cpp3 = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
-for _n in ('class ReleaseSink final', 'tag == "arrowRelease"', 'now - last > 150', 'source->AddEventSink(&g_releaseSink);',
-           'LaunchExtraArrows(count, spread, power); });', 'weap->IsBow() || weap->IsCrossbow()', 'player->GetCurrentAmmo()',
+for _n in ('class BowShotSink final', 'AddEventSink<RE::TESPlayerBowShotEvent>(&g_bowShotSink)',
+           'std::clamp(a_event->shotPower, 0.0f, 1.0f)', 'LaunchExtraArrows(count, spread, power, weapon, ammo); });',
+           'weap->IsBow() || weap->IsCrossbow()', 'player->GetCurrentAmmo()', 'data.power = a_power;',
            'player->Unk_A0(fireNode, aim.x, aim.z, origin);', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
            'rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);', 'g_extraArrows.store(0, std::memory_order_relaxed);',
-           'AddEventSink<RE::TESObjectLoadedEvent>(&g_playerLoadedSink)', 'WatchReleases(); });',
            'a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);'):
     if _n not in _cpp3:
         fail('WhoAreYou.dll (0.24.2): missing %s' % _n)
