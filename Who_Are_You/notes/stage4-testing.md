@@ -59,9 +59,9 @@
   - [x] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.12)
         - PASSED (list below)
   - [x] 5d: hitting locked chests open, Illusion's bigger area, two skeletons when you raise a corpse (builds 0.24.14 to 0.24.16) - PASSED (list below)
-  - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit) (build 0.24.18) (list below)
+  - [x] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit) (build 0.24.18) - PASSED; B and B Mastery still to try (list below)
 
-## Step 5e: Pockets and pouches (build 0.24.18)
+## Step 5e: Pockets and pouches (build 0.24.18) - PASSED
 
 - **Item weights, only in your pack** (WhoAreYou.dll, in front of Scrambled Bugs' hook on the pack total):
   - the starting bonus: items of 10 lb or less weigh half;
@@ -73,29 +73,35 @@
   and 15% slower with A Mastery (both picked). B lets you fast travel (only the map's check is answered).
 - Not built: the starting bonus's "no movement penalty while over-encumbered", and A's Stamina cost (set aside).
 
+**0.24.18 test (2026-12-09): it works** (Rusted-1: "Tested it and it works!"). The log: both hooks went in (the weight
+one in front of Scrambled Bugs', "both run"; the over-encumbered one with 6 bytes copied); the starting bonus sent
+rule 1; A sent "run and fast travel", the slowdown switched on ("really over your limit: TRUE"), and the map's
+fast travel checks (SkyrimSE.exe+731899 and +731AAF) were answered. Not in this log: B and B Mastery (the chain
+took A), so their boxes stay open.
+
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.24.18.zip` over 0.24.17. The log at the start: "Hooked the start of
+- [x] Install `Outputs\Who Are You 0.24.18.zip` over 0.24.17. The log at the start: "Hooked the start of
       InventoryChanges::GetInventoryWeight ... in front of another mod's hook" and "Hooked the start of
       Actor::IsOverEncumbered". The game plays as usual.
-- [ ] Testing: Good moments: add **Pockets and pouches**. Turn on the research log.
-- [ ] The row **"Pockets: weights / over limit"** shows rules 1, over 0.
+- [x] Testing: Good moments: add **Pockets and pouches**. Turn on the research log.
+- [x] The row **"Pockets: weights / over limit"** shows rules 1, over 0.
 
 ### B. Weights
-- [ ] Look at your total weight in the inventory, then drop and pick up a light item (a potion, an ingot): the total
+- [x] Look at your total weight in the inventory, then drop and pick up a light item (a potion, an ingot): the total
       changes by half its weight. The log: "Pockets: your pack weighs X instead of Y".
 - [ ] Give **B** on Testing: Good chains: the row shows rules 3, over 1. Light items now count as 1 lb or less.
 - [ ] Give **B Mastery**: rules 7. Heavy items count half; items under 5 lb count nothing.
-- [ ] A follower or a chest keeps the normal weights.
+- [x] A follower or a chest keeps the normal weights.
 - [ ] Wearing armor with the Steed Stone (if you have it) still counts as nothing.
 
 ### C. Over your limit (B)
 - [ ] Turn on **"Make me over-encumbered"**. You walk only (as normal), but the map lets you fast travel.
 
 ### D. Over your limit (A) (on another save, or a new character: the chain takes A or B)
-- [ ] Give **A**: the row shows over 2. With "Make me over-encumbered" on, you can run and sprint, a bit slower;
+- [x] Give **A**: the row shows over 2. With "Make me over-encumbered" on, you can run and sprint, a bit slower;
       the log: "Pockets: really over your limit: TRUE". Fast travel works.
-- [ ] Give **A Mastery**: running over your limit is only a little slower.
-- [ ] Turn "Make me over-encumbered" off: normal speed again (within a second or two).
+- [x] Give **A Mastery**: running over your limit is only a little slower.
+- [x] Turn "Make me over-encumbered" off: normal speed again (within a second or two).
 
 ## Step 5e research: log only (build 0.24.17) - DONE
 
