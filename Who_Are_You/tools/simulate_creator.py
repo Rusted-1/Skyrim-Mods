@@ -2191,9 +2191,11 @@ if 'Function SetExtraArrows(int count, float spreadDegrees) global native' not i
     fail('WAY_Native: SetExtraArrows')
 _cpp3 = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
 for _n in ('InstallArrowHook();', 'RE::VTABLE_ArrowProjectile[0]', 'static constexpr std::size_t idx = 0xAB;',
-           '!(weap->IsBow() || weap->IsCrossbow())', 'data.shooter.get().get() != player', 'ArrowSeen(a_this->GetFormID())',
+           '!(weap->IsBow() || weap->IsCrossbow())', 'data.shooter.get().get() != player', 'data.flags.any(RE::Projectile::Flags::kIsTracer)',
+           'player->GetCurrentAmmo() != ammo', 'g_releaseMs.compare_exchange_strong(expected, 0', 'tag == "arrowRelease"',
+           'source->AddEventSink(&g_releaseSink);', 'WatchReleases(); });',
            'SKSE::GetTaskInterface()->AddTask(', 'RE::Projectile::Launch(&handle, data);', 'data.poison = nullptr;',
-           'flags.set(RE::Projectile::Flags::kDestroyAfterHit)', 'ArrowSeen(arrow->GetFormID());',
+           'flags.set(RE::Projectile::Flags::kDestroyAfterHit)', 'rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);  // marks it as ours at once',
            'g_extraArrows.store(0, std::memory_order_relaxed);',
            'rt.speedMult = a_shot.speedMult;', 'rt.velocity = TurnRight(a_shot.velocity, turn);',  # 0.24.3: full flight
            'shot.speedMult = data.speedMult;', 'rt.weaponDamage = a_shot.weaponDamage;',

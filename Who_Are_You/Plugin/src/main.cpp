@@ -1783,20 +1783,77 @@ namespace
 	std::atomic<int>   g_extraArrows{ 0 };     // how many extra arrows per shot (0 = off)
 	std::atomic<float> g_arrowSpread{ 3.0f };  // degrees between neighbouring arrows
 
-	std::mutex                   g_arrowLock;
-	std::array<RE::FormID, 64>   g_arrowSeen{};  // arrows already handled (ours and the player's), newest last
-	std::size_t                  g_arrowNext = 0;
+	// 0.24.4: only the player's real shots bring extra arrows. The 0.24.3 log showed another mod launching
+	// test arrows for the player several times a second (no bow name, low damage), and the game reusing the
+	// form IDs the old "seen" list kept. Now the player's own animation event for letting the arrow go
+	// ("arrowRelease"; both first- and third-person graphs) arms one shot; the first matching arrow within half
+	// a second uses it up. Our own extras carry kDestroyAfterHit from the moment they're launched.
+	std::atomic<long long> g_releaseMs{ 0 };  // when the player last let an arrow go (0 = used up)
 
-	// true if the arrow was already seen; otherwise remembers it and returns false
-	bool ArrowSeen(RE::FormID a_id)
+	long long NowMs()
 	{
-		std::scoped_lock lock(g_arrowLock);
-		if (std::find(g_arrowSeen.begin(), g_arrowSeen.end(), a_id) != g_arrowSeen.end()) {
-			return true;
+		return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	}
+
+	class ReleaseSink final : public RE::BSTEventSink<RE::BSAnimationGraphEvent>
+	{
+	public:
+		RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent* a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent>*) override
+		{
+			if (!a_event || !a_event->tag.c_str()) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			const std::string_view tag = a_event->tag.c_str();
+			if (tag == "arrowRelease" || tag == "BowRelease") {
+				g_releaseMs.store(NowMs(), std::memory_order_relaxed);
+				if (g_research.load(std::memory_order_relaxed)) {
+					SKSE::log::info("Extra arrows: the player let go ({})", tag);
+				}
+			} else if (g_research.load(std::memory_order_relaxed) &&
+					   (tag.find("rrow") != std::string_view::npos || tag.find("ow") != std::string_view::npos)) {
+				SKSE::log::info("Research: player animation event {}", tag);
+			}
+			return RE::BSEventNotifyControl::kContinue;
 		}
-		g_arrowSeen[g_arrowNext] = a_id;
-		g_arrowNext = (g_arrowNext + 1) % g_arrowSeen.size();
-		return false;
+	};
+
+	ReleaseSink g_releaseSink;
+
+	// Listens to every one of the player's animation graphs (first and third person). Main thread only.
+	void WatchReleases()
+	{
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!player) {
+			return;
+		}
+		RE::BSAnimationGraphManagerPtr manager;
+		player->GetAnimationGraphManager(manager);
+		if (!manager) {
+			SKSE::log::info("Extra arrows: the player has no animation graphs yet");
+			return;
+		}
+		int added = 0;
+		for (const auto& graph : manager->graphs) {
+			if (!graph) {
+				continue;
+			}
+			const auto source = graph->GetEventSource<RE::BSAnimationGraphEvent>();
+			if (!source) {
+				continue;
+			}
+			bool there = false;
+			for (const auto sink : source->sinks) {
+				if (sink == &g_releaseSink) {
+					there = true;
+					break;
+				}
+			}
+			if (!there) {
+				source->AddEventSink(&g_releaseSink);
+				++added;
+			}
+		}
+		SKSE::log::info("Extra arrows: watching the player's bow release ({} of {} graphs newly)", added, manager->graphs.size());
 	}
 
 	// What a player's shot looked like on its first update: the extras copy it.
@@ -1857,8 +1914,8 @@ namespace
 				SKSE::log::info("Extra arrows: the game launched no arrow");
 				continue;
 			}
-			ArrowSeen(arrow->GetFormID());
 			auto& rt = arrow->GetProjectileRuntimeData();
+			rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);  // marks it as ours at once
 			const float speedBefore = rt.velocity.Length();
 			// 0.24.3: Launch alone gives a weak, short flight; the bow's own firing sets these afterwards. Copy
 			// them from the real arrow, its flight turned to this arrow's side.
@@ -1874,7 +1931,6 @@ namespace
 				rt.velocity = TurnRight(a_shot.velocity, turn);
 				rt.linearVelocity = TurnRight(a_shot.linearVelocity, turn);
 			}
-			rt.flags.set(RE::Projectile::Flags::kDestroyAfterHit);
 			if (research) {
 				SKSE::log::info("Extra arrows: arrow {} speed {:.0f} -> {:.0f}, speedMult {:.2f}, range {:.0f}, damage {:.1f}",
 					i + 1, speedBefore, rt.velocity.Length(), rt.speedMult, rt.range, rt.weaponDamage);
@@ -1903,8 +1959,30 @@ namespace
 				return;  // bows include crossbows (decision 3)
 			}
 			const auto player = RE::PlayerCharacter::GetSingleton();
-			if (!player || data.shooter.get().get() != player || ArrowSeen(a_this->GetFormID())) {
+			if (!player || data.shooter.get().get() != player || data.flags.any(RE::Projectile::Flags::kDestroyAfterHit) ||
+				data.flags.any(RE::Projectile::Flags::kIsTracer)) {
+				return;  // not the player's, one of our extras, or a tracer
+			}
+			const auto right = player->GetEquippedObject(false);
+			const auto left = player->GetEquippedObject(true);
+			if ((right != weap && left != weap) || player->GetCurrentAmmo() != ammo) {
+				return;  // not the bow and arrows in the player's hands (another mod's test arrow)
+			}
+			const long long released = g_releaseMs.load(std::memory_order_relaxed);
+			if (released == 0 || NowMs() - released > 500) {
+				// No real shot just now. If the release watcher never got on (the player's animation graphs
+				// weren't there yet when the save loaded), try again, at most every 5 seconds.
+				static std::atomic<long long> lastTry{ 0 };
+				const long long now = NowMs();
+				if (released == 0 && now - lastTry.load(std::memory_order_relaxed) > 5000) {
+					lastTry.store(now, std::memory_order_relaxed);
+					SKSE::GetTaskInterface()->AddTask([]() { WatchReleases(); });
+				}
 				return;
+			}
+			long long expected = released;
+			if (!g_releaseMs.compare_exchange_strong(expected, 0, std::memory_order_relaxed)) {
+				return;  // another arrow took this shot
 			}
 			ArrowShot shot;
 			shot.ammo = ammo;
@@ -1943,6 +2021,9 @@ namespace
 	{
 		g_extraArrows.store(std::clamp(a_count, 0, 8), std::memory_order_relaxed);
 		g_arrowSpread.store(std::clamp(a_spreadDegrees, 0.0f, 30.0f), std::memory_order_relaxed);
+		if (a_count > 0) {
+			SKSE::GetTaskInterface()->AddTask([]() { WatchReleases(); });
+		}
 		SKSE::log::info("Extra arrows per shot: {} ({} degrees apart)", a_count, a_spreadDegrees);
 	}
 
@@ -2065,7 +2146,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.3", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.4", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

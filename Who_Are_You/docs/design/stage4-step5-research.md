@@ -122,6 +122,12 @@ and enchantment, no poison, 3 degrees apart, gone after they hit. The count come
 **0.24.3:** in the 0.24.2 test the extra arrow barely flew: Projectile::Launch leaves the speed setting
 (runtime speedMult) low, and the bow's own firing sets it afterwards. The extras now copy the real arrow's
 speedMult, power, range, damage and velocity (turned to their side).
+**0.24.4:** the 0.24.3 log showed the velocity is still zero on an arrow's first update (so copying it does
+nothing), another mod launching test arrows for the player several times a second (no weapon name, damage
+2.8; each set off extras), and real shots skipped because the game reuses projectile form IDs. Now the
+player's animation event arrowRelease (sinks on every one of the player's graphs, added when the count is
+sent after each load) arms a single shot for half a second; only an arrow from the equipped bow and ammo,
+not a tracer and not one of ours (kDestroyAfterHit), can use it.
 - **The trigger:** Skyrim tells scripts when the player shoots (OnPlayerBowShot). The DLL then launches
   the extra arrows with the library's own "launch an arrow" function: same bow and same arrow, so the
   damage and your perks are the game's own.
