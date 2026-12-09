@@ -51,6 +51,8 @@ EndEvent
 Event OnDying(Actor akKiller)
 	If akKiller == PlayerRef && target
 		Story.OnPlayerKill(target)
+	ElseIf akKiller && target
+		Story.SummonKill(target, akKiller) ; Stage 5b (0.27.0): your summons' kills (Conquered daedra, undead)
 	EndIf
 	If target
 		Story.BanditBodyDied(target) ; the bandit fear's loot cut, whoever killed them

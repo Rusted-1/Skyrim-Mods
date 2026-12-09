@@ -2842,7 +2842,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric",
      "blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra. Kill 10 daedra to",
@@ -2968,7 +2968,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You",
      "survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems. Kill 40 undead (necromancers count twice) to",

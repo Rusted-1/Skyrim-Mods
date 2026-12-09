@@ -1,7 +1,7 @@
 # Who Are You? - SKSE plugin. GPL-3.0-or-later (see LICENSE.txt), because it links CommonLibSSE-NG.
 # Build: powershell -ExecutionPolicy Bypass -File Build-Plugin.ps1
 cmake_minimum_required(VERSION 3.21)
-project(WhoAreYou VERSION 0.26.0 LANGUAGES CXX)
+project(WhoAreYou VERSION 0.27.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 

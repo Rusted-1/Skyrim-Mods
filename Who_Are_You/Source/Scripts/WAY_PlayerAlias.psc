@@ -1644,6 +1644,117 @@ bool Function IsConquerSpell(Form f)
 	return f && conqFlee && (f == conqFlee || f == conqSun || f == conqBlast)
 EndFunction
 
+; ============================================================ Stage 5 build 5b (0.27.0)
+; From WAY_WatchEffect: `killer` (not the player) killed `victim` near the player. When the killer is one of the
+; player's summons or raised dead: Conquered daedra, a Dremora warrior where it fell; Conquered undead, if the
+; killer is undead, the victim rises for 30 s (its own kills can raise others).
+Actor[] risen
+Actor[] dremoras
+
+Function SummonKill(Actor victim, Actor killer)
+	If !fearStage || !victim || !killer
+		return
+	EndIf
+	bool daedra = Conquered("daedra")
+	bool undead = Conquered("undead")
+	If (!daedra && !undead) || !WAY_Native.IsPlayerSummon(killer) || !victim.IsHostileToActor(PlayerRef)
+		return
+	EndIf
+	If daedra
+		SpawnDremora(victim)
+	EndIf
+	If undead && IsUndeadMinion(killer) && CanRise(victim)
+		RiseVictim(victim)
+	EndIf
+EndFunction
+
+; An undead summon, a raised dead (the raising spell's keyword) or one of the risen victims.
+bool Function IsUndeadMinion(Actor a)
+	return a.HasKeyword(ActorTypeUndead) || a.HasMagicEffectWithKeyword(SummonUndeadKeyword) || (risen && risen.Find(a) >= 0)
+EndFunction
+
+; "If they are able to be": a living enemy that isn't essential, a dragon, a daedra, a Dwemer machine or a ghost.
+bool Function CanRise(Actor a)
+	If a.IsEssential() || a.HasKeyword(ActorTypeUndead)
+		return false
+	EndIf
+	int[] kinds = new int[4]
+	kinds[0] = 0x035D59 ; ActorTypeDragon
+	kinds[1] = 0x013797 ; ActorTypeDaedra
+	kinds[2] = 0x01397A ; ActorTypeDwarven
+	kinds[3] = 0x0D205E ; ActorTypeGhost
+	int i = 0
+	While i < kinds.Length
+		Keyword k = Game.GetFormFromFile(kinds[i], "Skyrim.esm") as Keyword
+		If k && a.HasKeyword(k)
+			return false
+		EndIf
+		i += 1
+	EndWhile
+	return true
+EndFunction
+
+; A free slot in `list` (None, or someone who died or left); -1 if all are taken. The player marks a slot taken
+; while its ally is on the way.
+int Function FreeSlot(Actor[] list)
+	int i = 0
+	While i < list.Length
+		Actor a = list[i]
+		If !a || (a != PlayerRef && (a.IsDead() || a.IsDisabled()))
+			return i
+		EndIf
+		i += 1
+	EndWhile
+	return -1
+EndFunction
+
+; Vanilla Dread Zombie's raise for 30 s, cast by the player; its own spell may have more raised at once, so your
+; summons stay (the Conquered perk's entry). At most 4 risen at once.
+Function RiseVictim(Actor victim)
+	If !risen
+		risen = new Actor[4]
+	EndIf
+	Spell rise = Game.GetFormFromFile(0x000C5C, "WhoAreYou.esp") as Spell ; WAY_SpConqRise
+	int slot = FreeSlot(risen)
+	If !rise || slot < 0
+		ConquerLog("undead: " + victim.GetDisplayName() + " can't rise (4 risen already)")
+		return
+	EndIf
+	risen[slot] = PlayerRef
+	int tries = 0
+	While !victim.IsDead() && tries < 30
+		Utility.Wait(0.1)
+		tries += 1
+	EndWhile
+	Utility.Wait(1.0) ; the body has to be down before it can rise
+	rise.Cast(PlayerRef, victim)
+	risen[slot] = victim
+	ConquerLog("undead: " + victim.GetDisplayName() + " rises for 30 s")
+EndFunction
+
+; A weak Dremora warrior where the enemy fell, with the summoning flash. It's placed, not summoned (no summon
+; limit), and leaves after 2 minutes out of combat (WAY_SummonedActor). At most 3 at once.
+Function SpawnDremora(Actor victim)
+	If !dremoras
+		dremoras = new Actor[3]
+	EndIf
+	ActorBase warrior = Game.GetFormFromFile(0x000C5D, "WhoAreYou.esp") as ActorBase ; WAY_ConqDremora
+	int slot = FreeSlot(dremoras)
+	If !warrior || slot < 0
+		ConquerLog("daedra: no Dremora (3 out already)")
+		return
+	EndIf
+	dremoras[slot] = PlayerRef
+	ObjectReference fx = victim.PlaceAtMe(SummonFX, 1, false, true)
+	fx.Enable()
+	Utility.Wait(0.33)
+	Actor d = fx.PlaceAtMe(warrior, 1, false, true) as Actor
+	d.SetAngle(0.0, 0.0, PlayerRef.GetAngleZ())
+	d.Enable()
+	dremoras[slot] = d
+	ConquerLog("daedra: a Dremora warrior where " + victim.GetDisplayName() + " fell")
+EndFunction
+
 ; For the MCM: the Stage 5 extras on now ("none" if no fear with one is conquered).
 string Function ConquerExtras()
 	string s = ""
@@ -1658,6 +1769,12 @@ string Function ConquerExtras()
 	EndIf
 	If Conquered("spiders")
 		s += "stomping, "
+	EndIf
+	If Conquered("daedra")
+		s += "Dremora warriors, "
+	EndIf
+	If Conquered("undead")
+		s += "risen victims, "
 	EndIf
 	If s == ""
 		return "none"

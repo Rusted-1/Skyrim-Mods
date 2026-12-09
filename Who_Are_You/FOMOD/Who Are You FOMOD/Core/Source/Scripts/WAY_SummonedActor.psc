@@ -9,11 +9,19 @@ Activator Property SummonFX Auto
 EffectShader Property GhostShader Auto
 {Talos' ghost only: vanilla's blue ghost look (Ysgramor's Tomb's ghosts).}
 float Property Lifetime = 30.0 Auto
+float Property IdleLeave = 0.0 Auto
+{0.27.0 (Stage 5b, Conquered daedra's Dremora warrior): more than 0 = no Lifetime; it stays until it dies, but
+leaves after this many seconds out of combat (checked every 5 seconds).}
 
 bool gone = false
+int idleTicks = 0
 
 Event OnInit()
-	RegisterForSingleUpdate(Lifetime)
+	If IdleLeave > 0.0
+		RegisterForSingleUpdate(5.0)
+	Else
+		RegisterForSingleUpdate(Lifetime)
+	EndIf
 EndEvent
 
 ; Bone Ship (0.17.1): a different time than the record's, e.g. after the player's duration perks.
@@ -35,6 +43,17 @@ Event OnLoad()
 EndEvent
 
 Event OnUpdate()
+	If IdleLeave > 0.0 && !gone && !IsDead()
+		If IsInCombat()
+			idleTicks = 0
+		Else
+			idleTicks += 1
+		EndIf
+		If idleTicks * 5.0 < IdleLeave
+			RegisterForSingleUpdate(5.0)
+			return
+		EndIf
+	EndIf
 	Banish()
 EndEvent
 

@@ -844,7 +844,8 @@ def moment_records(me):
     return mgef, spel, len(MOMENT_MGEF) + len(MOMENT_SPELLS) + len(shop), props
 
 DELIVERY_TARGET_ACTOR = 3
-CHAIN_HIT_IDS = list(bonuses.CHAIN_HIT_EFFECTS) + list(bonuses.SCRIPT_SPELLS) + list(bonuses.CHAIN_HELPERS)
+CHAIN_HIT_IDS = (list(bonuses.CHAIN_HIT_EFFECTS) + list(bonuses.SCRIPT_SPELLS) + list(bonuses.CHAIN_HELPERS)
+                 + list(bonuses.CONQ_NPCS))   # 0.27.0: Stage 5b's Dremora warrior
 
 def chain_hit_records(me):
     """Stage 4 step 3b build 1: what the chain perks do on a hit or a kill. The effects and spells
@@ -874,6 +875,10 @@ def chain_hit_records(me):
                                                  prop_float('Lifetime', float(bonuses.SUMMON_SECONDS))])
     npcs = b''.join(summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'], helper_script)
                     for edid, (template, name, _prop) in bonuses.CHAIN_HELPERS.items())
+    # 0.27.0 (Stage 5b): stays until it dies, but leaves after CONQ_DREMORA_IDLE seconds out of combat
+    conq_script = script('WAY_SummonedActor', [prop_object('SummonFX', fx), prop_float('IdleLeave', float(bonuses.CONQ_DREMORA_IDLE))])
+    npcs += b''.join(summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'], conq_script)
+                     for edid, (template, name) in bonuses.CONQ_NPCS.items())
     props = [prop_object(prop, ids[edid]) for edid, (prop, _n, _e) in bonuses.SCRIPT_SPELLS.items()]
     props += [prop_object(prop, ids[edid]) for edid, (_t, _n, prop) in bonuses.CHAIN_HELPERS.items()]
     props += [prop_int('Hit' + k, v) for k, v in bonuses.CHAIN_HIT.items()]

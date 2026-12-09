@@ -566,9 +566,11 @@ CONQUERED = {
         damage_from(10, SPIDERS) + [E('incoming_spell', 0.0, t1=SPIDER_VENOM)], 'part'),
     'daedra': ('Conquered: Daedra', [], 'Daedra Conquered',
         'You can summon one more daedra, you deal 20% more damage to daedra, and daedra summoning spells '
-        'cost 15% less. Your summons take 10% less damage and move 5% faster.',
+        'cost 15% less. Your summons take 10% less damage and move 5% faster. When one of your summons kills an '
+        'enemy, a weak Dremora warrior appears where it fell and fights for you until it dies (at most 3 at once; '
+        'each leaves after 2 minutes out of combat).',
         damage_to(20, DAEDRA) + [E('summon_count', 1, func='add', t1=SUMMON_DAEDRA, prio=1),
-                                 E('spell_cost', down(15), t1=SUMMON_DAEDRA)], 'part'),
+                                 E('spell_cost', down(15), t1=SUMMON_DAEDRA)], 'all'),
     'vampires': ('Conquered: Vampires', [], 'Vampires Conquered', 'You deal 10% more damage to vampires. Every '
         'hit you land on a vampire gives it Burning Sun: 5 sun damage a second for 10 seconds. When you kill one, '
         'there is a 10% chance it explodes, dealing 150 sun damage to hostile undead within 5 meters and giving '
@@ -579,9 +581,14 @@ CONQUERED = {
         [E('spell_magnitude', up(5)), E('spell_cost', down(20))], 'all'),
     'undead': ('Conquered: The Undead', [], 'The Undead Conquered',
         'You can raise or summon one more undead, and undead summoning spells cost 15% less and cast twice '
-        'as fast. Your summons deal 10% more damage and take 10% less.',
+        'as fast. Your summons deal 10% more damage and take 10% less. When your undead summons or raised dead '
+        'kill a living enemy, it rises and fights for you for 30 seconds (at most 4 at once), and it can raise '
+        'others the same way.',
         [E('summon_count', 1, func='add', t1=SUMMON_UNDEAD, prio=1),
-         E('spell_cost', down(15), t1=SUMMON_UNDEAD)], 'part'),
+         E('spell_cost', down(15), t1=SUMMON_UNDEAD),
+         # Stage 5b (0.27.0): the risen victims' own raise spell may have 8 more raised at once, so it never
+         # sends away your own summons (the game checks the limit with the spell being cast)
+         E('summon_count', 8, func='add', t1=[c('GetIsID', 'WAY_SpConqRise')], prio=2)], 'all'),
     'forsworn': ('Conquered: The Forsworn', [('boost_speed', 15, 'fight_forsworn')], 'The Forsworn Conquered',
         'While you fight the Forsworn you move 15% faster. You deal 10% more damage to them, take 10% less '
         'from them, and their armor protects them 15% less. Each hit has a 10% chance to send the Forsworn you '
@@ -3001,3 +3008,22 @@ AURA_SPELLS.update({
 AURA_EFFECTS['WAY_FxAuraStompCheck'] = (1, -1, (), [c('GetIsRace', 'FrostbiteSpiderRace')] + HOSTILE, 'stomp')
 AURAS['aura_stomp'] = ('WAY_FxCloakStomp', 'WAY_SpAuraStomp', [('WAY_FxAuraStompCheck', 0)])
 assert CONQUERED['spiders'][1] == [('aura_stomp', CONQ_STOMP_FEET)]
+
+# ==========================================================================================
+# STAGE 5 build 5b (0.27.0): kills that make allies (Docs/Stage5_Conquered_Later_Spec.md). WAY_WatchEffect
+# tells WAY_PlayerAlias who killed an enemy near the player; when it's one of the player's summons or raised dead
+# (WAY_Native.IsPlayerSummon):
+# - Daedra: a weak Dremora warrior (a copy of vanilla's level 12 Dremora, the mod's summon faction) appears where
+#   the enemy fell. It's placed, not summoned, so it never counts toward your summon limit, and its own kills
+#   don't count (it isn't your summon). It stays until it dies, but leaves after 2 minutes out of combat.
+# - The Undead: if the killer is undead (a summon, a raised dead or a risen victim), a living enemy rises for 30 s
+#   (vanilla Dread Zombie's raise, cast by the player). Not dragons, daedra, Dwemer machines, ghosts or undead.
+# ==========================================================================================
+CONQ_DREMORA_MAX = 3          # Rusted-1, 2026-12-09
+CONQ_DREMORA_IDLE = 120       # seconds out of combat before it leaves (Rusted-1, 2026-12-09)
+CONQ_DREMORA_TEMPLATE = 'EncDremoraMelee02'   # picked: vanilla's level 12 Dremora ("weak", about level 10)
+CONQ_RISE_SECONDS = 30        # design
+CONQ_RISE_MAX = 4             # picked (agreed 2026-12-09)
+CONQ_NPCS = {'WAY_ConqDremora': (CONQ_DREMORA_TEMPLATE, 'Dremora Warrior')}
+AURA_SPELLS['WAY_SpConqRise'] = (None, 'Rise', 3, [('ReanimateFFTargetActor75', 1000, CONQ_RISE_SECONDS),
+                                                   ('ReanimateSecondayTargetActor', 0, CONQ_RISE_SECONDS)])

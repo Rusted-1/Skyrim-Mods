@@ -2492,6 +2492,32 @@ if 'akTarget.Kill(PlayerRef)' not in _stomp or bonuses.AURA_EFFECTS['WAY_FxAuraS
 if 'conquerExtrasId = AddTextOption("Conquered extras ", story.ConquerExtras() + " ", 0)' not in mcm_src:
     fail('the Testing page: the Conquered extras row')
 
+# ---- Stage 5 build 5b (0.27.0): kills that make allies ------------------------------------------------------------
+if (bonuses.CONQ_DREMORA_MAX, bonuses.CONQ_DREMORA_IDLE, bonuses.CONQ_RISE_SECONDS, bonuses.CONQ_RISE_MAX) != (3, 120, 30, 4):
+    fail('5b: a number changed; WAY_PlayerAlias, the texts and the MCM say 3 Dremora / 2 minutes / 30 s / 4 risen')
+for _k in ('daedra', 'undead'):
+    if bonuses.CONQUERED[_k][5] != 'all':
+        fail('5b: Conquered %s is whole now ("all")' % _k)
+if not any(e['ep'] == 'summon_count' and e['value'] == 8 for e in bonuses.CONQUERED['undead'][4]):
+    fail('5b: Conquered undead must let its rise spell have 8 more raised (so your summons stay)')
+for _edid, _need in (('WAY_SpConqRise', 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell ; WAY_SpConqRise'),
+                     ('WAY_ConqDremora', 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as ActorBase ; WAY_ConqDremora')):
+    _fid = int(_ids.get(_edid, '0'), 16)
+    if not _fid or _need % _fid not in alias_src:
+        fail('WAY_PlayerAlias (5b): %s must be 0x%06X' % (_edid, _fid))
+_sk5 = _body(alias_src, 'SummonKill(Actor victim, Actor killer)')
+for _src, _need, _what in ((_sk5, 'WAY_Native.IsPlayerSummon(killer)', 'only kills by your summons'),
+                           (_sk5, 'IsUndeadMinion(killer) && CanRise(victim)', 'undead killers, risable victims'),
+                           (_body(alias_src, 'RiseVictim(Actor victim)'), 'risen = new Actor[4]', '4 risen at once'),
+                           (_body(alias_src, 'SpawnDremora(Actor victim)'), 'dremoras = new Actor[3]', '3 Dremora at once')):
+    if _need not in _src:
+        fail('WAY_PlayerAlias (5b): %s (%s)' % (_what, _need))
+if 'Story.SummonKill(target, akKiller)' not in watch_src:
+    fail('WAY_WatchEffect.OnDying must tell the alias about other killers (5b)')
+_sa = open(os.path.join(psc_dir, 'WAY_SummonedActor.psc'), encoding='utf-8').read()
+if 'float Property IdleLeave = 0.0 Auto' not in _sa or 'If idleTicks * 5.0 < IdleLeave' not in _sa:
+    fail('WAY_SummonedActor: the Dremora warrior leaves after IdleLeave seconds out of combat')
+
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')
 _later = json.load(open(_lp, encoding='utf-8')) if os.path.exists(_lp) else {}

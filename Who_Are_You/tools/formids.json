@@ -1,5 +1,5 @@
 {
- "next": "0xC5C",
+ "next": "0xC5E",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1103,7 +1103,9 @@
   "WAY_SpAuraStomp": "0xC58",
   "WAY_SpConqFlee": "0xC59",
   "WAY_SpConqBurningSun": "0xC5A",
-  "WAY_SpConqSunBlast": "0xC5B"
+  "WAY_SpConqSunBlast": "0xC5B",
+  "WAY_SpConqRise": "0xC5C",
+  "WAY_ConqDremora": "0xC5D"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

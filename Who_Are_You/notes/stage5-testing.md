@@ -58,3 +58,40 @@ take damage so it worked", so it's ticked.
 ### F. Nothing else changes
 - [ ] Hits on followers and bystanders never make them flee or burn.
 - [ ] Without these fears conquered, the row says "none" and none of this happens.
+
+## Build 5b: kills that make allies (build 0.27.0)
+
+- **Daedra:** when one of your summons (or raised dead) kills an enemy, a weak Dremora warrior (vanilla's level
+  12 Dremora) appears where it fell, with the summoning flash, and fights for you. It stays until it dies, but
+  leaves after 2 minutes out of combat. At most 3 at once. Its own kills don't bring more.
+- **The Undead:** when your undead summon, raised dead or risen victim kills a living enemy, the enemy rises for
+  30 seconds and fights for you. At most 4 at once. Not dragons, daedra, Dwemer machines, ghosts, undead or
+  essential characters.
+- Picked: the Dremora is a copy of vanilla's level 12 Dremora ("weak, about level 10"). It follows you like the
+  mod's other summons and never counts toward your summon limit.
+- Rising uses vanilla's raise spell, which normally counts toward your summon limit; its own spell may have 8 more
+  raised, so a risen enemy never sends your summons away. If you cast a new summon while risen enemies are up,
+  the game may still send away your oldest one (watch for this).
+- Only kills near you count (the watcher reaches about 60 m).
+
+### A. Setup
+- [ ] Install `Outputs\Who Are You 0.27.0.zip` over 0.26.0. Turn on the research log.
+- [ ] Testing page: add the daedra and undead fears, and select each one's "Jump to ..." row twice. Magic >
+      Active Effects shows the new texts. Testing: Good chains: "Conquered extras" adds "Dremora warriors, risen
+      victims".
+
+### B. Dremora warriors
+- [ ] Summon a Flame Atronach (or any summon) and let it kill an enemy: a Dremora Warrior appears there with the
+      flash; the log shows "Conquered daedra: a Dremora warrior where ... fell".
+- [ ] It fights for you and follows you; your summons are all still there.
+- [ ] A fourth kill while three are out brings no fourth ("3 out already" in the log).
+- [ ] The Dremora's own kills bring no more Dremora.
+- [ ] After a fight, about 2 minutes later, it leaves with the summoning flash.
+
+### C. Risen victims
+- [ ] Raise or summon an undead (Raise Zombie, Conjure Skeleton) and let it kill a bandit: about a second later
+      the bandit rises and fights for you for 30 seconds; the log shows "Conquered undead: ... rises for 30 s".
+- [ ] A risen bandit's own kill rises too.
+- [ ] Your summon stays when an enemy rises.
+- [ ] A killed dragon, daedra, Dwemer machine or skeleton doesn't rise.
+- [ ] A Flame Atronach's kill (not undead) brings a Dremora (with daedra conquered) but no risen enemy.
