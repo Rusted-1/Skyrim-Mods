@@ -2332,6 +2332,24 @@ Function TestSpawnActors(Form who, int count)
 EndFunction
 
 ; Testing: Good chains (0.16.0): 0 = three weak undead, 1 = a weak vampire
+; 0.24.17 (5e research): over-encumbered without carrying anything (carry weight -1000; again to put it back).
+bool testHeavy = false
+
+bool Function TestHeavyOn()
+	return testHeavy
+EndFunction
+
+Function TestHeavy()
+	testHeavy = !testHeavy
+	If testHeavy
+		PlayerRef.ModActorValue("CarryWeight", -1000.0)
+		WAY_Native.Log("Research: over-encumbered test on (carry weight -1000)")
+	Else
+		PlayerRef.ModActorValue("CarryWeight", 1000.0)
+		WAY_Native.Log("Research: over-encumbered test off (carry weight back)")
+	EndIf
+EndFunction
+
 Function TestSpawnWeak(int which)
 	If which == 0
 		TestSpawnActors(TestWeakUndead, 3)

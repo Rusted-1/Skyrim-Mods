@@ -56,6 +56,7 @@ int breachTestId = -1     ; 0.23.0: open or close the Breach
 int breachBeamId = -1     ; 0.23.2: the Breach's beam on or off (testing)
 int breachRingId = -1     ; 0.23.2: the Breach's fire ring on or off (testing)
 int researchId = -1       ; 0.24.0: the step 5 research log on or off
+int heavyId = -1          ; 0.24.17: make the player over-encumbered (5e research)
 int vampTestId = -1       ; 0.24.1: every vampire who can give up does (testing)
 int arrowsId = -1         ; 0.24.2: extra arrows per bow shot (information; select to send it again)
 int magickaBackId = -1    ; 0.24.9: magic damage back as Magicka (information; select to send it again)
@@ -274,6 +275,7 @@ Function ClearChainIds()
 	breachBeamId = -1
 	breachRingId = -1
 	researchId = -1
+	heavyId = -1
 	vampTestId = -1
 	arrowsId = -1
 	magickaBackId = -1
@@ -368,6 +370,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	breachBeamId = AddTextOption("Breach of Oblivion: the beam ", OnOff(!auras.BreachTestNoBeam), 0)
 	breachRingId = AddTextOption("Breach of Oblivion: the fire ring ", OnOff(!auras.BreachTestNoRing), 0)
 	researchId = AddTextOption("Step 5 research log ", OnOff(auras.ResearchOn()), 0)
+	heavyId = AddTextOption("Make me over-encumbered ", OnOff(story.TestHeavyOn()), 0)
 	vampTestId = AddTextOption("Vampire Mastery: every vampire gives up ", OnOff(auras.VampireTestAlways), 0)
 	arrowsId = AddTextOption("Extra arrows per bow shot ", story.ExtraArrows() + " ", 0)
 	magickaBackId = AddTextOption("Magic damage back as Magicka ", story.MagicToMagickaPct() + "% ", 0)
@@ -799,6 +802,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("Arrow through the window: each bow shot (not crossbows) fires this many extra arrows (1 with the first perk, 4 with its Mastery). They cost no ammo and vanish after they hit. Select to send the number to WhoAreYou.dll again. With the research log on, the log has a line for every shot.")
 	ElseIf a_option == vampTestId
 		SetInfoText("Testing: with A vampire friend B Mastery, every vampire of the opposite sex who falls below half Health gives up (instead of 1 in 4). Spawn a weak vampire with the button above; it may be either sex.")
+	ElseIf a_option == heavyId
+		SetInfoText("For the step 5e research: your carry weight goes down by 1000, so you are over-encumbered without carrying anything; select again to put it back. With the research log on, the log notes every place in the game that asks whether you are over-encumbered. Turn this off before you save for real.")
 	ElseIf a_option == researchId
 		SetInfoText("Testing: while on, WhoAreYou.log gets \"Research:\" lines for step 5: what you make and improve, what leaves your pack while crafting or picking a lock, hits on things that aren't people, each potion, poison and spell effect as it lands, bow and crossbow shots, your Magelights and the breath timer. Nothing in play changes.")
 	ElseIf a_option == breachRingId
@@ -869,6 +874,8 @@ bool Function ChainSelect(int a_option)
 	ElseIf a_option == researchId
 		WAY_ChainAuras rs = Creator.Story().Auras()
 		rs.SetResearch(!rs.ResearchOn())
+	ElseIf a_option == heavyId
+		Creator.Story().TestHeavy()
 	ElseIf a_option == breachTestId
 		pendingBreachTest = true
 		ShowMessage("This happens when you close the menu.", false, "OK", "")

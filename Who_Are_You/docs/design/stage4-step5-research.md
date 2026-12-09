@@ -412,3 +412,6 @@ game runs. Reading the plugin folder:
 Test (about 3 minutes): press the button, walk, try to run and sprint, jump, open the map and try to fast
 travel, press the button again. Then the log says which mod hooked the weights and which asks are movement and
 which is fast travel.
+- **Built in 0.24.17 (Rusted-1: "Yes, build it").** The watch-only hook checks the six bytes it covers first and
+  stays out if they differ (another mod got there, or another game version). The trampoline grew from 14 to 128
+  bytes for it.

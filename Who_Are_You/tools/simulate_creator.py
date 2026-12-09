@@ -2361,6 +2361,19 @@ if 'Function SpawnBeside(ActorBase who, int count)' not in open(os.path.join(psc
 if 'combatId = AddTextOption("Locks / Illusion / undead "' not in mcm_src:
     fail('the Testing page: the combat row')
 
+# ---- 0.24.17: step 5e research (log only) ---------------------------------------------------------------------
+for _n in ('LogJumpOwner("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));',
+           'static constexpr std::uint8_t PROLOGUE[] = { 0x40, 0x53, 0x48, 0x83, 0xEC, 0x30 };',
+           'std::memcmp(reinterpret_cast<const void*>(address), PROLOGUE, sizeof(PROLOGUE)) != 0',
+           'trampoline.write_branch<5>(address, OverEncumberedWatch::thunk);', '.trampolineSize = 128',
+           'const bool result = func(a_this);'):
+    if _n not in _cpp3:
+        fail('WhoAreYou.dll (0.24.17): missing %s' % _n)
+if 'return result;' not in _cpp3.split('struct OverEncumberedWatch')[1].split('InstallOverEncumberedWatch')[0]:
+    fail('the over-encumbered watch must always give the game its own answer')
+if 'heavyId = AddTextOption("Make me over-encumbered "' not in mcm_src or 'PlayerRef.ModActorValue("CarryWeight", -1000.0)' not in alias_src:
+    fail('the Testing page: the over-encumbered button')
+
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')
 _later = json.load(open(_lp, encoding='utf-8')) if os.path.exists(_lp) else {}

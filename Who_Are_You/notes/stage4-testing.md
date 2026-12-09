@@ -59,7 +59,23 @@
   - [x] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.12)
         - PASSED (list below)
   - [x] 5d: hitting locked chests open, Illusion's bigger area, two skeletons when you raise a corpse (builds 0.24.14 to 0.24.16) - PASSED (list below)
-  - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
+  - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit); research build 0.24.17 (list below)
+
+## Step 5e research: log only (build 0.24.17)
+
+Nothing changes in play. WhoAreYou.dll names the mod whose hook sits on the game's pack-weight function, and a
+watch-only hook on the "is the player over-encumbered?" check logs every place in the game that asks, with the
+answer. It always gives the game's own answer. docs/design/stage4-step5-research.md, "5e hook research".
+
+- [ ] Install `Outputs\Who Are You 0.24.17.zip` over 0.24.16. Any save is fine.
+- [ ] The log at the start: "Research: InventoryChanges::GetInventoryWeight's jump goes to ... in <a mod's file>"
+      and "Hooked the start of Actor::IsOverEncumbered (watch only ...)". The game starts and plays as usual.
+- [ ] Testing: Good chains: turn on **"Step 5 research log"**, then turn on **"Make me over-encumbered"**.
+- [ ] Close the menu. Stand still a few seconds, walk, try to run and to sprint, jump.
+- [ ] Open the map and try to fast travel somewhere (it should refuse, as normal).
+- [ ] Open your inventory once.
+- [ ] Back in the menu: turn **"Make me over-encumbered"** off. You can run again.
+- [ ] Send me the log (or say it's done): it has "Over-encumbered check: ... asked about you" lines.
 
 ## Step 5d: combat (builds 0.24.14 to 0.24.16) - PASSED
 

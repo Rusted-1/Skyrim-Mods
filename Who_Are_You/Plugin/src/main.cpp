@@ -22,6 +22,7 @@
 //   loads or a new game starts, so one save's bonus never leaks into another.
 
 #include <array>
+#include <intrin.h>  // _ReturnAddress (0.24.17)
 #include <atomic>
 #include <cmath>
 #include <cstring>
@@ -1943,6 +1944,140 @@ namespace
 		SKSE::log::info("Research: {} at {:X} starts {}", a_name, address, hex);
 	}
 
+	// 0.24.17 (5e research): which module another mod's jump at the start of a game function goes to. Read only.
+	void LogJumpOwner(const char* a_name, REL::RelocationID a_id)
+	{
+		const auto address = a_id.address();
+		const auto bytes = address ? reinterpret_cast<const std::uint8_t*>(address) : nullptr;
+		if (!bytes || bytes[0] != 0xFF || bytes[1] != 0x25 || *reinterpret_cast<const std::int32_t*>(bytes + 2) != 0) {
+			SKSE::log::info("Research: {} has no 14-byte jump at its start", a_name);
+			return;
+		}
+		const auto target = *reinterpret_cast<const std::uintptr_t*>(bytes + 6);
+		HMODULE module = nullptr;
+		wchar_t path[MAX_PATH]{};
+		if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+				reinterpret_cast<LPCWSTR>(target), &module) && module) {
+			GetModuleFileNameW(module, path, MAX_PATH);
+		}
+		std::string name;
+		for (const wchar_t* c = path; *c; ++c) {
+			name += *c < 128 ? static_cast<char>(*c) : '?';
+		}
+		const auto at = reinterpret_cast<const std::uint8_t*>(target);
+		std::string hex;
+		for (std::size_t i = 0; i < 24; ++i) {
+			hex += std::format("{:02X} ", at[i]);
+		}
+		SKSE::log::info("Research: {}'s jump goes to {:X} in {} (+{:X}), which starts {}", a_name, target,
+			name.empty() ? "memory no module owns (a hook library's own code)" : name,
+			module ? target - reinterpret_cast<std::uintptr_t>(module) : 0, hex);
+		if (module == nullptr) {
+			// SafetyHook and others jump to a small piece of their own memory first; follow one more jump if it is one
+			if (at[0] == 0xFF && at[1] == 0x25) {
+				const auto next = at + 6 + *reinterpret_cast<const std::int32_t*>(at + 2);
+				const auto target2 = *reinterpret_cast<const std::uintptr_t*>(next);
+				HMODULE m2 = nullptr;
+				wchar_t p2[MAX_PATH]{};
+				if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+						reinterpret_cast<LPCWSTR>(target2), &m2) && m2) {
+					GetModuleFileNameW(m2, p2, MAX_PATH);
+				}
+				std::string n2;
+				for (const wchar_t* c = p2; *c; ++c) {
+					n2 += *c < 128 ? static_cast<char>(*c) : '?';
+				}
+				SKSE::log::info("Research: ... which jumps on to {:X} in {}", target2, n2.empty() ? "no module" : n2);
+			}
+		}
+	}
+
+	// 0.24.17 (5e research): a watch-only hook at the start of Actor::IsOverEncumbered. For the player, with the
+	// research log on, each place in SkyrimSE.exe (or another module) that asks is logged once with its answer,
+	// and a count every 5 seconds. It always returns the game's own answer.
+	struct OverEncumberedWatch
+	{
+		struct Asker
+		{
+			std::uint64_t yes = 0;
+			std::uint64_t no = 0;
+		};
+		static inline std::mutex                                 lock;
+		static inline std::unordered_map<std::uintptr_t, Asker>  askers;
+		static inline std::chrono::steady_clock::time_point      lastSummary{};
+		static inline bool                                       changed = false;
+
+		static std::string Where(std::uintptr_t a_return)
+		{
+			HMODULE module = nullptr;
+			wchar_t path[MAX_PATH]{};
+			if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+					reinterpret_cast<LPCWSTR>(a_return), &module) && module) {
+				GetModuleFileNameW(module, path, MAX_PATH);
+			}
+			std::string name;
+			for (const wchar_t* c = path; *c; ++c) {
+				name += *c < 128 ? static_cast<char>(*c) : '?';
+			}
+			const auto slash = name.find_last_of("\\/");
+			return std::format("{}+{:X}", slash == std::string::npos ? (name.empty() ? "?" : name) : name.substr(slash + 1),
+				module ? a_return - reinterpret_cast<std::uintptr_t>(module) : a_return);
+		}
+
+		static bool thunk(RE::Actor* a_this)
+		{
+			const bool result = func(a_this);
+			if (g_research.load(std::memory_order_relaxed) && a_this && a_this == RE::PlayerCharacter::GetSingleton()) {
+				const auto from = reinterpret_cast<std::uintptr_t>(_ReturnAddress());
+				std::unique_lock guard(lock);
+				auto& asker = askers[from];
+				const bool first = result ? asker.yes == 0 : asker.no == 0;
+				(result ? asker.yes : asker.no) += 1;
+				changed = true;
+				if (first) {
+					SKSE::log::info("Over-encumbered check: {} asked about you: {}", Where(from), result ? "yes" : "no");
+				}
+				const auto now = std::chrono::steady_clock::now();
+				if (now - lastSummary >= std::chrono::seconds(5)) {
+					lastSummary = now;
+					if (changed) {
+						changed = false;
+						std::string line;
+						for (const auto& [at, n] : askers) {
+							line += std::format("{} yes {} no {}; ", Where(at), n.yes, n.no);
+						}
+						SKSE::log::info("Over-encumbered check, counts so far: {}", line);
+					}
+				}
+			}
+			return result;
+		}
+		static inline REL::Relocation<decltype(thunk)> func;
+	};
+
+	void InstallOverEncumberedWatch()
+	{
+		const auto address = REL::RelocationID(36457, 37453).address();
+		static constexpr std::uint8_t PROLOGUE[] = { 0x40, 0x53, 0x48, 0x83, 0xEC, 0x30 };  // push rbx; sub rsp, 30h
+		if (!address || std::memcmp(reinterpret_cast<const void*>(address), PROLOGUE, sizeof(PROLOGUE)) != 0) {
+			SKSE::log::info("Over-encumbered watch NOT installed: Actor::IsOverEncumbered doesn't start as expected "
+							"(another mod hooked it, or another game version)");
+			return;
+		}
+		// "the original": the 6 bytes we cover, then a jump to the rest of the game's function
+		auto& trampoline = SKSE::GetTrampoline();
+		auto stub = static_cast<std::uint8_t*>(trampoline.allocate(sizeof(PROLOGUE) + 14));
+		std::memcpy(stub, PROLOGUE, sizeof(PROLOGUE));
+		stub[6] = 0xFF;
+		stub[7] = 0x25;
+		*reinterpret_cast<std::int32_t*>(stub + 8) = 0;
+		*reinterpret_cast<std::uintptr_t*>(stub + 12) = address + sizeof(PROLOGUE);
+		OverEncumberedWatch::func = reinterpret_cast<std::uintptr_t>(stub);
+		trampoline.write_branch<5>(address, OverEncumberedWatch::thunk);
+		REL::safe_write(address + 5, std::uint8_t{ 0x90 });  // the 6th byte: a no-op, never reached
+		SKSE::log::info("Hooked the start of Actor::IsOverEncumbered (watch only, research log; 0.24.17)");
+	}
+
 	void InstallStep5Hooks()
 	{
 		REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_ActorMagicCaster[0] };
@@ -1950,6 +2085,8 @@ namespace
 		SKSE::log::info("Hooked ActorMagicCaster::AdjustActiveEffect (slot 0x1C; potions and poisons lasting longer, research log)");
 		LogFunctionStart("Actor::IsOverEncumbered", REL::RelocationID(36457, 37453));
 		LogFunctionStart("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));
+		LogJumpOwner("InventoryChanges::GetInventoryWeight", REL::RelocationID(15883, 16123));  // 0.24.17
+		InstallOverEncumberedWatch();                                                            // 0.24.17
 	}
 
 	void SetLockBreakOpen(RE::StaticFunctionTag*, float a_percent)
@@ -2520,8 +2657,8 @@ namespace
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
-	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.16", REL::Module::get().version().string());
+	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 128 });
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.17", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
