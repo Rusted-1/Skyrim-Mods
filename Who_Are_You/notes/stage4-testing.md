@@ -201,14 +201,14 @@ raised Bandit Champion joined you. Not in the log: Revenant giving none (left op
 - [x] Install 0.24.15; give the four parts; the row shows hit 10%, area +35%.
 - [x] Install `Outputs\Who Are You 0.24.16.zip` over 0.24.15. Your current save is fine.
 - [x] The row **"Locks / Illusion / undead"** now shows "skeletons 2" (0 without Kinship with the dead B).
-- [ ] Kinship with the dead B's text (Magic > Active Effects): "two weak skeletons rise beside you to fight for 30
+- [x] Kinship with the dead B's text (Magic > Active Effects): "two weak skeletons rise beside you to fight for 30
       seconds".
 
 ### B. Locked chests - PASSED (0.24.15)
 - [x] Hit a locked chest with a melee weapon until it opens: "The lock gave way under the blow." The log: "Lock
       hit: ... roll ..." for each hit, then "broke ... open".
-- [ ] Fists and arrows do nothing; a chest that needs a key never opens.
-- [ ] Save, load: the chest stays unlocked.
+- [x] Fists and arrows do nothing; a chest that needs a key never opens.
+- [x] Save, load: the chest stays unlocked. (ticked 2026-12-09: Rusted-1 "I've tested this, and it works.")
 
 ### C. Illusion areas - PASSED (0.24.15)
 - [x] The log at load: "Illusion areas: N spell effects cover an area" and "35% bigger".
@@ -220,7 +220,7 @@ raised Bandit Champion joined you. Not in the log: Revenant giving none (left op
       The log: "Raised skeletons: Raise Zombie raised a body; 2 skeletons rise".
 - [x] They leave after 30 seconds. They don't use up your summon limit.
 - [x] One cast gives two skeletons, not four (a dual cast too).
-- [ ] Revenant (Adept) and stronger spells give no skeletons.
+- [x] Revenant (Adept) and stronger spells give no skeletons. (ticked 2026-12-09: Rusted-1 "I've tested this, and it works.")
 
 ## Step 5c: alchemy (build 0.24.13) - PASSED
 
@@ -258,7 +258,7 @@ boxes stay open below; the parts are the same code as what passed.
 - [x] The cooking pot (food) is left alone.
 
 ### C. Drinking and poisoning
-- [ ] Drink a potion you made (Restore Health won't show; try Fortify or Resist): Magic > Active Effects shows
+- [x] Drink a potion you made (Restore Health won't show; try Fortify or Resist): Magic > Active Effects shows
       25% more time than its label (10% with only the Argonian moment). The log: "Alchemy: ... lasts X s instead
       of Y (+25%)".
 - [ ] A bought potion keeps its normal time (no "Alchemy:" line).
