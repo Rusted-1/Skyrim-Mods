@@ -146,6 +146,7 @@ races = []
 for n, name in [(83, 'Nord'), (84, 'Imperial'), (85, 'Breton'), (86, 'Redguard'), (90, 'Orsimer'),
                 (88, 'Dunmer'), (89, 'Bosmer'), (87, 'Altmer'), (91, 'Khajiit'), (92, 'Argonian')]:
     o = opt('race', C + str(n), name)
+    o['game_races'] = [skyrim_race(r) for r in bonuses.RACE_FORMS[name.lower()]]   # Stage 7: How? (your race)
     if name == 'Argonian':
         o['desc'] = body(C + '92', 'Argonians')
     # The race base was lowered from 3% to 2% (2026-12-05); the diagram boxes still say 3.
@@ -265,7 +266,7 @@ for gen in ('Ancestors', 'Great-grandparents', 'Grandparents', 'Parents'):
     for side, who in (('m', 'male'), ('f', 'female')):
         steps.append({'key': 'tree_%s_%s' % (slug(gen), side), 'title': '%s - the %s line' % (gen, who),
                       'short': '%s, %s' % (gen, who), 'list': 'races',
-                      'gen': slug(gen), 'gen_bonus': bonuses.GEN_BONUS[slug(gen)]})
+                      'gen': slug(gen), 'gen_bonus': bonuses.GEN_BONUS[slug(gen)], 'side': side})
 steps += [{'key': 'birth', 'title': 'How were you born?', 'short': 'Born', 'list': 'birth'},
           {'key': 'homeland', 'title': 'Where were you raised?', 'short': 'Raised in', 'list': 'homeland'},
           {'key': 'youth', 'title': 'What did you do when you were young?', 'short': 'Youth', 'list': 'youth'}]
@@ -457,7 +458,16 @@ def step_help(s):
         line = 'male' if k.endswith('_m') else 'female'
         return ('Pick the race of the %s line of your %s. Every race in your family tree adds its bonus, '
                 'and closer generations count for more: this generation adds +%d to its race\'s bonus.'
-                % (line, gen.replace('_', '-'), GEN_BONUS[gen]))
+                '\n\nSome families add more:'
+                '\nPure Blood: all 8 picks one race, +%d to it.'
+                '\nIntertwined: the male line all one race and the female line all another, +%d to both.'
+                '\nFavored: one line all one race, +%d to it.'
+                '\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +%d to both.'
+                '\nOutlier: all one race except one parent, +%d to that parent\'s race.'
+                '\nGenetic Soup: 8 different races, +%d to each.'
+                '\nHow?: you are neither parent\'s race, +%d to each parent\'s race.'
+                % ((line, gen.replace('_', '-'), GEN_BONUS[gen]) + tuple(bonuses.FAMILY_MODS[k] for k in
+                   ('pure_blood', 'intertwined', 'favored', 'fifty_fifty', 'outlier', 'genetic_soup', 'how'))))
     return {'birth': 'How you came into the world.',
             'homeland': 'The land you grew up in.',
             'youth': 'What you spent your childhood doing.',

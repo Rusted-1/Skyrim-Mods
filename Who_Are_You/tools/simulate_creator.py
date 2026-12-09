@@ -2674,6 +2674,82 @@ if _ids.get('WAY_Perk_daedric_namira') != '0xC70' or 'Game.GetFormFromFile(0x000
 if 'UpdateNamiraKey()' not in _body(alias_src, 'Setup()') or 'namiraKeyId = AddKeyMapOption(' not in mcm_src         or 'Event OnOptionKeyMapChange' not in mcm_src or bonuses.NAMIRA_DEFAULT_KEY != 34 or 'int namiraKey = 34 ; G' not in alias_src:
     fail('0.33.0: the feed key setting (MCM key map, default G, registered on load)')
 
+# ---- Stage 7 (0.34.0): the family tree's unique modifiers -------------------------------------------------------------
+# A mirror of WAY_Creator.WorkOutFamily, run on the Testing page's seven shapes and a few more families.
+def _family(male, female, mine):
+    FM = bonuses.FAMILY_MODS
+    out, shape = {}, []
+    def add(r, n, name):
+        out.setdefault(r, []).append((name, n))
+    allp = male + female
+    father, mother = male[3], female[3]
+    mall, fall = len(set(male)) == 1, len(set(female)) == 1
+    if mall and fall and male[0] == female[0]:
+        add(male[0], FM['pure_blood'], 'Pure Blood'); shape.append('Pure Blood')
+    elif mall and fall:
+        add(male[0], FM['intertwined'], 'Intertwined'); add(female[0], FM['intertwined'], 'Intertwined')
+        shape.append('Intertwined')
+    else:
+        if mall:
+            add(male[0], FM['favored'], 'Favored'); shape.append('Favored')
+        elif fall:
+            add(female[0], FM['favored'], 'Favored'); shape.append('Favored')
+        other = next((x for x in allp[1:] if x != allp[0]), '')
+        if allp.count(allp[0]) == 4 and allp.count(other) == 4:
+            add(allp[0], FM['fifty_fifty'], '50-50'); add(other, FM['fifty_fifty'], '50-50'); shape.append('50-50')
+        if allp.count(father) == 1 and allp.count(mother) == 7:
+            add(father, FM['outlier'], 'Outlier'); shape.append('Outlier')
+        elif allp.count(mother) == 1 and allp.count(father) == 7:
+            add(mother, FM['outlier'], 'Outlier'); shape.append('Outlier')
+        if len(set(allp)) == 8:
+            for x in allp:
+                add(x, FM['genetic_soup'], 'Genetic Soup')
+            shape.append('Genetic Soup')
+    if mine not in (father, mother):
+        if father == mother:
+            add(father, 2 * FM['how'], 'How?')
+        else:
+            add(father, FM['how'], 'How?'); add(mother, FM['how'], 'How?')
+        shape.append('How?')
+    return {r: sum(n for _, n in v) for r, v in out.items()}, shape
+_P, _o = 'race_nord', [x['id'] for x in data['lists']['races'] if x['id'] != 'race_nord']
+_tests = [  # the Testing page's shapes (WAY_Creator.TestFamilyShape), then more
+    ([_P] * 4, [_P] * 4, _P, {_P: 8}, ['Pure Blood']),
+    ([_P] * 4, [_o[0]] * 4, _P, {_P: 2, _o[0]: 2}, ['Intertwined']),
+    ([_P] * 4, [_o[0], _o[1], _o[0], _P], _P, {_P: 6}, ['Favored']),
+    ([_P, _o[0], _P, _o[0]], [_o[0], _P, _o[0], _P], _P, {_P: 3, _o[0]: 3}, ['50-50']),
+    ([_P] * 4, [_P, _P, _P, _o[0]], _P, {_P: 6, _o[0]: 1}, ['Favored', 'Outlier']),
+    ([_o[0], _o[1], _o[2], _P], _o[3:7], _P, dict((x, 1) for x in [_o[0], _o[1], _o[2], _P] + _o[3:7]), ['Genetic Soup']),
+    ([_P, _o[1], _o[2], _o[0]], [_o[1], _o[2], _P, _o[0]], _P, {_o[0]: 2}, ['How?']),
+    ([_P] * 4, [_P] * 4, _o[0], {_P: 10}, ['Pure Blood', 'How?']),        # all Nord, you're not: +8 and +2
+    ([_P] * 4, [_o[0]] * 4, _o[1], {_P: 3, _o[0]: 3}, ['Intertwined', 'How?']),
+    ([_P] * 4, [_o[0]] * 4, '', {_P: 3, _o[0]: 3}, ['Intertwined', 'How?']),  # a race from another mod
+    ([_P, _o[0], _P, _o[1]], [_o[2], _o[0], _o[3], _P], _P, {}, []),
+]
+for _m, _f, _mine, _want, _wshape in _tests:
+    _got, _gshape = _family(_m, _f, _mine)
+    if _got != _want or _gshape != _wshape:
+        fail('Stage 7: family %s / %s (you %s) gives %s %s, expected %s %s' % (_m, _f, _mine, _got, _gshape, _want, _wshape))
+if bonuses.FAMILY_MODS != {'pure_blood': 8, 'favored': 6, 'fifty_fifty': 3, 'intertwined': 2, 'outlier': 1,
+                           'genetic_soup': 1, 'how': 1}:
+    fail('Stage 7: a modifier number changed; WAY_Creator.WorkOutFamily has them written in')
+_wf = _body(_creator, 'WorkOutFamily()')
+for _n in ('AddFamilyMod(male[0], 8, "Pure Blood ")', 'AddFamilyMod(female[0], 2, "Intertwined ")',
+           'AddFamilyMod(male[0], 6, "Favored ")', 'AddFamilyMod(other, 3, "50-50 ")', 'AddFamilyMod(father, 1, "Outlier ")',
+           'AddFamilyMod(all[i], 1, "Genetic Soup ")', 'AddFamilyMod(father, 2, "How? ")', 'If mine != father && mine != mother'):
+    if _n not in _wf:
+        fail('Stage 7: WorkOutFamily (%s)' % _n)
+if 'int total = base + FamilyBonus(raceId)' not in _body(_creator, 'FamilyTotal(string raceId, int base)') \
+        or 'WorkOutFamily() ; Stage 7' not in _body(_creator, 'ApplyStory()'):
+    fail('Stage 7: ApplyStory must work out the family first, and FamilyTotal add it')
+_tree = [s for s in data['steps'] if s['key'].startswith('tree_')]
+if [s.get('side') for s in _tree] != ['m', 'f'] * 4 or [s['gen'] for s in _tree][-2:] != ['parents', 'parents']:
+    fail('Stage 7: the tree steps need "side" m/f, ancestors first and parents last')
+if any(len(r.get('game_races', [])) != 2 for r in data['lists']['races']):
+    fail('Stage 7: every race needs its game races (normal and vampire) for How?')
+if 'AddTextOptionST("FamilyRewrite"' not in mcm_src or 'Creator.TestFamilyShape(shape)' not in mcm_src:
+    fail('Stage 7: the Testing rows')
+
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')
 _later = json.load(open(_lp, encoding='utf-8')) if os.path.exists(_lp) else {}

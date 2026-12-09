@@ -58,6 +58,7 @@ int ACT_SUMMARY = -5
 int ACT_CONFIRM = -6
 int ACT_START_OVER = -7
 int ACT_STEP_INFO = -8 ; the step's title entry: shows what the step is about
+int ACT_FAMILY_INFO = -9 ; the summary's "Family:" entry (Stage 7): what the family's modifiers give
 int[] entryAction
 
 ; Wizard results
@@ -703,6 +704,10 @@ int Function ShowSummary()
 			AddEntry(menu, StepShort(i) + ChoiceName(i), 100 + i)
 			i += 1
 		EndWhile
+		WorkOutFamily() ; Stage 7: name the family's unique modifiers, once the tree is filled in
+		If famShape != ""
+			AddEntry(menu, "Family: " + famShape, ACT_FAMILY_INFO)
+		EndIf
 		AddEntry(menu, ">> Confirm - this is who I am", ACT_CONFIRM)
 		AddEntry(menu, "-- Randomize everything", ACT_RANDOM_ALL)
 		AddEntry(menu, "-- Start over", ACT_START_OVER)
@@ -717,6 +722,9 @@ int Function ShowSummary()
 			EndIf
 		ElseIf act == ACT_RANDOM_ALL
 			RandomizeEverything()
+		ElseIf act == ACT_FAMILY_INFO
+			Debug.MessageBox(FamilyDetails())
+			WaitForMessageBox()
 		ElseIf act == ACT_START_OVER
 			If AskYesNo(WAY_StartOverMsg, "Clear every choice and start over?")
 				ClearChoices()
@@ -790,8 +798,310 @@ Function TestAddGood(string oid)
 	Debug.Notification("Added for testing: " + JMap.getStr(JArray.getObj(list, idx), "name"))
 EndFunction
 
+; ============================================================ Stage 7 (0.34.0): the family tree's unique modifiers
+; Worked out from the 8 tree picks (and your own race) when the story is applied; FamilyTotal adds them to the
+; race totals, and the MCM's labels name them, e.g. "Heritage: Nord +30% (Pure Blood +8)".
+; Pure Blood: all 8 one race, +8 (nothing else). Intertwined: the male line all one race and the female line all
+; another, +2 to both (not Favored or 50-50). Favored: one line all one race, +6. 50-50: 4 and 4 of two races,
+; mixed between the lines, +3 to both. Outlier: 7 one race and one parent another, +1 to that parent's race.
+; Genetic Soup: all 8 different, +1 to each. How?: your race is neither parent's, +1 to each parent's race.
+string[] famRace  ; a race id that gets a modifier
+int[] famBonus
+string[] famNote  ; e.g. "Favored +6, How? +1"
+int famCount = 0
+string famShape = "" ; the modifiers' names, e.g. "Favored, How? "
+
+Function WorkOutFamily()
+	famRace = new string[16]
+	famBonus = new int[16]
+	famNote = new string[16]
+	famCount = 0
+	famShape = ""
+	string[] male = new string[4]
+	string[] female = new string[4]
+	string[] all = new string[8]
+	int nm = 0
+	int nf = 0
+	int n = StepCount()
+	int i = 0
+	While i < n && Choices && i < Choices.Length
+		string side = JMap.getStr(GetStep(i), "side") ; tree steps only, ancestors first, parents last
+		If side == "m" && nm < 4
+			male[nm] = Choices[i]
+			all[nm] = Choices[i]
+			nm += 1
+		ElseIf side == "f" && nf < 4
+			female[nf] = Choices[i]
+			all[4 + nf] = Choices[i]
+			nf += 1
+		EndIf
+		i += 1
+	EndWhile
+	If nm != 4 || nf != 4 || all.Find("") >= 0
+		return ; not every tree pick made yet
+	EndIf
+	string father = male[3]
+	string mother = female[3]
+	bool maleAll = male[1] == male[0] && male[2] == male[0] && male[3] == male[0]
+	bool femaleAll = female[1] == female[0] && female[2] == female[0] && female[3] == female[0]
+	If maleAll && femaleAll && male[0] == female[0]
+		AddFamilyMod(male[0], 8, "Pure Blood ")
+		AddShape("Pure Blood ")
+	ElseIf maleAll && femaleAll
+		AddFamilyMod(male[0], 2, "Intertwined ")
+		AddFamilyMod(female[0], 2, "Intertwined ")
+		AddShape("Intertwined ")
+	Else
+		If maleAll
+			AddFamilyMod(male[0], 6, "Favored ")
+			AddShape("Favored ")
+		ElseIf femaleAll
+			AddFamilyMod(female[0], 6, "Favored ")
+			AddShape("Favored ")
+		EndIf
+		string other = ""
+		i = 1
+		While i < 8 && other == ""
+			If all[i] != all[0]
+				other = all[i]
+			EndIf
+			i += 1
+		EndWhile
+		If CountIn(all, all[0]) == 4 && CountIn(all, other) == 4
+			AddFamilyMod(all[0], 3, "50-50 ")
+			AddFamilyMod(other, 3, "50-50 ")
+			AddShape("50-50 ")
+		EndIf
+		If CountIn(all, father) == 1 && CountIn(all, mother) == 7
+			AddFamilyMod(father, 1, "Outlier ")
+			AddShape("Outlier ")
+		ElseIf CountIn(all, mother) == 1 && CountIn(all, father) == 7
+			AddFamilyMod(mother, 1, "Outlier ")
+			AddShape("Outlier ")
+		EndIf
+		bool soup = true
+		i = 0
+		While i < 8
+			If CountIn(all, all[i]) != 1
+				soup = false
+			EndIf
+			i += 1
+		EndWhile
+		If soup
+			i = 0
+			While i < 8
+				AddFamilyMod(all[i], 1, "Genetic Soup ")
+				i += 1
+			EndWhile
+			AddShape("Genetic Soup ")
+		EndIf
+	EndIf
+	string mine = PlayerTreeRace()
+	If mine != father && mine != mother
+		If father == mother
+			AddFamilyMod(father, 2, "How? ")
+		Else
+			AddFamilyMod(father, 1, "How? ")
+			AddFamilyMod(mother, 1, "How? ")
+		EndIf
+		AddShape("How? ")
+	EndIf
+	If famShape != "" && WAY_Native.ResearchLogOn()
+		WAY_Native.Log("Family: " + famShape + "(your race: " + mine + ")")
+	EndIf
+EndFunction
+
+int Function CountIn(string[] picks, string raceId)
+	int c = 0
+	int i = 0
+	While i < picks.Length
+		If picks[i] == raceId
+			c += 1
+		EndIf
+		i += 1
+	EndWhile
+	return c
+EndFunction
+
+Function AddFamilyMod(string raceId, int amount, string modName)
+	int i = famRace.Find(raceId)
+	If i < 0
+		If famCount >= famRace.Length
+			return
+		EndIf
+		i = famCount
+		famRace[i] = raceId
+		famNote[i] = ""
+		famCount += 1
+	EndIf
+	famBonus[i] = famBonus[i] + amount
+	If famNote[i] != ""
+		famNote[i] = famNote[i] + ", "
+	EndIf
+	famNote[i] = famNote[i] + modName + "+" + amount
+EndFunction
+
+Function AddShape(string modName)
+	If famShape != ""
+		famShape = famShape + ", "
+	EndIf
+	famShape = famShape + modName
+EndFunction
+
+int Function FamilyBonus(string raceId)
+	If !famRace
+		return 0
+	EndIf
+	int i = famRace.Find(raceId)
+	If i < 0 || i >= famCount
+		return 0
+	EndIf
+	return famBonus[i]
+EndFunction
+
+; " (Pure Blood +8)" for the MCM label, or "".
+string Function FamilyNote(string raceId)
+	If !famRace
+		return ""
+	EndIf
+	int i = famRace.Find(raceId)
+	If i < 0 || i >= famCount
+		return ""
+	EndIf
+	return " (" + famNote[i] + ")"
+EndFunction
+
+string Function FamilyShape()
+	return famShape
+EndFunction
+
+; The summary's "Family:" entry: each race the modifiers add to, e.g. "Nord: +8 (Pure Blood +8)".
+string Function FamilyDetails()
+	string text = "Your family: " + famShape + "\n"
+	int list = JMap.getObj(JMap.getObj(data, "lists"), "races")
+	int i = 0
+	While i < famCount
+		int idx = FindOption(list, famRace[i])
+		If idx >= 0
+			text = text + "\n" + Shown(JArray.getObj(list, idx), "label", "name") + "+" + famBonus[i] + " (" + famNote[i] + ")"
+		EndIf
+		i += 1
+	EndWhile
+	return text
+EndFunction
+
+; Your own race as a tree race id ("race_nord"; a vampire counts as the race underneath), or "" for a race from
+; another mod (then it's neither parent's race).
+string Function PlayerTreeRace()
+	Race mine = PlayerRef.GetRace()
+	int list = JMap.getObj(JMap.getObj(data, "lists"), "races")
+	int count = JArray.count(list)
+	int i = 0
+	While i < count
+		int opt = JArray.getObj(list, i)
+		If JArray.findForm(JMap.getObj(opt, "game_races"), mine) >= 0
+			return JMap.getStr(opt, "id")
+		EndIf
+		i += 1
+	EndWhile
+	return ""
+EndFunction
+
+; Testing page (0.34.0): rewrite the family tree as one shape, built around your own race (P) and other races
+; (X, Y, Z...), and apply the story again with the rest of your choices kept. Before the story is written it only
+; fills in the tree. shape: 0 Pure Blood, 1 Intertwined, 2 Favored, 3 50-50, 4 Outlier, 5 Genetic Soup, 6 How?
+Function TestFamilyShape(int shape)
+	If !data && !LoadData()
+		return
+	EndIf
+	string p = PlayerTreeRace()
+	If p == ""
+		p = "race_nord"
+	EndIf
+	string[] o = new string[10] ; the other races, in the list's order
+	int list = JMap.getObj(JMap.getObj(data, "lists"), "races")
+	int no = 0
+	int i = 0
+	While i < JArray.count(list)
+		string id = JMap.getStr(JArray.getObj(list, i), "id")
+		If id != p && no < 10
+			o[no] = id
+			no += 1
+		EndIf
+		i += 1
+	EndWhile
+	; male line, then female line, ancestors first (the 4th of each is the parent)
+	string[] picks = new string[8]
+	If shape == 0
+		FillPicks(picks, p, p, p, p, p, p, p, p)
+	ElseIf shape == 1
+		FillPicks(picks, p, p, p, p, o[0], o[0], o[0], o[0])
+	ElseIf shape == 2
+		FillPicks(picks, p, p, p, p, o[0], o[1], o[0], p)
+	ElseIf shape == 3
+		FillPicks(picks, p, o[0], p, o[0], o[0], p, o[0], p)
+	ElseIf shape == 4
+		FillPicks(picks, p, p, p, p, p, p, p, o[0])
+	ElseIf shape == 5
+		FillPicks(picks, o[0], o[1], o[2], p, o[3], o[4], o[5], o[6])
+	Else
+		FillPicks(picks, p, o[1], o[2], o[0], o[1], o[2], p, o[0])
+	EndIf
+	bool was = Confirmed
+	string[] keep = Utility.CreateStringArray(Choices.Length, "")
+	i = 0
+	While i < Choices.Length
+		keep[i] = Choices[i]
+		i += 1
+	EndWhile
+	If was
+		ResetStory()
+		i = 0
+		While i < keep.Length
+			Choices[i] = keep[i]
+			i += 1
+		EndWhile
+	EndIf
+	int nm = 0
+	int nf = 0
+	i = 0
+	While i < StepCount() && i < Choices.Length
+		string side = JMap.getStr(GetStep(i), "side")
+		If side == "m" && nm < 4
+			Choices[i] = picks[nm]
+			nm += 1
+		ElseIf side == "f" && nf < 4
+			Choices[i] = picks[4 + nf]
+			nf += 1
+		EndIf
+		i += 1
+	EndWhile
+	If was
+		ApplyStory()
+	Else
+		WorkOutFamily()
+	EndIf
+	string shown = famShape
+	If shown == ""
+		shown = "none "
+	EndIf
+	Debug.Notification("Family test: " + shown)
+EndFunction
+
+Function FillPicks(string[] picks, string m1, string m2, string m3, string m4, string f1, string f2, string f3, string f4)
+	picks[0] = m1
+	picks[1] = m2
+	picks[2] = m3
+	picks[3] = m4
+	picks[4] = f1
+	picks[5] = f2
+	picks[6] = f3
+	picks[7] = f4
+EndFunction
+
 ; ============================================================ applying the story
 Function ApplyStory()
+	WorkOutFamily() ; Stage 7: before the race totals
 	int n = StepCount()
 	int i = 0
 	While i < n
@@ -839,7 +1149,7 @@ Function ApplyEffect(int eff, int stepIdx)
 				EndIf
 				PlayerRef.AddSpell(s, false)
 				LogForm(s)
-				appliedLabel[appliedCount - 1] = s.GetName() + " +" + (total as int) + JMap.getStr(eff, "unit") + " "
+				appliedLabel[appliedCount - 1] = s.GetName() + " +" + (total as int) + JMap.getStr(eff, "unit") + FamilyNote(Choices[stepIdx]) + " "
 			Else
 				PlayerRef.AddSpell(s, false)
 				LogForm(s)
@@ -887,7 +1197,7 @@ EndFunction
 ; A race's family-tree total: its base (2) once, plus the generation bonus of every pick of it
 ; (ancestors +1, great-grandparents +2, grandparents +3, parents +4). Decision 1, option (a).
 float Function FamilyTotal(string raceId, int base)
-	int total = base
+	int total = base + FamilyBonus(raceId) ; Stage 7: the family's unique modifiers
 	int n = StepCount()
 	int i = 0
 	While i < n

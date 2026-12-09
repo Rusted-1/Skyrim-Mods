@@ -1,5 +1,7 @@
 # Stage 7: the family tree's unique modifiers
 
+**Built in 0.34.0** with Rusted-1's answers (below). Testing: `notes/stage7-testing.md`.
+
 The family tree (Stage 2) gives each race in it a bonus: the race's **2%** once, plus the generation bonus of
 every pick of that race (ancestors **+1**, great-grandparents **+2**, grandparents **+3**, parents **+4**). An
 all-Nord tree gives 2 + 2 × (1 + 2 + 3 + 4) = **22%** frost resistance.
@@ -72,3 +74,18 @@ again.
 One build: the creator works out the modifiers when you finish, adds them to the race totals, and lists them.
 The Testing page gets rows to fill the tree with a shape (all one race, 4 and 4, one odd parent, all
 different) and re-apply, so each modifier can be tested without going through the creator again.
+
+## Decisions (Rusted-1, 2026-12-09)
+1. Genetic Soup: **(a)**, all 8 picks different races, +1 to each.
+2. An all-one-race tree gets **only Pure Blood** (+8).
+3. and 6. A new modifier, **Intertwined** (Rusted-1's box, spelling fixed): "One side of your family has always
+   married a single race, and so has the other: +2 to both your mother's and your father's races." A family whose
+   male line is all one race and female line all another gets **Intertwined only** (+2 to both; not Favored or
+   50-50). **50-50** is then any other 4-and-4 split of two races (mixed between the lines), +3 to both.
+4. Outlier: the **odd parent's race** gets the +1.
+5. How?: only when you're neither parent's race; **+1 from each parent** (+2 if both parents are one race).
+6. Other modifiers add up when a family fits more than one (*picked*, from the suggestion; for example Outlier
+   also has a whole line, so it gets Favored too; How? adds to any of them).
+
+Spelling for Intertwined's text: "the tother" becomes "the other", and "the mothers and fathers perks" becomes
+"your mother's and your father's races" (it adds to their race bonuses).

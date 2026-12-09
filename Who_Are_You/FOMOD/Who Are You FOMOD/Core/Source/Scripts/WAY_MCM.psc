@@ -85,6 +85,8 @@ int atronachId = -1
 int pendingSpawn = -1
 bool pendingSoulGear = false
 bool pendingAtronach = false
+int familyTestShape = 0    ; 0.34.0 (Stage 7): the family shape the Testing rows rewrite the tree as
+int pendingFamily = -1
 
 Event OnConfigInit()
 	ModName = "Who Are You?"
@@ -223,7 +225,30 @@ Event OnPageReset(string a_page)
 	Else
 		AddTextOptionST("OpenCreator", "Open the creator ", "", 0)
 	EndIf
+	If JContainers.fileExistsAtPath(TESTING_PATH)
+		AddEmptyOption()
+		AddTextOptionST("FamilyShape", "Family test: shape ", FamilyShapeName(familyTestShape), 0)
+		AddTextOptionST("FamilyRewrite", "Family test: rewrite my tree ", "", 0)
+	EndIf
 EndEvent
+
+; 0.34.0 (Stage 7): the family shapes the Testing rows can rewrite the tree as.
+string Function FamilyShapeName(int shape)
+	If shape == 0
+		return "Pure Blood "
+	ElseIf shape == 1
+		return "Intertwined "
+	ElseIf shape == 2
+		return "Favored "
+	ElseIf shape == 3
+		return "50-50 "
+	ElseIf shape == 4
+		return "Outlier "
+	ElseIf shape == 5
+		return "Genetic Soup "
+	EndIf
+	return "How? "
+EndFunction
 
 ; Every option id list of the other pages: nothing on this page may match them (0.11.0).
 Function ClearStoryIds()
@@ -1034,6 +1059,26 @@ bool Function ChainSelect(int a_option)
 	return true
 EndFunction
 
+State FamilyShape
+	Event OnSelectST()
+		familyTestShape = (familyTestShape + 1) % 7
+		ForcePageReset()
+	EndEvent
+	Event OnHighlightST()
+		SetInfoText("Testing (Stage 7): select to pick which family shape \"Family test: rewrite my tree\" makes: Pure Blood, Intertwined, Favored, 50-50, Outlier, Genetic Soup or How?")
+	EndEvent
+EndState
+
+State FamilyRewrite
+	Event OnSelectST()
+		pendingFamily = familyTestShape
+		ShowMessage("When you close the menu, your family tree becomes " + FamilyShapeName(familyTestShape) + "and your story is applied again (your other choices stay). Then see this page's bonus list.", false, "OK", "")
+	EndEvent
+	Event OnHighlightST()
+		SetInfoText("Testing (Stage 7): rewrites the 8 family tree picks as the shape above, built around your own race, and applies your story again with your other choices kept, so you can see the modifier in the bonus list (e.g. Heritage: Nord +30% (Pure Blood +8)). Before your story is written, it only fills in the tree.")
+	EndEvent
+EndState
+
 State ResetStory
 	Event OnSelectST()
 		If ShowMessage("Remove every bonus from your story and start the creator over?", true, "$Accept", "$Cancel")
@@ -1063,6 +1108,12 @@ Event OnConfigClose()
 	EndIf
 	; testing tools picked in the menu (spawning and moving need the game running)
 	WAY_PlayerAlias story = Creator.Story()
+	If pendingFamily >= 0
+		int shape = pendingFamily
+		pendingFamily = -1
+		Utility.Wait(0.5)
+		Creator.TestFamilyShape(shape)
+	EndIf
 	If pendingSoulGear
 		pendingSoulGear = false
 		story.TestSoulGear()

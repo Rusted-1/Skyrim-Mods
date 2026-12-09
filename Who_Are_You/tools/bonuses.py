@@ -3166,3 +3166,12 @@ AURA_SPELLS.update({
 # dead person under the crosshair (WAY_PlayerAlias.OnKeyDown).
 CHAIN_GLOBALS.append('WAY_NamiraKeyGlobal')
 NAMIRA_DEFAULT_KEY = 34       # picked: G (DirectX scan code), unbound in vanilla Skyrim
+
+# ---- Stage 7 (0.34.0): the family tree's unique modifiers (Rusted-1's answers, 2026-12-09) -----------------------------
+# Worked out by WAY_Creator.WorkOutFamily from the 8 tree picks (and your own race) and added to the race totals.
+# Pure Blood: all 8 one race (only Pure Blood). Intertwined: the male line all one race, the female line all another
+# (+2 to both; not Favored or 50-50). Favored: one line all one race. 50-50: 4 and 4 of two races, mixed between
+# the lines. Outlier: 7 one race, one parent another (+1 to that parent's race). Genetic Soup: all 8 different
+# (+1 to each). How?: your race is neither parent's (+1 from each parent, so +2 if both are one race).
+FAMILY_MODS = {'pure_blood': 8, 'favored': 6, 'fifty_fifty': 3, 'intertwined': 2, 'outlier': 1,
+               'genetic_soup': 1, 'how': 1}

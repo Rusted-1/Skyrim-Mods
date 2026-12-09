@@ -18,10 +18,11 @@
    "list": "races",
    "gen": "ancestors",
    "gen_bonus": 1,
+   "side": "m",
    "label": "Ancestors - the male line ",
    "short_label": "Ancestors, male: ",
    "head_label": "== Ancestors - the male line == ",
-   "help": "Pick the race of the male line of your ancestors. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +1 to its race's bonus."
+   "help": "Pick the race of the male line of your ancestors. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +1 to its race's bonus.\n\nSome families add more:\nPure Blood: all 8 picks one race, +8 to it.\nIntertwined: the male line all one race and the female line all another, +2 to both.\nFavored: one line all one race, +6 to it.\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +3 to both.\nOutlier: all one race except one parent, +1 to that parent's race.\nGenetic Soup: 8 different races, +1 to each.\nHow?: you are neither parent's race, +1 to each parent's race."
   },
   {
    "key": "tree_ancestors_f",
@@ -30,10 +31,11 @@
    "list": "races",
    "gen": "ancestors",
    "gen_bonus": 1,
+   "side": "f",
    "label": "Ancestors - the female line ",
    "short_label": "Ancestors, female: ",
    "head_label": "== Ancestors - the female line == ",
-   "help": "Pick the race of the female line of your ancestors. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +1 to its race's bonus."
+   "help": "Pick the race of the female line of your ancestors. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +1 to its race's bonus.\n\nSome families add more:\nPure Blood: all 8 picks one race, +8 to it.\nIntertwined: the male line all one race and the female line all another, +2 to both.\nFavored: one line all one race, +6 to it.\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +3 to both.\nOutlier: all one race except one parent, +1 to that parent's race.\nGenetic Soup: 8 different races, +1 to each.\nHow?: you are neither parent's race, +1 to each parent's race."
   },
   {
    "key": "tree_great_grandparents_m",
@@ -42,10 +44,11 @@
    "list": "races",
    "gen": "great_grandparents",
    "gen_bonus": 2,
+   "side": "m",
    "label": "Great-grandparents - the male line ",
    "short_label": "Great-grandparents, male: ",
    "head_label": "== Great-grandparents, male == ",
-   "help": "Pick the race of the male line of your great-grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +2 to its race's bonus."
+   "help": "Pick the race of the male line of your great-grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +2 to its race's bonus.\n\nSome families add more:\nPure Blood: all 8 picks one race, +8 to it.\nIntertwined: the male line all one race and the female line all another, +2 to both.\nFavored: one line all one race, +6 to it.\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +3 to both.\nOutlier: all one race except one parent, +1 to that parent's race.\nGenetic Soup: 8 different races, +1 to each.\nHow?: you are neither parent's race, +1 to each parent's race."
   },
   {
    "key": "tree_great_grandparents_f",
@@ -54,10 +57,11 @@
    "list": "races",
    "gen": "great_grandparents",
    "gen_bonus": 2,
+   "side": "f",
    "label": "Great-grandparents - the female line ",
    "short_label": "Great-grandparents, female: ",
    "head_label": "== Great-grandparents, female == ",
-   "help": "Pick the race of the female line of your great-grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +2 to its race's bonus."
+   "help": "Pick the race of the female line of your great-grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +2 to its race's bonus.\n\nSome families add more:\nPure Blood: all 8 picks one race, +8 to it.\nIntertwined: the male line all one race and the female line all another, +2 to both.\nFavored: one line all one race, +6 to it.\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +3 to both.\nOutlier: all one race except one parent, +1 to that parent's race.\nGenetic Soup: 8 different races, +1 to each.\nHow?: you are neither parent's race, +1 to each parent's race."
   },
   {
    "key": "tree_grandparents_m",
@@ -66,10 +70,11 @@
    "list": "races",
    "gen": "grandparents",
    "gen_bonus": 3,
+   "side": "m",
    "label": "Grandparents - the male line ",
    "short_label": "Grandparents, male: ",
    "head_label": "== Grandparents - the male line == ",
-   "help": "Pick the race of the male line of your grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +3 to its race's bonus."
+   "help": "Pick the race of the male line of your grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +3 to its race's bonus.\n\nSome families add more:\nPure Blood: all 8 picks one race, +8 to it.\nIntertwined: the male line all one race and the female line all another, +2 to both.\nFavored: one line all one race, +6 to it.\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +3 to both.\nOutlier: all one race except one parent, +1 to that parent's race.\nGenetic Soup: 8 different races, +1 to each.\nHow?: you are neither parent's race, +1 to each parent's race."
   },
   {
    "key": "tree_grandparents_f",
@@ -78,10 +83,11 @@
    "list": "races",
    "gen": "grandparents",
    "gen_bonus": 3,
+   "side": "f",
    "label": "Grandparents - the female line ",
    "short_label": "Grandparents, female: ",
    "head_label": "== Grandparents - the female line == ",
-   "help": "Pick the race of the female line of your grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +3 to its race's bonus."
+   "help": "Pick the race of the female line of your grandparents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +3 to its race's bonus.\n\nSome families add more:\nPure Blood: all 8 picks one race, +8 to it.\nIntertwined: the male line all one race and the female line all another, +2 to both.\nFavored: one line all one race, +6 to it.\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +3 to both.\nOutlier: all one race except one parent, +1 to that parent's race.\nGenetic Soup: 8 different races, +1 to each.\nHow?: you are neither parent's race, +1 to each parent's race."
   },
   {
    "key": "tree_parents_m",
@@ -90,10 +96,11 @@
    "list": "races",
    "gen": "parents",
    "gen_bonus": 4,
+   "side": "m",
    "label": "Parents - the male line ",
    "short_label": "Parents, male: ",
    "head_label": "== Parents - the male line == ",
-   "help": "Pick the race of the male line of your parents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +4 to its race's bonus."
+   "help": "Pick the race of the male line of your parents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +4 to its race's bonus.\n\nSome families add more:\nPure Blood: all 8 picks one race, +8 to it.\nIntertwined: the male line all one race and the female line all another, +2 to both.\nFavored: one line all one race, +6 to it.\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +3 to both.\nOutlier: all one race except one parent, +1 to that parent's race.\nGenetic Soup: 8 different races, +1 to each.\nHow?: you are neither parent's race, +1 to each parent's race."
   },
   {
    "key": "tree_parents_f",
@@ -102,10 +109,11 @@
    "list": "races",
    "gen": "parents",
    "gen_bonus": 4,
+   "side": "f",
    "label": "Parents - the female line ",
    "short_label": "Parents, female: ",
    "head_label": "== Parents - the female line == ",
-   "help": "Pick the race of the female line of your parents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +4 to its race's bonus."
+   "help": "Pick the race of the female line of your parents. Every race in your family tree adds its bonus, and closer generations count for more: this generation adds +4 to its race's bonus.\n\nSome families add more:\nPure Blood: all 8 picks one race, +8 to it.\nIntertwined: the male line all one race and the female line all another, +2 to both.\nFavored: one line all one race, +6 to it.\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +3 to both.\nOutlier: all one race except one parent, +1 to that parent's race.\nGenetic Soup: 8 different races, +1 to each.\nHow?: you are neither parent's race, +1 to each parent's race."
   },
   {
    "key": "birth",
@@ -1092,6 +1100,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13746",
+     "__formData|Skyrim.esm|0x88794"
+    ],
     "chunks": [
      "+2% frost resist."
     ],
@@ -1118,6 +1130,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13744",
+     "__formData|Skyrim.esm|0x88844"
+    ],
     "chunks": [
      "+2% gold finding."
     ],
@@ -1137,6 +1153,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13741",
+     "__formData|Skyrim.esm|0x8883C"
+    ],
     "chunks": [
      "+2% magic resist."
     ],
@@ -1156,6 +1176,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13748",
+     "__formData|Skyrim.esm|0x88846"
+    ],
     "chunks": [
      "+2% poison resistance."
     ],
@@ -1175,6 +1199,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13747",
+     "__formData|Skyrim.esm|0xA82B9"
+    ],
     "chunks": [
      "2% better at heavy armor and smithing."
     ],
@@ -1194,6 +1222,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13742",
+     "__formData|Skyrim.esm|0x8883D"
+    ],
     "chunks": [
      "+2% fire resist."
     ],
@@ -1213,6 +1245,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13749",
+     "__formData|Skyrim.esm|0x88884"
+    ],
     "chunks": [
      "+2% poison and plague resistance."
     ],
@@ -1232,6 +1268,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13743",
+     "__formData|Skyrim.esm|0x88840"
+    ],
     "chunks": [
      "+2 starting magic."
     ],
@@ -1251,6 +1291,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13745",
+     "__formData|Skyrim.esm|0x88845"
+    ],
     "chunks": [
      "2% increase to unarmed damage."
     ],
@@ -1275,6 +1319,10 @@
      }
     ],
     "status": "all",
+    "game_races": [
+     "__formData|Skyrim.esm|0x13740",
+     "__formData|Skyrim.esm|0x8883A"
+    ],
     "chunks": [
      "2% plague resistance. If either of your parents is Argonian, you can also breathe underwater."
     ],
