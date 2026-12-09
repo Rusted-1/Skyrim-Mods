@@ -2238,6 +2238,12 @@ for _n in ('RE::VTABLE_ValueModifierEffect[0]', 'RE::VTABLE_DualValueModifierEff
            'a_vm->RegisterFunction("SetMagicToMagicka"sv, "WAY_Native"sv, SetMagicToMagicka);'):
     if _n not in _cpp3:
         fail('WhoAreYou.dll (0.24.9): missing %s' % _n)
+_mage = sk_id_all.get(bonuses.TEST_WEAK_MAGE)
+if not _mage or sk_type.get(_mage) != 'NPC_' or 'Game.GetFormFromFile(0x%06X, "Skyrim.esm")' % _mage not in _body(alias_src, 'TestSpawnWeak(int which)'):
+    fail('WAY_PlayerAlias.TestSpawnWeak(4) must place the Skyrim.esm NPC %s by its ID' % bonuses.TEST_WEAK_MAGE)
+for _n in ('spawnMageId = AddTextOption("Spawn a weak hostile mage "', 'pendingChainSpawn = 4'):
+    if _n not in mcm_src:
+        fail('the Testing page: the hostile mage button (%s)' % _n)
 if 'magickaBackId = AddTextOption("Magic damage back as Magicka "' not in mcm_src:
     fail('the Testing page: the magic-to-Magicka row')
 

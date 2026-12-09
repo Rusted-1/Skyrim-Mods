@@ -60,7 +60,7 @@
   - [ ] 5d: hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5: magic to Magicka (build 0.24.9)
+## Step 5: magic to Magicka (builds 0.24.9 and 0.24.10)
 
 Rusted-1 changed Bending the world B Mastery (2026-12-08): instead of a 15% chance to reflect spells and a 20%
 chance to absorb them, you take 25% less damage from magic, and 80% of the damage magic does to you comes back
@@ -69,7 +69,8 @@ what you really lost. It counts spells, scrolls, staffs, enchanted weapons, powe
 else, and traps' spells; not poisons, potions, diseases or your own spells.
 
 ### A. How to test fast
-- [ ] Install `Outputs\Who Are You 0.24.9.zip` over 0.24.8. Any save is fine.
+- [ ] Install `Outputs\Who Are You 0.24.10.zip` over 0.24.8 or 0.24.9. Any save is fine. (0.24.10 adds the
+      "Spawn a weak hostile mage" button.)
 - [ ] Testing: Good chains: give **Bending the world B Mastery**. The new row **"Magic damage back as Magicka"**
       on the "Testing: Good chains" page shows 80% (0% without the Mastery; select it to send it again).
 - [ ] The Your story page text: 25% less damage from magic and 80% back as Magicka; no reflecting or absorbing.
@@ -77,8 +78,9 @@ else, and traps' spells; not poisons, potions, diseases or your own spells.
 - [ ] Turn on the research log ("Step 5 research log").
 
 ### B. In a fight
-- [ ] Let a hostile mage hit you with Flames or a Firebolt (a bandit camp or necromancer lair has them).
-      Your Magicka goes up as your Health goes down.
+- [ ] Testing: Good chains: **"Spawn a weak hostile mage"** (under the Magicka row). Close the menu: a low-level
+      fire mage appears in front of you and attacks. Let its Flames or Firebolt hit you: your Magicka goes up as
+      your Health goes down.
 - [ ] The log has "Magic to Magicka: lost X Health to magic (Flames), Y Magicka back" lines, Y = 80% of X,
       at most one a second.
 - [ ] Spells hurt about 25% less than before the Mastery.

@@ -38,7 +38,7 @@ int speedHookId = -1       ; Testing: Good chains (0.16.0): the attack-speed hoo
 int speedInfoId = -1       ; ...the speed factors now
 int spawnUndeadId = -1     ; ...weak undead / a weak vampire to test against
 int spawnVampireId = -1
-int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes: spawned when the menu closes
+int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes, 4 a fire mage: spawned when the menu closes
 int heartTestId = -1       ; 0.18.0: Second Heart test
 int comebackTestId = -1    ; 0.19.0: Shocking Comeback test
 int spawnDaedraId = -1     ; 0.19.0: three weak flame atronachs
@@ -59,6 +59,7 @@ int researchId = -1       ; 0.24.0: the step 5 research log on or off
 int vampTestId = -1       ; 0.24.1: every vampire who can give up does (testing)
 int arrowsId = -1         ; 0.24.2: extra arrows per bow shot (information; select to send it again)
 int magickaBackId = -1    ; 0.24.9: magic damage back as Magicka (information; select to send it again)
+int spawnMageId = -1      ; 0.24.10: a hostile low-level fire mage to test it against
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
 bool pendingHeartTest = false
@@ -274,6 +275,7 @@ Function ClearChainIds()
 	vampTestId = -1
 	arrowsId = -1
 	magickaBackId = -1
+	spawnMageId = -1
 	breachLookId = -1
 EndFunction
 
@@ -365,6 +367,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	vampTestId = AddTextOption("Vampire Mastery: every vampire gives up ", OnOff(auras.VampireTestAlways), 0)
 	arrowsId = AddTextOption("Extra arrows per bow shot ", story.ExtraArrows() + " ", 0)
 	magickaBackId = AddTextOption("Magic damage back as Magicka ", story.MagicToMagickaPct() + "% ", 0)
+	spawnMageId = AddTextOption("Spawn a weak hostile mage ", "", 0)
 EndFunction
 
 string Function OnOff(bool on)
@@ -778,6 +781,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("Breach of Oblivion: the most daedra out at once (30, 25, 20, 15, 10 or 5). Lower it if the game slows down with many of them fighting.")
 	ElseIf a_option == breachBeamId
 		SetInfoText("Testing: switch the Breach of Oblivion's fire beam off or on (the open gate and the next ones). With it off, save during a fight near the gate to see whether the beam is what froze saving.")
+	ElseIf a_option == spawnMageId
+		SetInfoText("When you close the menu, a low-level hostile fire mage appears in front of you and attacks with fire spells, to test Bending the world B Mastery (magic damage back as Magicka).")
 	ElseIf a_option == magickaBackId
 		SetInfoText("Bending the world B Mastery: this share of the Health that hostile magic takes from you comes back as Magicka (80% with the Mastery, which also gives 25% magic resistance). Select to send it to WhoAreYou.dll again. With the research log on, the log adds it up every second.")
 	ElseIf a_option == arrowsId
@@ -881,10 +886,12 @@ bool Function ChainSelect(int a_option)
 		pendingHeartTest = true
 		ShowMessage("Your Health drops when you close the menu.", false, "OK", "")
 		return true
-	ElseIf a_option == spawnUndeadId || a_option == spawnVampireId
+	ElseIf a_option == spawnUndeadId || a_option == spawnVampireId || a_option == spawnMageId
 		pendingChainSpawn = 0
 		If a_option == spawnVampireId
 			pendingChainSpawn = 1
+		ElseIf a_option == spawnMageId
+			pendingChainSpawn = 4
 		EndIf
 		ShowMessage("They appear when you close the menu.", false, "OK", "")
 		return true

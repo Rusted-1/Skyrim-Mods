@@ -2236,6 +2236,13 @@ Function TestSpawnWeak(int which)
 		TestSpawnActors(TestWeakVampire, 1)
 	ElseIf which == 2
 		TestSpawnActors(TestWeakDaedra, 3)
+	ElseIf which == 4
+		; 0.24.10: a hostile low-level fire mage (Skyrim.esm EncWarlockFire01ImperialM), to test Bending the
+		; world B Mastery. Looked up by ID, so older saves get it too.
+		Form mage = Game.GetFormFromFile(0x044CEB, "Skyrim.esm")
+		If mage
+			TestSpawnActors(mage, 1)
+		EndIf
 	Else
 		TestSpawnActors(TestFox, 3)
 	EndIf

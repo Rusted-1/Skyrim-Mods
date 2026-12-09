@@ -2139,6 +2139,7 @@ AURA_REACTS += ['rageA', 'rageAM', 'vampAM']
 # Testing: Good chains page's weak foes (as the fear tests' skeletons; the lowest vampire)
 TEST_WEAK_UNDEAD = 'EncSkeleton01Melee1H'
 TEST_WEAK_VAMPIRE = 'EncVampire00NordF'
+TEST_WEAK_MAGE = 'EncWarlockFire01ImperialM'   # 0.24.10: Testing page, Bending the world B Mastery (looked up by ID)
 
 # ==========================================================================================
 # STAGE 4 STEP 4, build 4a (0.17.0): the Good moments' summoning spells and once-a-day powers.
