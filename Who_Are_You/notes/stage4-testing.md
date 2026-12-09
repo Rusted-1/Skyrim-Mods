@@ -65,6 +65,8 @@
 
 ## Step 5b: Born to smith (build 0.25.0) - PASSED
 
+**All boxes ticked 2026-12-09** (Rusted-1: "Born to smith works, as does pockets and pouches.").
+
 - **Starting bonus:** smithing recipes (forge, Skyforge, armor workbench, grindstone, and mods' benches with the
   same keywords) need half their materials, rounded up; improving has a 25% chance to give all its materials back.
 - **A (Smithing: Lighter Plates):** armor you wear weighs half; making at a forge, each kind of material has a
@@ -92,21 +94,23 @@ Rusted-1: "It seems to work well." Boxes for what this log couldn't show stay op
 ### B. The starting bonus
 - [x] Before adding the moment, note what a forge recipe asks for (Iron Armor: 5 Iron Ingots and 3 Leather Strips
       in vanilla; your recipe mods may differ). With it, the same recipe asks for half, rounded up (3 and 2).
-- [ ] Improve a few things: about one in four gives a notification "Materials back: ..."; the log shows each one.
-- [ ] A forge's smelter and a tanning rack keep their usual amounts.
+- [x] Improve a few things: about one in four gives a notification "Materials back: ..."; the log shows each one.
+- [x] A forge's smelter and a tanning rack keep their usual amounts.
 
 ### C. The parts (Testing: Good chains)
-- [ ] **A:** the row shows refunds 25% / 25%. Worn armor weighs half (check your total weight before and after
+- [x] **A:** the row shows refunds 25% / 25%. Worn armor weighs half (check your total weight before and after
       putting it on). Making at a forge sometimes gives materials back.
 - [x] **A Mastery:** the row shows 1/4 and 100%. Recipes need a quarter; every improvement gives its materials
       back; worn armor weighs a third.
-- [ ] **B** (another save or character): the row shows made 1. A weapon or armor made at a forge comes out Epic,
+- [x] **B** (another save or character): the row shows made 1. A weapon or armor made at a forge comes out Epic,
       with a notification; improving shows a bigger gain than before.
-- [ ] **B Mastery:** made 2: it comes out Legendary.
-- [ ] An older improved copy of the same item stays as it was (only the new plain copy is swapped).
+- [x] **B Mastery:** made 2: it comes out Legendary.
+- [x] An older improved copy of the same item stays as it was (only the new plain copy is swapped).
 - [x] Losing Born to smith (a Reset) puts the recipes' amounts back.
 
 ## Step 5e: Pockets and pouches (build 0.24.18) - PASSED
+
+**All boxes ticked 2026-12-09**, B and B Mastery included (Rusted-1: "Born to smith works, as does pockets and pouches.").
 
 - **Item weights, only in your pack** (WhoAreYou.dll, in front of Scrambled Bugs' hook on the pack total):
   - the starting bonus: items of 10 lb or less weigh half;
@@ -135,13 +139,13 @@ other numbers); they get checked whenever a character takes B.
 ### B. Weights
 - [x] Look at your total weight in the inventory, then drop and pick up a light item (a potion, an ingot): the total
       changes by half its weight. The log: "Pockets: your pack weighs X instead of Y".
-- [ ] Give **B** on Testing: Good chains: the row shows rules 3, over 1. Light items now count as 1 lb or less.
-- [ ] Give **B Mastery**: rules 7. Heavy items count half; items under 5 lb count nothing.
+- [x] Give **B** on Testing: Good chains: the row shows rules 3, over 1. Light items now count as 1 lb or less.
+- [x] Give **B Mastery**: rules 7. Heavy items count half; items under 5 lb count nothing.
 - [x] A follower or a chest keeps the normal weights.
-- [ ] Wearing armor with the Steed Stone (if you have it) still counts as nothing.
+- [x] Wearing armor with the Steed Stone (if you have it) still counts as nothing.
 
 ### C. Over your limit (B)
-- [ ] Turn on **"Make me over-encumbered"**. You walk only (as normal), but the map lets you fast travel.
+- [x] Turn on **"Make me over-encumbered"**. You walk only (as normal), but the map lets you fast travel.
 
 ### D. Over your limit (A) (on another save, or a new character: the chain takes A or B)
 - [x] Give **A**: the row shows over 2. With "Make me over-encumbered" on, you can run and sprint, a bit slower;
