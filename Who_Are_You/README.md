@@ -51,6 +51,8 @@ Every choice in the creator now does something. Ideas for later: `docs/design/id
       (spec with questions: `docs/design/stage7-family-modifiers-spec.md`; built in 0.34.0, adds Intertwined; passed; 0.35.0 adds notifications)
 - [ ] **Stage 8** – a new fear, The Thalmor interrogation (spec with questions:
       `docs/design/stage8-thalmor-fear-spec.md`; built in 0.36.0)
+- [ ] **Stage 9** – recognizing DLC and other mods' content (spec with questions:
+      `docs/design/stage9-compatibility-spec.md`)
 
 Testing checklists: `notes/stage8-testing.md` (latest), `notes/stage7-testing.md`, `notes/stage6-testing.md`, `notes/stage5-testing.md`, `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
 
