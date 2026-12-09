@@ -2205,6 +2205,42 @@ if 'InstallArrowHook' in _cpp3 or 'VTABLE_ArrowProjectile' in _cpp3:
 if 'arrowsId = AddTextOption("Extra arrows per bow shot "' not in mcm_src:
     fail('the Testing page: the extra arrows row')
 
+# ---- Stage 4 step 5 (0.24.9): Bending the world B Mastery, magic to Magicka -------------------------------
+_bm = ('good_bending_the_world', 'bm')
+if (bonuses.MAGIC_TO_MAGICKA_PCT, bonuses.MAGIC_RESIST_BM) != (80, 25):
+    fail('Bending the world B Mastery: the design says 80% back as Magicka and 25% less magic damage')
+if _bm in bonuses.CHAIN_LATER:
+    fail('Bending the world B Mastery is all built in 0.24.9: it must leave CHAIN_LATER')
+if any(e[0] == 'chain_absorb' for e in bonuses.CHAIN_PERKS[_bm][2]):
+    fail('Bending the world B Mastery: the 20% absorb chance was replaced in 0.24.9')
+if ('resist_magic', 25) not in bonuses.CHAIN_PERKS[_bm][2]:
+    fail('Bending the world B Mastery: 25% magic resistance')
+if ('magic_to_magicka', 80, None) not in bonuses.CHAIN_PERKS[_bm][4]:
+    fail('Bending the world B Mastery: missing its magic_to_magicka script bonus')
+for _w in ('25% less damage from magic', '80% of the damage magic does to you comes back as Magicka'):
+    if _w not in bonuses.CHAIN_PERKS[_bm][1]:
+        fail('Bending the world B Mastery text: missing "%s"' % _w)
+if 'reflect' in bonuses.CHAIN_PERKS[_bm][1].lower() or 'absorb' in bonuses.CHAIN_PERKS[_bm][1].lower():
+    fail('Bending the world B Mastery text still tells about reflecting or absorbing spells')
+_fid = int(_ids.get('WAY_Ab_' + bonuses.chain_key(*_bm), '0'), 16)
+_mm = _body(alias_src, 'MagicToMagickaPct()')
+if not _fid or 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell' % _fid not in _mm or 'return %d' % bonuses.MAGIC_TO_MAGICKA_PCT not in _mm:
+    fail('WAY_PlayerAlias.MagicToMagickaPct: must look up the B Mastery ability by its permanent ID (%s) and give 80' % (_fid and hex(_fid)))
+if 'WAY_Native.SetMagicToMagicka((MagicToMagickaPct() as float) / 100.0)' not in _body(alias_src, 'SendSpeed()'):
+    fail('WAY_PlayerAlias.SendSpeed must send the magic-to-Magicka share')
+if 'Function SetMagicToMagicka(float share) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
+    fail('WAY_Native: SetMagicToMagicka')
+for _n in ('RE::VTABLE_ValueModifierEffect[0]', 'RE::VTABLE_DualValueModifierEffect[0]', 'RE::VTABLE_AbsorbEffect[0]',
+           'InstallMagicToMagickaHooks();', 'a_av != RE::ActorValue::kHealth', 'IsHostileMagicFromOthers(a_this, player)',
+           'const float lost = before - values->GetActorValue(RE::ActorValue::kHealth);',
+           'values->RestoreActorValue(RE::ActorValue::kMagicka, back);', 'return caster.get() != a_player;',
+           'g_magicToMagicka.store(0.0f, std::memory_order_relaxed);',
+           'a_vm->RegisterFunction("SetMagicToMagicka"sv, "WAY_Native"sv, SetMagicToMagicka);'):
+    if _n not in _cpp3:
+        fail('WhoAreYou.dll (0.24.9): missing %s' % _n)
+if 'magickaBackId = AddTextOption("Magic damage back as Magicka "' not in mcm_src:
+    fail('the Testing page: the magic-to-Magicka row')
+
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]
 for l, oid, req in follow:

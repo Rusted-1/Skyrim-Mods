@@ -159,13 +159,19 @@ the DLL; the per-shot log line is research-log only again.
 - **To check in the game:** that crossbows trigger it too. Decision 3 says bows include crossbows.
 - Other mods do the same (Archery Techniques' multishot), so it's known to work.
 
-### 8. Bending the world B Mastery: 15% chance to reflect spells - DLL safe kind, test needed
-- When a spell bolt hits you, the DLL rolls 15% and, on a hit, turns the bolt back at whoever cast it.
-  It becomes your spell, so it only bounces once.
-- This uses the bolt's own table of functions, the same kind of hook as the casting speed.
-- Only bolts (Firebolt, Ice Spike, Lightning Bolt, Fury...) can bounce. Streams (Flames, Sparks),
-  touch spells and shouts have no bolt to send back.
-- Reflect Spell (SKSE) on Nexus does the same, so it's known to work.
+### 8. Bending the world B Mastery: magic to Magicka (was: 15% chance to reflect spells) - built in 0.24.9
+- **Changed by Rusted-1 (2026-12-08):** no reflecting and no 20% absorb chance. Instead: 25% less damage from
+  all magic, and 80% of the damage magic does to you comes back as Magicka ("simpler").
+- The 25% is the vanilla Resist Magic actor value on the ability (`resist_magic`, the same effect the Breton
+  heritage uses).
+- The Magicka: WhoAreYou.dll hooks ModifyActorValue (vtable slot 0x20) of ValueModifierEffect,
+  DualValueModifierEffect and AbsorbEffect, the three effect kinds that damage Health. When the target is the
+  player and the value is Health, it reads Health before and after the game's change and restores 80% of the
+  loss as Magicka, so resistances and difficulty are already in. Counted: hostile or harmful effects of spells,
+  powers, shouts, enchantments, staffs and scrolls not cast by the player (traps' spells too). Not counted:
+  poisons, potions, ingredients, diseases, abilities.
+- The research log adds it up and writes one line a second at most.
+- The earlier reflect notes: a bolt's own vtable could turn it back (Reflect Spell (SKSE) does that); dropped.
 
 ### 9. Bending the world A Mastery: Magelight weakens enemies within 10 m - DLL safe kind + script, sure
 - Magelight (Skyrim.esm) is a bolt that sticks where it lands and glows (its own effect type, "Light";
@@ -280,10 +286,11 @@ chest, shoot a crossbow, drink a potion.
 ## Suggested build order
 1. **5a, sure things:** brewing 3x/5x, the lockpick break chance, Magelight's weakening, holding
    your breath, the two labels; then the vampires' gift (0.24.1).
-2. **5b, Born to smith:** all of it.
+2. **5b, Born to smith:** all of it. On hold (2026-12-08): Rusted-1's game won't let him improve items at
+   all, for a reason outside this mod; he'll find it first.
 3. **5c, alchemy:** ingredients back, potions and poisons lasting longer.
-4. **5d, combat:** extra arrows, reflecting spells, the chest-hitting lockpick, Illusion range or area,
-   double undead.
+4. **5d, combat:** the chest-hitting lockpick, Illusion range or area, double undead. (Extra arrows were
+   built first, in 0.24.2 to 0.24.8; reflecting spells became magic to Magicka, 0.24.9.)
 5. **5e, Pockets and pouches:** weights and over-encumbered running.
 
 The log-only test can go out with 5a, so its answers are in before 5b to 5e.

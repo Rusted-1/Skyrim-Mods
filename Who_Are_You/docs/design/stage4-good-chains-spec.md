@@ -205,7 +205,9 @@ count, like the fears.
 - A: Alteration 25% longer, 10% cheaper; Magelight 20% longer — P
 - A Mastery: Alteration 30% longer, 25% cheaper; Magelight 50% longer and weakens enemies within 10 m (5% less damage dealt, 5% more taken) — P + S
 - B: Alteration 20% stronger; while one of your Alteration spells is on you, attackers take 15 damage ("thorns") — P + S
-- B Mastery: Alteration 30% stronger; thorns on you and allies; absorb 20% of spells as Magicka; 15% chance to reflect spells — P + S + A
+- B Mastery: Alteration 30% stronger; thorns on you and allies; 25% less damage from magic; 80% of the damage
+  magic does to you comes back as Magicka — P + S + A (Rusted-1, 2026-12-08: in place of the 20% absorb chance and
+  the 15% chance to reflect spells; built in 0.24.9)
 
 **Scamps for chores** (summon 100 daedra / 200)
 - A: daedra summons +25% Health and Stamina, +15% damage — S (summon boost, Stage 3)

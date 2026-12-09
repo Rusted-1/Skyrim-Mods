@@ -53,16 +53,45 @@
 - [ ] Step 5: research parts (report: `docs/design/stage4-step5-research.md`), in builds:
   - [x] 5a: brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies, holding your breath,
         and the log-only research; then vampires giving up and bringing a gift (0.24.1) - PASSED with 0.24.1 (list below)
-  - [ ] 5b: Born to smith
+  - [ ] 5b: Born to smith (on hold: Rusted-1 is finding out why improving at a grindstone or workbench is blocked)
   - [ ] 5c: ingredients back, potions and poisons lasting longer
   - [x] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.8) - PASSED (list below)
-  - [ ] 5d: reflecting spells, hitting locked chests open, Illusion's bigger area, double undead
+  - [ ] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (build 0.24.9) (list below)
+  - [ ] 5d: hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
+
+## Step 5: magic to Magicka (build 0.24.9)
+
+Rusted-1 changed Bending the world B Mastery (2026-12-08): instead of a 15% chance to reflect spells and a 20%
+chance to absorb them, you take 25% less damage from magic, and 80% of the damage magic does to you comes back
+as Magicka. WhoAreYou.dll reads your Health before and after each bit of magic damage, so what comes back is
+what you really lost. It counts spells, scrolls, staffs, enchanted weapons, powers and shouts cast by someone
+else, and traps' spells; not poisons, potions, diseases or your own spells.
+
+### A. How to test fast
+- [ ] Install `Outputs\Who Are You 0.24.9.zip` over 0.24.8. Any save is fine.
+- [ ] Testing: Good chains: give **Bending the world B Mastery**. The new row **"Magic damage back as Magicka"**
+      on the "Testing: Good chains" page shows 80% (0% without the Mastery; select it to send it again).
+- [ ] The Your story page text: 25% less damage from magic and 80% back as Magicka; no reflecting or absorbing.
+- [ ] The Active Effects list shows "You resist 25% of magic." (on top of any other magic resistance).
+- [ ] Turn on the research log ("Step 5 research log").
+
+### B. In a fight
+- [ ] Let a hostile mage hit you with Flames or a Firebolt (a bandit camp or necromancer lair has them).
+      Your Magicka goes up as your Health goes down.
+- [ ] The log has "Magic to Magicka: lost X Health to magic (Flames), Y Magicka back" lines, Y = 80% of X,
+      at most one a second.
+- [ ] Spells hurt about 25% less than before the Mastery.
+- [ ] Ice Spike and Lightning Bolt work the same (only the Health part counts, not the Stamina or Magicka they drain).
+- [ ] An enchanted weapon's fire or frost, a dragon's breath and a fire trap count too.
+- [ ] Poison on a weapon, and falling or sword hits, give no Magicka.
+- [ ] Your own Fireball hurting yourself gives no Magicka.
+- [ ] With full Magicka nothing odd happens (it just stays full).
 
 ## Step 5: extra arrows (builds 0.24.2 to 0.24.8) - PASSED
 
-Arrow through the window A fires a second arrow with each shot, its A Mastery five in all. Bows and crossbows
-(decision 3). The extras cost no ammo, carry no poison, and vanish after they hit.
+Arrow through the window A fires a second arrow with each shot, its A Mastery five in all. Bows only from
+0.24.8 (a crossbow fires one bolt). The extras cost no ammo, carry no poison, and vanish after they hit.
 
 **0.24.2 test (2026-12-08):** two arrows came out, but one barely flew. The game's launch function leaves an
 arrow's speed setting low; the bow sets it only when it really fires. 0.24.3 copies the real arrow's speed,

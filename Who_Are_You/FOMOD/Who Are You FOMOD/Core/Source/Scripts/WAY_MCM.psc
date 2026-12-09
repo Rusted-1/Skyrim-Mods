@@ -58,6 +58,7 @@ int breachRingId = -1     ; 0.23.2: the Breach's fire ring on or off (testing)
 int researchId = -1       ; 0.24.0: the step 5 research log on or off
 int vampTestId = -1       ; 0.24.1: every vampire who can give up does (testing)
 int arrowsId = -1         ; 0.24.2: extra arrows per bow shot (information; select to send it again)
+int magickaBackId = -1    ; 0.24.9: magic damage back as Magicka (information; select to send it again)
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
 bool pendingHeartTest = false
@@ -272,6 +273,7 @@ Function ClearChainIds()
 	researchId = -1
 	vampTestId = -1
 	arrowsId = -1
+	magickaBackId = -1
 	breachLookId = -1
 EndFunction
 
@@ -362,6 +364,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	researchId = AddTextOption("Step 5 research log ", OnOff(auras.ResearchOn()), 0)
 	vampTestId = AddTextOption("Vampire Mastery: every vampire gives up ", OnOff(auras.VampireTestAlways), 0)
 	arrowsId = AddTextOption("Extra arrows per bow shot ", story.ExtraArrows() + " ", 0)
+	magickaBackId = AddTextOption("Magic damage back as Magicka ", story.MagicToMagickaPct() + "% ", 0)
 EndFunction
 
 string Function OnOff(bool on)
@@ -775,6 +778,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("Breach of Oblivion: the most daedra out at once (30, 25, 20, 15, 10 or 5). Lower it if the game slows down with many of them fighting.")
 	ElseIf a_option == breachBeamId
 		SetInfoText("Testing: switch the Breach of Oblivion's fire beam off or on (the open gate and the next ones). With it off, save during a fight near the gate to see whether the beam is what froze saving.")
+	ElseIf a_option == magickaBackId
+		SetInfoText("Bending the world B Mastery: this share of the Health that hostile magic takes from you comes back as Magicka (80% with the Mastery, which also gives 25% magic resistance). Select to send it to WhoAreYou.dll again. With the research log on, the log adds it up every second.")
 	ElseIf a_option == arrowsId
 		SetInfoText("Arrow through the window: each bow shot (not crossbows) fires this many extra arrows (1 with the first perk, 4 with its Mastery). They cost no ammo and vanish after they hit. Select to send the number to WhoAreYou.dll again. With the research log on, the log has a line for every shot.")
 	ElseIf a_option == vampTestId
@@ -840,7 +845,7 @@ bool Function ChainSelect(int a_option)
 	ElseIf a_option == breachRingId
 		WAY_ChainAuras ar = Creator.Story().Auras()
 		ar.SetBreachTest(ar.BreachTestNoBeam, !ar.BreachTestNoRing)
-	ElseIf a_option == arrowsId
+	ElseIf a_option == arrowsId || a_option == magickaBackId
 		Creator.Story().SendCastSpeed()
 		ForcePageReset()
 	ElseIf a_option == vampTestId

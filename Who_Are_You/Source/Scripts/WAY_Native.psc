@@ -129,3 +129,7 @@ Function StretchBreath(float percent) global native
 ; 0.24.2: Arrow through the window: each arrow the player shoots from a bow brings this many extra
 ; arrows (0 = off), fanned out sideways spreadDegrees apart. They use no ammo and vanish after they hit.
 Function SetExtraArrows(int count, float spreadDegrees) global native
+
+; 0.24.9: Bending the world B Mastery: the share (0.8 = 80%) of the Health hostile magic takes from the player
+; that comes back as Magicka (0 = off). WAY_PlayerAlias sends it on every load and every change.
+Function SetMagicToMagicka(float share) global native

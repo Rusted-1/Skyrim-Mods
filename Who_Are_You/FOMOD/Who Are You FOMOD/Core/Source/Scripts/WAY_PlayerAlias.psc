@@ -433,6 +433,16 @@ int Function ExtraArrows()
 	return n
 EndFunction
 
+; 0.24.9: Bending the world B Mastery: the percent of the Health lost to hostile magic that comes back as
+; Magicka (bonuses.MAGIC_TO_MAGICKA_PCT). Read from the ability by its permanent ID, so older saves get it too.
+int Function MagicToMagickaPct()
+	Spell bm = Game.GetFormFromFile(0x000B24, "WhoAreYou.esp") as Spell ; WAY_Ab_chain_bending_the_world_bm
+	If bm && PlayerRef.HasSpell(bm)
+		return 80
+	EndIf
+	return 0
+EndFunction
+
 ; 0.16.0: swing, draw and attack speed, the undead's slower attacks, casting speed by keyword.
 Function SendSpeed()
 	WAY_Native.SetAttackSpeedOn(!attackHookOff)
@@ -441,6 +451,7 @@ Function SendSpeed()
 		spread = 3.0 ; a save from before 0.24.2
 	EndIf
 	WAY_Native.SetExtraArrows(ExtraArrows(), spread)
+	WAY_Native.SetMagicToMagicka((MagicToMagickaPct() as float) / 100.0)
 	If !attackPct
 		return
 	EndIf
@@ -643,6 +654,8 @@ Function AddBonus(string what, float value, string who, int races)
 		EndIf
 		SendCastSpeed()
 	ElseIf what == "extra_arrows" ; 0.24.2: Arrow through the window A and its Mastery (ExtraArrows counts them)
+		SendCastSpeed()
+	ElseIf what == "magic_to_magicka" ; 0.24.9: Bending the world B Mastery (MagicToMagickaPct reads it)
 		SendCastSpeed()
 	ElseIf what == "attack_speed" ; 0.16.0: who = the kind ("" = all); Stiff Fingers is -15
 		int kind = AttackKindIndex(who)

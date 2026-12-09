@@ -1939,6 +1939,105 @@ namespace
 		SKSE::log::info("Extra arrows per shot: {} ({} degrees apart)", a_count, a_spreadDegrees);
 	}
 
+	// ------------------------------------------------------------------ Stage 4 step 5 (0.24.9): magic to Magicka
+	// Bending the world B Mastery (Rusted-1, 2026-12-08, in place of reflecting spells and the 20% absorb chance):
+	// 80% of the Health that hostile magic takes from the player comes back as Magicka. The 25% magic resistance
+	// that goes with it is a plain Resist Magic effect on the ability.
+	// How: the game changes a stat by magic in ValueModifierEffect::ModifyActorValue (slot 0x20). The hook sits
+	// on the three kinds that damage Health (Value Modifier, Dual Value Modifier, Absorb); when the target is
+	// the player and the stat is Health, it reads the player's Health before and after the game's own change,
+	// so what comes back is what was really lost (after resistances and difficulty). Counted: hostile or
+	// harmful effects of spells, scrolls, staffs, enchantments, powers and shouts not cast by the player.
+	// Not counted: poisons, potions, diseases, abilities.
+	std::atomic<float> g_magicToMagicka{ 0.0f };  // the share (0.8 = 80%) of Health lost to magic that comes back
+	std::mutex         g_magicLogLock;
+	float              g_magicLostSum = 0.0f;     // research log: added up, written at most once a second
+	float              g_magicBackSum = 0.0f;
+	long long          g_magicLogMs = 0;
+
+	bool IsHostileMagicFromOthers(RE::ActiveEffect* a_effect, RE::Actor* a_player)
+	{
+		const auto setting = a_effect->GetBaseObject();
+		if (!setting || !(setting->IsHostile() || setting->IsDetrimental())) {
+			return false;
+		}
+		const auto spell = a_effect->spell;
+		if (!spell) {
+			return false;
+		}
+		switch (spell->GetSpellType()) {
+		case RE::MagicSystem::SpellType::kSpell:
+		case RE::MagicSystem::SpellType::kPower:
+		case RE::MagicSystem::SpellType::kLesserPower:
+		case RE::MagicSystem::SpellType::kVoicePower:
+		case RE::MagicSystem::SpellType::kEnchantment:
+		case RE::MagicSystem::SpellType::kStaffEnchantment:
+		case RE::MagicSystem::SpellType::kScroll:
+			break;
+		default:
+			return false;  // poisons, potions, ingredients, diseases, abilities
+		}
+		const auto caster = a_effect->GetCasterActor();
+		return caster.get() != a_player;  // the player's own spells don't count
+	}
+
+	template <int N>
+	struct MagicHealthChange
+	{
+		static void thunk(RE::ValueModifierEffect* a_this, RE::Actor* a_actor, float a_value, RE::ActorValue a_av)
+		{
+			const float share = g_magicToMagicka.load(std::memory_order_relaxed);
+			const auto player = RE::PlayerCharacter::GetSingleton();
+			if (share <= 0.0f || !a_this || !player || a_actor != player || a_av != RE::ActorValue::kHealth ||
+				!IsHostileMagicFromOthers(a_this, player)) {
+				func(a_this, a_actor, a_value, a_av);
+				return;
+			}
+			const auto values = player->AsActorValueOwner();
+			const float before = values->GetActorValue(RE::ActorValue::kHealth);
+			func(a_this, a_actor, a_value, a_av);
+			const float lost = before - values->GetActorValue(RE::ActorValue::kHealth);
+			if (lost <= 0.0f) {
+				return;
+			}
+			const float back = lost * share;
+			values->RestoreActorValue(RE::ActorValue::kMagicka, back);
+			if (g_research.load(std::memory_order_relaxed)) {
+				std::unique_lock lock(g_magicLogLock);
+				g_magicLostSum += lost;
+				g_magicBackSum += back;
+				const long long now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+				if (now - g_magicLogMs >= 1000) {
+					SKSE::log::info("Magic to Magicka: lost {:.1f} Health to magic ({}), {:.1f} Magicka back", g_magicLostSum,
+						a_this->spell ? a_this->spell->GetName() : "?", g_magicBackSum);
+					g_magicLostSum = 0.0f;
+					g_magicBackSum = 0.0f;
+					g_magicLogMs = now;
+				}
+			}
+		}
+		static inline REL::Relocation<decltype(thunk)> func;
+		static constexpr std::size_t idx = 0x20;  // ValueModifierEffect::ModifyActorValue
+	};
+
+	void InstallMagicToMagickaHooks()
+	{
+		REL::Relocation<std::uintptr_t> plain{ RE::VTABLE_ValueModifierEffect[0] };
+		REL::Relocation<std::uintptr_t> dual{ RE::VTABLE_DualValueModifierEffect[0] };
+		REL::Relocation<std::uintptr_t> absorb{ RE::VTABLE_AbsorbEffect[0] };
+		MagicHealthChange<0>::func = plain.write_vfunc(MagicHealthChange<0>::idx, MagicHealthChange<0>::thunk);
+		MagicHealthChange<1>::func = dual.write_vfunc(MagicHealthChange<1>::idx, MagicHealthChange<1>::thunk);
+		MagicHealthChange<2>::func = absorb.write_vfunc(MagicHealthChange<2>::idx, MagicHealthChange<2>::thunk);
+		SKSE::log::info("Hooked ModifyActorValue (slot 0x20) of the value-modifier, dual and absorb effects (magic to Magicka)");
+	}
+
+	void SetMagicToMagicka(RE::StaticFunctionTag*, float a_share)
+	{
+		const float share = std::clamp(a_share, 0.0f, 1.0f);
+		g_magicToMagicka.store(share, std::memory_order_relaxed);
+		SKSE::log::info("Magic damage back as Magicka: {:.0f}%", share * 100.0f);
+	}
+
 	bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
 	{
 		a_vm->RegisterFunction("SetCastSpeed"sv, "WAY_Native"sv, SetCastSpeed);
@@ -1984,6 +2083,7 @@ namespace
 		a_vm->RegisterFunction("MagelightFoes"sv, "WAY_Native"sv, MagelightFoes);
 		a_vm->RegisterFunction("StretchBreath"sv, "WAY_Native"sv, StretchBreath);
 		a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);  // 0.24.2
+		a_vm->RegisterFunction("SetMagicToMagicka"sv, "WAY_Native"sv, SetMagicToMagicka);  // 0.24.9
 		return true;
 	}
 
@@ -2029,6 +2129,7 @@ namespace
 			g_research.store(false, std::memory_order_relaxed);      // WAY_ChainAuras sends the switch again
 			g_breathLast = -1.0f;
 			g_extraArrows.store(0, std::memory_order_relaxed);  // 0.24.2: WAY_PlayerAlias sends it again
+			g_magicToMagicka.store(0.0f, std::memory_order_relaxed);  // 0.24.9: WAY_PlayerAlias sends it again
 			{
 				std::unique_lock lock(g_hasteLock);
 				g_hasteCenter = RE::ActorHandle();
@@ -2059,12 +2160,13 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 14 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.8", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.24.9", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();
 	InstallAttackSpeedHook();
 	InstallStep5Hooks();
+	InstallMagicToMagickaHooks();
 	if (!SKSE::GetPapyrusInterface()->Register(RegisterPapyrus)) {
 		SKSE::log::error("Could not register WAY_Native functions");
 	}

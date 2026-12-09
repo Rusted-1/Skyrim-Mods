@@ -2796,3 +2796,26 @@ for _p, _n in ARROW_EXTRA.items():
         PERKS[chain_key('good_arrow_through_the_window', _p)] = (_name, _text, _entries)
     else:
         SCRIPT_CARRIERS[chain_key('good_arrow_through_the_window', _p)] = (_name, _text)
+
+# ---- Stage 4 step 5 (0.24.9): Bending the world B Mastery, magic to Magicka --------------------------------
+# Rusted-1 (2026-12-08), in place of reflecting spells and the 20% chance to absorb spells: 80% of the damage
+# hostile magic does to you comes back as Magicka, and you take 25% less damage from all magic. WhoAreYou.dll
+# measures the Health really lost to magic (Docs/Stage4_Step5_Research.md, part 8); the resistance is the
+# vanilla Resist Magic actor value on the ability.
+MAGIC_TO_MAGICKA_PCT = 80   # the design
+MAGIC_RESIST_BM = 25        # the design
+SPEED_WHATS.add('magic_to_magicka')
+_bm = ('good_bending_the_world', 'bm')
+_name, _text, _effs, _entries, _sc = CHAIN_PERKS[_bm]
+_effs = [e for e in _effs if e[0] != 'chain_absorb'] + [('resist_magic', MAGIC_RESIST_BM)]
+CHAIN_PERKS[_bm] = (_name, 'Alteration spells are 30% stronger again, and your thorns also hurt anyone who hits '
+                    'your allies. You take 25% less damage from magic, and 80% of the damage magic does to you '
+                    'comes back as Magicka.', _effs, _entries, _sc)
+CHAIN_LATER.pop(_bm, None)
+CHAIN_PERKS[_bm][4].append(('magic_to_magicka', MAGIC_TO_MAGICKA_PCT, None))
+_name, _text, _effs, _entries, _sc = CHAIN_PERKS[_bm]
+if _entries:
+    SCRIPT_CARRIERS.pop(chain_key(*_bm), None)
+    PERKS[chain_key(*_bm)] = (_name, _text, _entries)
+else:
+    SCRIPT_CARRIERS[chain_key(*_bm)] = (_name, _text)
