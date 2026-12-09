@@ -1034,8 +1034,18 @@
     "name": "Sheogorath",
     "desc": "You are randomly teleported to a random person's house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and yourself for 20 seconds for 5 points of damage per second.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xC76"
+     },
+     {
+      "type": "script",
+      "what": "sheogorath",
+      "value": 1.0
+     }
+    ],
+    "status": "all",
     "chunks": [
      "You are randomly teleported to a random person's house for 5 seconds, then teleported back. Random chance for you to burst into flames or frost, damaging everyone around you and",
      "yourself for 20 seconds for 5 points of damage per second."
@@ -1048,8 +1058,18 @@
     "name": "Vaermina",
     "desc": "Killing a sleeping enemy causes them to spawn a friendly ghost that will attack other enemies until it is dead.",
     "group": "A pact with a Daedric Prince",
-    "effects": [],
-    "status": "none",
+    "effects": [
+     {
+      "type": "spell",
+      "form": "__formData|WhoAreYou.esp|0xC75"
+     },
+     {
+      "type": "script",
+      "what": "vaermina",
+      "value": 1.0
+     }
+    ],
+    "status": "all",
     "chunks": [
      "Killing a sleeping enemy causes them to spawn a friendly ghost that will attack other enemies until it is dead."
     ],

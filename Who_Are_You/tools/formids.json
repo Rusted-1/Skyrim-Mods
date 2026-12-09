@@ -1,5 +1,5 @@
 {
- "next": "0xC73",
+ "next": "0xC7C",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1126,7 +1126,16 @@
   "WAY_FxPerk_daedric_namira": "0xC6F",
   "WAY_Perk_daedric_namira": "0xC70",
   "WAY_Ab_daedric_namira": "0xC71",
-  "WAY_SpNamiraFeast": "0xC72"
+  "WAY_SpNamiraFeast": "0xC72",
+  "WAY_FxPerk_daedric_vaermina": "0xC73",
+  "WAY_FxPerk_daedric_sheogorath": "0xC74",
+  "WAY_Ab_daedric_vaermina": "0xC75",
+  "WAY_Ab_daedric_sheogorath": "0xC76",
+  "WAY_FxSheoFlames": "0xC77",
+  "WAY_FxSheoFrost": "0xC78",
+  "WAY_VaerminaGhost": "0xC79",
+  "WAY_SpSheoFlames": "0xC7A",
+  "WAY_SpSheoFrost": "0xC7B"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

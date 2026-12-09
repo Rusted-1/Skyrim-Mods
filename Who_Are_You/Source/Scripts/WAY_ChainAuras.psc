@@ -148,6 +148,9 @@ bool breath = false    ; East Empire sailor: holding your breath longer
 bool research = false  ; the Testing page's step 5 research log
 bool vampBM = false    ; 0.24.1: A vampire friend B Mastery (vampires giving up)
 bool beastsOn = false ; 0.28.0: Conquered wolves, bears or werewolves (the "beside you" globals)
+bool sheoOn = false ; 0.32.0: Sheogorath's pact (its random trips and bursts)
+float sheoTripAt = 0.0
+float sheoBurstAt = 0.0
 bool falmerOn = false ; 0.30.0: Conquered Falmer, the 5 s after you hit one (WAY_FalmerHiddenGlobal is up)
 float falmerUntil = 0.0
 bool pocketsRun = false ; 0.24.18: Pockets and pouches A: running over your limit is slower (WAY_OverLimitGlobal)
@@ -237,6 +240,7 @@ Function Refresh()
 	WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
 	pocketsRun = story.PocketsOverMode() == 2
 	beastsOn = story.BeastsOn()
+	sheoOn = story.StartOn("sheogorath")
 	If !beastsOn
 		BeastsBeside(false)
 	EndIf
@@ -302,7 +306,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn || falmerOn) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn || falmerOn || sheoOn) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -311,7 +315,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn || falmerOn)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn || falmerOn || sheoOn)
 		ticking = false
 		return
 	EndIf
@@ -325,6 +329,9 @@ Event OnUpdate()
 	EndIf
 	If falmerOn
 		FalmerTick()
+	EndIf
+	If sheoOn
+		SheoTick()
 	EndIf
 	If WatchUndead()
 		bool undeadNear = UndeadNear()
@@ -903,6 +910,28 @@ Function TestComeback()
 EndFunction
 
 ; Foxy: each small animal within AuraFoxyMeters gets one roll per fight; AuraFoxyHelp % join it.
+; ============================================================ Stage 6c (0.32.0)
+; Sheogorath's pact: a trip about every 1 to 3 days (it waits until it's safe) and a burst about once a day, at
+; random game times. The first ones are picked when the pact starts.
+Function SheoTick()
+	WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+	float now = Utility.GetCurrentGameTime()
+	If sheoTripAt <= 0.0 || sheoTripAt > now + 3.0
+		sheoTripAt = now + Utility.RandomFloat(1.0, 3.0)
+	EndIf
+	If sheoBurstAt <= 0.0 || sheoBurstAt > now + 1.5
+		sheoBurstAt = now + Utility.RandomFloat(0.5, 1.5)
+	EndIf
+	If now >= sheoBurstAt && !Utility.IsInMenuMode()
+		sheoBurstAt = now + Utility.RandomFloat(0.5, 1.5)
+		story.SheogorathBurst()
+	EndIf
+	If now >= sheoTripAt && story.SheogorathSafe()
+		sheoTripAt = now + Utility.RandomFloat(1.0, 3.0)
+		story.SheogorathTeleport()
+	EndIf
+EndFunction
+
 ; ============================================================ Stage 5 build 5e (0.30.0)
 ; Conquered Falmer: for 5 seconds after you hit a Falmer (each hit starts them again), the Falmer can't detect you
 ; while you sneak (the perk reads WAY_FalmerHiddenGlobal). The timer takes it down again.

@@ -56,8 +56,9 @@ Spelling for the player text: "magic" becomes "Magicka", and the stats get capit
 
 ## Build order (suggestion)
 1. **6a, Namira** (the perk and feeding). **Built in 0.31.0** (testing: `notes/stage6-testing.md`).
-2. **6b, Vaermina** (the ghosts; one in-game check on sleeping).
-3. **6c, Sheogorath** (the bursts, then the teleport and its house list).
+2. **6b, Vaermina** (the ghosts; one in-game check on sleeping). **Built in 0.32.0.**
+3. **6c, Sheogorath** (the bursts, then the teleport and its house list). **Built in 0.32.0** (Rusted-1 asked
+   for all three pacts at once; testing: `notes/stage6-testing.md`).
 
 Each gets rows on the MCM Testing page (e.g. "Sheogorath: teleport now", "burst now"), so nobody has to wait
 days for a random moment.

@@ -11,9 +11,16 @@ Keyword Property ActorTypeAnimal Auto
 
 Actor target
 Actor lastHitter ; 0.27.1: who hit this one last (the player, a summon, anyone)
+; 0.32.0 (Vaermina's pact): seen asleep, never fought, and hostile to the player before anything happened
+bool seenAsleep = false
+bool fought = false
+bool hostileAtStart = false
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
 	target = akTarget
+	hostileAtStart = target.IsHostileToActor(PlayerRef)
+	fought = target.IsInCombat()
+	seenAsleep = target.GetSleepState() == 3
 	Story.NoteBeast(target) ; 0.28.0: Conquered wolves, bears and werewolves make the wild ones friendly
 	If target.IsPlayerTeammate() && target.HasKeyword(ActorTypeAnimal)
 		Provoke() ; a companion dog must keep fighting for the player
@@ -24,7 +31,22 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
 	Story.NoteSummon(target) ; a conquered fear may make the player's summons stronger
 EndEvent
 
+; 0.32.0: going to bed (sleep starts a moment after sitting down) and getting up again
+Event OnSit(ObjectReference akFurniture)
+	Utility.Wait(5.0)
+	If target && target.GetSleepState() == 3
+		seenAsleep = true
+	EndIf
+EndEvent
+
+Event OnGetUp(ObjectReference akFurniture)
+	seenAsleep = false
+EndEvent
+
 Event OnCombatStateChanged(Actor akTarget, int aeCombatState)
+	If aeCombatState != 0
+		fought = true
+	EndIf
 	If aeCombatState == 1 && target
 		Story.NoteFoe(target) ; the alias keeps only enemies a fear cares about
 	EndIf
@@ -71,6 +93,9 @@ Event OnDying(Actor akKiller)
 	EndIf
 	If target
 		Story.BanditBodyDied(target) ; the bandit fear's loot cut, whoever killed them
+		If akKiller == PlayerRef
+			Story.VaerminaKill(target, target.GetSleepState() == 3 || (seenAsleep && !fought), hostileAtStart) ; 0.32.0
+		EndIf
 		Story.SpiderVenom(target) ; 0.29.0: Conquered spiders' bottles of Frostbite Venom (waits a second: last)
 	EndIf
 EndEvent

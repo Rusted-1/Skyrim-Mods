@@ -857,7 +857,7 @@ def moment_records(me):
 
 DELIVERY_TARGET_ACTOR = 3
 CHAIN_HIT_IDS = (list(bonuses.CHAIN_HIT_EFFECTS) + list(bonuses.SCRIPT_SPELLS) + list(bonuses.CHAIN_HELPERS)
-                 + list(bonuses.CONQ_NPCS) + list(bonuses.CONQ_PACK))   # 0.27.0: Stage 5b's Dremora; 0.28.0: Call Pack
+                 + list(bonuses.CONQ_NPCS) + list(bonuses.CONQ_PACK) + list(bonuses.VAERMINA_NPCS))   # 0.27.0: Stage 5b's Dremora; 0.28.0: Call Pack
 
 def chain_hit_records(me):
     """Stage 4 step 3b build 1: what the chain perks do on a hit or a kill. The effects and spells
@@ -891,6 +891,12 @@ def chain_hit_records(me):
     conq_script = script('WAY_SummonedActor', [prop_object('SummonFX', fx), prop_float('IdleLeave', float(bonuses.CONQ_DREMORA_IDLE))])
     npcs += b''.join(summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'], conq_script)
                      for edid, (template, name) in bonuses.CONQ_NPCS.items())
+    # 0.32.0 (Stage 6b): Vaermina's ghosts, at the player's level, ghostly; stay until killed, leave after
+    # VAERMINA_IDLE seconds out of combat
+    ghost_script = script('WAY_SummonedActor', [prop_object('SummonFX', fx), prop_object('GhostShader', skyrim_id('GhostFXShader')),
+                                                prop_float('IdleLeave', float(bonuses.VAERMINA_IDLE))])
+    npcs += b''.join(summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'], ghost_script, pc_level=True)
+                     for edid, (template, name) in bonuses.VAERMINA_NPCS.items())
     # 0.28.0 (Stage 5c): Call Pack's werewolves, at the player's level, 60 s
     pack_script = script('WAY_SummonedActor', [prop_object('SummonFX', fx), prop_float('Lifetime', float(bonuses.CONQ_PACK_SECONDS))])
     npcs += b''.join(summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'], pack_script, pc_level=True)

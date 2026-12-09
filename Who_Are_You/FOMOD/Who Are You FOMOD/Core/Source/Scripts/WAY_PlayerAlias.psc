@@ -765,7 +765,8 @@ Function AddBonus(string what, float value, string who, int races)
 		castSpeedPct += value
 		SendCastSpeed()
 	ElseIf what == "small_animals_help" || what == "heal_pulse" || what == "shock_touch" || what == "shocking_comeback" \
-		|| what == "down_you_go" || what == "fire_touch" || what == "banisher_blast" || what == "hold_breath" ; build 4c (0.19.0), 5a (0.24.0)
+		|| what == "down_you_go" || what == "fire_touch" || what == "banisher_blast" || what == "hold_breath" \
+		|| what == "vaermina" || what == "sheogorath" ; build 4c (0.19.0), 5a (0.24.0), Stage 6 pacts (0.32.0)
 		AddStartWhat(what)
 	ElseIf what == "talos_ghost"
 		talosChance += value
@@ -2981,6 +2982,12 @@ Function TestSpawnWeak(int which)
 		TestSpawnActors(TestWeakDaedra, 3)
 	ElseIf which == 5
 		TestDeadBandit() ; 0.31.0
+	ElseIf which == 6
+		SpawnVaerminaGhost(PlayerRef) ; 0.32.0
+	ElseIf which == 7
+		SheogorathTeleport()
+	ElseIf which == 8
+		SheogorathBurst()
 	ElseIf which == 4
 		; 0.24.10: a hostile low-level fire mage (Skyrim.esm EncWarlockFire01ImperialM), to test Bending the
 		; world B Mastery. Looked up by ID, so older saves get it too.
@@ -2990,6 +2997,139 @@ Function TestSpawnWeak(int which)
 		EndIf
 	Else
 		TestSpawnActors(TestFox, 3)
+	EndIf
+EndFunction
+
+; ============================================================ Stage 6b (0.32.0): Vaermina's pact
+; From WAY_WatchEffect when the player kills someone: asleep (the game still says so, or they were seen asleep and
+; never fought) and hostile before it all began (a bandit in bed, not a townsperson): a Nightmare Ghost rises where
+; they fell and fights for you. At most 5; each fades after 30 s without a fight (WAY_SummonedActor IdleLeave).
+Actor[] vaerminaGhosts
+bool testVaerminaAll = false ; Testing page: every hostile kill counts as asleep
+
+Function VaerminaKill(Actor victim, bool asleep, bool hostile)
+	If !StartOn("vaermina") || !victim
+		return
+	EndIf
+	If WAY_Native.ResearchLogOn()
+		WAY_Native.Log("Vaermina: " + victim.GetDisplayName() + " died; asleep " + asleep + ", hostile " + hostile + ", test " + testVaerminaAll)
+	EndIf
+	If hostile && (asleep || testVaerminaAll)
+		SpawnVaerminaGhost(victim)
+	EndIf
+EndFunction
+
+Function SpawnVaerminaGhost(ObjectReference where)
+	If !vaerminaGhosts
+		vaerminaGhosts = new Actor[5]
+	EndIf
+	ActorBase ghost = Game.GetFormFromFile(0x000C79, "WhoAreYou.esp") as ActorBase ; WAY_VaerminaGhost
+	int slot = FreeSlot(vaerminaGhosts)
+	If !ghost || slot < 0
+		If WAY_Native.ResearchLogOn()
+			WAY_Native.Log("Vaermina: no ghost (5 out already)")
+		EndIf
+		return
+	EndIf
+	vaerminaGhosts[slot] = PlayerRef
+	ObjectReference fx = where.PlaceAtMe(SummonFX, 1, false, true)
+	fx.Enable()
+	Utility.Wait(0.33)
+	Actor g = fx.PlaceAtMe(ghost, 1, false, true) as Actor
+	g.SetAngle(0.0, 0.0, PlayerRef.GetAngleZ())
+	g.Enable()
+	vaerminaGhosts[slot] = g
+	If WAY_Native.ResearchLogOn()
+		WAY_Native.Log("Vaermina: a Nightmare Ghost rises (" + (slot + 1) + " of 5 slots)")
+	EndIf
+EndFunction
+
+bool Function TestVaerminaAll()
+	return testVaerminaAll
+EndFunction
+
+Function SetTestVaerminaAll(bool on)
+	testVaerminaAll = on
+EndFunction
+
+; ============================================================ Stage 6c (0.32.0): Sheogorath's pact
+; WAY_ChainAuras' timer calls these at random times (SheoTick). The houses: Tools/sheogorath_houses.py.
+string Property SHEO_HOUSES = "Data/SKSE/Plugins/WhoAreYou/sheogorath_houses.json" AutoReadOnly
+bool sheoAway = false
+
+; Nothing that a 5-second trip could break: not fighting, not in a menu or a conversation, not riding, swimming,
+; sitting or in a kill move, not during a scene (controls off), and not where the game won't let you fast travel.
+bool Function SheogorathSafe()
+	return !sheoAway && !PlayerRef.IsInCombat() && !Utility.IsInMenuMode() && !PlayerRef.IsOnMount() && !PlayerRef.IsSwimming() \
+		&& PlayerRef.GetSitState() == 0 && !PlayerRef.IsInKillMove() && Game.IsMovementControlsEnabled() \
+		&& Game.IsFastTravelControlsEnabled() && Game.IsFastTravelEnabled() && !PlayerRef.IsDead()
+EndFunction
+
+Function SheogorathTeleport()
+	int houses = JValue.readFromFile(SHEO_HOUSES)
+	If !houses || !JValue.isArray(houses) || JArray.count(houses) == 0
+		return
+	EndIf
+	int row = JArray.getObj(houses, Utility.RandomInt(0, JArray.count(houses) - 1))
+	ObjectReference houseDoor = Game.GetFormFromFile(JArray.getInt(row, 0), "Skyrim.esm") as ObjectReference
+	If !houseDoor
+		return
+	EndIf
+	sheoAway = true
+	ObjectReference back = PlayerRef.PlaceAtMe(Game.GetFormFromFile(0x00003B, "Skyrim.esm")) ; XMarker
+	float facing = PlayerRef.GetAngleZ()
+	If WAY_Native.ResearchLogOn()
+		WAY_Native.Log("Sheogorath: off to " + JArray.getStr(row, 5))
+	EndIf
+	Debug.Notification("Sheogorath wants to show you something.")
+	Utility.Wait(1.0)
+	PlayerRef.MoveTo(houseDoor, JArray.getFlt(row, 1), JArray.getFlt(row, 2), JArray.getFlt(row, 3))
+	PlayerRef.SetAngle(0.0, 0.0, JArray.getFlt(row, 4))
+	Utility.Wait(5.0)
+	PlayerRef.MoveTo(back)
+	PlayerRef.SetAngle(0.0, 0.0, facing)
+	back.Delete()
+	sheoAway = false
+	Debug.Notification("...and back again.")
+EndFunction
+
+; Flames or frost, 50/50: 5 damage a second for 20 s, to you only (it can kill you), with the matching glow.
+Function SheogorathBurst()
+	bool fire = Utility.RandomInt(0, 1) == 0
+	Spell burst
+	EffectShader glow
+	If fire
+		burst = Game.GetFormFromFile(0x000C7A, "WhoAreYou.esp") as Spell ; WAY_SpSheoFlames
+		glow = Game.GetFormFromFile(0x02ACD8, "Skyrim.esm") as EffectShader ; FireCloakFXShader
+		Debug.Notification("Sheogorath sets you on fire!")
+	Else
+		burst = Game.GetFormFromFile(0x000C7B, "WhoAreYou.esp") as Spell ; WAY_SpSheoFrost
+		glow = Game.GetFormFromFile(0x01F03A, "Skyrim.esm") as EffectShader ; FrostFXShader
+		Debug.Notification("Sheogorath covers you in frost!")
+	EndIf
+	If WAY_Native.ResearchLogOn()
+		string kind = "frost"
+		If fire
+			kind = "flames"
+		EndIf
+		WAY_Native.Log("Sheogorath: a burst of " + kind + " (5 a second for 20 s)")
+	EndIf
+	If burst
+		burst.Cast(PlayerRef, PlayerRef)
+	EndIf
+	If glow
+		glow.Play(PlayerRef, 20.0)
+	EndIf
+EndFunction
+
+; Testing page: a pact on or off (whatever your past says), by its passive's name
+Function TestPassive(string what)
+	If StartOn(what)
+		int i = startWhats.Find(what)
+		startWhats[i] = ""
+		Chains().UpdateReactions()
+	Else
+		AddStartWhat(what)
 	EndIf
 EndFunction
 

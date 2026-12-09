@@ -3121,3 +3121,41 @@ PERKS['daedric_namira'] = ("Namira's Hunger",
     [E('activate', NAMIRA_BUTTON, func='activate', t0=[c('GetIsID', 'Player')],
        t1=[c('HasBeenEaten', value=0), c('HasKeyword', 'ActorTypeNPC'), c('GetDead')])])
 B['daedric_namira'] = ("Namira's Pact", [], 'all')
+
+# ==========================================================================================
+# STAGE 6 builds 6b and 6c (0.32.0): Vaermina's and Sheogorath's pacts (Docs/Stage6_Daedric_Pacts_Spec.md,
+# Rusted-1's answers 2026-12-09). Both are passives (WAY_PlayerAlias.StartOn), so the creator, a Reset and the
+# Testing page turn them on and off alike.
+# - Vaermina: you kill an enemy (hostile to you before the fight: a bandit, not a townsperson you murder) who was
+#   asleep (WAY_WatchEffect sees them asleep and they never started fighting, or the game still says asleep as
+#   they die): a generic ghost (WAY_VaerminaGhost, at your level) rises and fights for you. At most 5; one
+#   leaves after 30 s without a fight.
+# - Sheogorath: about every 1 to 3 days, when nothing could break, you're moved into a random town house
+#   (SKSE/Plugins/WhoAreYou/sheogorath_houses.json, from Tools/sheogorath_houses.py) and 5 s later back. About
+#   once a day you burst into flames or frost: 5 damage a second for 20 s, to you only, and it can kill you.
+# ==========================================================================================
+VAERMINA_MAX, VAERMINA_IDLE = 5, 30                       # Rusted-1: 5 at a time, 30 s without a fight
+VAERMINA_NPCS = {'WAY_VaerminaGhost': ('EncBandit01Melee1HNordM', 'Nightmare Ghost')}   # picked: a generic warrior
+SHEO_TELEPORT_DAYS = (1.0, 3.0)                           # agreed
+SHEO_AWAY = 5                                             # design
+SHEO_BURST_DAYS = (0.5, 1.5)                              # agreed: "about once a day"
+SHEO_BURST = (5, 20)                                      # design: 5 a second for 20 s
+SCRIPTS['daedric_vaermina'] = [('vaermina', 1, None)]
+SCRIPTS['daedric_sheogorath'] = [('sheogorath', 1, None)]
+SCRIPT_CARRIERS['daedric_vaermina'] = ("Vaermina's Nightmares",
+    'When you kill an enemy in their sleep, a ghost rises from them and fights for you. At most 5 at a time; '
+    'one fades after 30 seconds without a fight.')
+SCRIPT_CARRIERS['daedric_sheogorath'] = ("Sheogorath's Whims",
+    "Every few days, Sheogorath moves you into a random person's house for 5 seconds, then back. About once a "
+    'day you burst into flames or frost, taking 5 damage a second for 20 seconds.')
+B['daedric_vaermina'] = ("Vaermina's Pact", [], 'all')
+B['daedric_sheogorath'] = ("Sheogorath's Pact", [], 'all')
+CHAIN_HIT_EFFECTS.update({
+    # lingering damage (per second, for the duration) on you; no resistance, so it's always 5 a second
+    'WAY_FxSheoFlames': ('AlchDamageHealthDuration', "Sheogorath's Flames", {'delivery': 0, 'resist': -1, 'drop': ('KSIZ', 'KWDA')}),
+    'WAY_FxSheoFrost': ('AlchDamageHealthDuration', "Sheogorath's Frost", {'delivery': 0, 'resist': -1, 'drop': ('KSIZ', 'KWDA')}),
+})
+AURA_SPELLS.update({
+    'WAY_SpSheoFlames': (None, "Sheogorath's Flames", 0, [('WAY_FxSheoFlames', SHEO_BURST[0], SHEO_BURST[1])]),
+    'WAY_SpSheoFrost': (None, "Sheogorath's Frost", 0, [('WAY_FxSheoFrost', SHEO_BURST[0], SHEO_BURST[1])]),
+})

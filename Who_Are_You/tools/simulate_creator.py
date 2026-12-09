@@ -2155,7 +2155,7 @@ if 'vampBM' not in bonuses.AURA_REACTS or bonuses.CHAIN_REACTS.get('vampBM') != 
 if 'vampBM = chains.Reacts("vampBM")' not in _body(_ausrc, 'Refresh()'):
     fail('WAY_ChainAuras.Refresh: vampBM')
 _tick = _ausrc.split('Event OnUpdate()')[1].split('EndEvent')[0]
-if _tick.count('breath || vampBM || pocketsRun || beastsOn || falmerOn)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM || pocketsRun || beastsOn || falmerOn)') != 2:
+if _tick.count('breath || vampBM || pocketsRun || beastsOn || falmerOn || sheoOn)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM || pocketsRun || beastsOn || falmerOn || sheoOn)') != 2:
     fail('WAY_ChainAuras.OnUpdate: the vampire roll must keep the timer running and run while fighting')
 _vt = _body(_ausrc, 'VampireTurn()')
 for _n in ('GetHostilesNear(PlayerRef, AuraVampireTurnMeters * 70.0)', 'vampRolled.Find(v) < 0',
@@ -2624,6 +2624,46 @@ if 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell ; WAY_Ab_daedric_nami
     fail('6a: the Testing page needs its Namira rows (pact on/off by ID, a dead bandit)')
 if not os.path.exists(os.path.join(ROOT, 'Scripts', 'WAY_PRKF_NamiraFeed.pex')):
     fail('6a: WAY_PRKF_NamiraFeed.pex is missing')
+
+# ---- Stage 6 builds 6b and 6c (0.32.0): Vaermina and Sheogorath ---------------------------------------------------
+if (bonuses.VAERMINA_MAX, bonuses.VAERMINA_IDLE, bonuses.SHEO_TELEPORT_DAYS, bonuses.SHEO_AWAY, bonuses.SHEO_BURST_DAYS,
+        bonuses.SHEO_BURST) != (5, 30, (1.0, 3.0), 5, (0.5, 1.5), (5, 20)):
+    fail('6b/6c: a number changed; the scripts and texts say 5 ghosts, 30 s, 1-3 days, 5 s, 0.5-1.5 days, 5/s for 20 s')
+for _k in ('daedric_vaermina', 'daedric_sheogorath', 'daedric_namira'):
+    if bonuses.B.get(_k, (0, 0, ''))[2] != 'all':
+        fail('6: %s is whole now' % _k)
+for _edid, _src, _need in (('WAY_VaerminaGhost', _body(alias_src, 'SpawnVaerminaGhost(ObjectReference where)'), 'as ActorBase ; WAY_VaerminaGhost'),
+                           ('WAY_SpSheoFlames', _body(alias_src, 'SheogorathBurst()'), 'as Spell ; WAY_SpSheoFlames'),
+                           ('WAY_SpSheoFrost', _body(alias_src, 'SheogorathBurst()'), 'as Spell ; WAY_SpSheoFrost')):
+    _fid = int(_ids.get(_edid, '0'), 16)
+    if not _fid or ('Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") ' % _fid) + _need not in _src:
+        fail('6b/6c: %s must be looked up as 0x%06X' % (_edid, _fid))
+_vg = by_edid.get('WAY_VaerminaGhost')
+if not _vg or (props_of(_vg, 'WAY_SummonedActor') or {}).get('IdleLeave') != 30.0 or 'GhostShader' not in (props_of(_vg, 'WAY_SummonedActor') or {}):
+    fail('6b: WAY_VaerminaGhost needs its ghost glow and IdleLeave 30')
+if 'vaerminaGhosts = new Actor[5]' not in _body(alias_src, 'SpawnVaerminaGhost(ObjectReference where)'):
+    fail('6b: at most 5 ghosts')
+if 'If hostile && (asleep || testVaerminaAll)' not in _body(alias_src, 'VaerminaKill(Actor victim, bool asleep, bool hostile)'):
+    fail('6b: only hostile, sleeping victims')
+if 'Story.VaerminaKill(target, target.GetSleepState() == 3 || (seenAsleep && !fought), hostileAtStart)' not in watch_src         or 'hostileAtStart = target.IsHostileToActor(PlayerRef)' not in watch_src:
+    fail('6b: the watcher must tell Vaermina who was asleep and hostile')
+_houses = json.load(open(os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'sheogorath_houses.json'), encoding='utf-8'))
+if len(_houses) < 50 or any(len(h) != 6 or not h[0] for h in _houses):
+    fail('6c: sheogorath_houses.json looks wrong (%d rows)' % len(_houses))
+_sh = _body(alias_src, 'SheogorathTeleport()')
+for _n in ('JArray.getInt(row, 0), "Skyrim.esm"', 'Utility.Wait(5.0)', 'PlayerRef.MoveTo(back)', 'back.Delete()'):
+    if _n not in _sh:
+        fail('6c: SheogorathTeleport (%s)' % _n)
+_st = _body(_ausrc, 'SheoTick()')
+for _n in ('Utility.RandomFloat(1.0, 3.0)', 'Utility.RandomFloat(0.5, 1.5)', 'story.SheogorathSafe()'):
+    if _n not in _st:
+        fail('6c: SheoTick (%s)' % _n)
+if 'sheoOn = story.StartOn("sheogorath")' not in _body(_ausrc, 'Refresh()'):
+    fail('6c: WAY_ChainAuras.Refresh must know the Sheogorath pact')
+for _n in ('vaerminaId = AddTextOption', 'vaerminaAllId = AddTextOption', 'vaerminaGhostId = AddTextOption',
+           'sheoId = AddTextOption', 'sheoTripId = AddTextOption', 'sheoBurstId = AddTextOption'):
+    if _n not in mcm_src:
+        fail('6b/6c: Testing page row %s' % _n)
 
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')

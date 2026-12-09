@@ -38,7 +38,7 @@ int speedHookId = -1       ; Testing: Good chains (0.16.0): the attack-speed hoo
 int speedInfoId = -1       ; ...the speed factors now
 int spawnUndeadId = -1     ; ...weak undead / a weak vampire to test against
 int spawnVampireId = -1
-int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes, 4 a fire mage, 5 a dead bandit: spawned when the menu closes
+int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes, 4 a fire mage, 5 a dead bandit, 6 a Vaermina ghost, 7 a Sheogorath trip, 8 a burst: when the menu closes
 int heartTestId = -1       ; 0.18.0: Second Heart test
 int comebackTestId = -1    ; 0.19.0: Shocking Comeback test
 int spawnDaedraId = -1     ; 0.19.0: three weak flame atronachs
@@ -67,6 +67,12 @@ int pocketsId = -1        ; 0.24.18: Pockets and pouches (information; select to
 int combatId = -1         ; 0.24.14: lock hits, Illusion areas, double undead (information; select to send again)
 int namiraId = -1         ; 0.31.0 (Stage 6a): Namira's pact on or off
 int deadBanditId = -1     ; 0.31.0: a dead bandit to feed on
+int vaerminaId = -1       ; 0.32.0 (Stage 6b/6c): the pacts on or off, and their tests
+int vaerminaAllId = -1
+int vaerminaGhostId = -1
+int sheoId = -1
+int sheoTripId = -1
+int sheoBurstId = -1
 int alchemyId = -1        ; 0.24.13: potions / poisons lasting longer, ingredients kept (information; select to send again)
 int breachLookId = -1     ; 0.23.1: Breach of Oblivion's gate look (a setting)
 bool pendingBreachTest = false
@@ -272,6 +278,12 @@ Function ClearChainIds()
 	spawnFoxId = -1
 	namiraId = -1
 	deadBanditId = -1
+	vaerminaId = -1
+	vaerminaAllId = -1
+	vaerminaGhostId = -1
+	sheoId = -1
+	sheoTripId = -1
+	sheoBurstId = -1
 	gateTestId = -1
 	legionTestId = -1
 	legionFallId = -1
@@ -392,6 +404,12 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	alchemyId = AddTextOption("Alchemy: longer / kept ", "potions +" + story.PotionLongerPct() + "%, poisons +" + story.PoisonLongerPct() + "%, ingredients " + story.IngredientKeepPct() + "% ", 0)
 	namiraId = AddTextOption("Namira's pact ", OnOff(story.TestNamiraOn()), 0)
 	deadBanditId = AddTextOption("Spawn a dead bandit ", "", 0)
+	vaerminaId = AddTextOption("Vaermina's pact ", OnOff(story.StartOn("vaermina")), 0)
+	vaerminaAllId = AddTextOption("Vaermina: any hostile kill counts ", OnOff(story.TestVaerminaAll()), 0)
+	vaerminaGhostId = AddTextOption("Vaermina: raise a ghost now ", "", 0)
+	sheoId = AddTextOption("Sheogorath's pact ", OnOff(story.StartOn("sheogorath")), 0)
+	sheoTripId = AddTextOption("Sheogorath: a trip now ", "", 0)
+	sheoBurstId = AddTextOption("Sheogorath: a burst now ", "", 0)
 EndFunction
 
 string Function OnOff(bool on)
@@ -817,6 +835,18 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("The freezing Argonian and The ingredient hunter: how much longer the potions and poisons you make last (10% from the start, +15% potions with A Mastery, +15% poisons with B), and the chance each ingredient a brew uses isn't used up (50% from the start, 75% with A Mastery). Select to send them to WhoAreYou.dll again. With the research log on, the log shows each change.")
 	ElseIf a_option == namiraId
 		SetInfoText("Namira's pact (Stage 6): select to give it to you or take it away, whatever your past says. With it, looking at a dead person shows a Feed button: you feed like with the Ring of Namira and get 10 more Health, Stamina and Magicka for 30 seconds. Each body once.")
+	ElseIf a_option == vaerminaId
+		SetInfoText("Vaermina's pact (Stage 6): select to turn it on or off, whatever your past says. Kill an enemy in their sleep (a bandit in bed at night, for example) and a Nightmare Ghost rises and fights for you. At most 5; one fades after 30 seconds without a fight.")
+	ElseIf a_option == vaerminaAllId
+		SetInfoText("Testing: with this On, every enemy you kill counts as asleep, so you can try the ghosts without finding sleeping bandits. Townspeople and other people who weren't hostile never count.")
+	ElseIf a_option == vaerminaGhostId
+		SetInfoText("When you close the menu, a Nightmare Ghost rises next to you (it counts toward the 5).")
+	ElseIf a_option == sheoId
+		SetInfoText("Sheogorath's pact (Stage 6): select to turn it on or off, whatever your past says. About every 1 to 3 days you're moved into a random person's house for 5 seconds, then back; about once a day you burst into flames or frost (5 damage a second for 20 seconds, only to you; it can kill you).")
+	ElseIf a_option == sheoTripId
+		SetInfoText("When you close the menu, Sheogorath sends you into a random person's house for 5 seconds, then back (works even without the pact, and even where a real trip would wait).")
+	ElseIf a_option == sheoBurstId
+		SetInfoText("When you close the menu, you burst into flames or frost: 5 damage a second for 20 seconds. It can kill you.")
 	ElseIf a_option == deadBanditId
 		SetInfoText("When you close the menu, a dead bandit lies in front of you, to feed on with Namira's pact. It isn't your kill, so it doesn't count toward any fear.")
 	ElseIf a_option == spawnMageId
@@ -893,6 +923,24 @@ bool Function ChainSelect(int a_option)
 	ElseIf a_option == namiraId
 		Creator.Story().TestNamira()
 		ForcePageReset()
+	ElseIf a_option == vaerminaId
+		Creator.Story().TestPassive("vaermina")
+		ForcePageReset()
+	ElseIf a_option == sheoId
+		Creator.Story().TestPassive("sheogorath")
+		ForcePageReset()
+	ElseIf a_option == vaerminaAllId
+		Creator.Story().SetTestVaerminaAll(!Creator.Story().TestVaerminaAll())
+		ForcePageReset()
+	ElseIf a_option == vaerminaGhostId || a_option == sheoTripId || a_option == sheoBurstId
+		pendingChainSpawn = 6
+		If a_option == sheoTripId
+			pendingChainSpawn = 7
+		ElseIf a_option == sheoBurstId
+			pendingChainSpawn = 8
+		EndIf
+		ShowMessage("It happens when you close the menu.", false, "OK", "")
+		return true
 	ElseIf a_option == deadBanditId
 		pendingChainSpawn = 5
 		ShowMessage("It appears when you close the menu.", false, "OK", "")
