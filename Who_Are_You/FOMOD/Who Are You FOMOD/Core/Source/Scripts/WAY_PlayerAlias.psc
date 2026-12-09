@@ -2000,6 +2000,9 @@ string Function ConquerExtras()
 	If Conquered("vampires")
 		s += "Burning Sun, "
 	EndIf
+	If Conquered("falmer")
+		s += "Falmer lose you (5 s after a hit), "
+	EndIf
 	If Conquered("spiders")
 		s += "stomping, venom x3 (1 to 5 bottles), "
 	EndIf
@@ -2039,6 +2042,9 @@ EndFunction
 Function ConquerHit(Actor target)
 	If !fearStage || !target || target.IsDead()
 		return
+	EndIf
+	If Conquered("falmer") && FearWeight(target, FearKey.Find("falmer")) > 0
+		Auras().FalmerHit() ; 0.30.0 (Stage 5e): for 5 s the Falmer can't detect you while you sneak
 	EndIf
 	bool vampire = Conquered("vampires") && FearWeight(target, FearKey.Find("vampires")) > 0
 	bool forsworn = Conquered("forsworn") && Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKey.Find("forsworn")) > 0

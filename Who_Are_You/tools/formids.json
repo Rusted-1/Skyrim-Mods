@@ -1,5 +1,5 @@
 {
- "next": "0xC6E",
+ "next": "0xC6F",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1121,7 +1121,8 @@
   "WAY_TamedFaction": "0xC6A",
   "WAY_PackWerewolf": "0xC6B",
   "WAY_PowerCallPack": "0xC6C",
-  "WAY_FxPowerCallPack": "0xC6D"
+  "WAY_FxPowerCallPack": "0xC6D",
+  "WAY_FalmerHiddenGlobal": "0xC6E"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

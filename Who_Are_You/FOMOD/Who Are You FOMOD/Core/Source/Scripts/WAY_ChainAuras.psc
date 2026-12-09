@@ -148,6 +148,8 @@ bool breath = false    ; East Empire sailor: holding your breath longer
 bool research = false  ; the Testing page's step 5 research log
 bool vampBM = false    ; 0.24.1: A vampire friend B Mastery (vampires giving up)
 bool beastsOn = false ; 0.28.0: Conquered wolves, bears or werewolves (the "beside you" globals)
+bool falmerOn = false ; 0.30.0: Conquered Falmer, the 5 s after you hit one (WAY_FalmerHiddenGlobal is up)
+float falmerUntil = 0.0
 bool pocketsRun = false ; 0.24.18: Pockets and pouches A: running over your limit is slower (WAY_OverLimitGlobal)
 Actor[] vampRolled     ; vampires that had their roll this fight
 bool rageB = false
@@ -300,7 +302,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn || falmerOn) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -309,7 +311,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn || falmerOn)
 		ticking = false
 		return
 	EndIf
@@ -320,6 +322,9 @@ Event OnUpdate()
 	EndIf
 	If beastsOn
 		BeastsBeside(fighting)
+	EndIf
+	If falmerOn
+		FalmerTick()
 	EndIf
 	If WatchUndead()
 		bool undeadNear = UndeadNear()
@@ -898,6 +903,47 @@ Function TestComeback()
 EndFunction
 
 ; Foxy: each small animal within AuraFoxyMeters gets one roll per fight; AuraFoxyHelp % join it.
+; ============================================================ Stage 5 build 5e (0.30.0)
+; Conquered Falmer: for 5 seconds after you hit a Falmer (each hit starts them again), the Falmer can't detect you
+; while you sneak (the perk reads WAY_FalmerHiddenGlobal). The timer takes it down again.
+GlobalVariable Function FalmerHidden()
+	return Game.GetFormFromFile(0x000C6E, "WhoAreYou.esp") as GlobalVariable ; WAY_FalmerHiddenGlobal
+EndFunction
+
+Function FalmerHit()
+	GlobalVariable hidden = FalmerHidden()
+	If !hidden
+		return
+	EndIf
+	If !falmerOn
+		WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+		story.ConquerLog("Falmer: they lose track of you for 5 s")
+	EndIf
+	falmerUntil = Utility.GetCurrentRealTime() + 5.0
+	falmerOn = true
+	hidden.SetValue(1.0)
+	If !ticking
+		ticking = true
+		wasFighting = PlayerRef.IsInCombat()
+		RegisterForSingleUpdate(1.0)
+	EndIf
+EndFunction
+
+; Every second while it's up. A load restarts the real-time clock, so a time far ahead also ends it.
+Function FalmerTick()
+	float left = falmerUntil - Utility.GetCurrentRealTime()
+	If left <= 0.0 || left > 5.0
+		falmerOn = false
+		falmerUntil = 0.0
+		GlobalVariable hidden = FalmerHidden()
+		If hidden
+			hidden.SetValue(0.0)
+		EndIf
+		WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+		story.ConquerLog("Falmer: they can find you again")
+	EndIf
+EndFunction
+
 ; ============================================================ Stage 5 build 5c (0.28.0)
 ; While you fight: is a friendly wolf, bear or werewolf (tamed, your summon or Call Pack's) fighting within 20 m?
 ; The Conquered perks read the three globals.

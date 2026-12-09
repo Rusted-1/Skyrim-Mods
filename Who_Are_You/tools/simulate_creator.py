@@ -2152,7 +2152,7 @@ if 'vampBM' not in bonuses.AURA_REACTS or bonuses.CHAIN_REACTS.get('vampBM') != 
 if 'vampBM = chains.Reacts("vampBM")' not in _body(_ausrc, 'Refresh()'):
     fail('WAY_ChainAuras.Refresh: vampBM')
 _tick = _ausrc.split('Event OnUpdate()')[1].split('EndEvent')[0]
-if _tick.count('breath || vampBM || pocketsRun || beastsOn)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM || pocketsRun || beastsOn)') != 2:
+if _tick.count('breath || vampBM || pocketsRun || beastsOn || falmerOn)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM || pocketsRun || beastsOn || falmerOn)') != 2:
     fail('WAY_ChainAuras.OnUpdate: the vampire roll must keep the timer running and run while fighting')
 _vt = _body(_ausrc, 'VampireTurn()')
 for _n in ('GetHostilesNear(PlayerRef, AuraVampireTurnMeters * 70.0)', 'vampRolled.Find(v) < 0',
@@ -2581,6 +2581,28 @@ for _n in ('RegisterFunction("SetVenomBoost"sv', 'a_effect->magnitude = was * mu
         fail('5d: WhoAreYou.dll (%s)' % _n)
 if 'Function SetVenomBoost(float mult, Potion venom) global native' not in open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Native.psc'), encoding='utf-8').read():
     fail('5d: WAY_Native.SetVenomBoost')
+
+# ---- Stage 5 build 5e (0.30.0): the Falmer lose track of you -------------------------------------------------------
+if (bonuses.CONQ_FALMER_SECONDS, bonuses.CONQ_FALMER_HIDE) != (5, 1000):
+    fail('5e: a number changed; the scripts and texts say 5 s and +1000')
+if bonuses.CONQUERED['falmer'][5] != 'all' or "For 5 seconds after you hit a Falmer" not in bonuses.CONQUERED['falmer'][3]:
+    fail('5e: Conquered Falmer is whole now, and its text names the 5 seconds')
+_fg = by_edid.get('WAY_FalmerHiddenGlobal')
+_fp = by_edid.get('WAY_Perk_' + bonuses.conquer_key('falmer'))
+if not _fg or _ids.get('WAY_FalmerHiddenGlobal') != '0xC6E' or 'Game.GetFormFromFile(0x000C6E, "WhoAreYou.esp") as GlobalVariable ; WAY_FalmerHiddenGlobal' not in _ausrc:
+    fail('5e: WAY_FalmerHiddenGlobal must be 0xC6E and looked up by that ID')
+elif not _fp or not any(struct.unpack_from('<HxxI', cd, 8) == (74, _fg.formid) for cd in _fp.all('CTDA')):
+    fail('5e: the Falmer perk must read WAY_FalmerHiddenGlobal')
+elif struct.pack('<f', 1000.0) not in b''.join(d for sg, d in _fp.subs if sg == 'EPFD'):
+    fail('5e: the Falmer perk needs its +1000 sneak entry')
+if 'Auras().FalmerHit()' not in _body(alias_src, 'ConquerHit(Actor target)'):
+    fail('5e: ConquerHit must start the Falmer window')
+for _n in ('falmerUntil = Utility.GetCurrentRealTime() + 5.0', 'hidden.SetValue(1.0)', 'RegisterForSingleUpdate(1.0)'):
+    if _n not in _body(_ausrc, 'FalmerHit()'):
+        fail('5e: WAY_ChainAuras.FalmerHit (%s)' % _n)
+for _n in ('If left <= 0.0 || left > 5.0', 'hidden.SetValue(0.0)'):
+    if _n not in _body(_ausrc, 'FalmerTick()'):
+        fail('5e: WAY_ChainAuras.FalmerTick (%s)' % _n)
 
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')

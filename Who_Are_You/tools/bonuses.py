@@ -553,10 +553,14 @@ CONQUERED = {
         damage_to(10, BANDITS), 'all'),
     'falmer': ('Conquered: The Falmer', [], 'The Falmer Conquered',
         "The Falmer can't detect you while you sneak more than 1.5 meters away from them. You deal 10% more "
-        'damage to them, and their poisons hurt you 10% less.',
+        'damage to them, and their poisons hurt you 10% less. For 5 seconds after you hit a Falmer, the Falmer '
+        "can't detect you at all while you sneak.",
         damage_to(10, FALMER) + [E('incoming_spell', down(10), t1=FALMER_POISON),
                                  E('detection', 100, func='add', t0=[c('IsSneaking')],
-                                   t1=FALMER + [c('GetDistance', PLAYER, '>', SNEAK_FAR)])], 'part'),
+                                   t1=FALMER + [c('GetDistance', PLAYER, '>', SNEAK_FAR)]),
+                                 # Stage 5e (0.30.0): any distance, while WAY_ChainAuras holds the global up
+                                 E('detection', 1000, func='add', t0=[c('IsSneaking'), c('GetGlobalValue', 'WAY_FalmerHiddenGlobal')],
+                                   t1=FALMER)], 'all'),
     'caves': ('Conquered: Caves', [('boost_speed', 10, 'underground'), ('boost_stamina', 20, 'underground'),
                                    ('boost_magicka', 20, 'underground')], 'Caves Conquered',
         'In caves and dungeons you move 10% faster and have 20 more Stamina and Magicka.', [], 'all'),
@@ -3088,3 +3092,13 @@ assert [v[0] for v in ALL_POWERS] == list(range(3, 3 + len(ALL_POWERS)))
 CONQ_VENOM_MAX = 5            # design ("up to five bottles")
 CONQ_VENOM_MULT = 3           # design ("three times more powerful")
 CONQ_VENOM_ITEM = 0x0E41B8    # Skyrim.esm FrostbiteVenom (ALCH, poison)
+
+# ==========================================================================================
+# STAGE 5 build 5e (0.30.0): the Falmer lose track of you (Docs/Stage5_Conquered_Later_Spec.md)
+# For 5 s after you hit a Falmer (weapon, spell or scroll; each hit starts the 5 s again) WAY_ChainAuras holds
+# WAY_FalmerHiddenGlobal at 1, and Conquered: The Falmer adds 1000 to your sneak against Falmer at any distance
+# while you sneak (the same entry point as its 1.5 m part, which only adds 100 farther than 1.5 m).
+# ==========================================================================================
+CONQ_FALMER_SECONDS = 5       # picked (agreed 2026-12-09)
+CONQ_FALMER_HIDE = 1000       # picked: far above any sneak skill, so even right beside you they can't tell
+CHAIN_GLOBALS.append('WAY_FalmerHiddenGlobal')
