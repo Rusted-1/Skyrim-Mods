@@ -60,6 +60,9 @@ Ideas to look at when we build it:
 
 ## The mod's Dremora are silent (Rusted-1, 2026-12-08: set aside "for now")
 
+**Resolved (Rusted-1, 2026-12-09): "The Dremora talk now, it's fine they all talk."** Nothing to build; the notes
+below are kept for reference.
+
 The Minor Gate's and the Breach of Oblivion's Dremora never say their vanilla combat lines (taunts, attack
 and hit lines, death lines). Checked on 2026-12-08 (0.23.2), from the files only:
 - Our copies (WAY_GateDremora1-5, WAY_BreachDremoraLord) keep vanilla's voice type, CrDremoraVoice.
