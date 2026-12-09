@@ -1,5 +1,5 @@
 {
- "next": "0xC5E",
+ "next": "0xC6E",
  "ids": {
   "WAY_FxFortifyStamina": "0x80C",
   "WAY_FxFortifyHealth": "0x80D",
@@ -1105,7 +1105,23 @@
   "WAY_SpConqBurningSun": "0xC5A",
   "WAY_SpConqSunBlast": "0xC5B",
   "WAY_SpConqRise": "0xC5C",
-  "WAY_ConqDremora": "0xC5D"
+  "WAY_ConqDremora": "0xC5D",
+  "WAY_FxPerk_conquered_wolves": "0xC5E",
+  "WAY_Perk_conquered_wolves": "0xC5F",
+  "WAY_FxPerk_conquered_bears": "0xC60",
+  "WAY_Perk_conquered_bears": "0xC61",
+  "WAY_FxPerk_conquered_werewolves": "0xC62",
+  "WAY_Perk_conquered_werewolves": "0xC63",
+  "WAY_Ab_conquered_wolves": "0xC64",
+  "WAY_Ab_conquered_bears": "0xC65",
+  "WAY_Ab_conquered_werewolves": "0xC66",
+  "WAY_WolvesBesideGlobal": "0xC67",
+  "WAY_BearsBesideGlobal": "0xC68",
+  "WAY_WerewolvesBesideGlobal": "0xC69",
+  "WAY_TamedFaction": "0xC6A",
+  "WAY_PackWerewolf": "0xC6B",
+  "WAY_PowerCallPack": "0xC6C",
+  "WAY_FxPowerCallPack": "0xC6D"
  },
  "retired": {
   "WAY_TestNordFrost": "0x801",

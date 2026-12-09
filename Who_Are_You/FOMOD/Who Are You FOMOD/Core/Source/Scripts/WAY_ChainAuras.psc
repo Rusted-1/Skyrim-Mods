@@ -147,6 +147,7 @@ bool bendAM = false    ; Magelight weakens enemies near where it lands
 bool breath = false    ; East Empire sailor: holding your breath longer
 bool research = false  ; the Testing page's step 5 research log
 bool vampBM = false    ; 0.24.1: A vampire friend B Mastery (vampires giving up)
+bool beastsOn = false ; 0.28.0: Conquered wolves, bears or werewolves (the "beside you" globals)
 bool pocketsRun = false ; 0.24.18: Pockets and pouches A: running over your limit is slower (WAY_OverLimitGlobal)
 Actor[] vampRolled     ; vampires that had their roll this fight
 bool rageB = false
@@ -233,6 +234,10 @@ Function Refresh()
 	EndIf
 	WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
 	pocketsRun = story.PocketsOverMode() == 2
+	beastsOn = story.BeastsOn()
+	If !beastsOn
+		BeastsBeside(false)
+	EndIf
 	If !pocketsRun
 		SetOverLimit(false)
 	EndIf
@@ -295,7 +300,7 @@ Function Refresh()
 	Else
 		UnregisterForControl("Sneak")
 	EndIf
-	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun) && !ticking
+	If (fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn) && !ticking
 		ticking = true
 		wasFighting = PlayerRef.IsInCombat()
 		RegisterForSingleUpdate(1.0)
@@ -304,7 +309,7 @@ EndFunction
 
 ; ============================================================ the timer (every second while needed)
 Event OnUpdate()
-	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun)
+	If !(fireB || snowB || soulA || WatchUndead() || vampAM || kinB || starHeart || foxyHelp || healPulse || comeback || fireTouch || bendAM || breath || vampBM || pocketsRun || beastsOn)
 		ticking = false
 		return
 	EndIf
@@ -312,6 +317,9 @@ Event OnUpdate()
 	bool fighting = PlayerRef.IsInCombat()
 	If pocketsRun
 		SetOverLimit(WAY_Native.PlayerReallyOver())
+	EndIf
+	If beastsOn
+		BeastsBeside(fighting)
 	EndIf
 	If WatchUndead()
 		bool undeadNear = UndeadNear()
@@ -890,6 +898,49 @@ Function TestComeback()
 EndFunction
 
 ; Foxy: each small animal within AuraFoxyMeters gets one roll per fight; AuraFoxyHelp % join it.
+; ============================================================ Stage 5 build 5c (0.28.0)
+; While you fight: is a friendly wolf, bear or werewolf (tamed, your summon or Call Pack's) fighting within 20 m?
+; The Conquered perks read the three globals.
+GlobalVariable wolvesBeside
+GlobalVariable bearsBeside
+GlobalVariable werewolvesBeside
+
+Function BeastsBeside(bool fighting)
+	If !wolvesBeside
+		wolvesBeside = Game.GetFormFromFile(0x000C67, "WhoAreYou.esp") as GlobalVariable     ; WAY_WolvesBesideGlobal
+		bearsBeside = Game.GetFormFromFile(0x000C68, "WhoAreYou.esp") as GlobalVariable      ; WAY_BearsBesideGlobal
+		werewolvesBeside = Game.GetFormFromFile(0x000C69, "WhoAreYou.esp") as GlobalVariable ; WAY_WerewolvesBesideGlobal
+	EndIf
+	bool wolf = false
+	bool bear = false
+	bool were = false
+	If fighting
+		WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+		Faction tamed = story.TamedFaction()
+		Actor[] near = WAY_Native.GetActorsNear(PlayerRef, 20.0 * 70.0)
+		int i = 0
+		While i < near.Length
+			Actor a = near[i]
+			If a && a.IsInCombat() && !a.IsHostileToActor(PlayerRef) \
+					&& ((tamed && a.IsInFaction(tamed)) || a.IsPlayerTeammate() || WAY_Native.IsPlayerSummon(a))
+				int f = story.BeastFear(a)
+				If f >= 0
+					string kind = story.FearKey[f]
+					wolf = wolf || kind == "wolves"
+					bear = bear || kind == "bears"
+					were = were || kind == "werewolves"
+				EndIf
+			EndIf
+			i += 1
+		EndWhile
+	EndIf
+	If wolvesBeside
+		wolvesBeside.SetValue(wolf as float)
+		bearsBeside.SetValue(bear as float)
+		werewolvesBeside.SetValue(were as float)
+	EndIf
+EndFunction
+
 Function FoxyRoll()
 	If !WAY_Native.Loaded()
 		return

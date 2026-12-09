@@ -666,7 +666,9 @@ for i, (key, oid, name, ov, cq, fight) in enumerate(F):
     for cd in cab.all('CTDA'):
         if struct.unpack_from('<H', cd, 8)[0] == 74:
             g = struct.unpack_from('<I', cd, 12)[0]
-            if g not in {by_edid[bonuses.UNDERGROUND_GLOBAL].formid} | ({glob.formid} if glob else set()):
+            _beside = {'wolves': 'WAY_WolvesBesideGlobal', 'bears': 'WAY_BearsBesideGlobal',
+                       'werewolves': 'WAY_WerewolvesBesideGlobal'}.get(key)   # 0.28.0: "beside you" (Stage 5c)
+            if g not in {by_edid[bonuses.UNDERGROUND_GLOBAL].formid} | ({glob.formid} if glob else set())                     | ({by_edid[_beside].formid} if _beside else set()):
                 fail('fear %s: its Conquered ability reads another fear\'s global' % key)
     if any(len(x) > 2 and x[2] == 'fight_' + key for x in bonuses.CONQUERED[key][1]) and not fight:
         fail('fear %s: "while fighting them" needs the fear\'s fight global' % key)
@@ -688,11 +690,11 @@ def _body(src, fn):
 if 'Conquer(i)' not in _body(alias_src, 'AddFearProgress(int i, int n)'):
     fail('WAY_PlayerAlias.AddFearProgress must conquer at FearConquer')
 cq = _body(alias_src, 'Conquer(int i)')
-for need in ('fearStage[i] = 3', 'AddSpell(ConquerAbility[i]', '"Fear conquered: " + FearName[i]', 'SendFearsToPlugin()',
+for need in ('fearStage[i] = 3', 'Spell ability = ConquerSpellOf(i)', 'PlayerRef.AddSpell(ability, false)', '"Fear conquered: " + FearName[i]', 'SendFearsToPlugin()',
              'UpdateSummonBoost()', 'UpdateFoes()'):
     if need not in cq:
         fail('WAY_PlayerAlias.Conquer: missing %r' % need)
-if 'RemoveSpell(ConquerAbility[i])' not in _body(alias_src, 'ClearBonuses()'):
+if 'PlayerRef.RemoveSpell(ConquerSpellOf(i))' not in _body(alias_src, 'ClearBonuses()'):
     fail('WAY_PlayerAlias.ClearBonuses must remove the Conquered abilities')
 for need in ('SetBanditLootBonus(bonus)', 'SetSummonCastSpeed(summonCast, SummonUndeadKeyword)'):
     if need not in _body(alias_src, 'SendFearsToPlugin()'):
@@ -2150,7 +2152,7 @@ if 'vampBM' not in bonuses.AURA_REACTS or bonuses.CHAIN_REACTS.get('vampBM') != 
 if 'vampBM = chains.Reacts("vampBM")' not in _body(_ausrc, 'Refresh()'):
     fail('WAY_ChainAuras.Refresh: vampBM')
 _tick = _ausrc.split('Event OnUpdate()')[1].split('EndEvent')[0]
-if _tick.count('breath || vampBM || pocketsRun)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM || pocketsRun)') != 2:
+if _tick.count('breath || vampBM || pocketsRun || beastsOn)') != 1 or 'VampireTurn()' not in _tick or _ausrc.count('breath || vampBM || pocketsRun || beastsOn)') != 2:
     fail('WAY_ChainAuras.OnUpdate: the vampire roll must keep the timer running and run while fighting')
 _vt = _body(_ausrc, 'VampireTurn()')
 for _n in ('GetHostilesNear(PlayerRef, AuraVampireTurnMeters * 70.0)', 'vampRolled.Find(v) < 0',
@@ -2517,6 +2519,47 @@ if 'Story.SummonKill(target, by)' not in watch_src or 'lastHitter = akAggressor 
 _sa = open(os.path.join(psc_dir, 'WAY_SummonedActor.psc'), encoding='utf-8').read()
 if 'float Property IdleLeave = 0.0 Auto' not in _sa or 'If idleTicks * 5.0 < IdleLeave' not in _sa:
     fail('WAY_SummonedActor: the Dremora warrior leaves after IdleLeave seconds out of combat')
+
+# ---- Stage 5 build 5c (0.28.0): friendly animals --------------------------------------------------------------------
+if (bonuses.CONQ_BESIDE_METERS, bonuses.CONQ_BEAR_GIFT, bonuses.CONQ_BEAR_CLAWS, bonuses.CONQ_PACK_COUNT,
+        bonuses.CONQ_PACK_SECONDS, bonuses.CONQ_PACK_NIGHT) != (20, 15, 10, 6, 60, (20, 6)):
+    fail('5c: a number changed; the scripts and texts say 20 m / 15% / 10 claws / 6 werewolves / 60 s / 8 pm to 6 am')
+if bonuses.CONQUER_LATER_ONLY:
+    fail('5c: every fear has a Conquered ability now')
+for _k in ('wolves', 'bears', 'werewolves'):
+    if bonuses.CONQUERED[_k][5] != 'all':
+        fail('5c: Conquered %s is whole ("all")' % _k)
+_csrc = _body(alias_src, 'ConquerSpellOf(int i)')
+for _edid in ('WAY_Ab_conquered_wolves', 'WAY_Ab_conquered_bears', 'WAY_Ab_conquered_werewolves'):
+    _fid = int(_ids.get(_edid, '0'), 16)
+    if not _fid or 'id = 0x%06X ; %s' % (_fid, _edid) not in _csrc:
+        fail('WAY_PlayerAlias.ConquerSpellOf: %s must be 0x%06X' % (_edid, _fid))
+for _edid, _src, _need in (('WAY_PowerCallPack', _body(alias_src, 'CallPackPower()'), 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell ; WAY_PowerCallPack'),
+                           ('WAY_TamedFaction', _body(alias_src, 'TamedFaction()'), 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Faction ; WAY_TamedFaction'),
+                           ('WAY_PackWerewolf', _body(alias_src, 'CallPack()'), 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as ActorBase ; WAY_PackWerewolf'),
+                           ('WAY_SummonFaction', _body(alias_src, 'Wild(Actor a)'), 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Faction ; WAY_SummonFaction'),
+                           ('WAY_WolvesBesideGlobal', _ausrc, 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as GlobalVariable     ; WAY_WolvesBesideGlobal'),
+                           ('WAY_BearsBesideGlobal', _ausrc, 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as GlobalVariable      ; WAY_BearsBesideGlobal'),
+                           ('WAY_WerewolvesBesideGlobal', _ausrc, 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as GlobalVariable ; WAY_WerewolvesBesideGlobal')):
+    _fid = int(_ids.get(_edid, '0'), 16) if _edid != 'WAY_SummonFaction' else 0x922
+    if not _fid or _need % _fid not in _src:
+        fail('5c: %s must be looked up as 0x%06X' % (_edid, _fid))
+if 'ElseIf power == 15' not in _body(alias_src, 'UsePower(int power)') or 'CallPack()' not in _body(alias_src, 'UsePower(int power)'):
+    fail('5c: UsePower(15) must run Call Pack')
+if 'WAY_PowerCallPack' not in [v[3] for v in bonuses.ALL_POWERS if v[0] == 15]:
+    fail('5c: Call Pack is power 15')
+for _n in ('If hour >= 6.0 && hour < 20.0', 'float wait = callPackAt + 1.0 - now', 'angle += 30.0'):
+    if _n not in _body(alias_src, 'CallPack()'):
+        fail('5c: Call Pack (%s)' % _n)
+for _n in ('Utility.RandomInt(1, 100) > 15', 'PlayerRef.AddItem(claws, 10)', 'Game.GetFormFromFile(0x10394D, "Skyrim.esm")  ; FoodHoney'):
+    if _n not in _body(alias_src, 'BearGift(Actor bear)'):
+        fail('5c: the bear gift (%s)' % _n)
+if 'Story.NoteBeast(target)' not in watch_src or 'ConquerCatchUp()' not in alias_src.split('Event OnPlayerLoadGame()')[1].split('EndEvent')[0]:
+    fail('5c: the watcher must tame, and a load must catch up older conquered fears')
+if 'WAY_Native.GetActorsNear(PlayerRef, 20.0 * 70.0)' not in _body(_ausrc, 'BeastsBeside(bool fighting)'):
+    fail('5c: "beside you" is 20 m')
+if 'bool perkLater = !story.ConquerSpellOf(f)' not in mcm_src:
+    fail('5c: the MCM must ask ConquerSpellOf (older saves)')
 
 # ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
 _lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')

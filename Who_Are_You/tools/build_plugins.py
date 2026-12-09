@@ -845,7 +845,7 @@ def moment_records(me):
 
 DELIVERY_TARGET_ACTOR = 3
 CHAIN_HIT_IDS = (list(bonuses.CHAIN_HIT_EFFECTS) + list(bonuses.SCRIPT_SPELLS) + list(bonuses.CHAIN_HELPERS)
-                 + list(bonuses.CONQ_NPCS))   # 0.27.0: Stage 5b's Dremora warrior
+                 + list(bonuses.CONQ_NPCS) + list(bonuses.CONQ_PACK))   # 0.27.0: Stage 5b's Dremora; 0.28.0: Call Pack
 
 def chain_hit_records(me):
     """Stage 4 step 3b build 1: what the chain perks do on a hit or a kill. The effects and spells
@@ -879,6 +879,10 @@ def chain_hit_records(me):
     conq_script = script('WAY_SummonedActor', [prop_object('SummonFX', fx), prop_float('IdleLeave', float(bonuses.CONQ_DREMORA_IDLE))])
     npcs += b''.join(summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'], conq_script)
                      for edid, (template, name) in bonuses.CONQ_NPCS.items())
+    # 0.28.0 (Stage 5c): Call Pack's werewolves, at the player's level, 60 s
+    pack_script = script('WAY_SummonedActor', [prop_object('SummonFX', fx), prop_float('Lifetime', float(bonuses.CONQ_PACK_SECONDS))])
+    npcs += b''.join(summon_npc(ids[edid], template, edid, name, me | POWER_ID['WAY_SummonFaction'], pack_script, pc_level=True)
+                     for edid, (template, name) in bonuses.CONQ_PACK.items())
     props = [prop_object(prop, ids[edid]) for edid, (prop, _n, _e) in bonuses.SCRIPT_SPELLS.items()]
     props += [prop_object(prop, ids[edid]) for edid, (_t, _n, prop) in bonuses.CHAIN_HELPERS.items()]
     props += [prop_int('Hit' + k, v) for k, v in bonuses.CHAIN_HIT.items()]
@@ -1142,6 +1146,14 @@ def main_plugin():
     H = {k: me | v for k, v in HELPER_ID.items()}
     fact += record('FACT', H['WAY_ProvokedFaction'], [('EDID', zstr('WAY_ProvokedFaction')),
                    ('DATA', struct.pack('<I', 1)), ('CRVA', bytes.fromhex('01010000000000000000000000000000'))])
+    # Stage 5c (0.28.0): wild wolves, bears and werewolves the Conquered perks tamed (WAY_PlayerAlias.Tame): allied
+    # to the player, the player's followers and the mod's summons. Its rank keeps the animal's old AI values.
+    fact += record('FACT', me | formids.get(IDS, 'WAY_TamedFaction'), [
+        ('EDID', zstr('WAY_TamedFaction')),
+        ('XNAM', struct.pack('<IiI', skyrim_id('PlayerFaction'), 0, 2)),          # 2 = Ally
+        ('XNAM', struct.pack('<IiI', skyrim_id('PlayerFollowerFaction'), 0, 2)),
+        ('XNAM', struct.pack('<IiI', me | POWER_ID['WAY_SummonFaction'], 0, 2)),
+        ('DATA', struct.pack('<I', 1)), ('CRVA', bytes.fromhex('01010000000000000000000000000000'))])
 
     spit = struct.pack('<IIIfIIffI', 0, 0, 4, 0.0, 0, 0, 0.0, 0.0, 0)  # cost, flags, type=Ability, charge, ConstantEffect, Self
     def ability(formid, edid, name, effects):
@@ -1413,7 +1425,8 @@ def main_plugin():
              + g_count                  # the Good moments' summoning spells, powers and summons (step 4a)
              + gate_count               # the Minor Oblivion Gate's activator (step 4d, 0.20.1)
              + army_count               # the Legion and the Swarm: fitted armor, outfits, soldiers, auras (4e-1, 4e-2)
-             + breach_count)            # Breach of Oblivion: 2 MGEF, 2 SPEL, 6 ACTI, 1 MSTT (4f, 0.23.1)
+             + breach_count             # Breach of Oblivion: 2 MGEF, 2 SPEL, 6 ACTI, 1 MSTT (4f, 0.23.1)
+             + 1)                       # WAY_TamedFaction (Stage 5c, 0.28.0)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 

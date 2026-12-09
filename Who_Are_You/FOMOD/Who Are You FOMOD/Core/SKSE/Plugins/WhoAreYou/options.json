@@ -2780,7 +2780,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Wolves. The terrors of the wilds you always called them. They tore apart your sister as you could only look. When fighting wolves you deal 10% less damage and have -15 stamina.",
      "Kill 20 wolves to overcome this fear, and 60 in all to conquer it."
@@ -2811,7 +2811,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard",
      "enough. You take 15% more damage from them and are unable to harvest their furs or claws. Kill 10 bears to overcome this fear, and 30 in all to conquer it."
@@ -2905,7 +2905,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of",
      "them. When fighting a werewolf you deal 10% less damage and take 15% more. Kill 8 werewolves to overcome this fear, and 24 in all to conquer it."

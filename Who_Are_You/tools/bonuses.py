@@ -594,8 +594,29 @@ CONQUERED = {
         'from them, and their armor protects them 15% less. Each hit has a 10% chance to send the Forsworn you '
         'hit fleeing for 15 seconds.',
         damage_to(10, FORSWORN) + damage_from(10, FORSWORN) + [E('target_armor', down(15), t2=FORSWORN)], 'all'),
+    # Stage 5 build 5c (0.28.0): friendly animals. "Beside you" = a friendly one of that kind fighting within 20 m
+    # while you fight (WAY_ChainAuras' one-second timer sets the WAY_*BesideGlobal globals).
+    'wolves': ('Conquered: Wolves', [('boost_speed', 10, 'wolves_beside')], 'Wolves Conquered',
+        'Wild wolves are no longer hostile to you and help you when you fight near them. While a friendly wolf '
+        'fights within 20 meters of you, you move 10% faster and deal 5% more damage.',
+        [E('attack_damage', up(5), t0=[c('GetGlobalValue', 'WAY_WolvesBesideGlobal')]),
+         E('spell_magnitude', up(5), t0=[c('GetGlobalValue', 'WAY_WolvesBesideGlobal')], t1=DAMAGE_SPELL)], 'all'),
+    'bears': ('Conquered: Bears', [], 'Bears Conquered',
+        'Wild bears are no longer hostile to you and help you when you fight near them. While a friendly bear '
+        'fights within 20 meters of you, you take 10% less damage. Once a day, a friendly bear may walk up to you '
+        'with honey and 10 bear claws.',
+        [E('incoming_damage', down(10), t0=[c('GetGlobalValue', 'WAY_BearsBesideGlobal')]),
+         E('incoming_spell', down(10), t0=[c('GetGlobalValue', 'WAY_BearsBesideGlobal')], t1=DAMAGE_EFFECT)], 'all'),
+    'werewolves': ('Conquered: Werewolves', [], 'Werewolves Conquered',
+        'Wild werewolves and werebears are no longer hostile to you and help you when you fight near them. While a '
+        'friendly werewolf fights within 20 meters of you, your melee and unarmed attacks deal 15% more damage and '
+        'you take 5% less damage. You also have the power Call Pack.',
+        [E('attack_damage', up(15), t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')], t1=MELEE),
+         E('attack_damage', up(15), t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')] + UNARMED),
+         E('incoming_damage', down(5), t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')]),
+         E('incoming_spell', down(5), t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')], t1=DAMAGE_EFFECT)], 'all'),
 }
-CONQUER_LATER_ONLY = {'wolves', 'bears', 'werewolves'}
+CONQUER_LATER_ONLY = set()   # 0.28.0: every fear has a Conquered ability now
 # Your summons (and raised dead) get these when the watcher cloak reaches them
 # (WAY_PlayerAlias.NoteSummon; WhoAreYou.dll says whose summon it is). A magic effect's perk works on
 # any actor, so the summon's own damage is changed. fear key -> (name, [(effect key, number)], [entries])
@@ -3027,3 +3048,30 @@ CONQ_RISE_MAX = 4             # picked (agreed 2026-12-09)
 CONQ_NPCS = {'WAY_ConqDremora': (CONQ_DREMORA_TEMPLATE, 'Dremora Warrior')}
 AURA_SPELLS['WAY_SpConqRise'] = (None, 'Rise', 3, [('ReanimateFFTargetActor75', 1000, CONQ_RISE_SECONDS),
                                                    ('ReanimateSecondayTargetActor', 0, CONQ_RISE_SECONDS)])
+
+# ==========================================================================================
+# STAGE 5 build 5c (0.28.0): friendly animals (Docs/Stage5_Conquered_Later_Spec.md)
+# - Taming: when the watcher cloak reaches a wild wolf, bear, werewolf or werebear (not unique, essential, a
+#   summon or a follower) and its fear is conquered, WAY_PlayerAlias.Tame puts it in WAY_TamedFaction (allied to
+#   the player; its rank keeps the old Aggression, Confidence and Assistance), sets Aggression 0 (it never starts
+#   a fight) and Assistance 2 (it helps allies). It stays where it is. A Reset tames them back as they're met.
+# - Beside you: WAY_ChainAuras' timer sets WAY_WolvesBesideGlobal (and bears, werewolves) while you fight and a
+#   friendly one of that kind fights within 20 m (the perks above read them).
+# - The bears' gift: when a tamed bear is met while you aren't fighting, 15%, at most once a game day: it walks
+#   up to you, and you get honey (vanilla FoodHoney) and 10 Bear Claws.
+# - Call Pack (a lesser power, given with Conquered werewolves): only from 8 pm to 6 am, once a day (its own
+#   timer); six werewolves at your level fight for you for 60 s (placed like the mod's other summons: no limit).
+# ==========================================================================================
+CONQ_BESIDE_METERS = 20       # picked (agreed 2026-12-09)
+CONQ_BEAR_GIFT = 15           # % (design); at most once a day (Rusted-1, 2026-12-09)
+CONQ_BEAR_CLAWS = 10          # design
+CONQ_PACK_COUNT, CONQ_PACK_SECONDS = 6, 60     # design
+CONQ_PACK_NIGHT = (20, 6)     # picked (agreed): 8 pm to 6 am
+CONQ_PACK_TEMPLATE = 'EncWerewolf01'           # picked: at the player's level ("high level")
+CHAIN_GLOBALS += ['WAY_WolvesBesideGlobal', 'WAY_BearsBesideGlobal', 'WAY_WerewolvesBesideGlobal']
+EFFECT_CONDITIONS['wolves_beside'] = [c('GetGlobalValue', 'WAY_WolvesBesideGlobal')]
+CONQ_PACK = {'WAY_PackWerewolf': (CONQ_PACK_TEMPLATE, 'Werewolf')}
+CALL_PACK_TEXT = ('Six werewolves fight for you for 60 seconds. Only at night (8 pm to 6 am), once a day.')
+ARMY_POWERS['callPack'] = (15, 'lesser', 'Call Pack', 'WAY_PowerCallPack', None, 0, 'NN01PerkEffect', CALL_PACK_TEXT)
+ALL_POWERS = sorted(list(GOOD_POWERS.values()) + list(CHAIN_POWERS.values()) + list(ARMY_POWERS.values()))
+assert [v[0] for v in ALL_POWERS] == list(range(3, 3 + len(ALL_POWERS)))

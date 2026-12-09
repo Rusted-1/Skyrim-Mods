@@ -312,6 +312,7 @@ EndEvent
 
 Event OnPlayerLoadGame()
 	Setup()
+	ConquerCatchUp() ; 0.28.0
 	RestoreSpeech() ; a save can't be made mid-conversation, but never leave them lowered
 	(GetOwningQuest() as WAY_Creator).OnGameLoaded()
 EndEvent
@@ -940,8 +941,11 @@ Function ClearBonuses()
 	SendCastSpeed()
 	i = 0
 	While i < fearStage.Length
-		If fearStage[i] == 3 && i < ConquerAbility.Length && ConquerAbility[i]
-			PlayerRef.RemoveSpell(ConquerAbility[i])
+		If fearStage[i] == 3 && ConquerSpellOf(i)
+			PlayerRef.RemoveSpell(ConquerSpellOf(i))
+			If FearKey[i] == "werewolves" && CallPackPower()
+				PlayerRef.RemoveSpell(CallPackPower()) ; 0.28.0
+			EndIf
 		ElseIf fearStage[i] == 1 && FearAbility[i]
 			PlayerRef.RemoveSpell(FearAbility[i]) ; the creator removes story fears too; this covers test-added ones
 		EndIf
@@ -1233,6 +1237,8 @@ Function UsePower(int power)
 		ElseIf DailyReady(power)
 			swarm.SummonSwarm()
 		EndIf
+	ElseIf power == 15 ; Call Pack (Conquered werewolves, 0.28.0): at night, once a day (its own timer)
+		CallPack()
 	ElseIf power == 14 ; Breach of Oblivion (Scamps for chores B Mastery, 0.23.0): once a day; using it again
 		; while the gate is open closes it without using up the day
 		WAY_ChainAuras auras = (self as ReferenceAlias) as WAY_ChainAuras
@@ -1764,6 +1770,201 @@ Function SpawnDremora(Actor victim)
 	ConquerLog("daedra: a Dremora warrior where " + victim.GetDisplayName() + " fell")
 EndFunction
 
+; ============================================================ Stage 5 build 5c (0.28.0): friendly animals
+; The Conquered abilities of wolves, bears and werewolves and the power Call Pack, by their permanent IDs: a save
+; made before 0.28.0 keeps a ConquerAbility list without them.
+Spell Function ConquerSpellOf(int i)
+	If i < 0 || i >= FearKey.Length
+		return None
+	ElseIf i < ConquerAbility.Length && ConquerAbility[i]
+		return ConquerAbility[i]
+	EndIf
+	int id = 0
+	If FearKey[i] == "wolves"
+		id = 0x000C64 ; WAY_Ab_conquered_wolves
+	ElseIf FearKey[i] == "bears"
+		id = 0x000C65 ; WAY_Ab_conquered_bears
+	ElseIf FearKey[i] == "werewolves"
+		id = 0x000C66 ; WAY_Ab_conquered_werewolves
+	EndIf
+	If id
+		return Game.GetFormFromFile(id, "WhoAreYou.esp") as Spell
+	EndIf
+	return None
+EndFunction
+
+Spell Function CallPackPower()
+	return Game.GetFormFromFile(0x000C6C, "WhoAreYou.esp") as Spell ; WAY_PowerCallPack
+EndFunction
+
+Faction Function TamedFaction()
+	return Game.GetFormFromFile(0x000C6A, "WhoAreYou.esp") as Faction ; WAY_TamedFaction
+EndFunction
+
+; After a load: a fear conquered in an older version gets its Conquered ability (and Call Pack) now.
+Function ConquerCatchUp()
+	If !fearStage
+		return
+	EndIf
+	int i = 0
+	While i < fearStage.Length
+		If fearStage[i] == 3
+			Spell ability = ConquerSpellOf(i)
+			If ability && !PlayerRef.HasSpell(ability)
+				PlayerRef.AddSpell(ability, false)
+			EndIf
+			If FearKey[i] == "werewolves" && CallPackPower() && !PlayerRef.HasSpell(CallPackPower())
+				PlayerRef.AddSpell(CallPackPower(), true)
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+bool Function BeastsOn()
+	return fearStage && (Conquered("wolves") || Conquered("bears") || Conquered("werewolves"))
+EndFunction
+
+; Which of the three fears' kinds `a` is (its index in FearKey), or -1. Werebears count as werewolves.
+int Function BeastFear(Actor a)
+	int f = FearKey.Find("wolves")
+	If FearWeight(a, f) > 0
+		return f
+	EndIf
+	f = FearKey.Find("bears")
+	If FearWeight(a, f) > 0
+		return f
+	EndIf
+	f = FearKey.Find("werewolves")
+	If FearWeight(a, f) > 0
+		return f
+	EndIf
+	return -1
+EndFunction
+
+; A wild one: not unique (quest characters such as the Companions), essential, a summon or a follower.
+bool Function Wild(Actor a)
+	Faction summons = Game.GetFormFromFile(0x000922, "WhoAreYou.esp") as Faction ; WAY_SummonFaction
+	return !a.IsEssential() && !a.GetActorBase().IsUnique() && !a.IsPlayerTeammate() && !WAY_Native.IsPlayerSummon(a) \
+		&& !(summons && a.IsInFaction(summons))
+EndFunction
+
+; From WAY_WatchEffect when the watcher reaches `a`, and for everyone near when a beast fear is conquered.
+Function NoteBeast(Actor a)
+	If !a || a == PlayerRef || a.IsDead()
+		return
+	EndIf
+	Faction tamed = TamedFaction()
+	If !tamed
+		return
+	EndIf
+	bool isTamed = a.IsInFaction(tamed)
+	If !isTamed && !BeastsOn()
+		return
+	EndIf
+	int f = BeastFear(a)
+	bool want = f >= 0 && fearStage && fearStage[f] == 3
+	If !want
+		If isTamed
+			Untame(a, tamed) ; a Reset: it goes back to how it was
+		EndIf
+		return
+	EndIf
+	If !isTamed
+		If !Wild(a)
+			return
+		EndIf
+		Tame(a, tamed)
+	EndIf
+	If FearKey[f] == "bears"
+		BearGift(a)
+	EndIf
+EndFunction
+
+; Its old Aggression, Confidence and Assistance go into its rank (Aggression x 32 + Confidence x 4 + Assistance).
+; Aggression 0: it never starts a fight; Assistance 2: it helps its allies (you) when they fight near it.
+Function Tame(Actor a, Faction tamed)
+	int old = (a.GetBaseActorValue("Aggression") as int) * 32 + (a.GetBaseActorValue("Confidence") as int) * 4 \
+		+ (a.GetBaseActorValue("Assistance") as int)
+	a.AddToFaction(tamed)
+	a.SetFactionRank(tamed, old)
+	a.SetActorValue("Aggression", 0.0)
+	a.SetActorValue("Assistance", 2.0)
+	If a.IsInCombat()
+		a.StopCombat()
+	EndIf
+	a.StopCombatAlarm()
+	ConquerLog("beasts: " + a.GetDisplayName() + " is friendly now")
+EndFunction
+
+Function Untame(Actor a, Faction tamed)
+	int old = a.GetFactionRank(tamed)
+	a.RemoveFromFaction(tamed)
+	If old >= 0
+		a.SetActorValue("Aggression", (old / 32) as float)
+		a.SetActorValue("Confidence", ((old % 32) / 4) as float)
+		a.SetActorValue("Assistance", (old % 4) as float)
+	EndIf
+	ConquerLog("beasts: " + a.GetDisplayName() + " is wild again")
+EndFunction
+
+; Everyone within the watcher's reach (60 m), right when a beast fear is conquered.
+Function TameNear()
+	Actor[] near = WAY_Native.GetActorsNear(PlayerRef, 60.0 * 70.0)
+	int i = 0
+	While i < near.Length
+		NoteBeast(near[i])
+		i += 1
+	EndWhile
+EndFunction
+
+; The bears' gift: a friendly bear met while you aren't fighting, 15%, at most once a game day. It walks up to
+; you with honey (vanilla's Honey) and 10 Bear Claws.
+int bearGiftDay = -1
+
+Function BearGift(Actor bear)
+	int today = Utility.GetCurrentGameTime() as int
+	If today == bearGiftDay || PlayerRef.IsInCombat() || bear.IsInCombat() || Utility.RandomInt(1, 100) > 15
+		return
+	EndIf
+	bearGiftDay = today
+	ConquerLog("bears: " + bear.GetDisplayName() + " comes over with a gift")
+	bear.PathToReference(PlayerRef, 1.0)
+	Form honey = Game.GetFormFromFile(0x10394D, "Skyrim.esm")  ; FoodHoney
+	Form claws = Game.GetFormFromFile(0x06BC02, "Skyrim.esm")  ; BearClaws
+	Debug.Notification("A friendly bear brings you a gift.")
+	PlayerRef.AddItem(honey, 1)
+	PlayerRef.AddItem(claws, 10)
+EndFunction
+
+; Call Pack (Conquered werewolves): from 8 pm to 6 am, once a day (its own timer, so the day isn't used up when
+; it's refused); six werewolves at your level fight for you for 60 seconds.
+float callPackAt = -10.0
+
+Function CallPack()
+	float now = Utility.GetCurrentGameTime()
+	float hour = (now - Math.Floor(now)) * 24.0
+	If hour >= 6.0 && hour < 20.0
+		Debug.Notification("Call Pack answers only at night, from 8 pm to 6 am.")
+		ConquerLog("Call Pack: daytime (" + (hour as int) + ":00)")
+		return
+	EndIf
+	float wait = callPackAt + 1.0 - now
+	If wait > 0.0 && !testNoDaily
+		Debug.Notification("Call Pack can be used again in " + Math.Ceiling(wait * 24.0) + " hours.")
+		ConquerLog("Call Pack: too soon")
+		return
+	EndIf
+	callPackAt = now
+	ActorBase wolf = Game.GetFormFromFile(0x000C6B, "WhoAreYou.esp") as ActorBase ; WAY_PackWerewolf
+	float angle = -75.0
+	While angle <= 75.0
+		Summon(wolf, angle)
+		angle += 30.0
+	EndWhile
+	ConquerLog("Call Pack: six werewolves")
+EndFunction
+
 ; For the MCM: the Stage 5 extras on now ("none" if no fear with one is conquered).
 string Function ConquerExtras()
 	string s = ""
@@ -1784,6 +1985,15 @@ string Function ConquerExtras()
 	EndIf
 	If Conquered("undead")
 		s += "risen victims, "
+	EndIf
+	If Conquered("wolves")
+		s += "friendly wolves, "
+	EndIf
+	If Conquered("bears")
+		s += "friendly bears, "
+	EndIf
+	If Conquered("werewolves")
+		s += "friendly werewolves, Call Pack, "
 	EndIf
 	If s == ""
 		return "none"
@@ -1995,13 +2205,21 @@ EndFunction
 ; Stage 3 step 2: the fear's Conquered perk (wolves, bears, werewolves: the notification only, for now).
 Function Conquer(int i)
 	fearStage[i] = 3
-	If i < ConquerAbility.Length && ConquerAbility[i]
-		PlayerRef.AddSpell(ConquerAbility[i], false)
+	Spell ability = ConquerSpellOf(i)
+	If ability
+		PlayerRef.AddSpell(ability, false)
+	EndIf
+	If FearKey[i] == "werewolves" && CallPackPower()
+		PlayerRef.AddSpell(CallPackPower(), true) ; 0.28.0: the power Call Pack
 	EndIf
 	Debug.Notification("Fear conquered: " + FearName[i])
 	SendFearsToPlugin()
 	UpdateSummonBoost()
 	UpdateFoes()
+	If FearKey[i] == "wolves" || FearKey[i] == "bears" || FearKey[i] == "werewolves"
+		TameNear() ; 0.28.0: the ones already around you turn friendly now
+		Auras().Refresh()
+	EndIf
 EndFunction
 
 Function UpdateSummonBoost()

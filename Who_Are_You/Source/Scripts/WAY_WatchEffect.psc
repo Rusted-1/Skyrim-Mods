@@ -14,6 +14,7 @@ Actor lastHitter ; 0.27.1: who hit this one last (the player, a summon, anyone)
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
 	target = akTarget
+	Story.NoteBeast(target) ; 0.28.0: Conquered wolves, bears and werewolves make the wild ones friendly
 	If target.IsPlayerTeammate() && target.HasKeyword(ActorTypeAnimal)
 		Provoke() ; a companion dog must keep fighting for the player
 	EndIf

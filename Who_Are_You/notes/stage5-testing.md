@@ -108,3 +108,49 @@ can't rise; Rusted-1 saw them too ("They work!"), so every box is ticked.
 - [x] Your summon stays when an enemy rises.
 - [x] A killed dragon, daedra, Dwemer machine or skeleton doesn't rise.
 - [x] A Flame Atronach's kill (not undead) brings a Dremora (with daedra conquered) but no risen enemy.
+
+## Build 5c: friendly animals (build 0.28.0)
+
+- **Wolves:** wild wolves are no longer hostile to you and help you when you fight near them. While a friendly
+  wolf fights within 20 m of you, you move 10% faster and deal 5% more damage (weapons and damage spells).
+- **Bears:** the same for bears; with a friendly bear fighting beside you, you take 10% less damage (weapons and
+  fire, frost and shock spells). Once a game day at most, a friendly bear you meet while you aren't fighting has
+  a 15% chance to walk up to you, and you get honey and 10 Bear Claws.
+- **Werewolves:** the same for werewolves and Solstheim's werebears; beside one, your melee and unarmed attacks
+  deal 15% more damage and you take 5% less. You get the power **Call Pack**: six werewolves at your level fight
+  for you for 60 seconds, only from 8 pm to 6 am, once a day. Used in the day or too soon, it tells you so and
+  the day isn't used up.
+- How: a wild one the watcher reaches (about 60 m) joins a faction allied to you, never starts a fight
+  (Aggression 0) and helps its allies (Assistance 2). It stays where it is; it doesn't follow you. Unique and
+  essential ones (the Companions, Sinding) keep their side. A Reset turns them back as you meet them again.
+- Picked: the honey is the game's own Honey (vanilla has no "jar of honey" item outside a quest); Call Pack's
+  werewolves are a copy of the level 1 werewolf scaled to your level.
+- A save with these fears already conquered gets the new perks (and Call Pack) when it loads.
+
+### A. Setup
+- [ ] Install `Outputs\Who Are You 0.28.0.zip` over 0.27.1. Turn on the research log.
+- [ ] Testing page: add the wolf, bear and werewolf fears and select each "Jump to ..." row twice. Magic >
+      Active Effects shows Wolves / Bears / Werewolves Conquered with the new texts; Magic > Powers has Call Pack.
+- [ ] Testing: Good chains: "Conquered extras" adds "friendly wolves, friendly bears, friendly werewolves, Call
+      Pack".
+
+### B. Friendly wolves, bears and werewolves
+- [ ] Testing page's spawn buttons (or the wild): wolves, a bear and a werewolf don't attack you; the log shows
+      "Conquered beasts: ... is friendly now".
+- [ ] Start a fight near them (bandits, or spawn something hostile): they join in on your side.
+- [ ] Beside a fighting wolf you run faster (and hit 5% harder); beside a bear you take less damage; beside a
+      werewolf your melee hits harder.
+- [ ] Your followers and summons don't attack them.
+
+### C. The bears' gift
+- [ ] Meet friendly bears while not fighting: now and then (15%), one walks up to you and you get honey and 10
+      Bear Claws, with "A friendly bear brings you a gift." Not twice in one game day.
+
+### D. Call Pack
+- [ ] In the day (console `set gamehour to 12`): "Call Pack answers only at night, from 8 pm to 6 am."
+- [ ] At night (`set gamehour to 22`): six werewolves appear around you, fight for you, and leave after 60
+      seconds. Your summons stay.
+- [ ] Again the same night: "can be used again in N hours" (the Testing page's once-a-day switch skips this).
+
+### E. Reset
+- [ ] Reset your story: the Conquered perks and Call Pack are gone; wolves you meet again are wild.
