@@ -10,6 +10,7 @@ Faction Property WAY_ProvokedFaction Auto
 Keyword Property ActorTypeAnimal Auto
 
 Actor target
+Actor lastHitter ; 0.27.1: who hit this one last (the player, a summon, anyone)
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
 	target = akTarget
@@ -29,6 +30,9 @@ Event OnCombatStateChanged(Actor akTarget, int aeCombatState)
 EndEvent
 
 Event OnHit(ObjectReference akAggressor, Form akSource, Projectile akProjectile, bool abPowerAttack, bool abSneakAttack, bool abBashAttack, bool abHitBlocked)
+	If akAggressor as Actor
+		lastHitter = akAggressor as Actor
+	EndIf
 	If target && akAggressor && akAggressor != PlayerRef && target.IsPlayerTeammate()
 		Story.Chains().AllyHit(target, akAggressor as Actor) ; Bending the world Mastery's thorns (0.14.0)
 	EndIf
@@ -51,13 +55,32 @@ EndEvent
 Event OnDying(Actor akKiller)
 	If akKiller == PlayerRef && target
 		Story.OnPlayerKill(target)
-	ElseIf akKiller && target
-		Story.SummonKill(target, akKiller) ; Stage 5b (0.27.0): your summons' kills (Conquered daedra, undead)
+	EndIf
+	; Stage 5b (0.27.0): your summons' kills (Conquered daedra, undead). 0.27.1: the game may name the player as the
+	; killer when a summon struck last, so the last one to hit counts too (SummonKill checks it's your summon).
+	Actor by = akKiller
+	If (!by || by == PlayerRef) && lastHitter && lastHitter != PlayerRef
+		by = lastHitter
+	EndIf
+	If target && Story.ConquerLogOn()
+		Story.ConquerLog("death: " + target.GetDisplayName() + ", killer " + NameOf(akKiller) + ", last hit by " + NameOf(lastHitter))
+	EndIf
+	If by && by != PlayerRef && target
+		Story.SummonKill(target, by)
 	EndIf
 	If target
 		Story.BanditBodyDied(target) ; the bandit fear's loot cut, whoever killed them
 	EndIf
 EndEvent
+
+string Function NameOf(Actor a)
+	If !a
+		return "none"
+	ElseIf a == PlayerRef
+		return "you"
+	EndIf
+	return a.GetDisplayName()
+EndFunction
 
 Function Provoke()
 	If !target.IsInFaction(WAY_ProvokedFaction)

@@ -2512,8 +2512,8 @@ for _src, _need, _what in ((_sk5, 'WAY_Native.IsPlayerSummon(killer)', 'only kil
                            (_body(alias_src, 'SpawnDremora(Actor victim)'), 'dremoras = new Actor[3]', '3 Dremora at once')):
     if _need not in _src:
         fail('WAY_PlayerAlias (5b): %s (%s)' % (_what, _need))
-if 'Story.SummonKill(target, akKiller)' not in watch_src:
-    fail('WAY_WatchEffect.OnDying must tell the alias about other killers (5b)')
+if 'Story.SummonKill(target, by)' not in watch_src or 'lastHitter = akAggressor as Actor' not in watch_src:
+    fail('WAY_WatchEffect.OnDying must tell the alias about other killers, and the last one to hit (5b, 0.27.1)')
 _sa = open(os.path.join(psc_dir, 'WAY_SummonedActor.psc'), encoding='utf-8').read()
 if 'float Property IdleLeave = 0.0 Auto' not in _sa or 'If idleTicks * 5.0 < IdleLeave' not in _sa:
     fail('WAY_SummonedActor: the Dremora warrior leaves after IdleLeave seconds out of combat')

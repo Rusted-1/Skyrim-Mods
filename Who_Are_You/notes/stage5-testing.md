@@ -74,8 +74,14 @@ take damage so it worked", so it's ticked.
   the game may still send away your oldest one (watch for this).
 - Only kills near you count (the watcher reaches about 60 m).
 
+**0.27.0 test (2026-12-09): not working.** Rusted-1: "the new ability's don't seem to work". The log had no
+"Conquered" lines at all, so no kill by a summon reached the new code. You cast Conjure Wrathman, Reanimate and
+Conjure Flame Atronach. **0.27.1** also counts the last one to hit (the game may name the player as the killer when
+a summon struck last). With daedra or undead conquered and the research log on, every death near you now logs
+"Conquered death: ..., killer ..., last hit by ...", and each summon kill logs why it did or didn't count.
+
 ### A. Setup
-- [ ] Install `Outputs\Who Are You 0.27.0.zip` over 0.26.0. Turn on the research log.
+- [ ] Install `Outputs\Who Are You 0.27.1.zip` over 0.27.0. Turn on the research log.
 - [ ] Testing page: add the daedra and undead fears, and select each one's "Jump to ..." row twice. Magic >
       Active Effects shows the new texts. Testing: Good chains: "Conquered extras" adds "Dremora warriors, risen
       victims".

@@ -1657,9 +1657,18 @@ Function SummonKill(Actor victim, Actor killer)
 	EndIf
 	bool daedra = Conquered("daedra")
 	bool undead = Conquered("undead")
-	If (!daedra && !undead) || !WAY_Native.IsPlayerSummon(killer) || !victim.IsHostileToActor(PlayerRef)
+	If !daedra && !undead
 		return
 	EndIf
+	If !WAY_Native.IsPlayerSummon(killer)
+		ConquerLog("kill: " + killer.GetDisplayName() + " isn't your summon")
+		return
+	EndIf
+	If !victim.IsHostileToActor(PlayerRef)
+		ConquerLog("kill: " + victim.GetDisplayName() + " wasn't hostile to you")
+		return
+	EndIf
+	ConquerLog("kill: your " + killer.GetDisplayName() + " killed " + victim.GetDisplayName() + " (daedra " + daedra + ", undead " + undead + ", undead killer " + IsUndeadMinion(killer) + ", can rise " + CanRise(victim) + ")")
 	If daedra
 		SpawnDremora(victim)
 	EndIf
@@ -1780,6 +1789,10 @@ string Function ConquerExtras()
 		return "none"
 	EndIf
 	return StringUtil.Substring(s, 0, StringUtil.GetLength(s) - 2)
+EndFunction
+
+bool Function ConquerLogOn()
+	return fearStage && (Conquered("daedra") || Conquered("undead")) && WAY_Native.ResearchLogOn()
 EndFunction
 
 Function ConquerLog(string line)
