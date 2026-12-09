@@ -23,8 +23,9 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-06): 0.9.2, Stages 1, 2 and 3 are complete** (Stage 3: the fears, their
-Conquered perks, and all 15 Injuries and Losses). Next: Stage 4, the Good chains.
+**Status (2026-12-09): 0.25.0, Stages 1 to 4 are complete** (Stage 4: the 35 Good chains, their milestones,
+perk choices, Mastery perks, powers and spells, and the research parts built in WhoAreYou.dll). Next: Stage 5,
+the Conquered perks' "later" parts.
 
 ## Progress
 - [x] **Stage 1** – the creator, MCM, journal and start-room pedestals (0.1.16)
@@ -39,15 +40,16 @@ Conquered perks, and all 15 Injuries and Losses). Next: Stage 4, the Good chains
         descriptions (0.9.1)
   - [x] Part 2: the moment parts (the alchemist's shop, the forge, sun damage, raw meat, the Fus
         mishap, the jump cost, slower spell charging and catching fire, the alchemy disaster) (0.9.2)
-- [ ] **Stage 4** – the 35 Good chains (spec: `docs/design/stage4-good-chains-spec.md`, waiting for answers) (milestones, perk choices, Mastery perks, about 13 custom
-      powers and spells such as Breach of Oblivion and Summon the Legion)
+- [x] **Stage 4** – the 35 Good chains (spec: `docs/design/stage4-good-chains-spec.md`): milestones, perk
+      choices, Mastery perks, custom powers and spells such as Breach of Oblivion and Summon the Legion, and the
+      research parts (extra arrows, item weights, over-encumbered travel, Born to smith and more) (0.25.0)
 - [ ] **Stage 5** – the Conquered perks' "later" parts (friendly wolves and bears, fleeing enemies,
       the Dremora spawn, Burning sun, the exploding vampires, Call Pack, stomping spiders and the
       venom bottles)
 - [ ] **Not scheduled yet** – the 3 Daedric pacts not started (Namira, Sheogorath, Vaermina) and the
       family-tree unique modifiers (on hold)
 
-Testing checklists: `notes/stage3-testing.md` (current), `notes/stage1-testing.md`, `notes/stage2-testing.md`.
+Testing checklists: `notes/stage4-testing.md` (latest), `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate

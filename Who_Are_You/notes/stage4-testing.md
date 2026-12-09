@@ -1,5 +1,7 @@
 # Who Are You? – Stage 4 testing
 
+**Stage 4 is complete. Step 5 (the research parts): PASSED 2026-12-09, the last build 5b (Born to smith) with 0.25.0** (Rusted-1: "It seems to work well."). Boxes left open in the lists below are things the test logs could not show yet.
+
 **Step 5 build 5a (the first research parts): PASSED 2026-12-08 with 0.24.1** (Rusted-1: "It works!"; 0.24.0 built brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies and holding your breath longer, 0.24.1 the vampires giving up and bringing a gift). The research log (F) is still wanted for 5b to 5e.
 
 **Step 4 build 4f (Breach of Oblivion): PASSED 2026-12-08 with 0.23.4** (Rusted-1: "It works!"; 0.23.1 added the s6o6t Lore and Oblivion Gates Remade looks, 0.23.2 the see-through look, the installer's gate choice and the pause-menu guard against the saving freeze, 0.23.3 the Deadlands portal, 0.23.4 looks the gates up by ID so old saves open the right one). Step 4 is done.
@@ -50,10 +52,10 @@
     - [x] 4e-2: Summon the Swarm - PASSED with 0.22.2 (list below)
   - [x] 4f: Breach of Oblivion, with The Cause's (see-through with See Through Portals), s6o6t's or Gates
         Remade's gate when installed - PASSED with 0.23.4 (list below)
-- [ ] Step 5: research parts (report: `docs/design/stage4-step5-research.md`), in builds:
+- [x] Step 5: research parts (report: `docs/design/stage4-step5-research.md`), in builds - PASSED 2026-12-09:
   - [x] 5a: brewing 3x / 5x, a lucky lockpick break, Magelight weakening enemies, holding your breath,
         and the log-only research; then vampires giving up and bringing a gift (0.24.1) - PASSED with 0.24.1 (list below)
-  - [ ] 5b: Born to smith (build 0.25.0) (list below). The improving block was Aetherius starting skills at 10.
+  - [x] 5b: Born to smith (build 0.25.0) - PASSED (list below). The improving block was Aetherius starting skills at 10.
   - [x] 5c: ingredients not used up, potions and poisons lasting longer (build 0.24.13) - PASSED (list below)
   - [x] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.8) - PASSED (list below)
   - [x] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.12)
@@ -61,7 +63,7 @@
   - [x] 5d: hitting locked chests open, Illusion's bigger area, two skeletons when you raise a corpse (builds 0.24.14 to 0.24.16) - PASSED (list below)
   - [x] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit) (build 0.24.18) - PASSED; B and B Mastery still to try (list below)
 
-## Step 5b: Born to smith (build 0.25.0)
+## Step 5b: Born to smith (build 0.25.0) - PASSED
 
 - **Starting bonus:** smithing recipes (forge, Skyforge, armor workbench, grindstone, and mods' benches with the
   same keywords) need half their materials, rounded up; improving has a 25% chance to give all its materials back.
@@ -80,6 +82,7 @@
 materials back (5 of 5, then 2 of 5). A Mastery: a quarter of the materials, and improving at the workbench gave
 everything back. Improving at 25% came up empty twice (too few tries to judge). Not in this log: worn armor's
 weight, B and B Mastery, the smelter and tanning rack.
+Rusted-1: "It seems to work well." Boxes for what this log couldn't show stay open until seen.
 
 ### A. How to test fast
 - [x] Install `Outputs\Who Are You 0.25.0.zip` over 0.24.18. Turn on the research log.
