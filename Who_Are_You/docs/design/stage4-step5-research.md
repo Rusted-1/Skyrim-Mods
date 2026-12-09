@@ -82,7 +82,11 @@ first build logs every effect's duration there.
 - **Built in 0.24.13:** in AdjustActiveEffect (ActorMagicCaster slot 0x1C), after the game sets the duration:
   caster = the player, an AlchemyItem that isn't food, made in the game (form index FF), duration > 0 ->
   duration x (1 + pct). Potions 10% (the freezing Argonian) + 15% (A Mastery); poisons 10% + 15% (B). The
-  research log's "on ?" now reads the target from the MagicTarget.
+  research log's target: 0.24.13 reads it from the MagicTarget, but it is still empty at this point ("on ?"
+  in the 0.24.13 log); the lengthening doesn't need it.
+- **0.24.13 test (2026-12-08): works.** 9 brews, ingredients kept at 50% (0 to 2 of 2 back); Poison of Damage
+  Stamina Regen on a Bandit Champion 35 s -> 43.8 s (+25%), also when it spread. Not in the log: the A
+  Masteries (75%, potions +25%) and drinking a made potion.
 
 ### 4. Born to smith (all of it, plus its starting bonus) - Perk + DLL safe kind, test needed
 These are the choices you made on 2026-12-06 (decision 5), now with how each is built:
