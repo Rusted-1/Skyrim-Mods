@@ -23,9 +23,9 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-09): 0.25.0, Stages 1 to 4 are complete** (Stage 4: the 35 Good chains, their milestones,
-perk choices, Mastery perks, powers and spells, and the research parts built in WhoAreYou.dll). Next: Stage 5,
-the Conquered perks' "later" parts.
+**Status (2026-12-09): 0.30.0, Stages 1 to 5 are complete** (Stage 5: the Conquered perks' "later" parts:
+fleeing enemies, Burning Sun, summon kills, friendly animals and Call Pack, venom bottles, the Falmer). Next: the
+three Daedric pacts (Namira, Sheogorath, Vaermina), starting with a spec.
 
 ## Progress
 - [x] **Stage 1** – the creator, MCM, journal and start-room pedestals (0.1.16)
@@ -43,11 +43,12 @@ the Conquered perks' "later" parts.
 - [x] **Stage 4** – the 35 Good chains (spec: `docs/design/stage4-good-chains-spec.md`): milestones, perk
       choices, Mastery perks, custom powers and spells such as Breach of Oblivion and Summon the Legion, and the
       research parts (extra arrows, item weights, over-encumbered travel, Born to smith and more) (0.25.0)
-- [ ] **Stage 5** – the Conquered perks' "later" parts (spec: `docs/design/stage5-conquered-later-spec.md`; 5a, fleeing and burning, 0.26.0; 5b, kills that make allies, 0.27.1; 5c, friendly animals, 0.28.0; 5d, frostbite venom, 0.29.0; 5e, the Falmer, 0.30.0) (friendly wolves and bears, fleeing enemies,
+- [x] **Stage 5** – the Conquered perks' "later" parts (spec: `docs/design/stage5-conquered-later-spec.md`; 5a, fleeing and burning, 0.26.0; 5b, kills that make allies, 0.27.1; 5c, friendly animals, 0.28.0; 5d, frostbite venom, 0.29.0; 5e, the Falmer, 0.30.0; all passed) (friendly wolves and bears, fleeing enemies,
       the Dremora spawn, Burning sun, the exploding vampires, Call Pack, stomping spiders and the
       venom bottles)
-- [ ] **Not scheduled yet** – the 3 Daedric pacts not started (Namira, Sheogorath, Vaermina) and the
-      family-tree unique modifiers (on hold)
+- [ ] **Stage 6** – the last 3 Daedric pacts: Namira, Sheogorath, Vaermina (spec with questions:
+      `docs/design/stage6-daedric-pacts-spec.md`)
+- [ ] **Not scheduled yet** – the family-tree unique modifiers (on hold)
 
 Testing checklists: `notes/stage5-testing.md` (latest), `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
 
