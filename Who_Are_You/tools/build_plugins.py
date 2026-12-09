@@ -1331,6 +1331,11 @@ def main_plugin():
         chain_props.append(prop_object_array(prop, [part_ability(c, part) for c in G]))
     for part, prop in zip(parts, ('ChainLaterA', 'ChainLaterAM', 'ChainLaterB', 'ChainLaterBM')):
         chain_props.append(prop_string_array(prop, [bonuses.CHAIN_LATER.get((c[0], part), '') for c in G]))
+    # 0.24.12: the same "still to come" texts as a file WAY_GoodChains reads fresh (saves keep the old
+    # property arrays, so a save made before a part was built kept saying it was still to come).
+    _later = {c[0]: [bonuses.CHAIN_LATER.get((c[0], part), '') for part in parts] for c in G}
+    with open(os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json'), 'w', encoding='utf-8', newline='\n') as _f:
+        json.dump(_later, _f, indent=1, ensure_ascii=True, sort_keys=True)
     chain_props += [prop_int_array('ChainScriptPart', [x[0] for x in chain_scripts]),
                     prop_string_array('ChainScriptWhat', [x[1] for x in chain_scripts]),
                     prop_int_array('ChainScriptValue', [x[2] for x in chain_scripts]),

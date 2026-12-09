@@ -2251,6 +2251,24 @@ for _n in ('spawnMageId = AddTextOption("Spawn a weak hostile mage "', 'pendingC
 if 'magickaBackId = AddTextOption("Magic damage back as Magicka "' not in mcm_src:
     fail('the Testing page: the magic-to-Magicka row')
 
+# ---- 0.24.12: "still to come" texts read fresh from chain_later.json (saves keep the old ChainLater arrays) ---
+_lp = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'chain_later.json')
+_later = json.load(open(_lp, encoding='utf-8')) if os.path.exists(_lp) else {}
+for (_cid, _part), _txt in bonuses.CHAIN_LATER.items():
+    if _cid in _later and _later[_cid][bonuses.CHAIN_PARTS.index(_part)] != _txt:
+        fail('chain_later.json is out of date for %s %s: rebuild the plugins' % (_cid, _part))
+for _cid, _row in _later.items():
+    for _k, _part in enumerate(bonuses.CHAIN_PARTS):
+        if _row[_k] != bonuses.CHAIN_LATER.get((_cid, _part), ''):
+            fail('chain_later.json: %s %s says "%s", bonuses.CHAIN_LATER says otherwise' % (_cid, _part, _row[_k]))
+if not _later or _later.get('good_bending_the_world', ['', '', '', 'x'])[3] != '':
+    fail('chain_later.json: missing, or Bending the world B Mastery still has something to come')
+_pl = _body(open(os.path.join(psc_dir, 'WAY_GoodChains.psc'), encoding='utf-8').read(), 'PartLater(int i, int part)')
+if 'JValue.readFromFile(LATER_PATH)' not in _pl or 'JMap.getObj(later, ChainKey[i])' not in _pl:
+    fail('WAY_GoodChains.PartLater must read chain_later.json first')
+if "'SKSE/Plugins/WhoAreYou/chain_later.json'" not in open(os.path.join(ROOT, 'Tools', 'package.py'), encoding='utf-8').read():
+    fail('package.py must ship chain_later.json')
+
 # chains reachable?
 follow = [(l, o['id'], o['requires']) for l, lst in lists.items() for o in lst if o.get('requires')]
 for l, oid, req in follow:

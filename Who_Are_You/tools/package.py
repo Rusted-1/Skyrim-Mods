@@ -20,6 +20,7 @@ assert not os.path.exists(OUT), OUT + ' already exists: pick a new version'
 
 copies = {'WhoAreYou.esp': 'Core/WhoAreYou.esp',
           'SKSE/Plugins/WhoAreYou/options.json': 'Core/SKSE/Plugins/WhoAreYou/options.json',
+          'SKSE/Plugins/WhoAreYou/chain_later.json': 'Core/SKSE/Plugins/WhoAreYou/chain_later.json',
           'Plugin/build/Release/WhoAreYou.dll': 'Core/SKSE/Plugins/WhoAreYou.dll',
           'Plugin/LICENSE.txt': 'Core/SKSE/Plugins/WhoAreYou/WhoAreYou.dll - LICENSE.txt',
           'WhoAreYou - Alternate Perspective.esp': 'AlternatePerspective/WhoAreYou - Alternate Perspective.esp',

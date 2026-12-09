@@ -453,7 +453,19 @@ Spell Function PartAbility(int i, int part)
 	return ChainAbilityBM[i]
 EndFunction
 
+string Property LATER_PATH = "Data/SKSE/Plugins/WhoAreYou/chain_later.json" AutoReadOnly
+
+; 0.24.12: what a part still lacks ("still to come"). Read fresh from chain_later.json (Tools/build_plugins.py
+; writes it from bonuses.CHAIN_LATER), because a save keeps the ChainLater arrays from when it was made: a part
+; built later kept saying it was still to come. The arrays are the fallback if the file can't be read.
 string Function PartLater(int i, int part)
+	int later = JValue.readFromFile(LATER_PATH)
+	If later && JValue.isMap(later) && ChainKey && i >= 0 && i < ChainKey.Length
+		int row = JMap.getObj(later, ChainKey[i])
+		If row && JValue.isArray(row) && part >= 0 && part < JArray.count(row)
+			return JArray.getStr(row, part)
+		EndIf
+	EndIf
 	If part == 0
 		return ChainLaterA[i]
 	ElseIf part == 1

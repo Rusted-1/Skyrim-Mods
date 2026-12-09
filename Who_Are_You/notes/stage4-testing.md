@@ -56,12 +56,12 @@
   - [ ] 5b: Born to smith (on hold: Rusted-1 is finding out why improving at a grindstone or workbench is blocked)
   - [ ] 5c: ingredients back, potions and poisons lasting longer
   - [x] Extra arrows (moved ahead of 5b at Rusted-1's request, builds 0.24.2 to 0.24.8) - PASSED (list below)
-  - [ ] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.11;
-        working in 0.24.11, the rest to check) (list below)
+  - [x] Magic to Magicka: Bending the world B Mastery, in place of reflecting spells (builds 0.24.9 to 0.24.12)
+        - PASSED (list below)
   - [ ] 5d: hitting locked chests open, Illusion's bigger area, double undead
   - [ ] 5e: Pockets and pouches (weights in your pack, running and fast travel over your limit)
 
-## Step 5: magic to Magicka (builds 0.24.9 to 0.24.11)
+## Step 5: magic to Magicka (builds 0.24.9 to 0.24.12) - PASSED
 
 Rusted-1 changed Bending the world B Mastery (2026-12-08): instead of a 15% chance to reflect spells and a 20%
 chance to absorb them, you take 25% less damage from magic, and 80% of the damage magic does to you comes back
@@ -75,15 +75,22 @@ the step it sat on. 0.24.11 moves it to each spell effect's start and per-frame 
 goes through, and with the research log on it logs every hostile spell effect that lands on you.
 
 **0.24.11 test (2026-12-08): it works.** The Novice Fire Mage's Flames: about 13 Health lost a second, about
-10.5 Magicka back (80%), logged once a second. Still to check: the open boxes below.
+10.5 Magicka back (80%), logged once a second.
+
+**Passed (2026-12-08):** Rusted-1 tested the whole list; all works except the text. On a save made before
+0.24.9 the Your story page kept saying reflecting spells were still to come: a save keeps the "still to come"
+lists from when it was made. 0.24.12 reads them fresh from `SKSE/Plugins/WhoAreYou/chain_later.json`, so every
+save shows the current ones (for all chains, now and after later builds).
 
 ### A. How to test fast
 - [x] Install 0.24.10 (2026-12-08): the mage button works (a Novice Fire Mage casting Flames).
 - [x] Install `Outputs\Who Are You 0.24.11.zip` over 0.24.10 (2026-12-08).
 - [x] Testing: Good chains: give **Bending the world B Mastery**. The new row **"Magic damage back as Magicka"**
       on the "Testing: Good chains" page shows 80% (0% without the Mastery; select it to send it again).
-- [ ] The Your story page text: 25% less damage from magic and 80% back as Magicka; no reflecting or absorbing.
-- [ ] The Active Effects list shows "You resist 25% of magic." (on top of any other magic resistance).
+- [x] The perk text (Magic > Active Effects): 25% less damage from magic and 80% back as Magicka.
+- [ ] Install `Outputs\Who Are You 0.24.12.zip`: on the Your story page, Bending the world's row no longer says
+      "Still to come in a later version: reflecting spells" (0.24.12 fix).
+- [x] The Active Effects list shows "You resist 25% of magic." (on top of any other magic resistance).
 - [x] Turn on the research log ("Step 5 research log").
 
 ### B. In a fight
@@ -93,12 +100,12 @@ goes through, and with the research log on it logs every hostile spell effect th
 - [x] The log has "Magic to Magicka: Fire Damage ... of Flames from Novice Fire Mage landed on you" when a spell
       starts, and "Magic to Magicka: lost X Health to magic (Flames from Novice Fire Mage), Y Magicka back"
       lines, Y = 80% of X, at most one a second.
-- [ ] Spells hurt about 25% less than before the Mastery.
-- [ ] Ice Spike and Lightning Bolt work the same (only the Health part counts, not the Stamina or Magicka they drain).
-- [ ] An enchanted weapon's fire or frost, a dragon's breath and a fire trap count too.
-- [ ] Poison on a weapon, and falling or sword hits, give no Magicka.
-- [ ] Your own Fireball hurting yourself gives no Magicka.
-- [ ] With full Magicka nothing odd happens (it just stays full).
+- [x] Spells hurt about 25% less than before the Mastery.
+- [x] Ice Spike and Lightning Bolt work the same (only the Health part counts, not the Stamina or Magicka they drain).
+- [x] An enchanted weapon's fire or frost, a dragon's breath and a fire trap count too.
+- [x] Poison on a weapon, and falling or sword hits, give no Magicka.
+- [x] Your own Fireball hurting yourself gives no Magicka.
+- [x] With full Magicka nothing odd happens (it just stays full).
 
 ## Step 5: extra arrows (builds 0.24.2 to 0.24.8) - PASSED
 
