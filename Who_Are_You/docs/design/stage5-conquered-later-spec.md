@@ -99,7 +99,7 @@ marked *picked* are mine; change any of them.
 1. **5a, fleeing and burning:** bandits and the Forsworn fleeing, Burning sun and the exploding
    vampires, stomping spiders. **Built in 0.26.0, PASSED 2026-12-09** (testing: `notes/stage5-testing.md`). Burning Sun is a
    script cast on each hit (weapons and spells both), not a hit perk, so spells count too.
-2. **5b, kills that make allies:** the daedra's Dremora and the undead's risen victims. **Built in 0.27.0**
+2. **5b, kills that make allies:** the daedra's Dremora and the undead's risen victims. **Built in 0.27.0; PASSED 2026-12-09 with 0.27.1**
    (testing: `notes/stage5-testing.md`). The rise spell gets 8 more raised at once through the Conquered
    perk, so a risen enemy never sends your own summons away.
 3. **5c, friendly animals:** wolves, bears and werewolves as allies, their "fighting alongside"

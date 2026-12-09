@@ -3,6 +3,7 @@
 Stage 5 builds the Conquered perks' "later" parts (spec: `docs/design/stage5-conquered-later-spec.md`).
 
 **Build 5a (fleeing and burning): PASSED 2026-12-09 with 0.26.0** (Rusted-1: "Tested it and it all works.").
+**Build 5b (kills that make allies): PASSED 2026-12-09 with 0.27.1** (Rusted-1: "Tested it it works.").
 
 ## Build 5a: fleeing and burning (build 0.26.0) - PASSED
 
@@ -59,7 +60,7 @@ take damage so it worked", so it's ticked.
 - [ ] Hits on followers and bystanders never make them flee or burn.
 - [ ] Without these fears conquered, the row says "none" and none of this happens.
 
-## Build 5b: kills that make allies (build 0.27.0)
+## Build 5b: kills that make allies (builds 0.27.0 and 0.27.1) - PASSED
 
 - **Daedra:** when one of your summons (or raised dead) kills an enemy, a weak Dremora warrior (vanilla's level
   12 Dremora) appears where it fell, with the summoning flash, and fights for you. It stays until it dies, but
@@ -80,24 +81,30 @@ Conjure Flame Atronach. **0.27.1** also counts the last one to hit (the game may
 a summon struck last). With daedra or undead conquered and the research log on, every death near you now logs
 "Conquered death: ..., killer ..., last hit by ...", and each summon kill logs why it did or didn't count.
 
+**0.27.1 test (2026-12-09): PASSED.** The log showed why 0.27.0 missed: the game names **you** as the killer
+when your summon or raised dead strikes last ("killer you, last hit by Bandit Champion"); the last hit found it.
+A raised Bandit Champion's kills brought Dremora warriors and risen enemies, and the risen ones' own kills raised
+more. Not in this log: the 3-Dremora and 4-risen limits, a Dremora leaving after 2 minutes, and kinds that
+can't rise; those boxes stay open until seen.
+
 ### A. Setup
-- [ ] Install `Outputs\Who Are You 0.27.1.zip` over 0.27.0. Turn on the research log.
-- [ ] Testing page: add the daedra and undead fears, and select each one's "Jump to ..." row twice. Magic >
+- [x] Install `Outputs\Who Are You 0.27.1.zip` over 0.27.0. Turn on the research log.
+- [x] Testing page: add the daedra and undead fears, and select each one's "Jump to ..." row twice. Magic >
       Active Effects shows the new texts. Testing: Good chains: "Conquered extras" adds "Dremora warriors, risen
       victims".
 
 ### B. Dremora warriors
-- [ ] Summon a Flame Atronach (or any summon) and let it kill an enemy: a Dremora Warrior appears there with the
+- [x] Summon a Flame Atronach (or any summon) and let it kill an enemy: a Dremora Warrior appears there with the
       flash; the log shows "Conquered daedra: a Dremora warrior where ... fell".
-- [ ] It fights for you and follows you; your summons are all still there.
+- [x] It fights for you and follows you; your summons are all still there.
 - [ ] A fourth kill while three are out brings no fourth ("3 out already" in the log).
 - [ ] The Dremora's own kills bring no more Dremora.
 - [ ] After a fight, about 2 minutes later, it leaves with the summoning flash.
 
 ### C. Risen victims
-- [ ] Raise or summon an undead (Raise Zombie, Conjure Skeleton) and let it kill a bandit: about a second later
+- [x] Raise or summon an undead (Raise Zombie, Conjure Skeleton) and let it kill a bandit: about a second later
       the bandit rises and fights for you for 30 seconds; the log shows "Conquered undead: ... rises for 30 s".
-- [ ] A risen bandit's own kill rises too.
-- [ ] Your summon stays when an enemy rises.
+- [x] A risen bandit's own kill rises too.
+- [x] Your summon stays when an enemy rises.
 - [ ] A killed dragon, daedra, Dwemer machine or skeleton doesn't rise.
 - [ ] A Flame Atronach's kill (not undead) brings a Dremora (with daedra conquered) but no risen enemy.
