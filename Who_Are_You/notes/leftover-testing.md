@@ -39,12 +39,14 @@ under the fears (shown while you have the pact). The Good moments page no longer
 keeps a script's count of global functions in 9 bits (at most 511); WAY_Balance had 554, so the game saw only the
 first 42 and every other call gave 0 - the family modifiers and 14 other numbers (list in
 `docs/patch/v107-balance-script-limit.md`). Fixed in 0.38.5 (WAY_Balance has only the 60 numbers the scripts use).*
-- [ ] "Family test: rewrite my tree" with each shape: the notification names the bonus, the race(s) and the right
+- [x] "Family test: rewrite my tree" with each shape: the notification names the bonus, the race(s) and the right
       number (Pure Blood +8, Favored +6, 50-50 +3, Intertwined +2, Outlier/How?/Genetic Soup +1), and the Your Story
       bonus list shows it, e.g. "(Pure Blood +8)";
       Outlier says "from your father" or "from your mother".
-- [ ] A tree with no shape: "Family test: no family bonus."
-- [ ] Write a story by hand with a shape: the notification comes after "Your past has been written."
+- [x] A tree with no shape: "Family test: no family bonus."
+- [x] Write a story by hand with a shape: the notification comes after "Your past has been written."
+
+*D passed with 0.38.5 (Rusted-1, 2026-12-10: "They work now!").*
 
 ## E. The other numbers that were 0 (0.38.0 to 0.38.4; fixed in 0.38.5)
 Only if you have these; otherwise skip. With the research log on, the log on load shows the right numbers.

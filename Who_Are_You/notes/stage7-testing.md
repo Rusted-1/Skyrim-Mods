@@ -48,11 +48,14 @@ always is); a race from another mod counts as different from both parents (How?)
 
 ## 0.35.0: family bonus notifications (Rusted-1: "a notification to the player to let them know they have one")
 
+**PASSED with 0.38.5** (Rusted-1, 2026-12-10: "They work now!"). 0.38.0 to 0.38.4 showed +0: see
+`notes/leftover-testing.md`, D.
+
 When your story is written (after "Your past has been written."), one notification per family bonus, e.g.
 "Family bonus Pure Blood unlocked: +8 to your Nord bonus." and "Family bonus How? unlocked: +1 to your Nord and
 Imperial bonuses." The Testing rows show them too.
 
-- [ ] Install `Outputs\Who Are You 0.35.0.zip`. "Family test: rewrite my tree" with each shape: its notification
+- [x] Install `Outputs\Who Are You 0.35.0.zip`. "Family test: rewrite my tree" with each shape: its notification
       names the bonus and the race(s); Outlier says "from your father" or "from your mother".
-- [ ] A tree with no shape: "Family test: no family bonus."
-- [ ] Write a story by hand with a shape: the notification comes after "Your past has been written."
+- [x] A tree with no shape: "Family test: no family bonus."
+- [x] Write a story by hand with a shape: the notification comes after "Your past has been written."
