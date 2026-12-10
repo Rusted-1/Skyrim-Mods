@@ -3007,6 +3007,13 @@ for _k, _e in (('wolf', 'DLC1DeathHoundRace'), ('wolf', 'FoxRace'), ('spider', '
     if _e in _rr.get(_k, set()):
         fail('Stage 9: the %s rule must not find %s' % (_k, _e))
 
+# ---- 0.38.2: the Conquered hits (Burning Sun, fleeing, the Falmer) only react to enemies -------------------------------
+_ch = re.search(r'Function ConquerHit\(Actor target\)(.*?)EndFunction', open(os.path.join(ROOT, 'Source', 'Scripts',
+                'WAY_PlayerAlias.psc'), encoding='cp1252').read(), re.S).group(1)
+_g = _ch.find('target.IsPlayerTeammate() || !target.IsHostileToActor(PlayerRef)')
+if _g < 0 or _g > _ch.find('Conquered('):
+    fail('0.38.2: ConquerHit must skip followers and anyone not hostile before any Conquered part')
+
 if problems:
     print('\nPROBLEMS:')
     for p in problems:

@@ -2081,6 +2081,9 @@ Function ConquerHit(Actor target)
 	If !fearStage || !target || target.IsDead()
 		return
 	EndIf
+	If target.IsPlayerTeammate() || !target.IsHostileToActor(PlayerRef)
+		return ; 0.38.2: only enemies; a follower (Serana) or a bystander hit by mistake never burns or flees
+	EndIf
 	If Conquered("falmer") && FearWeight(target, FearKeys.Find("falmer")) > 0
 		Auras().FalmerHit() ; 0.30.0 (Stage 5e): for 5 s the Falmer can't detect you while you sneak
 	EndIf

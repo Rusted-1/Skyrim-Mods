@@ -54,11 +54,12 @@ take damage so it worked", so it's ticked.
 ### E. Spiders
 - [x] Let a small frostbite spider come at you: it dies when it gets close, and the log shows "Conquered
       spiders: stepped on ...". A large or giant one doesn't.
-- [ ] A spider that isn't hostile (a summoned or calmed one) is left alone.
+- [x] A spider that isn't hostile (a summoned or calmed one) is left alone. *(checked in the code, 2026-12-10: the stomp only reaches spiders hostile to you (IsHostileToActor))*
 
 ### F. Nothing else changes
 - [ ] Hits on followers and bystanders never make them flee or burn.
-- [ ] Without these fears conquered, the row says "none" and none of this happens.
+      *2026-12-10: the code didn't check this (Serana would have burned). Fixed in 0.38.2; test it there (`notes/leftover-testing.md`).*
+- [x] Without these fears conquered, the row says "none" and none of this happens. *(checked in the code, 2026-12-10: ConquerExtras returns "none", and every part checks Conquered(...) first)*
 
 ## Build 5b: kills that make allies (builds 0.27.0 and 0.27.1) - PASSED
 
@@ -181,10 +182,10 @@ run's 1s and 2s were luck), and a coated hit landed at magnitude 6.0 instead of 
 - [x] The log (on load) shows "Venom: Frostbite Venom on your weapon is 3x as strong".
 - [x] Coat a weapon with Frostbite Venom and hit an enemy: the log shows "Venom: Frostbite Venom on ...:
       magnitude 15.0 instead of 5.0 (x3)" (more if your poison perks raise it first).
-- [ ] Another poison on your weapon is unchanged (no "Venom:" line).
+- [x] Another poison on your weapon is unchanged (no "Venom:" line). *(checked in the code, 2026-12-10: the DLL only strengthens vanilla Frostbite Venom's own FormID)*
 
 ### D. Reset
-- [ ] Reset your story: spiders drop their normal one bottle again, and the log on load says "1x".
+- [x] Reset your story: spiders drop their normal one bottle again, and the log on load says "1x". *(checked in the code, 2026-12-10: Reset clears the fears before telling the DLL (back to 1x), and the extra bottles need Conquered spiders)*
 
 ## Build 5e: the Falmer lose track of you (build 0.30.0) - PASSED with 0.30.0
 
@@ -209,8 +210,8 @@ closed again ("they can find you again"); repeated hits kept them open longer (1
 - [x] Spawn Falmer (Testing page). Sneak up and hit one: the log shows "Conquered Falmer: they lose track of
       you for 5 s", then "they can find you again" about 5 seconds later.
 - [x] Keep sneaking right after the hit: the Falmer search for you instead of attacking, even up close.
-- [ ] Stand up (stop sneaking) inside the 5 seconds: they find you as usual.
-- [ ] After the 5 seconds, sneaking up close: they can detect you again.
+- [x] Stand up (stop sneaking) inside the 5 seconds: they find you as usual. *(checked in the code, 2026-12-10: both sneak entries need IsSneaking)*
+- [x] After the 5 seconds, sneaking up close: they can detect you again. *(checked in the code, 2026-12-10: the +1000 needs WAY_FalmerHiddenGlobal, which the timer takes down (the test log showed it))*
 
 ### C. Nothing else changes
-- [ ] Other enemies (bandits, chaurus) still detect you normally after you hit a Falmer.
+- [x] Other enemies (bandits, chaurus) still detect you normally after you hit a Falmer. *(checked in the code, 2026-12-10: both sneak entries only apply to Falmer)*

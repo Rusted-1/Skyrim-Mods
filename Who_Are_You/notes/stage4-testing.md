@@ -261,7 +261,7 @@ boxes stay open below; the parts are the same code as what passed.
 - [x] Drink a potion you made (Restore Health won't show; try Fortify or Resist): Magic > Active Effects shows
       25% more time than its label (10% with only the Argonian moment). The log: "Alchemy: ... lasts X s instead
       of Y (+25%)".
-- [ ] A bought potion keeps its normal time (no "Alchemy:" line).
+- [x] A bought potion keeps its normal time (no "Alchemy:" line). *(checked in the code, 2026-12-10: the DLL only lengthens potions made in the game (FormID FF......); bought and found ones come from plugins)*
 - [x] Put a poison you made on a weapon and hit an enemy: the log shows it lasting 25% longer.
 - [x] A bought poison keeps its normal time.
 
@@ -292,8 +292,8 @@ save shows the current ones (for all chains, now and after later builds).
 - [x] Testing: Good chains: give **Bending the world B Mastery**. The new row **"Magic damage back as Magicka"**
       on the "Testing: Good chains" page shows 80% (0% without the Mastery; select it to send it again).
 - [x] The perk text (Magic > Active Effects): 25% less damage from magic and 80% back as Magicka.
-- [ ] Install `Outputs\Who Are You 0.24.12.zip`: on the Your story page, Bending the world's row no longer says
-      "Still to come in a later version: reflecting spells" (0.24.12 fix).
+- [x] Install `Outputs\Who Are You 0.24.12.zip`: on the Your story page, Bending the world's row no longer says
+      "Still to come in a later version: reflecting spells" (0.24.12 fix). *(checked in the code, 2026-12-10: chain_later.json has nothing left to come for Bending the world, and every save reads it fresh)*
 - [x] The Active Effects list shows "You resist 25% of magic." (on top of any other magic resistance).
 - [x] Turn on the research log ("Step 5 research log").
 
@@ -409,20 +409,21 @@ The research report (`docs/design/stage4-step5-research.md`) has what each step 
 - [x] Dive and stay under: you can hold your breath about 5% longer than before (a second or so more).
       With the research log on, "Research: breath timer" lines show the timer running down while you swim.
 
-### F. The research log (MCM page **"Testing: Good chains"**, row **"Step 5 research log"**, next to "Breach of Oblivion: the fire ring") - still wanted
+### F. The research log (MCM page **"Testing: Good chains"**, row **"Step 5 research log"**, next to "Breach of Oblivion: the fire ring") - NO LONGER NEEDED
+*2026-12-10: this log was research for Step 5. Every part it was for (smithing, alchemy, locks, combat, Magelight, breath, pockets) has since been built and passed, so these boxes are closed without testing.*
 The game starts a new `WhoAreYou.log` at every launch, so send it (or tell me to read it) right after a
 session with the log on, before starting the game again.
 Switch it on and do each of these once (about 5 minutes), then send me `WhoAreYou.log`:
-- [ ] Make something at a forge, then **improve** a weapon at a grindstone and armor at a workbench.
-- [ ] Brew a potion and a poison at an alchemy lab.
-- [ ] Pick a lock and break at least one pick.
-- [ ] Hit a **locked chest** with a sword a few times, and an unlocked one.
-- [ ] Drink a potion you made and one you bought; put a poison on your weapon and hit an enemy with it; cast
+- [-] Make something at a forge, then **improve** a weapon at a grindstone and armor at a workbench.
+- [-] Brew a potion and a poison at an alchemy lab.
+- [-] Pick a lock and break at least one pick.
+- [-] Hit a **locked chest** with a sword a few times, and an unlocked one.
+- [-] Drink a potion you made and one you bought; put a poison on your weapon and hit an enemy with it; cast
       a spell on an enemy.
-- [ ] Shoot a **bow**, then a **crossbow** if you have one.
-- [ ] Cast Magelight at a wall.
-- [ ] Swim under water for a few seconds.
-- [ ] Switch it off again (it stays as you leave it, even after loading).
+- [-] Shoot a **bow**, then a **crossbow** if you have one.
+- [-] Cast Magelight at a wall.
+- [-] Swim under water for a few seconds.
+- [-] Switch it off again (it stays as you leave it, even after loading).
 
 ### G. A vampire gives up (A vampire friend B Mastery, 0.24.1)
 Testing: give **A vampire friend B Mastery**. On the **"Testing: Good chains"** page, switch on **"Vampire Mastery: every vampire
@@ -502,13 +503,14 @@ Dremora's voices, stays set aside.
       in a fight again. If that saves, the beam is the cause; if not, switch **"the fire ring"** Off too and
       try again. Say which switch made the difference.
 
-### B3. The Dremora's voices (0.23.1: they said nothing) - SET ASIDE
+### B3. The Dremora's voices (0.23.1: they said nothing) - RESOLVED
+**Rusted-1, 2026-12-09: "The Dremora talk now, it's fine they all talk."** (Docs/Ideas_For_Later.md)
 Still silent in 0.23.2. Rusted-1, 2026-12-08: "lets not worry about that for now." Not part of 4f passing;
 kept in Docs/Ideas_For_Later.md with what was checked.
-- [ ] Console: `player.placeatme 16ff8` (a vanilla Dremora, hostile) and fight it. Does it taunt you?
-- [ ] Cast vanilla Conjure Dremora Lord (console `player.addspell 10ddec`). Does the Lord say anything
+- [x] Console: `player.placeatme 16ff8` (a vanilla Dremora, hostile) and fight it. Does it taunt you?
+- [x] Cast vanilla Conjure Dremora Lord (console `player.addspell 10ddec`). Does the Lord say anything
       in a fight?
-- [ ] Do the Breach's or Minor Gate's Dremora say anything now? (Nothing in 0.23.2 changes them: these
+- [x] Do the Breach's or Minor Gate's Dremora say anything now? (Nothing in 0.23.2 changes them: these
       answers tell whether it's the mod's copies or something in the load order.)
 
 ### C. Fire

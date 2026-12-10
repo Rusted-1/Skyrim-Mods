@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-09): 0.38.1, Stages 1 to 9 are complete; first balance pass done.**
+**Status (2026-12-10): 0.38.2, Stages 1 to 9 are complete; first balance pass done. Leftover tests: `notes/leftover-testing.md`.**
 Every choice in the creator now does something. Every percentage and goal is in `tools/balance.json`,
 edited with `docs/Balance_Editor.html` (see `docs/patch/v102-balance-editor.md`). Ideas for later: `docs/design/ideas-for-later.md`.
 
@@ -55,7 +55,7 @@ edited with `docs/Balance_Editor.html` (see `docs/patch/v102-balance-editor.md`)
 - [x] **Stage 9** – recognizing DLC and other mods' content (`docs/design/stage9-compatibility-spec.md`;
       passed with 0.37.0, testing: `notes/stage9-testing.md`)
 
-Testing checklists: `notes/stage8-testing.md` (latest), `notes/stage7-testing.md`, `notes/stage6-testing.md`, `notes/stage5-testing.md`, `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
+Testing checklists: `notes/leftover-testing.md` (latest), `notes/stage9-testing.md`, `notes/stage8-testing.md`, `notes/stage7-testing.md`, `notes/stage6-testing.md`, `notes/stage5-testing.md`, `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
 
 ## How it starts
 - **With Alternate Perspective:** a pedestal in AP's start room opens the creator. Separate
