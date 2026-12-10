@@ -3024,6 +3024,26 @@ Function TestSpawnActors(Form who, int count, bool attack = false)
 	EndWhile
 EndFunction
 
+; Testing (0.38.3): a friendly vampire on your side, to test that the Conquered vampires' Burning Sun skips
+; followers. The same fledgling as "Spawn a weak vampire", taken out of the vampire faction and made your teammate
+; (it fights beside you; it doesn't follow you around). It's still a vampire to the mod: the Vampire keyword is on
+; its race. Doesn't use the game's follower slot, so your own followers are left alone.
+Function TestVampireFollower()
+	Actor v = PlayerRef.PlaceAtMe(TestWeakVampire, 1) as Actor
+	If !v
+		return
+	EndIf
+	float a = PlayerRef.GetAngleZ()
+	v.MoveTo(PlayerRef, 200.0 * Math.Sin(a), 200.0 * Math.Cos(a), 0.0)
+	v.RemoveFromAllFactions()
+	v.AddToFaction(Game.GetFormFromFile(0x000DB1, "Skyrim.esm") as Faction) ; PlayerFaction
+	v.SetActorValue("Aggression", 0.0)
+	v.SetRelationshipRank(PlayerRef, 3)
+	v.SetPlayerTeammate(true)
+	v.StopCombat()
+	WAY_Native.Log("Testing: a vampire follower appeared (teammate " + v.IsPlayerTeammate() + ", hostile " + v.IsHostileToActor(PlayerRef) + ")")
+EndFunction
+
 ; Testing: Good chains (0.16.0): 0 = three weak undead, 1 = a weak vampire
 ; 0.24.17 (5e research): over-encumbered without carrying anything (carry weight -1000; again to put it back).
 bool testHeavy = false
@@ -3058,6 +3078,8 @@ Function TestSpawnWeak(int which)
 		SheogorathTeleport()
 	ElseIf which == 8
 		SheogorathBurst()
+	ElseIf which == 9
+		TestVampireFollower() ; 0.38.3
 	ElseIf which == 4
 		; 0.24.10: a hostile low-level fire mage (Skyrim.esm EncWarlockFire01ImperialM), to test Bending the
 		; world B Mastery. Looked up by ID, so older saves get it too.

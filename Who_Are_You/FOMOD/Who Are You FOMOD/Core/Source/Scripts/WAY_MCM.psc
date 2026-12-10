@@ -38,7 +38,8 @@ int speedHookId = -1       ; Testing: Good chains (0.16.0): the attack-speed hoo
 int speedInfoId = -1       ; ...the speed factors now
 int spawnUndeadId = -1     ; ...weak undead / a weak vampire to test against
 int spawnVampireId = -1
-int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes, 4 a fire mage, 5 a dead bandit, 6 a Vaermina ghost, 7 a Sheogorath trip, 8 a burst: when the menu closes
+int spawnVampFollowerId = -1 ; 0.38.3
+int pendingChainSpawn = -1 ; 0 undead, 1 vampire, 2 daedra, 3 foxes, 4 a fire mage, 5 a dead bandit, 6 a Vaermina ghost, 7 a Sheogorath trip, 8 a burst, 9 a vampire follower (0.38.3): when the menu closes
 int heartTestId = -1       ; 0.18.0: Second Heart test
 int comebackTestId = -1    ; 0.19.0: Shocking Comeback test
 int spawnDaedraId = -1     ; 0.19.0: three weak flame atronachs
@@ -307,6 +308,7 @@ Function ClearChainIds()
 	speedInfoId = -1
 	spawnUndeadId = -1
 	spawnVampireId = -1
+	spawnVampFollowerId = -1
 	dailyId = -1
 	heartTestId = -1
 	comebackTestId = -1
@@ -417,6 +419,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	speedInfoId = AddTextOption("Speed now ", info, 0)
 	spawnUndeadId = AddTextOption("Spawn 3 weak undead ", "", 0)
 	spawnVampireId = AddTextOption("Spawn a weak vampire ", "", 0)
+	spawnVampFollowerId = AddTextOption("Spawn a vampire follower ", "", 0)
 	string limit = "On "
 	If story.TestNoDaily()
 		limit = "Off "
@@ -900,6 +903,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("How fast your right and left hands attack now (x1.25 = 25% faster), with the game's own speed in brackets in WhoAreYou.log. Select to refresh.")
 	ElseIf a_option == spawnUndeadId
 		SetInfoText("When you close the menu, three skeletons appear in front of you, to test Rage against the dead.")
+	ElseIf a_option == spawnVampFollowerId
+		SetInfoText("When you close the menu, a friendly fledgling vampire appears in front of you, on your side. It fights beside you but doesn't follow you. To test that Burning Sun (Conquered vampires) never burns a follower.")
 	ElseIf a_option == spawnVampireId
 		SetInfoText("When you close the menu, a fledgling vampire appears in front of you, to test A vampire friend.")
 	ElseIf a_option == dailyId
@@ -1087,10 +1092,12 @@ bool Function ChainSelect(int a_option)
 		pendingHeartTest = true
 		ShowMessage("Your Health drops when you close the menu.", false, "OK", "")
 		return true
-	ElseIf a_option == spawnUndeadId || a_option == spawnVampireId || a_option == spawnMageId
+	ElseIf a_option == spawnUndeadId || a_option == spawnVampireId || a_option == spawnMageId || a_option == spawnVampFollowerId
 		pendingChainSpawn = 0
 		If a_option == spawnVampireId
 			pendingChainSpawn = 1
+		ElseIf a_option == spawnVampFollowerId
+			pendingChainSpawn = 9
 		ElseIf a_option == spawnMageId
 			pendingChainSpawn = 4
 		EndIf

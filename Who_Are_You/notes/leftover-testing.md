@@ -1,9 +1,9 @@
-# Leftover tests (build 0.38.2)
+# Leftover tests (build 0.38.3)
 
 Sorted 2026-12-10 from the 33 boxes left open in Stages 1 to 7. 21 were closed without a game test: 9 because
 the code guarantees them (the reason is written next to each box), 3 because Rusted-1 had already said the
 Dremora talk, and 9 research-log boxes (Stage 4, Step 5 F) because everything that research was for has since
-been built and passed. These are what's left. Install `Outputs\Who Are You 0.38.2.zip` through Vortex; one
+been built and passed. These are what's left. Install `Outputs\Who Are You 0.38.3.zip` through Vortex; one
 session covers all of it (about 15 minutes).
 
 ## A. Old save and the balance (0.38.0 and 0.38.1)
@@ -15,8 +15,12 @@ session covers all of it (about 15 minutes).
 
 ## B. Followers and bystanders (0.38.2 fix; Stage 5, 5a F)
 Needs Conquered vampires (Testing page: add the vampire fear, select its "Jump to ..." row twice).
+Testing: Good chains page, "Speed and powers": **Spawn a vampire follower** (0.38.3) puts a friendly fledgling
+vampire on your side when you close the menu (it fights beside you but doesn't follow you; your own followers are
+left alone). **Spawn a weak vampire** gives a hostile one.
 - [ ] Hit a hostile vampire: it still burns.
-- [ ] Hit Serana (or any other vampire follower) by mistake: she doesn't burn. A bystander you hit once
+- [ ] Hit the vampire follower (or Serana) once: it doesn't burn. With the research log on, WhoAreYou.log says
+      "Testing: a vampire follower appeared (teammate True, hostile False)". A bystander you hit once
       doesn't burn or flee either.
 
 ## C. Namira's feed key (0.33.0; Stage 6, all 6 boxes there)
