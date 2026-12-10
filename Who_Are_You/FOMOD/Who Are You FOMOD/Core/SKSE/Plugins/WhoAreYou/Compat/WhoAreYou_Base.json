@@ -1,0 +1,356 @@
+{
+ "_comment": "Who Are You? - the kinds WhoAreYou.dll recognizes at every game start. Made by the build: put your own changes in another .json file in this folder (see README.txt).",
+ "spider_keyword": "WhoAreYou.esp|0xC94",
+ "spider": [
+  "Skyrim.esm|0x0131F8",
+  "Skyrim.esm|0x053477",
+  "Skyrim.esm|0x04E507"
+ ],
+ "spider_skeletons": [
+  "actors/frostbitespider/"
+ ],
+ "spider_words": [
+  "spider"
+ ],
+ "spider_skip": [
+  "Skyrim.esm|0x013796",
+  "Skyrim.esm|0x013797"
+ ],
+ "wolf_keyword": "WhoAreYou.esp|0xC96",
+ "wolf": [
+  "Skyrim.esm|0x01320A"
+ ],
+ "wolf_skeletons": [
+  "actors/canine/character assets wolf/"
+ ],
+ "wolf_words": [
+  "wolf"
+ ],
+ "wolf_skip": [
+  "Skyrim.esm|0x013796",
+  "Skyrim.esm|0x013797"
+ ],
+ "bear_keyword": "WhoAreYou.esp|0xC97",
+ "bear": [
+  "Skyrim.esm|0x0131E7",
+  "Skyrim.esm|0x0131E8",
+  "Skyrim.esm|0x0131E9"
+ ],
+ "bear_skeletons": [
+  "actors/bear/"
+ ],
+ "bear_words": [
+  "bear"
+ ],
+ "bear_skip": [
+  "Skyrim.esm|0x013796",
+  "Skyrim.esm|0x013797"
+ ],
+ "falmer_keyword": "WhoAreYou.esp|0xC99",
+ "falmer": [
+  "Skyrim.esm|0x0131F4",
+  "Dawnguard.esm|0x01AACC"
+ ],
+ "falmer_skeletons": [
+  "actors/falmer/"
+ ],
+ "falmer_words": [
+  "falmer"
+ ],
+ "falmer_skip": [
+  "Skyrim.esm|0x013797"
+ ],
+ "werewolf_keyword": "WhoAreYou.esp|0xC98",
+ "werewolf": [
+  "Skyrim.esm|0x0CDD84",
+  "Dragonborn.esm|0x01E17B"
+ ],
+ "werewolf_skeletons": [
+  "actors/werewolfbeast/"
+ ],
+ "werewolf_words": [
+  "werewolf",
+  "werebear"
+ ],
+ "werewolf_skip": [
+  "Skyrim.esm|0x013797"
+ ],
+ "frost_atronach_keyword": "WhoAreYou.esp|0xC9F",
+ "frost_atronach": [
+  "Skyrim.esm|0x0131F6"
+ ],
+ "frost_atronach_skeletons": [
+  "actors/atronachfrost/"
+ ],
+ "frost_atronach_words": [
+  "frost atronach",
+  "atronachfrost",
+  "frostatronach"
+ ],
+ "frost_atronach_skip": [
+  "Skyrim.esm|0x013796"
+ ],
+ "small_animal_keyword": "WhoAreYou.esp|0xC9C",
+ "small_animal": [
+  "Skyrim.esm|0x109C7C",
+  "Skyrim.esm|0x013201",
+  "Skyrim.esm|0x0C3EDF",
+  "Skyrim.esm|0x06DC99",
+  "Skyrim.esm|0x0BA545",
+  "Skyrim.esm|0x0A919D",
+  "Skyrim.esm|0x0131EE",
+  "Skyrim.esm|0x0F1AC4",
+  "Skyrim.esm|0x0131FA",
+  "Skyrim.esm|0x06FC4A"
+ ],
+ "small_animal_skeletons": [
+  "actors/canine/character assets wolf/",
+  "actors/skeever/",
+  "actors/mudcrab/",
+  "actors/ambient/hare/",
+  "actors/ambient/chicken/",
+  "actors/goat/",
+  "actors/canine/character assets dog/"
+ ],
+ "small_animal_words": [
+  "fox",
+  "skeever",
+  "rabbit",
+  "hare",
+  "mudcrab",
+  "chicken",
+  "dog",
+  "husky",
+  "goat"
+ ],
+ "small_animal_skip": [
+  "Skyrim.esm|0x013796",
+  "Skyrim.esm|0x013797"
+ ],
+ "fleeing_animal_keyword": "WhoAreYou.esp|0xC87",
+ "fleeing_animal": [
+  "Skyrim.esm|0x109C7C",
+  "Skyrim.esm|0x06DC99",
+  "Skyrim.esm|0x0A919D",
+  "Skyrim.esm|0x0131FA",
+  "Skyrim.esm|0x06FC4A"
+ ],
+ "fleeing_animal_skeletons": [
+  "actors/canine/character assets wolf/",
+  "actors/ambient/hare/",
+  "actors/ambient/chicken/",
+  "actors/goat/"
+ ],
+ "fleeing_animal_words": [
+  "fox",
+  "rabbit",
+  "hare",
+  "chicken",
+  "goat"
+ ],
+ "fleeing_animal_skip": [
+  "Skyrim.esm|0x013796",
+  "Skyrim.esm|0x013797"
+ ],
+ "summon_daedra_keyword": "WhoAreYou.esp|0xC9A",
+ "summon_daedra_race_keywords": [
+  "Skyrim.esm|0x013797"
+ ],
+ "summon_daedra_fallback": [
+  "Skyrim.esm|0x024823",
+  "Skyrim.esm|0x024829",
+  "Skyrim.esm|0x02482A"
+ ],
+ "summon_undead_keyword": "WhoAreYou.esp|0xC9B",
+ "summon_undead_race_keywords": [
+  "Skyrim.esm|0x013796"
+ ],
+ "summon_undead_fallback": [
+  "Skyrim.esm|0x02482B"
+ ],
+ "falmer_poison_keyword": "WhoAreYou.esp|0xC93",
+ "falmer_poison": [
+  "Skyrim.esm|0x109D7B",
+  "Skyrim.esm|0x109D7E",
+  "Skyrim.esm|0x109D7F",
+  "Skyrim.esm|0x109D80",
+  "Skyrim.esm|0x109D81"
+ ],
+ "falmer_poison_resists": [
+  "PoisonResist"
+ ],
+ "falmer_poison_carriers": [
+  "kind:falmer"
+ ],
+ "spider_venom_keyword": "WhoAreYou.esp|0xC95",
+ "spider_venom": [
+  "Skyrim.esm|0x0638B2",
+  "Skyrim.esm|0x0434DD",
+  "Skyrim.esm|0x053475",
+  "Skyrim.esm|0x04CCF9",
+  "Skyrim.esm|0x053476",
+  "Skyrim.esm|0x04CCFA"
+ ],
+ "spider_venom_resists": [
+  "PoisonResist"
+ ],
+ "spider_venom_carriers": [
+  "kind:spider"
+ ],
+ "dragon_breath_keyword": "WhoAreYou.esp|0xC88",
+ "dragon_breath": [
+  "Skyrim.esm|0x0252C2",
+  "Skyrim.esm|0x0F80F3",
+  "Skyrim.esm|0x0FEA9E",
+  "Skyrim.esm|0x0F8104",
+  "Skyrim.esm|0x10C4DB",
+  "Skyrim.esm|0x0F80F4",
+  "Skyrim.esm|0x0549B3",
+  "Skyrim.esm|0x0F80FE",
+  "Skyrim.esm|0x0F8106",
+  "Skyrim.esm|0x10C4DC",
+  "Skyrim.esm|0x0742CE",
+  "Skyrim.esm|0x0F80F5",
+  "Skyrim.esm|0x0FEA9F",
+  "Skyrim.esm|0x0F8105",
+  "Skyrim.esm|0x10C4DD",
+  "Skyrim.esm|0x0F80F6",
+  "Skyrim.esm|0x0DD606",
+  "Skyrim.esm|0x0F80FF",
+  "Skyrim.esm|0x0F8107",
+  "Skyrim.esm|0x10C4DE",
+  "Skyrim.esm|0x10FE1D",
+  "Skyrim.esm|0x10FE1F",
+  "Skyrim.esm|0x10FE1E",
+  "Skyrim.esm|0x10FE20"
+ ],
+ "dragon_breath_resists": [
+  "FireResist",
+  "FrostResist"
+ ],
+ "dragon_breath_carriers": [
+  "Skyrim.esm|0x035D59"
+ ],
+ "banish_keyword": "WhoAreYou.esp|0xC9E",
+ "banish": [
+  "Skyrim.esm|0x06D22B",
+  "Skyrim.esm|0x06F951",
+  "Skyrim.esm|0x0ACBB5"
+ ],
+ "thrown_light_keyword": "WhoAreYou.esp|0xC9D",
+ "thrown_light": [
+  "Skyrim.esm|0x043323"
+ ],
+ "nord_keyword": "WhoAreYou.esp|0xC89",
+ "nord": [
+  "Skyrim.esm|0x013746",
+  "Skyrim.esm|0x088794"
+ ],
+ "nord_words": [
+  "NordRace"
+ ],
+ "nord_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "imperial_keyword": "WhoAreYou.esp|0xC8A",
+ "imperial": [
+  "Skyrim.esm|0x013744",
+  "Skyrim.esm|0x088844"
+ ],
+ "imperial_words": [
+  "ImperialRace"
+ ],
+ "imperial_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "breton_keyword": "WhoAreYou.esp|0xC8B",
+ "breton": [
+  "Skyrim.esm|0x013741",
+  "Skyrim.esm|0x08883C"
+ ],
+ "breton_words": [
+  "BretonRace"
+ ],
+ "breton_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "redguard_keyword": "WhoAreYou.esp|0xC8C",
+ "redguard": [
+  "Skyrim.esm|0x013748",
+  "Skyrim.esm|0x088846"
+ ],
+ "redguard_words": [
+  "RedguardRace"
+ ],
+ "redguard_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "orsimer_keyword": "WhoAreYou.esp|0xC8D",
+ "orsimer": [
+  "Skyrim.esm|0x013747",
+  "Skyrim.esm|0x0A82B9"
+ ],
+ "orsimer_words": [
+  "OrcRace"
+ ],
+ "orsimer_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "dunmer_keyword": "WhoAreYou.esp|0xC8E",
+ "dunmer": [
+  "Skyrim.esm|0x013742",
+  "Skyrim.esm|0x08883D"
+ ],
+ "dunmer_words": [
+  "DarkElfRace"
+ ],
+ "dunmer_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "bosmer_keyword": "WhoAreYou.esp|0xC8F",
+ "bosmer": [
+  "Skyrim.esm|0x013749",
+  "Skyrim.esm|0x088884"
+ ],
+ "bosmer_words": [
+  "WoodElfRace"
+ ],
+ "bosmer_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "altmer_keyword": "WhoAreYou.esp|0xC90",
+ "altmer": [
+  "Skyrim.esm|0x013743",
+  "Skyrim.esm|0x088840"
+ ],
+ "altmer_words": [
+  "HighElfRace"
+ ],
+ "altmer_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "khajiit_keyword": "WhoAreYou.esp|0xC91",
+ "khajiit": [
+  "Skyrim.esm|0x013745",
+  "Skyrim.esm|0x088845"
+ ],
+ "khajiit_words": [
+  "KhajiitRace",
+  "Khajiit"
+ ],
+ "khajiit_need": [
+  "Skyrim.esm|0x013794"
+ ],
+ "argonian_keyword": "WhoAreYou.esp|0xC92",
+ "argonian": [
+  "Skyrim.esm|0x013740",
+  "Skyrim.esm|0x08883A"
+ ],
+ "argonian_words": [
+  "ArgonianRace",
+  "Argonian"
+ ],
+ "argonian_need": [
+  "Skyrim.esm|0x013794"
+ ]
+}

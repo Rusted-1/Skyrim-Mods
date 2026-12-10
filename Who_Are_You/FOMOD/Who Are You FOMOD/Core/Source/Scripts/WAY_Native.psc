@@ -160,3 +160,11 @@ bool Function PlayerReallyOver() global native
 ; 0.29.0 (Stage 5d): Conquered spiders. venom (vanilla Frostbite Venom) the player poisons with is mult times as
 ; strong; 1.0 = off.
 Function SetVenomBoost(float mult, Potion venom) global native
+
+; 0.37.0 (Stage 9): what the compatibility files (SKSE\Plugins\WhoAreYou\Compat) made WhoAreYou.dll recognize at
+; game start, for the Testing page.
+string Function CompatSummary() global native
+
+; 0.37.0: the vanilla race a people's race counts as (NordRace for Dawnguard's DLC1NordRace, or a race a
+; compatibility file names), or None.
+Race Function PeopleRace(Race r) global native

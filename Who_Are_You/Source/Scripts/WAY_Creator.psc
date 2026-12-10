@@ -1025,10 +1025,15 @@ string Function PlayerTreeRace()
 	Race mine = PlayerRef.GetRace()
 	int list = JMap.getObj(JMap.getObj(data, "lists"), "races")
 	int count = JArray.count(list)
+	Race counted = None
+	If WAY_Native.Loaded()
+		counted = WAY_Native.PeopleRace(mine) ; 0.37.0: a DLC or mod race a compatibility file counts as one of the ten
+	EndIf
 	int i = 0
 	While i < count
 		int opt = JArray.getObj(list, i)
-		If JArray.findForm(JMap.getObj(opt, "game_races"), mine) >= 0
+		int races = JMap.getObj(opt, "game_races")
+		If JArray.findForm(races, mine) >= 0 || (counted && JArray.findForm(races, counted) >= 0)
 			return JMap.getStr(opt, "id")
 		EndIf
 		i += 1

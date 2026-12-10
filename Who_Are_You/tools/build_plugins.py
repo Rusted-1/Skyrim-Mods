@@ -183,6 +183,42 @@ def skyrim_id(edid):
     assert fid is not None and fid >> 24 == 0, 'not in Skyrim.esm: ' + edid
     return fid
 
+def own_or_skyrim(edid):
+    """FormID (in WhoAreYou.esp, index 1) of our own WAY_ record or of a Skyrim.esm record."""
+    return (1 << 24 | formids.get(IDS, edid)) if edid.startswith('WAY_') else skyrim_id(edid)
+
+def kind_id(k):
+    """Stage 9: the keyword WhoAreYou.dll gives to the races / magic effects of kind k."""
+    return own_or_skyrim(bonuses.KIND_KEYWORD[k])
+
+def compat_form(x):
+    """A form for the compatibility file: "Plugin.esp|0x123"."""
+    if isinstance(x, tuple):
+        return '%s|0x%06X' % x
+    if x.startswith('WAY_'):
+        return '%s|0x%03X' % (MAIN, formids.get(IDS, x))
+    return 'Skyrim.esm|0x%06X' % skyrim_id(x)
+
+COMPAT_FILE = os.path.join('SKSE', 'Plugins', 'WhoAreYou', 'Compat', 'WhoAreYou_Base.json')
+def compat_base():
+    """Stage 9 (0.37.0): SKSE/Plugins/WhoAreYou/Compat/WhoAreYou_Base.json from bonuses.COMPAT (the format is
+    explained at the top of Plugin/src/compat.cpp and in the folder's README.txt)."""
+    out = {'_comment': 'Who Are You? - the kinds WhoAreYou.dll recognizes at every game start. Made by the build: '
+                       'put your own changes in another .json file in this folder (see README.txt).'}
+    for k, rules in bonuses.COMPAT.items():
+        out[k + '_keyword'] = compat_form(bonuses.KIND_KEYWORD[k])
+        if rules.get('forms'):
+            out[k] = [compat_form(f) for f in rules['forms']]
+        for field in ('skeletons', 'words', 'resists'):
+            if rules.get(field):
+                out[k + '_' + field] = list(rules[field])
+        for field in ('skip', 'need', 'race_keywords', 'fallback'):
+            if rules.get(field):
+                out[k + '_' + field] = [compat_form(f) for f in rules[field]]
+        if rules.get('carriers'):
+            out[k + '_carriers'] = [f if f.startswith('kind:') else compat_form(f) for f in rules['carriers']]
+    return out
+
 CTDA_OPS = ['==', '!=', '>', '>=', '<', '<=']
 def ctda(cond):
     """One 32-byte condition (layout checked against vanilla PerkFistsOfSteel)."""
@@ -905,6 +941,7 @@ def chain_hit_records(me):
     props += [prop_object(prop, ids[edid]) for edid, (_t, _n, prop) in bonuses.CHAIN_HELPERS.items()]
     props += [prop_int('Hit' + k, v) for k, v in bonuses.CHAIN_HIT.items()]
     props += [prop_object_array('BanishEffect', [skyrim_id(e) for e in bonuses.BANISH_EFFECTS]),   # 0.19.0
+              prop_object('BanishKind', kind_id('banish')),                                        # 0.37.0
               prop_object('BanisherExplosion', skyrim_id(bonuses.BANISHER_EXPLOSION))]
     props += [prop_object('SummonFX', fx), prop_object('ActorTypeNPC', skyrim_id('ActorTypeNPC')),
               prop_object('VoiceEquip', POWER_EQUIP_TYPE),
@@ -1031,6 +1068,7 @@ def chain_aura_records(me):
               prop_object('VampireKeyword', skyrim_id('Vampire')),
               prop_object('VampireFaction', skyrim_id('VampireFaction')),
               prop_object_array('FoxyRaces', [skyrim_id(r) for r in bonuses.FOXY_ANIMALS]),               # 0.19.0
+              prop_object('FleeingAnimalKind', kind_id('fleeing_animal')),                                # 0.37.0
               prop_object('HelperFaction', me | POWER_ID['WAY_SummonFaction']),
               prop_object('ProvokedFaction', me | HELPER_ID['WAY_ProvokedFaction']),
               prop_object('MagicRestoreHealth', skyrim_id('MagicRestoreHealth')),
@@ -1104,8 +1142,13 @@ def fear_alias_props(me):
         prop_object('VampireDust', skyrim_id('vampireDust')),
         prop_object('Lockpick', skyrim_id('Lockpick')),
         # 0.16.0: casting speed by keyword, and weak foes for the Testing: Good chains page
-        prop_object_array('CastKeyword', [skyrim_id(k) for k in bonuses.CAST_KEYWORDS]),
-        prop_string_array('CastKeywordName', bonuses.CAST_KEYWORDS),
+        # 0.37.0: renamed (were CastKeyword / CastKeywordName) so old saves get the daedra-summon kind
+        prop_object_array('CastKeywords', [own_or_skyrim(k) for k in bonuses.CAST_KEYWORDS]),
+        prop_string_array('CastKeywordNames', bonuses.CAST_KEYWORDS),
+        # 0.37.0 (Stage 9): the kind each vanilla race stands for (Matches), daedra summons, people's races
+        prop_object_array('KindRaces', [skyrim_id(r) for r, _k in bonuses.KIND_RACES]),
+        prop_object_array('KindKeywords', [kind_id(k) for _r, k in bonuses.KIND_RACES]),
+        prop_object('SummonDaedraKind', kind_id('summon_daedra')),
         prop_object('TestWeakUndead', skyrim_id(bonuses.TEST_WEAK_UNDEAD)),
         prop_object('TestWeakVampire', skyrim_id(bonuses.TEST_WEAK_VAMPIRE)),
         prop_object('TestWeakDaedra', skyrim_id(bonuses.TEST_WEAK_DAEDRA)),
@@ -1224,7 +1267,8 @@ def main_plugin():
                           ['hide', 'recover', 'no_hit_event'], conds=calm_conds)
     mgef += helper_effect(H['WAY_FxKyneCloak'], 'WAY_FxKyneCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
                           ['hide', 'no_duration', 'no_area', 'no_death_dispel'], assoc=H['WAY_SpKyneCalm'])
-    foxy_conds = calm_conds + [ctda(cd) for cd in bonuses.any_of('GetIsRace', bonuses.FOXY_ANIMALS)]
+    foxy_conds = calm_conds + [ctda(cd) for cd in bonuses.or_all(bonuses.any_of('GetIsRace', bonuses.FOXY_ANIMALS) +
+                                                                  [bonuses.kind('fleeing_animal')])]   # 0.37.0
     mgef += helper_effect(H['WAY_FxFoxyCalm'], 'WAY_FxFoxyCalm', ARCHETYPE_CALM, 0, CAST_CONCENTRATION, DELIVERY_AIMED,
                           ['hide', 'recover', 'no_hit_event'], conds=foxy_conds)
     mgef += helper_effect(H['WAY_FxFoxyCloak'], 'WAY_FxFoxyCloak', ARCHETYPE_CLOAK, -1, CAST_CONSTANT, DELIVERY_SELF,
@@ -1423,9 +1467,11 @@ def main_plugin():
         ('ALST', struct.pack('<I', 0)), ('ALID', zstr('PlayerAlias')), ('FNAM', struct.pack('<I', 0)),
         ('ALFR', struct.pack('<I', PLAYER_REF)), ('VTCK', struct.pack('<I', 0)), ('ALED', b'')])
 
-    # Groups in the engine's standard order: GLOB, FACT, MGEF, SPEL, ACTI, ARMO, BOOK, MSTT, NPC_, QUST, PERK,
+    # Stage 9 (0.37.0): the kind keywords WhoAreYou.dll gives at game start (no other data: like vanilla's own)
+    kywd = b''.join(record('KYWD', me | formids.get(IDS, e), [('EDID', zstr(e))]) for e in bonuses.KIND_KEYWORD.values())
+    # Groups in the engine's standard order: KYWD, GLOB, FACT, MGEF, SPEL, ACTI, ARMO, BOOK, MSTT, NPC_, QUST, PERK,
     # ARMA, MESG, OTFT.
-    body = (group('GLOB', 0, glob) + group('FACT', 0, fact) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
+    body = (group('KYWD', 0, kywd) + group('GLOB', 0, glob) + group('FACT', 0, fact) + group('MGEF', 0, mgef) + group('SPEL', 0, spel) + group('ACTI', 0, acti) +
             group('ARMO', 0, army['ARMO']) +
             group('BOOK', 0, book) + group('MSTT', 0, breach['MSTT']) + group('NPC_', 0, p_npcs) +
             group('QUST', 0, creator + mcm) +
@@ -1444,7 +1490,8 @@ def main_plugin():
              + gate_count               # the Minor Oblivion Gate's activator (step 4d, 0.20.1)
              + army_count               # the Legion and the Swarm: fitted armor, outfits, soldiers, auras (4e-1, 4e-2)
              + breach_count             # Breach of Oblivion: 2 MGEF, 2 SPEL, 6 ACTI, 1 MSTT (4f, 0.23.1)
-             + 1)                       # WAY_TamedFaction (Stage 5c, 0.28.0)
+             + 1                        # WAY_TamedFaction (Stage 5c, 0.28.0)
+             + len(bonuses.KIND_KEYWORD))  # Stage 9 kind keywords (0.37.0)
     formids.save(IDS)
     return header(['Skyrim.esm'], count, IDS['next'], desc='Who Are You? - build your character\'s history.') + body
 
@@ -1515,3 +1562,10 @@ if __name__ == '__main__':
         with open(os.path.join(ROOT, name), 'wb') as f:
             f.write(data)
         print('wrote %-48s %6d bytes' % (name, len(data)))
+    import json
+    path = os.path.join(ROOT, COMPAT_FILE)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(compat_base(), f, indent=1)
+        f.write('\n')
+    print('wrote', COMPAT_FILE)

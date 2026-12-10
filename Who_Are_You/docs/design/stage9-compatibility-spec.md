@@ -87,3 +87,40 @@ How it decides, in order:
 - 9b: switch every check in the table above to the keywords; the checker proves the vanilla forms still match.
 - 9c: Testing page rows to spawn a DLC creature of each kind (a werebear, an albino spider, a frozen Falmer, a
   Seeker summon), so Rusted-1 can check each one.
+
+## Decisions (Rusted-1, 2026-12-09)
+"Use your suggestions": all four as suggested (the DLL tags things; the creature list as in question 2; custom
+races count as nobody unless the compatibility file says which race; any banishing spell and any light spell you
+throw count).
+
+## Built in 0.37.0
+Testing: `notes/stage9-testing.md`.
+- **WhoAreYou.dll** (`Plugin/src/compat.cpp`): at kDataLoaded it reads `SKSE\Plugins\WhoAreYou\Compat\*.json` (in
+  name order; the format is in the folder's README.txt and at the top of compat.cpp) and gives 25 keywords of
+  WhoAreYou.esp (`WAY_Kind...`, `WAY_People...`, `WAY_SummonDaedra`, ...) to the races and magic effects that fit.
+  Nothing is saved; it's done again at every start. Two Papyrus functions: `CompatSummary()` (the Testing row) and
+  `PeopleRace(race)` (the vanilla race a recognized people's race counts as).
+- **The rules** (data in `bonuses.COMPAT`, written by the build as `WhoAreYou_Base.json`):
+  - creatures: the race's skeleton is under the kind's folder **and** its editor ID or name holds the kind's word
+    (skeleton alone found scorpions, Elytra, sloads, daedroths and owls on Rusted-1's 2,193 plugins); undead and
+    daedra versions don't count, except Falmer vampires (frozen Falmer) and frost atronachs (daedra);
+  - people: the editor ID holds the vanilla race's (DLC1NordRace, NordRaceAstrid, TKAANordRace, UBE and
+    polymorph races, children's races), plus "Khajiit" / "Argonian" in the ID or name; needs ActorTypeNPC;
+  - summons: by the summoned creature's race (following templates and leveled lists): daedra or undead; raising
+    the dead is undead; vanilla's MagicSummon keywords only when the race can't be found;
+  - banishing: the Banish archetype; thrown light: the Light archetype, aimed;
+  - Falmer poison, spider venom, dragon breath: the poison (or fire/frost) effects of the spells those creatures
+    carry (spell lists, shouts, attacks, perks' hit spells), only when no other spell, enchantment, potion, scroll
+    or ingredient shares the effect (dragons' frost breath shares a frost slow with Frostbite: that one doesn't
+    count).
+- **Perks:** "the vanilla form OR the kind" everywhere (so nothing vanilla needs the DLL); daedra summons by the
+  kind only (that's the draugr fix).
+- **Scripts:** `WAY_PlayerAlias.Matches` counts a race of the same kind (`KindRaces` / `KindKeywords`), so the
+  fear kills and One with the snow's atronachs need no other change; the haunted house's daedra summons by the
+  kind; persuasion and How? use `PeopleRace`; Foxy (`FleeingAnimalKind`) and banishing (`BanishKind`) check the
+  kinds. `CastKeyword(Name)` was renamed `CastKeywords` / `CastKeywordNames`: the 4th is now WAY_SummonDaedra, so
+  an old save's Scamps for chores 10% moves to it.
+- **Testing page:** DLC and other mods: Recognized content, spawn a werebear / 3 albino spiders / a frozen Falmer,
+  learn Conjure Seeker.
+- Not changed (*picked*): Conquered spiders' stomp stays on vanilla small frostbite spiders only (a kind has no
+  size).

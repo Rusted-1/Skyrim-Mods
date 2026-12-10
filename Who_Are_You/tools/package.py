@@ -23,6 +23,8 @@ copies = {'WhoAreYou.esp': 'Core/WhoAreYou.esp',
           'SKSE/Plugins/WhoAreYou/chain_later.json': 'Core/SKSE/Plugins/WhoAreYou/chain_later.json',
           'SKSE/Plugins/WhoAreYou/chain_abilities.json': 'Core/SKSE/Plugins/WhoAreYou/chain_abilities.json',
           'SKSE/Plugins/WhoAreYou/sheogorath_houses.json': 'Core/SKSE/Plugins/WhoAreYou/sheogorath_houses.json',
+          'SKSE/Plugins/WhoAreYou/Compat/WhoAreYou_Base.json': 'Core/SKSE/Plugins/WhoAreYou/Compat/WhoAreYou_Base.json',
+          'SKSE/Plugins/WhoAreYou/Compat/README.txt': 'Core/SKSE/Plugins/WhoAreYou/Compat/README.txt',   # 0.37.0
           'Plugin/build/Release/WhoAreYou.dll': 'Core/SKSE/Plugins/WhoAreYou.dll',
           'Plugin/LICENSE.txt': 'Core/SKSE/Plugins/WhoAreYou/WhoAreYou.dll - LICENSE.txt',
           'WhoAreYou - Alternate Perspective.esp': 'AlternatePerspective/WhoAreYou - Alternate Perspective.esp',

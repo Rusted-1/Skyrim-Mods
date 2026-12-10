@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-09): 0.36.0, Stages 1 to 7 are complete; Stage 8 (the Thalmor fear) is built and being tested.**
+**Status (2026-12-09): 0.37.0, Stages 1 to 8 are complete; Stage 9 (recognizing DLC and other mods' content) is built and being tested.**
 Every choice in the creator now does something. Ideas for later: `docs/design/ideas-for-later.md`.
 
 ## Progress
@@ -49,10 +49,10 @@ Every choice in the creator now does something. Ideas for later: `docs/design/id
       `docs/design/stage6-daedric-pacts-spec.md`; 6a, Namira, 0.31.0; 6b and 6c, Vaermina and Sheogorath, 0.32.0; all passed; 0.33.0 adds a feed key for Namira)
 - [x] **Stage 7** – the family tree's unique modifiers: Genetic Soup, Pure Blood, 50-50, Favored, Outlier, How?
       (spec with questions: `docs/design/stage7-family-modifiers-spec.md`; built in 0.34.0, adds Intertwined; passed; 0.35.0 adds notifications)
-- [ ] **Stage 8** – a new fear, The Thalmor interrogation (spec with questions:
-      `docs/design/stage8-thalmor-fear-spec.md`; built in 0.36.0)
-- [ ] **Stage 9** – recognizing DLC and other mods' content (spec with questions:
-      `docs/design/stage9-compatibility-spec.md`)
+- [x] **Stage 8** – a new fear, The Thalmor interrogation (`docs/design/stage8-thalmor-fear-spec.md`; passed
+      with 0.36.0)
+- [ ] **Stage 9** – recognizing DLC and other mods' content (`docs/design/stage9-compatibility-spec.md`;
+      built in 0.37.0, testing: `notes/stage9-testing.md`)
 
 Testing checklists: `notes/stage8-testing.md` (latest), `notes/stage7-testing.md`, `notes/stage6-testing.md`, `notes/stage5-testing.md`, `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
 

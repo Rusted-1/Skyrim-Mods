@@ -147,6 +147,27 @@ def up(pct):   return round(1 + pct / 100.0, 4)
 def down(pct): return round(1 - pct / 100.0, 4)
 
 KW = lambda *names: any_of('HasKeyword', names)
+
+# ---- Stage 9 (0.37.0): kinds. WhoAreYou.dll gives these keywords at every game start to the races and magic
+# effects of every loaded plugin that fit (Plugin/src/compat.cpp, Docs/Stage9_Compatibility_Spec.md; the rules
+# and the vanilla forms are in COMPAT, at the end). The perks check "the vanilla form OR the kind", so nothing
+# vanilla depends on the DLL.
+KIND_KEYWORD = {'spider': 'WAY_KindSpider', 'wolf': 'WAY_KindWolf', 'bear': 'WAY_KindBear', 'falmer': 'WAY_KindFalmer',
+                'werewolf': 'WAY_KindWerewolf', 'frost_atronach': 'WAY_KindFrostAtronach',
+                'small_animal': 'WAY_KindSmallAnimal', 'fleeing_animal': 'WAY_KindFleeingAnimal',
+                'nord': 'WAY_PeopleNord', 'imperial': 'WAY_PeopleImperial', 'breton': 'WAY_PeopleBreton',
+                'redguard': 'WAY_PeopleRedguard', 'orsimer': 'WAY_PeopleOrsimer', 'dunmer': 'WAY_PeopleDunmer',
+                'bosmer': 'WAY_PeopleBosmer', 'altmer': 'WAY_PeopleAltmer', 'khajiit': 'WAY_PeopleKhajiit',
+                'argonian': 'WAY_PeopleArgonian',
+                'summon_daedra': 'WAY_SummonDaedra', 'summon_undead': 'WAY_SummonUndead',
+                'falmer_poison': 'WAY_FalmerPoison', 'spider_venom': 'WAY_SpiderVenom',
+                'dragon_breath': 'WAY_DragonBreath', 'banish': 'WAY_Banish', 'thrown_light': 'WAY_ThrownLight'}
+def kind(k, func='HasKeyword'):
+    return c(func, KIND_KEYWORD[k])
+def or_all(conds):
+    """Any one of these conditions (the last one closes the group, as in any_of)."""
+    conds = list(conds)
+    return [cd[:4] + (n < len(conds) - 1,) + tuple(cd[5:]) for n, cd in enumerate(conds)]
 MELEE = KW('WeapTypeSword', 'WeapTypeWarAxe', 'WeapTypeMace', 'WeapTypeDagger',
            'WeapTypeGreatsword', 'WeapTypeBattleaxe', 'WeapTypeWarhammer')
 TWO_HANDED = KW('WeapTypeGreatsword', 'WeapTypeBattleaxe', 'WeapTypeWarhammer')
@@ -159,12 +180,13 @@ SCHOOL = lambda s: any_of('SpellHasCastingPerk', [s + p for p in ('Novice00', 'A
 # Dragon breath: in "incoming spell" the second tab is the SPELL, so GetIsID must name spells, not
 # their magic effects (SSEEdit flagged the effect version in 0.4.0, and it could never match).
 # Every Skyrim.esm spell that uses a dragon fire/frost breath or ball effect (Dragonrend is not breath).
-DRAGON_BREATH = any_of('GetIsID', ['VoiceDragonFire%02d' % i for i in range(1, 6)] +
-                       ['VoiceDragonFrost%02d' % i for i in range(1, 6)] +
-                       ['VoiceDragonFireBall%02d' % i for i in range(1, 6)] +
-                       ['VoiceDragonFrostBall%02d' % i for i in range(1, 6)] +
-                       ['L_VoiceDragonFire01', 'L_VoiceDragonFrost01', 'L_VoiceDragonFireBall01',
-                        'L_VoiceDragonFrostBall01'])
+DRAGON_BREATH_SPELLS = (['VoiceDragonFire%02d' % i for i in range(1, 6)] +
+                        ['VoiceDragonFrost%02d' % i for i in range(1, 6)] +
+                        ['VoiceDragonFireBall%02d' % i for i in range(1, 6)] +
+                        ['VoiceDragonFrostBall%02d' % i for i in range(1, 6)] +
+                        ['L_VoiceDragonFire01', 'L_VoiceDragonFrost01', 'L_VoiceDragonFireBall01',
+                         'L_VoiceDragonFrostBall01'])
+DRAGON_BREATH = or_all(any_of('GetIsID', DRAGON_BREATH_SPELLS) + [kind('dragon_breath')])   # + any mod's (0.37.0)
 SPEECH, = (17,)
 MALE, FEMALE = 0, 1
 
@@ -337,7 +359,7 @@ ATTR_BASE = {'persuade': 10, 'prices': 5}   # persuasion: script (step 3), see S
 for key in list(GROUPS) + list(RACE_FORMS):
     k = 1 if key in GROUPS else 2
     races = [f for r in GROUPS.get(key, [key]) for f in RACE_FORMS[r]]
-    them = any_of('GetIsRace', races)
+    them = or_all(any_of('GetIsRace', races) + [kind(r) for r in GROUPS.get(key, [key])])   # + other mods' (0.37.0)
     n = {x: v * k for x, v in ATTR_BASE.items()}
     PERKS['attr_' + key] = ('Fond of ' + WHO[key],
         'Persuading %s is %d%% easier, and you get %d%% better prices when trading with them.'
@@ -444,19 +466,24 @@ for _f in FEARS:
         EFFECT_CONDITIONS['fight_' + _f[0]] = [c('GetGlobalValue', fight_global(_f[0]))]
 
 BANDITS = [c('GetInFaction', 'BanditFaction')]
-FALMER = [c('GetIsRace', 'FalmerRace')]
-SPIDERS = any_of('GetIsRace', ['FrostbiteSpiderRace', 'FrostbiteSpiderRaceLarge', 'FrostbiteSpiderRaceGiant'])
-WOLVES = [c('GetIsRace', 'WolfRace')]
-BEARS = any_of('GetIsRace', ['BearBrownRace', 'BearBlackRace', 'BearSnowRace'])
+SPIDER_RACES = ['FrostbiteSpiderRace', 'FrostbiteSpiderRaceLarge', 'FrostbiteSpiderRaceGiant']
+BEAR_RACES = ['BearBrownRace', 'BearBlackRace', 'BearSnowRace']
+# 0.37.0: each also matches the DLC's and other mods' races of that kind (KIND_KEYWORD)
+FALMER = or_all([c('GetIsRace', 'FalmerRace'), kind('falmer')])
+SPIDERS = or_all(any_of('GetIsRace', SPIDER_RACES) + [kind('spider')])
+WOLVES = or_all([c('GetIsRace', 'WolfRace'), kind('wolf')])
+BEARS = or_all(any_of('GetIsRace', BEAR_RACES) + [kind('bear')])
 DAEDRA = KW('ActorTypeDaedra')
 VAMPIRES = [c('HasKeyword', 'Vampire', OR=True), c('GetInFaction', 'VampireFaction')]
-WEREWOLVES = [c('GetIsRace', 'WerewolfBeastRace')]
+WEREWOLVES = or_all([c('GetIsRace', 'WerewolfBeastRace'), kind('werewolf')])   # werebears too (0.37.0)
 UNDEAD = KW('ActorTypeUndead')
 FORSWORN = [c('GetInFaction', 'ForswornFaction')]
 THALMOR = any_of('GetInFaction', ['ThalmorFaction', 'MGThalmorFaction'])
 # "incoming spell": the second tab is the SPELL (see DRAGON_BREATH)
-FALMER_POISON = any_of('GetIsID', ['crFalmerPoisonedWeapon%02d' % i for i in range(1, 6)])
-SPIDER_VENOM = any_of('GetIsID', ['crSpider%02dPoison%s' % (i, k) for i in range(1, 4) for k in ('Bite', 'Spit')])
+FALMER_POISON_SPELLS = ['crFalmerPoisonedWeapon%02d' % i for i in range(1, 6)]
+SPIDER_VENOM_SPELLS = ['crSpider%02dPoison%s' % (i, k) for i in range(1, 4) for k in ('Bite', 'Spit')]
+FALMER_POISON = or_all(any_of('GetIsID', FALMER_POISON_SPELLS) + [kind('falmer_poison')])
+SPIDER_VENOM = or_all(any_of('GetIsID', SPIDER_VENOM_SPELLS) + [kind('spider_venom')])
 
 def hurt_more(pct, attacker):
     # pct% more weapon damage from attackers matching `attacker`
@@ -555,8 +582,11 @@ SCRIPTS = {
 # ==========================================================================================
 PLAYER = 0x14                 # the player's reference (Skyrim.esm), for GetDistance
 SNEAK_FAR = 105               # 1.5 meters in game units (1 m is about 70); was 3 m (Rusted-1, 2026-12-06)
-SUMMON_DAEDRA = any_of('SpellHasKeyword', DAEDRA_SUMMON_KEYWORDS)
-SUMMON_UNDEAD = [c('SpellHasKeyword', 'MagicSummonUndead')]   # raising and summoning (as Twin Souls)
+# 0.37.0: daedra summons by what they summon (WhoAreYou.dll), not by vanilla's fire/frost/shock keywords, which
+# mods also put on undead (the CC staves' draugr) and leave off daedra (Seekers, Golden Saints, Lurkers)
+SUMMON_DAEDRA = [kind('summon_daedra', 'SpellHasKeyword')]
+SUMMON_UNDEAD = or_all([c('SpellHasKeyword', 'MagicSummonUndead'),   # raising and summoning (as Twin Souls)
+                        kind('summon_undead', 'SpellHasKeyword')])
 CONQUER_BANDIT_BONUS = 50     # % more gold and gems in bandit-camp containers (WhoAreYou.dll)
 CONQUER_UNDEAD_CAST = 100     # % faster casting of undead summoning spells: "2x as fast" (WhoAreYou.dll)
 CONQUERED = {
@@ -837,8 +867,9 @@ WEAPON_SPEED_BOOSTS = ['PerkQuickShot', 'PerkDualFlurryWeaponSpeed', 'VoiceEleme
 EFFECT_CONDITIONS['no_weapon_speed_boost'] = [c('HasMagicEffect', x, value=0) for x in WEAPON_SPEED_BOOSTS]
 EFFECT_CONDITIONS['weapon_speed_boost'] = any_of('HasMagicEffect', WEAPON_SPEED_BOOSTS)
 SMITHING = 10
-SMALL_ANIMALS = any_of('GetIsRace', ['FoxRace', 'SkeeverRace', 'SkeeverWhiteRace', 'HareRace', 'MudcrabRace',
-                                     'ChickenRace', 'DogRace', 'DogCompanionRace', 'GoatRace', 'GoatDomesticsRace'])
+SMALL_ANIMAL_RACES = ['FoxRace', 'SkeeverRace', 'SkeeverWhiteRace', 'HareRace', 'MudcrabRace',
+                      'ChickenRace', 'DogRace', 'DogCompanionRace', 'GoatRace', 'GoatDomesticsRace']
+SMALL_ANIMALS = or_all(any_of('GetIsRace', SMALL_ANIMAL_RACES) + [kind('small_animal')])
 WEAPONS_AND_BOWS = KW('WeapTypeSword', 'WeapTypeWarAxe', 'WeapTypeMace', 'WeapTypeDagger', 'WeapTypeGreatsword',
                       'WeapTypeBattleaxe', 'WeapTypeWarhammer', 'WeapTypeBow')
 PERKS.update({
@@ -1419,7 +1450,7 @@ DUAL_ONE_HANDED = [c('GetEquippedItemType', 0, '>=', 1), c('GetEquippedItemType'
 ABOVE_HALF = [c('GetHealthPercentage', 0, '>', 0.5)]
 MAKING_POISON = [(501, 'MagicAlchHarmful', '==', 1.0, False), (500, 0, '==', 1.0, False)]   # as Mephala
 POWER_ATTACK = [c('IsPowerAttacking')]
-MAGELIGHT = [c('GetIsID', 'Magelight')]
+MAGELIGHT = or_all([c('GetIsID', 'Magelight'), kind('thrown_light', 'SpellHasKeyword')])   # + any thrown light (0.37.0)
 
 # Hit spells for the chain perks (like the starting ones). The slow is vanilla's frost-enchantment slow.
 HIT_SPELLS.update({
@@ -2087,7 +2118,9 @@ def both_hands(kw):
     return [c2('HandSpellHasKeyword', 0, kw), c2('HandSpellHasKeyword', 1, kw)]
 NOT_DUAL_CASTING = [c('IsDualCasting', value=0)]
 ATTACK_KINDS = ['', 'melee', 'bow', 'unarmed', 'spell_hand', 'vs_undead', 'vs_vampire']
-CAST_KEYWORDS = ['MagicDamageFire', 'MagicDamageFrost', 'MagicDamageShock'] + DAEDRA_SUMMON_KEYWORDS
+# 0.37.0: the fourth is the daedra summons (it was MagicSummonFire, -Frost, -Shock). WAY_PlayerAlias.CastKeywords
+# was renamed, so an old save's 10% in slot 4 (Scamps for chores) moves to it and slots 5 and 6 drop off.
+CAST_KEYWORDS = ['MagicDamageFire', 'MagicDamageFrost', 'MagicDamageShock', 'WAY_SummonDaedra']
 SPEED_WHATS = {'attack_speed', 'undead_slow', 'keyword_cast', 'dual_keyword_cast', 'weapon_hand_cast'}
 
 # the old WeaponSpeedMult effects go
@@ -2179,7 +2212,7 @@ _chain_set('good_fire_and_flame', 'bm', text='Fire spells are 30% stronger, last
 _scripts('good_fire_and_flame', 'bm', ('keyword_cast', 10, 'MagicDamageFire'))
 _chain_set('good_scamps_for_chores', 'b', text='Daedra summoning spells cost 15% less and cast 10% faster.',
            later='the Minor Oblivion Gate spell')
-_scripts('good_scamps_for_chores', 'b', *[('keyword_cast', 10, k) for k in DAEDRA_SUMMON_KEYWORDS])
+_scripts('good_scamps_for_chores', 'b', ('keyword_cast', 10, 'WAY_SummonDaedra'))   # 0.37.0: by what they summon
 for (_oid, _part), (_name, _text, _effs, _entries, _scripts_) in CHAIN_PERKS.items():
     _k = chain_key(_oid, _part)
     if _entries:
@@ -3200,3 +3233,56 @@ FAMILY_MODS = {'pure_blood': 8, 'favored': 6, 'fifty_fifty': 3, 'intertwined': 2
 # you had cast Soul Trap: its cost in Skyrim.esm (107) as skill use (Game.AdvanceSkill).
 THALMOR_SOUL_GEM = 'SoulGemBlackFilled'
 THALMOR_CONJ_XP = 107
+
+# ==========================================================================================
+# STAGE 9 (0.37.0): recognizing DLC and other mods' content (Docs/Stage9_Compatibility_Spec.md). build_plugins
+# writes this as SKSE/Plugins/WhoAreYou/Compat/WhoAreYou_Base.json; WhoAreYou.dll reads it (and any other file a
+# patch or a player puts in that folder) at every game start and gives each kind's keyword (KIND_KEYWORD) to:
+#   - the forms named here: editor ids from Skyrim.esm, or (plugin, ID) for the DLC;
+#   - races its rule recognizes: the skeleton is under one of the folders AND the editor id or name holds one of
+#     the words, without the "skip" keywords, with all the "need" keywords (tried on Rusted-1's 2,193 plugins:
+#     Docs/Stage9_Compatibility_Spec.md lists what they found);
+#   - summons by the summoned creature's race (raising the dead is undead), banishing and aimed light by archetype;
+#   - poison and breath: the effects of the spells their carriers have (only effects no other spell shares).
+# ==========================================================================================
+_NOT_UNDEAD_OR_DAEDRA = ['ActorTypeUndead', 'ActorTypeDaedra']
+_WOLF_SKELETON = 'actors/canine/character assets wolf/'
+COMPAT = {
+    'spider': {'forms': SPIDER_RACES, 'skeletons': ['actors/frostbitespider/'], 'words': ['spider'],
+               'skip': _NOT_UNDEAD_OR_DAEDRA},
+    'wolf': {'forms': ['WolfRace'], 'skeletons': [_WOLF_SKELETON], 'words': ['wolf'], 'skip': _NOT_UNDEAD_OR_DAEDRA},
+    'bear': {'forms': BEAR_RACES, 'skeletons': ['actors/bear/'], 'words': ['bear'], 'skip': _NOT_UNDEAD_OR_DAEDRA},
+    'falmer': {'forms': ['FalmerRace', ('Dawnguard.esm', 0x01AACC)],            # FalmerFrozenVampRace
+               'skeletons': ['actors/falmer/'], 'words': ['falmer'], 'skip': ['ActorTypeDaedra']},
+    'werewolf': {'forms': ['WerewolfBeastRace', ('Dragonborn.esm', 0x01E17B)],  # DLC2WerebearBeastRace
+                 'skeletons': ['actors/werewolfbeast/'], 'words': ['werewolf', 'werebear'], 'skip': ['ActorTypeDaedra']},
+    'frost_atronach': {'forms': ['AtronachFrostRace'], 'skeletons': ['actors/atronachfrost/'],
+                       'words': ['frost atronach', 'atronachfrost', 'frostatronach'], 'skip': ['ActorTypeUndead']},
+    'small_animal': {'forms': SMALL_ANIMAL_RACES,
+                     'skeletons': [_WOLF_SKELETON, 'actors/skeever/', 'actors/mudcrab/', 'actors/ambient/hare/',
+                                   'actors/ambient/chicken/', 'actors/goat/', 'actors/canine/character assets dog/'],
+                     'words': ['fox', 'skeever', 'rabbit', 'hare', 'mudcrab', 'chicken', 'dog', 'husky', 'goat'],
+                     'skip': _NOT_UNDEAD_OR_DAEDRA},
+    'fleeing_animal': {'forms': FOXY_ANIMALS,
+                       'skeletons': [_WOLF_SKELETON, 'actors/ambient/hare/', 'actors/ambient/chicken/', 'actors/goat/'],
+                       'words': ['fox', 'rabbit', 'hare', 'chicken', 'goat'], 'skip': _NOT_UNDEAD_OR_DAEDRA},
+    'summon_daedra': {'race_keywords': ['ActorTypeDaedra'],
+                      'fallback': DAEDRA_SUMMON_KEYWORDS},   # only when the summoned creature's race can't be found
+    'summon_undead': {'race_keywords': ['ActorTypeUndead'], 'fallback': ['MagicSummonUndead']},
+    'falmer_poison': {'forms': FALMER_POISON_SPELLS, 'carriers': ['kind:falmer'], 'resists': ['PoisonResist']},
+    'spider_venom': {'forms': SPIDER_VENOM_SPELLS, 'carriers': ['kind:spider'], 'resists': ['PoisonResist']},
+    'dragon_breath': {'forms': DRAGON_BREATH_SPELLS, 'carriers': ['ActorTypeDragon'],
+                      'resists': ['FireResist', 'FrostResist']},
+    'banish': {'forms': BANISH_EFFECTS},
+    'thrown_light': {'forms': ['Magelight']},
+}
+# People: the race kind's first form is the vanilla race the others count as (WAY_Native.PeopleRace).
+# The words are the vanilla editor ids (DLC1NordRace, NordRaceAstrid, TKAANordRace ...), and for the beast races
+# the name too (Khajiit variety mods). Any other custom race counts as nobody unless a file names it (Rusted-1).
+for _r, _forms in RACE_FORMS.items():
+    _words = [_forms[0]] + ({'khajiit': ['Khajiit'], 'argonian': ['Argonian']}.get(_r, []))
+    COMPAT[_r] = {'forms': _forms, 'words': _words, 'need': ['ActorTypeNPC']}
+assert set(COMPAT) == set(KIND_KEYWORD), set(COMPAT) ^ set(KIND_KEYWORD)
+# Kinds the scripts use for vanilla races (WAY_PlayerAlias.Matches: the fear kills, One with the snow's summons).
+KIND_RACES = [(r, 'spider') for r in SPIDER_RACES] + [('WolfRace', 'wolf')] + [(r, 'bear') for r in BEAR_RACES] + \
+             [('FalmerRace', 'falmer'), ('WerewolfBeastRace', 'werewolf'), ('AtronachFrostRace', 'frost_atronach')]

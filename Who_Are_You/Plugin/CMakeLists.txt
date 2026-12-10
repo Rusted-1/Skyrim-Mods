@@ -1,7 +1,7 @@
 # Who Are You? - SKSE plugin. GPL-3.0-or-later (see LICENSE.txt), because it links CommonLibSSE-NG.
 # Build: powershell -ExecutionPolicy Bypass -File Build-Plugin.ps1
 cmake_minimum_required(VERSION 3.21)
-project(WhoAreYou VERSION 0.36.0 LANGUAGES CXX)
+project(WhoAreYou VERSION 0.37.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -19,7 +19,7 @@ add_commonlibsse_plugin(${PROJECT_NAME}
     NAME "WhoAreYou"
     AUTHOR "Rusted-1"
     USE_ADDRESS_LIBRARY
-    SOURCES src/main.cpp)
+    SOURCES src/main.cpp src/compat.cpp)
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 # CommonLib's headers expect its PCH first, in every file (including the generated plugin-info file).
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)

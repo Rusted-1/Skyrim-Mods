@@ -21,6 +21,8 @@
 //   story is written, on every save load and on "Reset my story". It's reset to 0 before any save
 //   loads or a new game starts, so one save's bonus never leaks into another.
 
+#include "compat.h"
+
 #include <array>
 #include <intrin.h>  // _ReturnAddress (0.24.17)
 #include <atomic>
@@ -138,6 +140,14 @@ namespace
 		return (std::max)(speed, 0.1f);
 	}
 
+	// Stage 9 (0.37.0): the summoning-speed bonus names vanilla's MagicSummonUndead; a summoning or raising spell
+	// from a mod without it counts too when the compatibility pass recognized it (WAY_SummonUndead).
+	bool SummonKindTwin(RE::MagicItem* a_spell, RE::BGSKeyword* a_keyword)
+	{
+		constexpr RE::FormID MAGIC_SUMMON_UNDEAD = 0x0002482B;
+		return a_keyword && a_keyword->GetFormID() == MAGIC_SUMMON_UNDEAD && HasEffectKeyword(a_spell, compat::KindKeyword("summon_undead"));
+	}
+
 	// ------------------------------------------------------------------ the hook
 	struct SetCastingTimerForCharge
 	{
@@ -164,7 +174,8 @@ namespace
 				return;  // scrolls and staffs have their own types
 			}
 			float speed = 1.0f + general / 100.0f;
-			if (summon > 0.0f && HasEffectKeyword(spell, g_summonKeyword.load(std::memory_order_relaxed))) {
+			if (summon > 0.0f && (HasEffectKeyword(spell, g_summonKeyword.load(std::memory_order_relaxed)) ||
+									 SummonKindTwin(spell, g_summonKeyword.load(std::memory_order_relaxed)))) {
 				speed *= 1.0f + summon / 100.0f;
 			}
 			speed *= 1.0f + SchoolPercent(spell) / 100.0f;  // e.g. The ice cream prank: Illusion
@@ -3016,6 +3027,7 @@ namespace
 		a_vm->RegisterFunction("SetLockBreakOpen"sv, "WAY_Native"sv, SetLockBreakOpen);  // 0.24.0
 		a_vm->RegisterFunction("SetResearchLog"sv, "WAY_Native"sv, SetResearchLog);
 		a_vm->RegisterFunction("ResearchLogOn"sv, "WAY_Native"sv, ResearchLogOn);
+		compat::RegisterPapyrus(a_vm);  // 0.37.0: CompatSummary, PeopleRace
 		a_vm->RegisterFunction("MagelightFoes"sv, "WAY_Native"sv, MagelightFoes);
 		a_vm->RegisterFunction("StretchBreath"sv, "WAY_Native"sv, StretchBreath);
 		a_vm->RegisterFunction("SetExtraArrows"sv, "WAY_Native"sv, SetExtraArrows);  // 0.24.2
@@ -3114,6 +3126,7 @@ namespace
 			}
 			SKSE::log::info("Watching the pack (lockpicks) and hits on things (research)");
 			g_undeadKeyword.store(RE::TESForm::LookupByID<RE::BGSKeyword>(0x00013796));  // ActorTypeUndead
+			compat::Apply();  // 0.37.0 (Stage 9): the kind keywords for DLC and other mods' races and magic
 			break;
 		default:
 			break;
@@ -3124,7 +3137,7 @@ namespace
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 256 });
-	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.36.0", REL::Module::get().version().string());
+	SKSE::log::info("Who Are You? plugin {} loading, game {}", "0.37.0", REL::Module::get().version().string());
 
 	InstallHook();
 	InstallSoulTrapHook();

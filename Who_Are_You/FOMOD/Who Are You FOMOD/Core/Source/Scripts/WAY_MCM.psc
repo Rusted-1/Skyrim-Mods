@@ -82,6 +82,9 @@ bool pendingHeartTest = false
 int dailyId = -1           ; 0.17.0: the once-a-day powers' limit on/off
 int soulGearId = -1
 int atronachId = -1
+int compatId = -1          ; 0.37.0 (Stage 9): what WhoAreYou.dll recognized at game start
+int[] dlcIds               ; 0.37.0: DLC creatures and spells to try the recognition on
+int pendingDlc = -1
 int pendingSpawn = -1
 bool pendingSoulGear = false
 bool pendingAtronach = false
@@ -145,6 +148,9 @@ Event OnPageReset(string a_page)
 	goodAddIds[0] = -1
 	soulGearId = -1
 	atronachId = -1
+	compatId = -1
+	dlcIds = new int[1]
+	dlcIds[0] = -1
 	spawnIds[0] = -1
 	addIds[0] = -1
 	jumpIds[0] = -1
@@ -276,6 +282,9 @@ Function ClearStoryIds()
 	addAllInjuriesId = -1
 	soulGearId = -1
 	atronachId = -1
+	compatId = -1
+	dlcIds = new int[1]
+	dlcIds[0] = -1
 EndFunction
 
 Function ClearChainIds()
@@ -537,6 +546,9 @@ Function AddTestingPage()
 	fearAddIds = new int[16]
 	soulGearId = -1
 	atronachId = -1
+	compatId = -1
+	dlcIds = new int[1]
+	dlcIds[0] = -1
 	int i = 0
 	While i < 16
 		spawnIds[i] = -1
@@ -595,6 +607,31 @@ Function AddTestingPage()
 	AddEmptyOption()
 	soulGearId = AddTextOption("Learn Soul Trap, get 5 soul gems ", "", 0)
 	atronachId = AddTextOption("Learn Conjure Flame Atronach ", "", 0)
+	AddEmptyOption()
+	AddHeaderOption("DLC and other mods ", 0)
+	AddEmptyOption()
+	compatId = AddTextOption("Recognized content ", "Show ", 0)
+	AddEmptyOption()
+	dlcIds = new int[4]
+	dlcIds[0] = AddTextOption("Spawn a werebear ", "", 0)
+	dlcIds[1] = AddTextOption("Spawn 3 albino spiders ", "", 0)
+	dlcIds[2] = AddTextOption("Spawn a frozen Falmer ", "", 0)
+	dlcIds[3] = AddTextOption("Learn Conjure Seeker ", "", 0)
+EndFunction
+
+; 0.37.0: the DLC forms the Testing rows use (Dragonborn: a werebear, an albino spider, Conjure Seeker; Dawnguard:
+; the Forgotten Vale's frozen Falmer).
+Form Function DlcTestForm(int i)
+	If i == 0
+		return Game.GetFormFromFile(0x0322B1, "Dragonborn.esm") ; DLC2EncWerebear
+	ElseIf i == 1
+		return Game.GetFormFromFile(0x0145C5, "Dragonborn.esm") ; DLC2ExpSpiderAlbino
+	ElseIf i == 2
+		return Game.GetFormFromFile(0x015124, "Dawnguard.esm") ; DLC1_BF_LCharFrozenFalmer
+	ElseIf i == 3
+		return Game.GetFormFromFile(0x033C66, "Dragonborn.esm") ; DLC2ConjureSeeker
+	EndIf
+	return None
 EndFunction
 
 ; Stage 3: each fear in the story, with its kills (or caves cleared) toward overcoming and conquering it.
@@ -646,6 +683,14 @@ Event OnOptionHighlight(int a_option)
 	EndIf
 	If spawnIds && spawnIds.Find(a_option) >= 0
 		SetInfoText("Spawns them a few steps in front of you when you close the menu. Kill them yourself: only your kills count.")
+		return
+	EndIf
+	If a_option == compatId && compatId >= 0
+		SetInfoText("How many of the DLC's and other mods' creatures, races and spells WhoAreYou.dll recognized when the game started (WhoAreYou.log lists each one). Add your own in SKSE/Plugins/WhoAreYou/Compat (see its README).")
+		return
+	EndIf
+	If dlcIds && a_option >= 0 && dlcIds.Find(a_option) >= 0
+		SetInfoText("Done when you close the menu. The werebear counts as a werewolf, the albino spiders as spiders and the frozen Falmer as Falmer, for the fears and the Conquered perks; Seekers count as daedra summons.")
 		return
 	EndIf
 	If addIds && addIds.Find(a_option) >= 0
@@ -816,6 +861,23 @@ Event OnOptionSelect(int a_option)
 	EndIf
 	If a_option == atronachId && atronachId >= 0
 		pendingAtronach = true
+		ShowMessage("Done when you close the menu.", false, "OK", "")
+		return
+	EndIf
+	If a_option == compatId && compatId >= 0
+		If WAY_Native.Loaded()
+			ShowMessage(WAY_Native.CompatSummary(), false, "OK", "")
+		Else
+			ShowMessage("WhoAreYou.dll isn't loaded, so nothing from the DLC or other mods is recognized.", false, "OK", "")
+		EndIf
+		return
+	EndIf
+	If dlcIds && a_option >= 0 && dlcIds.Find(a_option) >= 0
+		If !DlcTestForm(dlcIds.Find(a_option))
+			ShowMessage("That DLC isn't loaded.", false, "OK", "")
+			return
+		EndIf
+		pendingDlc = dlcIds.Find(a_option)
 		ShowMessage("Done when you close the menu.", false, "OK", "")
 		return
 	EndIf
@@ -1121,6 +1183,18 @@ Event OnConfigClose()
 	If pendingAtronach
 		pendingAtronach = false
 		story.TestAtronachSpell()
+	EndIf
+	If pendingDlc >= 0
+		int d = pendingDlc
+		pendingDlc = -1
+		Form what = DlcTestForm(d)
+		If what as Spell
+			Game.GetPlayer().AddSpell(what as Spell)
+		ElseIf what && d == 1
+			story.TestSpawnActors(what, 3, true)
+		ElseIf what
+			story.TestSpawnActors(what, 1, true)
+		EndIf
 	EndIf
 	If pendingSpawn >= 0
 		int f = pendingSpawn

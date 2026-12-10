@@ -1,6 +1,6 @@
 # Stage 8: a new fear, The Thalmor interrogation
 
-**Built in 0.36.0** with Rusted-1's answers (below). Testing: `notes/stage8-testing.md`.
+**Built in 0.36.0** with Rusted-1's answers (below) and **PASSED**. Testing: `notes/stage8-testing.md`.
 
 Rusted-1's idea from 2026-12-06 (`Docs/Ideas_For_Later.md`), the first of the "build near the end" ideas. It's a
 new Bad moment that works like the other 12 fears: a penalty from the start, overcome by killing them, then a

@@ -485,6 +485,8 @@ if speedy != ['creature_hagraven', 'good_the_shooting_star', 'youth_inspired_by_
 native_src = open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read()
 natives = set(re.findall(r'(?im)^\s*(?:\w+(?:\[\])?\s+)?Function\s+(\w+)\([^)]*\)\s+global\s+native', native_src))
 cpp_src = open(os.path.join(ROOT, 'Plugin', 'src', 'main.cpp'), encoding='utf-8').read()
+compat_src = open(os.path.join(ROOT, 'Plugin', 'src', 'compat.cpp'), encoding='utf-8').read()   # 0.37.0
+cpp_src += compat_src
 registered = set(re.findall(r'RegisterFunction\("(\w+)"sv,\s*"WAY_Native"sv', cpp_src))
 if not natives or natives != registered:
     fail('WAY_Native natives %r differ from the plugin\'s %r' % (sorted(natives), sorted(registered)))
@@ -1290,7 +1292,7 @@ for _w in sorted(bonuses.SPEED_WHATS):
         fail('WAY_PlayerAlias.AddBonus does not handle %s' % _w)
 _ss = _body(alias_src, 'SendSpeed()')
 for _n in ('SetAttackSpeedOn(!attackHookOff)', 'SetAttackSpeed(AttackKindName(i)', 'SetUndeadAttackSlow(0',
-           'SetUndeadAttackSlow(1', 'SetKeywordCastSpeed(CastKeyword[i]', 'SetWeaponHandCastSpeed('):
+           'SetUndeadAttackSlow(1', 'SetKeywordCastSpeed(CastKeywords[i]', 'SetWeaponHandCastSpeed('):
     if _n not in _ss:
         fail('WAY_PlayerAlias.SendSpeed: missing %s' % _n)
 if 'SendSpeed()' not in _body(alias_src, 'SendCastSpeed()'):
@@ -1304,9 +1306,11 @@ for _n in ('attackPct[i] = 0.0', 'keywordCast[i] = 0.0', 'dualKeywordCast[i] = 0
            'weaponHandCast = 0.0'):
     if _n not in _cb:
         fail('WAY_PlayerAlias.ClearBonuses: missing %s' % _n)
-if ap.get('CastKeyword') != [sk_id_all[k] for k in bonuses.CAST_KEYWORDS] or ap.get('CastKeywordName') != bonuses.CAST_KEYWORDS \
-   or len(bonuses.CAST_KEYWORDS) > 8:
-    fail('WAY_PlayerAlias.CastKeyword / CastKeywordName must list bonuses.CAST_KEYWORDS (8 at most: the DLL\'s slots)')
+def _own_or_sk(e):
+    return by_edid[e].formid if e.startswith('WAY_') else sk_id_all[e]
+if ap.get('CastKeywords') != [_own_or_sk(k) for k in bonuses.CAST_KEYWORDS] or ap.get('CastKeywordNames') != bonuses.CAST_KEYWORDS \
+   or len(bonuses.CAST_KEYWORDS) > 8 or 'CastKeyword' in ap or 'CastKeywordName' in ap:
+    fail('WAY_PlayerAlias.CastKeywords / CastKeywordNames must list bonuses.CAST_KEYWORDS (8 at most: the DLL\'s slots)')
 for _pn, _e in (('TestWeakUndead', bonuses.TEST_WEAK_UNDEAD), ('TestWeakVampire', bonuses.TEST_WEAK_VAMPIRE)):
     if ap.get(_pn) != sk_id_all.get(_e) or sk_type.get(ap.get(_pn)) != 'NPC_':
         fail('WAY_PlayerAlias.%s must be the Skyrim.esm NPC %s' % (_pn, _e))
@@ -2809,6 +2813,121 @@ if 'TestSpawnActors(TestSpawns[i], TestSpawnCounts[i], FearKeys[i] == "thalmor")
 _th = [x for x in data['lists']['bad'] if x['id'] == 'bad_the_thalmor_interrogation']
 if not _th or _th[0].get('kind') != 'fear' or 'Kill 15 Thalmor to overcome this fear, and 30 in all' not in _th[0]['desc']:
     fail('Stage 8: the Thalmor fear in the Bad moments')
+
+# ---- Stage 9 (0.37.0): recognizing DLC and other mods' content (Docs/Stage9_Compatibility_Spec.md)
+# 1. the kind keywords exist, and the DLL knows the same kinds in the same order (people: the 9th to 18th)
+_kinds_cpp = re.findall(r'\{ "(\w+)", "[^"]*", Rule::k\w+ \}', compat_src)
+if _kinds_cpp != list(bonuses.KIND_KEYWORD):
+    fail('Stage 9: compat.cpp MakeKinds and bonuses.KIND_KEYWORD must list the same kinds in the same order')
+if _kinds_cpp[8:18] != list(bonuses.RACE_FORMS) or 'FIRST_PEOPLE = 8' not in compat_src or 'LAST_PEOPLE = 17' not in compat_src:
+    fail('Stage 9: the people kinds are compat.cpp\'s 9th to 18th, in RACE_FORMS order')
+for _k, _e in bonuses.KIND_KEYWORD.items():
+    if _e not in by_edid or by_edid[_e].type != 'KYWD':
+        fail('Stage 9: WhoAreYou.esp has no keyword %s' % _e)
+# 2. the compatibility file the build wrote: every kind's keyword, the vanilla forms, the people's vanilla race first
+_cf = os.path.join(ROOT, 'SKSE', 'Plugins', 'WhoAreYou', 'Compat', 'WhoAreYou_Base.json')
+_cj = json.load(open(_cf, encoding='utf-8')) if os.path.exists(_cf) else {}
+def _cform(x):
+    if isinstance(x, tuple):
+        return '%s|0x%06X' % x
+    return 'Skyrim.esm|0x%06X' % sk_id_all[x]
+for _k, _rules in bonuses.COMPAT.items():
+    if _cj.get(_k + '_keyword') != 'WhoAreYou.esp|0x%03X' % (by_edid[bonuses.KIND_KEYWORD[_k]].formid & 0xFFF):
+        fail('Stage 9: %s: the compatibility file must name the kind\'s keyword' % _k)
+    if _rules.get('forms') and _cj.get(_k) != [_cform(f) for f in _rules['forms']]:
+        fail('Stage 9: %s: the compatibility file must list its vanilla forms' % _k)
+for _f in [f for r in bonuses.COMPAT.values() for f in r.get('forms', []) + r.get('skip', []) + r.get('need', [])
+           + r.get('race_keywords', []) + r.get('fallback', []) if isinstance(f, str)] + ['ActorTypeDragon']:
+    if _f not in sk_id_all:
+        fail('Stage 9: %s is not in Skyrim.esm' % _f)
+for _k, _forms in bonuses.RACE_FORMS.items():
+    if bonuses.COMPAT[_k]['forms'][0] != _forms[0] or sk_type.get(sk_id_all[_forms[0]]) != 'RACE':
+        fail('Stage 9: %s: the first form is the vanilla race the others count as' % _k)
+for _src, _dst in (('Compat/WhoAreYou_Base.json', 'Compat/WhoAreYou_Base.json'), ('Compat/README.txt', 'Compat/README.txt')):
+    if "'SKSE/Plugins/WhoAreYou/%s': 'Core/SKSE/Plugins/WhoAreYou/%s'" % (_src, _dst) not in open(
+            os.path.join(ROOT, 'Tools', 'package.py'), encoding='utf-8').read():
+        fail('Stage 9: package.py must ship %s' % _src)
+# 3. the perks: the vanilla forms OR the kind (nothing vanilla needs the DLL), daedra summons by the kind only
+def _has(conds, func, p1):
+    return any(cd[0] == bonuses.F[func] and cd[1] == p1 for cd in conds)
+for _name, _conds, _k in (('SPIDERS', bonuses.SPIDERS, 'spider'), ('WOLVES', bonuses.WOLVES, 'wolf'),
+                          ('BEARS', bonuses.BEARS, 'bear'), ('FALMER', bonuses.FALMER, 'falmer'),
+                          ('WEREWOLVES', bonuses.WEREWOLVES, 'werewolf'), ('SMALL_ANIMALS', bonuses.SMALL_ANIMALS, 'small_animal'),
+                          ('FALMER_POISON', bonuses.FALMER_POISON, 'falmer_poison'),
+                          ('SPIDER_VENOM', bonuses.SPIDER_VENOM, 'spider_venom'),
+                          ('DRAGON_BREATH', bonuses.DRAGON_BREATH, 'dragon_breath')):
+    if not _has(_conds, 'HasKeyword', bonuses.KIND_KEYWORD[_k]) or [cd[4] for cd in _conds] != [True] * (len(_conds) - 1) + [False] \
+       or len(_conds) < 2:
+        fail('Stage 9: %s must be "the vanilla forms OR the %s kind"' % (_name, _k))
+if bonuses.SUMMON_DAEDRA != [bonuses.c('SpellHasKeyword', 'WAY_SummonDaedra')] \
+   or not _has(bonuses.SUMMON_UNDEAD, 'SpellHasKeyword', 'MagicSummonUndead') \
+   or not _has(bonuses.SUMMON_UNDEAD, 'SpellHasKeyword', 'WAY_SummonUndead') \
+   or not _has(bonuses.MAGELIGHT, 'GetIsID', 'Magelight') or not _has(bonuses.MAGELIGHT, 'SpellHasKeyword', 'WAY_ThrownLight'):
+    fail('Stage 9: daedra summons by the kind; undead summons and Magelight by vanilla OR the kind')
+if bonuses.CAST_KEYWORDS[3] != 'WAY_SummonDaedra' or ('keyword_cast', 10, 'WAY_SummonDaedra') not in \
+        bonuses.CHAIN_PERKS[('good_scamps_for_chores', 'b')][4]:
+    fail('Stage 9: Scamps for chores casts daedra summons 10% faster by the kind (4th cast keyword: old saves)')
+# 4. the scripts
+if ap.get('KindRaces') != [sk_id_all[r] for r, _k in bonuses.KIND_RACES] \
+   or ap.get('KindKeywords') != [by_edid[bonuses.KIND_KEYWORD[k]].formid for _r, k in bonuses.KIND_RACES] \
+   or ap.get('SummonDaedraKind') != by_edid['WAY_SummonDaedra'].formid:
+    fail('Stage 9: WAY_PlayerAlias.KindRaces / KindKeywords / SummonDaedraKind')
+_m = _body(alias_src, 'Matches(Actor a, Form f)')
+if 'KindRaces.Find(r)' not in _m or 'a.HasKeyword(KindKeywords[k])' not in _m:
+    fail('Stage 9: Matches must count the same kind of race from the DLC and other mods')
+if 'fx.HasKeyword(SummonDaedraKind)' not in _body(alias_src, 'SummonsDaedra(Spell sp)') \
+   or 'WAY_Native.PeopleRace(r)' not in _body(alias_src, 'PersuasionWith(Actor who)'):
+    fail('Stage 9: the haunted house by the daedra-summon kind; persuasion by the people race')
+if 'WAY_Native.PeopleRace(mine)' not in open(os.path.join(psc_dir, 'WAY_Creator.psc'), encoding='utf-8').read():
+    fail('Stage 9: How? (PlayerTreeRace) counts a recognized race as its vanilla race')
+if gc.get('BanishKind') != by_edid['WAY_Banish'].formid or 'fx.HasKeyword(BanishKind)' not in _gcsrc:
+    fail('Stage 9: WAY_GoodChains.BanishKind: any banishing effect counts')
+if au.get('FleeingAnimalKind') != by_edid['WAY_KindFleeingAnimal'].formid or 'a.HasKeyword(FleeingAnimalKind)' not in _ca_src:
+    fail('Stage 9: WAY_ChainAuras.FleeingAnimalKind: Foxy helps with any animal of those kinds')
+for _n in ('string Function CompatSummary() global native', 'Race Function PeopleRace(Race r) global native'):
+    if _n not in native_src:
+        fail('Stage 9: WAY_Native.psc must declare %s' % _n)
+if 'compat::Apply();' not in cpp_src.split('case SKSE::MessagingInterface::kDataLoaded:')[1].split('break;')[0] \
+   or 'compat::RegisterPapyrus(a_vm);' not in cpp_src or 'src/compat.cpp' not in open(
+        os.path.join(ROOT, 'Plugin', 'CMakeLists.txt'), encoding='utf-8').read():
+    fail('Stage 9: the DLL tags at kDataLoaded and registers CompatSummary / PeopleRace')
+for _n in ('WAY_Native.CompatSummary()', '0x0322B1, "Dragonborn.esm"', '0x0145C5, "Dragonborn.esm"',
+           '0x015124, "Dawnguard.esm"', '0x033C66, "Dragonborn.esm"'):
+    if _n not in mcm_src:
+        fail('Stage 9: Testing page: %s' % _n)
+# 5. the race rules (a mirror of compat.cpp TagRaces) on Skyrim and the DLC: what they must and must not find
+def _rule_races():
+    _out = {}
+    for _fn in ('Skyrim.esm', 'Dawnguard.esm', 'Dragonborn.esm'):
+        _pl = Plugin(os.path.join(r'D:\SteamLibrary\steamapps\common\Skyrim Special Edition\Data', _fn), types={'RACE'})
+        for _r in _pl.records:
+            _kw = _r.get('KWDA')
+            _kws = set(struct.unpack('<%dI' % (len(_kw) // 4), _kw)) if _kw else set()
+            _subs = _r.subs
+            _sk = [d.rstrip(bytes(1)).decode('cp1252').lower().replace(chr(92), '/') for i, (s, d) in enumerate(_subs)
+                   if s == 'ANAM' and i and _subs[i - 1][0] in ('MNAM', 'FNAM')]
+            _sk = [x[7:] if x.startswith('meshes/') else x for x in _sk]
+            for _k, _ru in bonuses.COMPAT.items():
+                if not (_ru.get('skeletons') or _ru.get('words')):
+                    continue
+                if _ru.get('skeletons') and not any(x.startswith(s) for x in _sk for s in _ru['skeletons']):
+                    continue
+                if _ru.get('words') and not any(w.lower() in _r.edid.lower() for w in _ru['words']):
+                    continue
+                if any(sk_id_all[x] in _kws for x in _ru.get('skip', [])) or not all(sk_id_all[x] in _kws for x in _ru.get('need', [])):
+                    continue
+                _out.setdefault(_k, set()).add(_r.edid)
+    return _out
+_rr = _rule_races()
+for _k, _e in (('werewolf', 'DLC2WerebearBeastRace'), ('falmer', 'FalmerFrozenVampRace'), ('spider', 'DLC2ExpSpiderBaseRace'),
+               ('nord', 'DLC1NordRace'), ('nord', 'NordRaceAstrid'), ('small_animal', 'DLC2MudcrabSolstheimRace'),
+               ('small_animal', 'DLC1HuskyBareRace'), ('wolf', 'WolfRace'), ('bear', 'BearSnowRace')):
+    if _e not in _rr.get(_k, set()):
+        fail('Stage 9: the %s rule should find %s' % (_k, _e))
+for _k, _e in (('wolf', 'DLC1DeathHoundRace'), ('wolf', 'FoxRace'), ('spider', 'DwarvenSpiderRace'),
+               ('falmer', 'ChaurusRace'), ('nord', 'DLC2RieklingRace')):
+    if _e in _rr.get(_k, set()):
+        fail('Stage 9: the %s rule must not find %s' % (_k, _e))
 
 if problems:
     print('\nPROBLEMS:')

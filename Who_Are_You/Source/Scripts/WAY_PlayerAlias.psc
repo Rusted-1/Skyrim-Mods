@@ -123,9 +123,16 @@ ActorBase Property TestWeakDaedra Auto
 {Testing page (0.19.0): a weak flame atronach, for the Banisher's fireball.}
 ActorBase Property TestFox Auto
 {Testing page (0.19.0): a fox, for Foxy's helpers.}
-Keyword[] Property CastKeyword Auto
-{0.16.0: the spell keywords a casting-speed bonus can name (keyword_cast), with their editor ids.}
-string[] Property CastKeywordName Auto
+Keyword[] Property CastKeywords Auto
+{0.16.0: the spell keywords a casting-speed bonus can name (keyword_cast), with their editor ids. 0.37.0: renamed
+(was CastKeywords) because the 4th is now WAY_SummonDaedra (it was MagicSummonFire, -Frost, -Shock).}
+string[] Property CastKeywordNames Auto
+Race[] Property KindRaces Auto
+{0.37.0 (Stage 9): vanilla races and the kind keyword WhoAreYou.dll gives to every race of their kind (KindKeywords),
+so Matches() also counts the DLC's and other mods' spiders, wolves, bears, Falmer, werewolves, frost atronachs.}
+Keyword[] Property KindKeywords Auto
+Keyword Property SummonDaedraKind Auto
+{0.37.0: magic effects that summon a daedra (WhoAreYou.dll decides by the summoned creature's race).}
 Spell Property TestSoulTrap Auto
 SoulGem Property TestSoulGem Auto
 Spell Property TestAtronach Auto
@@ -235,7 +242,7 @@ float harvestMore3 = 0.0      ; The ingredient hunter (second perk, Mastery): % 
 float harvestMore4 = 0.0
 float harvestMore5 = 0.0
 ; 0.16.0 (WhoAreYou.dll): % faster attacks per kind (all, melee, bow, unarmed, spell_hand, vs_undead, vs_vampire),
-; undead attacking slower (two distances), % faster casting per CastKeyword (one at a time / both hands),
+; undead attacking slower (two distances), % faster casting per CastKeywords (one at a time / both hands),
 ; with a weapon in the other hand; the Testing page's switch for the attack hook
 float[] attackPct
 float[] slowMeters
@@ -614,10 +621,10 @@ Function SendSpeed()
 	WAY_Native.SetUndeadAttackSlow(0, slowMeters[0], slowPct[0])
 	WAY_Native.SetUndeadAttackSlow(1, slowMeters[1], slowPct[1])
 	i = 0
-	While i < CastKeyword.Length && i < keywordCast.Length
-		If CastKeyword[i] && (keywordCast[i] != 0.0 || dualKeywordCast[i] != 0.0)
-			WAY_Native.SetKeywordCastSpeed(CastKeyword[i], keywordCast[i], false)
-			WAY_Native.SetKeywordCastSpeed(CastKeyword[i], dualKeywordCast[i], true)
+	While i < CastKeywords.Length && i < keywordCast.Length
+		If CastKeywords[i] && (keywordCast[i] != 0.0 || dualKeywordCast[i] != 0.0)
+			WAY_Native.SetKeywordCastSpeed(CastKeywords[i], keywordCast[i], false)
+			WAY_Native.SetKeywordCastSpeed(CastKeywords[i], dualKeywordCast[i], true)
 		EndIf
 		i += 1
 	EndWhile
@@ -833,7 +840,7 @@ Function AddBonus(string what, float value, string who, int races)
 		slowPct[slot] = slowPct[slot] + value
 		SendCastSpeed()
 	ElseIf what == "keyword_cast" || what == "dual_keyword_cast" ; who = the keyword's editor id
-		int kw = CastKeywordName.Find(who)
+		int kw = CastKeywordNames.Find(who)
 		If kw >= 0 && what == "keyword_cast"
 			keywordCast[kw] = keywordCast[kw] + value
 		ElseIf kw >= 0
@@ -927,9 +934,9 @@ Function ClearBonuses()
 	EndWhile
 	i = 0
 	While keywordCast && i < keywordCast.Length
-		If CastKeyword && i < CastKeyword.Length && CastKeyword[i] && WAY_Native.Loaded()
-			WAY_Native.SetKeywordCastSpeed(CastKeyword[i], 0.0, false) ; SendSpeed skips the ones at 0
-			WAY_Native.SetKeywordCastSpeed(CastKeyword[i], 0.0, true)
+		If CastKeywords && i < CastKeywords.Length && CastKeywords[i] && WAY_Native.Loaded()
+			WAY_Native.SetKeywordCastSpeed(CastKeywords[i], 0.0, false) ; SendSpeed skips the ones at 0
+			WAY_Native.SetKeywordCastSpeed(CastKeywords[i], 0.0, true)
 		EndIf
 		keywordCast[i] = 0.0
 		dualKeywordCast[i] = 0.0
@@ -1024,7 +1031,11 @@ float Function PersuasionWith(Actor who)
 		pct += Auras().AuraVampirePersuadePct as float
 	EndIf
 	If persuadeRaceCount > 0
-		int i = persuadeRaces.Find(who.GetRace())
+		Race r = who.GetRace()
+		int i = persuadeRaces.Find(r)
+		If i < 0 && WAY_Native.Loaded()
+			i = persuadeRaces.Find(WAY_Native.PeopleRace(r)) ; 0.37.0: DLC1NordRace counts as a Nord, and so on
+		EndIf
 		If i >= 0 && i < persuadeRaceCount
 			pct += persuadeRaceValue[i]
 		EndIf
@@ -2202,7 +2213,11 @@ bool Function Matches(Actor a, Form f)
 	EndIf
 	Race r = f as Race
 	If r
-		return a.GetRace() == r
+		If a.GetRace() == r
+			return true
+		EndIf
+		int k = KindRaces.Find(r) ; 0.37.0: the same kind from the DLC or another mod (WhoAreYou.dll)
+		return k >= 0 && k < KindKeywords.Length && KindKeywords[k] && a.HasKeyword(KindKeywords[k])
 	EndIf
 	Keyword kw = f as Keyword
 	If kw
@@ -2480,14 +2495,19 @@ bool Function LootKind(Form item)
 	return item as MiscObject && item.HasKeyword(GemKeyword)
 EndFunction
 
-; The haunted house: a spell that conjures an atronach or a Dremora.
+; The haunted house: a spell that conjures an atronach or a Dremora. 0.37.0: with WhoAreYou.dll, any spell that
+; summons a daedra (it decides by the creature, so a mod's summoned draugr with the shock keyword doesn't count).
 bool Function SummonsDaedra(Spell sp)
 	int n = sp.GetNumEffects()
+	bool byKind = SummonDaedraKind && WAY_Native.Loaded()
 	int i = 0
 	While i < n
 		MagicEffect fx = sp.GetNthEffectMagicEffect(i)
+		If byKind && fx && fx.HasKeyword(SummonDaedraKind)
+			return true
+		EndIf
 		int k = 0
-		While fx && k < DaedraSummonKeywords.Length
+		While !byKind && fx && k < DaedraSummonKeywords.Length
 			If fx.HasKeyword(DaedraSummonKeywords[k])
 				return true
 			EndIf

@@ -50,6 +50,8 @@ Spell Property ChainComeback Auto
 {Build 4c (0.19.0): Shocking Comeback on each enemy (stun 5 s, 20 shock/s for 10 s).}
 Race[] Property FoxyRaces Auto
 {Foxy's small animals (foxes, hares, chickens, goats).}
+Keyword Property FleeingAnimalKind Auto
+{0.37.0 (Stage 9): WhoAreYou.dll gives this to the DLC's and other mods' animals of Foxy's kinds too.}
 Faction Property HelperFaction Auto
 {WAY_SummonFaction: allied to the player, like the mod's summons.}
 Faction Property ProvokedFaction Auto
@@ -1029,7 +1031,7 @@ Function FoxyRoll()
 	int i = 0
 	While i < near.Length
 		Actor a = near[i]
-		If a && FoxyRaces.Find(a.GetRace()) >= 0 && foxyRolled.Find(a) < 0 && !a.IsHostileToActor(PlayerRef)
+		If a && (FoxyRaces.Find(a.GetRace()) >= 0 || (FleeingAnimalKind && a.HasKeyword(FleeingAnimalKind))) && foxyRolled.Find(a) < 0 && !a.IsHostileToActor(PlayerRef)
 			int k = foxyRolled.Find(None)
 			If k >= 0
 				foxyRolled[k] = a

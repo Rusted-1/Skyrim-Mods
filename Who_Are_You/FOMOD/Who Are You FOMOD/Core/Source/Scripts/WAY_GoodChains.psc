@@ -90,6 +90,8 @@ Spell Property ChainStun15 Auto
 {Down you go: knocked down for 15 s.}
 MagicEffect[] Property BanishEffect Auto
 {Vanilla's banishing effects: a daedra hit by one is banished.}
+Keyword Property BanishKind Auto
+{0.37.0 (Stage 9): WhoAreYou.dll gives this to every banishing effect, the DLC's and other mods' too.}
 Explosion Property BanisherExplosion Auto
 {Vanilla Fireball's blast: the look and sound of the Banisher's fireball.}
 int Property HitShockTouchStun = 5 Auto
@@ -1230,7 +1232,7 @@ bool Function IsBanish(Form f)
 		Else
 			fx = en.GetNthEffectMagicEffect(i)
 		EndIf
-		If fx && BanishEffect.Find(fx) >= 0
+		If fx && (BanishEffect.Find(fx) >= 0 || (BanishKind && fx.HasKeyword(BanishKind)))
 			return true
 		EndIf
 		i += 1
