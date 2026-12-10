@@ -49,9 +49,10 @@ first 42 and every other call gave 0 - the family modifiers and 14 other numbers
 *D passed with 0.38.5 (Rusted-1, 2026-12-10: "They work now!").*
 
 ## E. The other numbers that were 0 (0.38.0 to 0.38.4; fixed in 0.38.5)
+*Closed without a game test (Rusted-1, 2026-12-10: "E is fine since the code works now and it already sorta worked before").*
 Only if you have these; otherwise skip. With the research log on, the log on load shows the right numbers.
-- [ ] Born to smith (refund chance) or The Freezing Argonian (potions last longer): the log line on load is no longer 0%.
-- [ ] Conquered bandits or Forsworn: now and then one flees again.
+- [-] Born to smith (refund chance) or The Freezing Argonian (potions last longer): the log line on load is no longer 0%.
+- [-] Conquered bandits or Forsworn: now and then one flees again.
 
 ## Set aside until release testing (Stage 1, Optional)
 Each needs a Vortex profile without that mod, so they wait for the final install test.
