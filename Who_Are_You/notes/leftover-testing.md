@@ -19,7 +19,7 @@ Testing: Good chains page, "Speed and powers": **Spawn a vampire follower** (0.3
 vampire on your side when you close the menu (it fights beside you but doesn't follow you; your own followers are
 left alone). **Spawn a weak vampire** gives a hostile one.
 - [ ] Hit a hostile vampire: it still burns.
-- [ ] Hit the vampire follower (or Serana) once: it doesn't burn. With the research log on, WhoAreYou.log says
+- [ ] Hit the vampire follower (or Serana) once: it doesn't burn. WhoAreYou.log says
       "Testing: a vampire follower appeared (teammate True, hostile False)". A bystander you hit once
       doesn't burn or flee either.
 
