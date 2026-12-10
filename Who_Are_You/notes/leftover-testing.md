@@ -1,4 +1,4 @@
-# Leftover tests (build 0.38.5)
+# Leftover tests (build 0.38.5) - ALL DONE 2026-12-10
 
 Sorted 2026-12-10 from the 33 boxes left open in Stages 1 to 7. 21 were closed without a game test: 9 because
 the code guarantees them (the reason is written next to each box), 3 because Rusted-1 had already said the
@@ -54,7 +54,6 @@ Only if you have these; otherwise skip. With the research log on, the log on loa
 - [-] Born to smith (refund chance) or The Freezing Argonian (potions last longer): the log line on load is no longer 0%.
 - [-] Conquered bandits or Forsworn: now and then one flees again.
 
-## Set aside until release testing (Stage 1, Optional)
-Each needs a Vortex profile without that mod, so they wait for the final install test.
-- Without Alternate Perspective Reborn: the vanilla AP room's pedestal spot looks right.
-- Without Alternate Perspective: the journal arrives after the Helgen cart ride.
+## Stage 1, Optional - passed (Rusted-1, 2026-12-10)
+- [x] Without Alternate Perspective Reborn: the vanilla AP room's pedestal spot looks right ("a decent enough spot").
+- [x] Without Alternate Perspective: the journal arrives (the same journal as leaving the pedestal unfinished).
