@@ -93,8 +93,8 @@ How it decides, in order:
 races count as nobody unless the compatibility file says which race; any banishing spell and any light spell you
 throw count).
 
-## Built in 0.37.0
-Testing: `notes/stage9-testing.md`.
+## Built in 0.37.0 (PASSED)
+Testing: `notes/stage9-testing.md` (Rusted-1, 2026-12-09: "Looks like it all works!").
 - **WhoAreYou.dll** (`Plugin/src/compat.cpp`): at kDataLoaded it reads `SKSE\Plugins\WhoAreYou\Compat\*.json` (in
   name order; the format is in the folder's README.txt and at the top of compat.cpp) and gives 25 keywords of
   WhoAreYou.esp (`WAY_Kind...`, `WAY_People...`, `WAY_SummonDaedra`, ...) to the races and magic effects that fit.
