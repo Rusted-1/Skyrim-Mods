@@ -13,7 +13,7 @@ Writes into the project folder:
 FormIDs are fixed below, so options.json can reference them safely.
 Pedestal positions live in PEDESTAL_* - change them and re-run.
 """
-import os, sys, struct, math, json
+import os, re, sys, struct, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from esp import (Plugin, record, group, header, zstr, wstr, vmad, script, prop_object, prop_int, prop_float,
                  prop_object_array, prop_string_array, prop_int_array)
@@ -218,6 +218,8 @@ LIVE_PROPS = {
     'WAY_Army': ['SwarmRisePct', 'SwarmAuraPct'],
 }
 BALANCE_PSC = os.path.join('Source', 'Scripts', 'WAY_Balance.psc')
+SRC_SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Source', 'Scripts')  # 0.38.5
+BALANCE_MAX_FUNCTIONS = 400   # 0.38.5: Skyrim's limit is 511 global functions a script (a 9-bit count)
 BALANCE_TEXT, PROPS_DUMP = '', {}
 
 def _psc_str(s):
@@ -253,11 +255,25 @@ def balance_psc(scripts):
             else:
                 out += ['%s Function %s() global' % (ptype, pn),
                         '\treturn %s' % (_psc_str(p.value) if base == 'string' else _psc_num(p.value, base)), 'EndFunction', '']
-    out.append('; ---- every balance number, for the scripts that use one directly')
+    # 0.38.5: only the numbers a script calls. Skyrim keeps a script's count of global functions in 9 bits
+    # (ObjectTypeInfo::staticFunctionCount), so a script with 512 or more loses all but count % 512 of them and
+    # every other call returns 0. 0.38.0 to 0.38.4 had one for every number (554): the family bonuses and 20 more
+    # numbers were 0 in the game.
+    import glob
+    called = set()
+    for src in glob.glob(os.path.join(SRC_SCRIPTS, '*.psc')):
+        if os.path.basename(src).lower() != 'way_balance.psc':
+            called |= {c.lower() for c in re.findall(r'WAY_Balance\.(\w+)\(', open(src, encoding='cp1252').read())}
+    out.append('; ---- the balance numbers the scripts use directly (owner__number)')
     for k in sorted(balance.VALUES):
         fn = k.replace('.', '__')
+        if fn.lower() not in called:
+            continue
         assert fn.lower() not in {n.lower() for n in names}, fn
+        names.add(fn)
         out += ['int Function %s() global' % fn, '\treturn %s' % _psc_num(balance.VALUES[k], 'int'), 'EndFunction']
+    assert len(names) <= BALANCE_MAX_FUNCTIONS, ('WAY_Balance would have %d global functions; Skyrim sees at most 511'
+                                                 % len(names))
     return '\n'.join(out) + '\n'
 
 COMPAT_FILE = os.path.join('SKSE', 'Plugins', 'WhoAreYou', 'Compat', 'WhoAreYou_Base.json')

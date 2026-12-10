@@ -75,16 +75,16 @@ jails, barracks, cellars, halls of the dead, the orphanage, Calixto's house or t
 
 ## 0.33.0: Namira's feed key (Rusted-1: "an option to use a different button bind for the feeding")
 
-*0.38.4 (Rusted-1: "it has to be more accessible"): the two rows moved to the Your Story page, section "Namira's pact", named "Feed with" and "Feed key". Test them there: `notes/leftover-testing.md`, C.*
+*0.38.4 (Rusted-1: "it has to be more accessible"): the two rows moved to the Your Story page, section "Namira's pact", named "Feed with" and "Feed key". Test them there: `notes/leftover-testing.md`, C.* **PASSED with 0.38.4 (Rusted-1, 2026-12-10).**
 
 Good moments page, Settings: **"Namira: feed with"** switches between **Activate button** (the Feed choice when
 you activate a dead person, as before) and **Feed key**. With Feed key, the Feed choice leaves the Activate button
 (it only searches), and **"Namira: feed key"** (default G, *picked*: unbound in vanilla) feeds on the dead person
 under your crosshair. Both ways feed the same way (the game's feeding, then Namira's Feast).
 
-- [ ] Install `Outputs\Who Are You 0.33.0.zip`. Good moments page: the two new rows under Settings.
-- [ ] "Namira: feed with" to Feed key: activating a dead bandit only searches; G feeds.
-- [ ] Pick another key under "Namira: feed key": that key feeds, G doesn't. A key that's already in use asks first.
-- [ ] The same body can't be fed on twice ("You have already fed on this body.").
-- [ ] Back to Activate button: the Feed choice is back, and the key does nothing.
-- [ ] Save, load: the setting and the key stay.
+- [x] Install `Outputs\Who Are You 0.33.0.zip`. Good moments page: the two new rows under Settings.
+- [x] "Namira: feed with" to Feed key: activating a dead bandit only searches; G feeds.
+- [x] Pick another key under "Namira: feed key": that key feeds, G doesn't. A key that's already in use asks first.
+- [x] The same body can't be fed on twice ("You have already fed on this body.").
+- [x] Back to Activate button: the Feed choice is back, and the key does nothing.
+- [x] Save, load: the setting and the key stay.

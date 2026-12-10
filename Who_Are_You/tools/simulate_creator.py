@@ -2882,8 +2882,9 @@ for _n in ('LoadBalance() ; 0.38.0', 'Auras().LoadBalance()', '(GetOwningQuest()
 if 'LoadBalance() ; 0.38.0' not in _gcsrc.split('Event OnPlayerLoadGame()')[1].split('EndEvent')[0]:
     fail('0.38.0: WAY_GoodChains.OnPlayerLoadGame must call LoadBalance before CheckAll')
 _wb = open(os.path.join(psc_dir, 'WAY_Balance.psc'), encoding='cp1252').read()
-for _k, _v in _balance.VALUES.items():
-    if 'int Function %s() global\n\treturn %d\n' % (_k.replace('.', '__'), _v) not in _wb:
+for _k, _v in _balance.VALUES.items():   # 0.38.5: only the numbers a script calls are in it (Skyrim's 511 limit)
+    _fn = 'int Function %s() global\n' % _k.replace('.', '__')
+    if _fn in _wb and _fn + '\treturn %d\n' % _v not in _wb:
         fail('Source/Scripts/WAY_Balance.psc is out of date (%s): run Tools/build_plugins.py' % _k)
         break
 for _src_name in os.listdir(psc_dir):
@@ -3022,6 +3023,17 @@ if 'namiraWithId' in _good or 'namiraKeyId' in _good:
     fail('0.38.4: the Namira feed rows belong on the Your Story page, not the Good moments page')
 if not _story or 'AddNamiraSettings(' not in _story.group(1):
     fail('0.38.4: the Your Story page must show AddNamiraSettings after the fears')
+
+# ---- 0.38.5: Skyrim sees at most 511 global functions in one script (a 9-bit count); past that it keeps count % 512
+# and every other call returns 0 (0.38.0 to 0.38.4: WAY_Balance had 554, and the family bonuses showed +0).
+import glob as _glob
+for _pex_src in _glob.glob(os.path.join(ROOT, 'Source', 'Scripts', '*.psc')):
+    _txt = open(_pex_src, encoding='cp1252').read()
+    _nglobal = len(re.findall(r'^[^;\n]*\bFunction\s+\w+\s*\([^)\n]*\)[^;\n]*\bglobal\b', _txt, re.M | re.I))
+    _nmember = len(re.findall(r'^[^;\n]*\bFunction\s+\w+\s*\(', _txt, re.M | re.I)) - _nglobal
+    if _nglobal > 400 or _nmember > 400:
+        fail('0.38.5: %s has %d global and %d other functions; Skyrim drops them past 511 (keep under 400)'
+             % (os.path.basename(_pex_src), _nglobal, _nmember))
 
 if problems:
     print('\nPROBLEMS:')

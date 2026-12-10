@@ -57,7 +57,7 @@ take damage so it worked", so it's ticked.
 - [x] A spider that isn't hostile (a summoned or calmed one) is left alone. *(checked in the code, 2026-12-10: the stomp only reaches spiders hostile to you (IsHostileToActor))*
 
 ### F. Nothing else changes
-- [ ] Hits on followers and bystanders never make them flee or burn.
+- [x] Hits on followers and bystanders never make them flee or burn. *(passed with 0.38.4, 2026-12-10)*
       *2026-12-10: the code didn't check this (Serana would have burned). Fixed in 0.38.2; test it there (`notes/leftover-testing.md`).*
 - [x] Without these fears conquered, the row says "none" and none of this happens. *(checked in the code, 2026-12-10: ConquerExtras returns "none", and every part checks Conquered(...) first)*
 
