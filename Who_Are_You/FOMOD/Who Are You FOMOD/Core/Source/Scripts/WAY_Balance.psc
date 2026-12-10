@@ -5,36 +5,36 @@ change Tools/balance.json (Docs/Balance_Editor.html) and build again.}
 ; ---- WAY_PlayerAlias: given again on every game load (WAY_PlayerAlias.LoadBalance)
 int[] Function FearOvercomeAt() global
 	int[] a = new int[13]
-	a[0] = 25
-	a[1] = 20
+	a[0] = 50
+	a[1] = 30
 	a[2] = 10
-	a[3] = 30
+	a[3] = 40
 	a[4] = 20
-	a[5] = 10
+	a[5] = 15
 	a[6] = 10
-	a[7] = 8
-	a[8] = 8
-	a[9] = 15
-	a[10] = 40
-	a[11] = 25
+	a[7] = 10
+	a[8] = 5
+	a[9] = 20
+	a[10] = 50
+	a[11] = 30
 	a[12] = 15
 	return a
 EndFunction
 
 int[] Function FearConquerAt() global
 	int[] a = new int[13]
-	a[0] = 75
-	a[1] = 60
+	a[0] = 100
+	a[1] = 90
 	a[2] = 30
-	a[3] = 90
+	a[3] = 80
 	a[4] = 60
-	a[5] = 30
-	a[6] = 30
-	a[7] = 24
-	a[8] = 24
-	a[9] = 45
-	a[10] = 120
-	a[11] = 75
+	a[5] = 35
+	a[6] = 35
+	a[7] = 30
+	a[8] = 20
+	a[9] = 55
+	a[10] = 100
+	a[11] = 80
 	a[12] = 30
 	return a
 EndFunction
@@ -119,12 +119,12 @@ EndFunction
 int[] Function ChainGoal() global
 	int[] a = new int[24]
 	a[0] = 20
-	a[1] = 12
+	a[1] = 15
 	a[2] = 20000
 	a[3] = 100
 	a[4] = 100
 	a[5] = 100
-	a[6] = 110
+	a[6] = 100
 	a[7] = 100
 	a[8] = 100
 	a[9] = 100
@@ -215,7 +215,7 @@ string[] Function ChainTextA() global
 	a[7] = "Two-handed weapons are the stuff. The big swings never cease to make you smile. Deal 30% more damage with two-handed weapons, 15% chance to paralyze an enemy for 10 seconds when you hit them. You also have a 5% chance to send them flying when you hit them."
 	a[8] = "You find that shock spells can do funny things to the human body. Hitting an enemy with a shock spell can paralyze them for 5 seconds. 10% chance of this happening."
 	a[9] = "Making the most amount of potions and preserving materials is a solid strategy. Potions are 50% stronger, and you now brew 3x more."
-	a[10] = "That rock inside you has started to get warm. Spells cost 10% less to cast, and gain +10 magic."
+	a[10] = "That rock inside you has started to get warm. Spells cost 15% less to cast, and gain +10 magic."
 	a[11] = "Your punches hit far faster than they used to, unarmed attacks swing 15% faster and cost 5% less stamina."
 	a[12] = "The undead make for great practice. Deal 10% more damage to them and attack them 5% faster."
 	a[13] = "You find that annoying your enemies with frost spells is really funny. Frost spells now slow the enemy by 15% in both movement and attack."
@@ -244,7 +244,7 @@ string[] Function ChainTextB() global
 	a[7] = "One-handed weapons are easier to swing and handle. Deal 25% more damage with one-handed weapons, when using a shield gain 15% more armor, when dual wielding deal an additional 15% more damage, if you have a spell in one hand, that spell charges 15% faster and you swing 10% faster."
 	a[8] = "Your ability to maximize the output of your spells is shocking. Shock spells cost 10% less, cast 5% faster, when dual wielding the cost is reduced by an additional 10%."
 	a[9] = "Your ability to find more ingredients never ceases to amaze. You always pick 2X more ingredients with a 10% chance of picking 3X."
-	a[10] = "The rock inside of you feels heavy. Spells deal 10% more damage and last for 10% longer."
+	a[10] = "The rock inside of you feels heavy. Spells deal 15% more damage and last for 15% longer."
 	a[11] = "Hit them hard. Unarmed attacks deal 15% more damage and swing 5% faster."
 	a[12] = "The undead are wary of your presence. They move and attack 5% slower in your presence and deal 10% less damage to you."
 	a[13] = "You like the snow a lot more now. When entering combat a friendly frost atronach spawns next to you and helps you in combat. Frost spells cost 15% less to cast."
@@ -282,7 +282,7 @@ int[] Function ChainScriptValue() global
 	a[16] = 40
 	a[17] = 30
 	a[18] = 10
-	a[19] = 10
+	a[19] = 15
 	a[20] = 15
 	a[21] = 30
 	a[22] = 5
@@ -367,7 +367,7 @@ int Function AuraMagelightPct() global
 EndFunction
 
 int Function AuraBreathPct() global
-	return 5
+	return 10
 EndFunction
 
 int Function AuraLockBreakOpenPct() global
@@ -441,10 +441,10 @@ int Function bad_captured_by_the_falmer__conq_poison() global
 	return 10
 EndFunction
 int Function bad_captured_by_the_falmer__conquer() global
-	return 60
+	return 90
 EndFunction
 int Function bad_captured_by_the_falmer__overcome() global
-	return 20
+	return 30
 EndFunction
 int Function bad_captured_by_the_falmer__poison_taken() global
 	return 10
@@ -474,13 +474,13 @@ int Function bad_kidnapped_by_necromancers__conq_summon_damage_taken() global
 	return 10
 EndFunction
 int Function bad_kidnapped_by_necromancers__conquer() global
-	return 120
+	return 100
 EndFunction
 int Function bad_kidnapped_by_necromancers__damage_dealt() global
 	return 10
 EndFunction
 int Function bad_kidnapped_by_necromancers__overcome() global
-	return 40
+	return 50
 EndFunction
 int Function bad_magic_makes_you_sick__fire_chance() global
 	return 10
@@ -504,31 +504,31 @@ int Function bad_the_bandit_raid__conq_damage() global
 	return 10
 EndFunction
 int Function bad_the_bandit_raid__conq_flee_chance() global
-	return 15
+	return 20
 EndFunction
 int Function bad_the_bandit_raid__conq_speed() global
 	return 10
 EndFunction
 int Function bad_the_bandit_raid__conquer() global
-	return 75
+	return 100
 EndFunction
 int Function bad_the_bandit_raid__damage_taken() global
 	return 10
 EndFunction
 int Function bad_the_bandit_raid__overcome() global
-	return 25
+	return 50
 EndFunction
 int Function bad_the_bear_attack__conq_damage_taken() global
 	return 10
 EndFunction
 int Function bad_the_bear_attack__conquer() global
-	return 30
+	return 35
 EndFunction
 int Function bad_the_bear_attack__damage_taken() global
 	return 15
 EndFunction
 int Function bad_the_bear_attack__overcome() global
-	return 10
+	return 15
 EndFunction
 int Function bad_the_belly_flop__stamina_regen() global
 	return 15
@@ -552,7 +552,7 @@ int Function bad_the_forsworn_ambush__conq_speed() global
 	return 15
 EndFunction
 int Function bad_the_forsworn_ambush__conquer() global
-	return 75
+	return 80
 EndFunction
 int Function bad_the_forsworn_ambush__damage_dealt() global
 	return 5
@@ -561,7 +561,7 @@ int Function bad_the_forsworn_ambush__damage_taken() global
 	return 15
 EndFunction
 int Function bad_the_forsworn_ambush__overcome() global
-	return 25
+	return 30
 EndFunction
 int Function bad_the_fus_mishap__chance() global
 	return 10
@@ -579,7 +579,7 @@ int Function bad_the_haunted_house__conq_summon_speed() global
 	return 5
 EndFunction
 int Function bad_the_haunted_house__conquer() global
-	return 30
+	return 35
 EndFunction
 int Function bad_the_haunted_house__damage_dealt() global
 	return 10
@@ -594,10 +594,10 @@ int Function bad_the_melted_magician__conq_spells() global
 	return 5
 EndFunction
 int Function bad_the_melted_magician__conquer() global
-	return 45
+	return 55
 EndFunction
 int Function bad_the_melted_magician__overcome() global
-	return 15
+	return 20
 EndFunction
 int Function bad_the_melted_magician__spell_cost() global
 	return 15
@@ -609,16 +609,16 @@ int Function bad_the_snapped_bowstring__damage() global
 	return 5
 EndFunction
 int Function bad_the_spider_in_your_stomach__conq_damage_taken() global
-	return 10
+	return 20
 EndFunction
 int Function bad_the_spider_in_your_stomach__conquer() global
-	return 90
+	return 80
 EndFunction
 int Function bad_the_spider_in_your_stomach__damage_taken() global
 	return 10
 EndFunction
 int Function bad_the_spider_in_your_stomach__overcome() global
-	return 30
+	return 40
 EndFunction
 int Function bad_the_spider_in_your_stomach__venom() global
 	return 15
@@ -645,7 +645,7 @@ int Function bad_the_vampire_in_the_nursery__conq_explode_chance() global
 	return 10
 EndFunction
 int Function bad_the_vampire_in_the_nursery__conquer() global
-	return 24
+	return 30
 EndFunction
 int Function bad_the_vampire_in_the_nursery__damage_dealt() global
 	return 10
@@ -654,16 +654,16 @@ int Function bad_the_vampire_in_the_nursery__damage_taken() global
 	return 5
 EndFunction
 int Function bad_the_vampire_in_the_nursery__overcome() global
-	return 8
+	return 10
 EndFunction
 int Function bad_the_werewolf_rampage__conq_damage() global
 	return 15
 EndFunction
 int Function bad_the_werewolf_rampage__conq_damage_taken() global
-	return 5
+	return 15
 EndFunction
 int Function bad_the_werewolf_rampage__conquer() global
-	return 24
+	return 20
 EndFunction
 int Function bad_the_werewolf_rampage__damage_dealt() global
 	return 10
@@ -672,7 +672,7 @@ int Function bad_the_werewolf_rampage__damage_taken() global
 	return 15
 EndFunction
 int Function bad_the_werewolf_rampage__overcome() global
-	return 8
+	return 5
 EndFunction
 int Function bad_trapped_in_a_cave__conq_speed() global
 	return 10
@@ -693,10 +693,10 @@ int Function bad_trying_to_breathe_water__stamina_regen() global
 	return 20
 EndFunction
 int Function bad_wolves_took_your_sister__conq_damage() global
-	return 5
+	return 10
 EndFunction
 int Function bad_wolves_took_your_sister__conq_speed() global
-	return 10
+	return 15
 EndFunction
 int Function bad_wolves_took_your_sister__conquer() global
 	return 60
@@ -708,19 +708,19 @@ int Function bad_wolves_took_your_sister__overcome() global
 	return 20
 EndFunction
 int Function birth_a_bad_home__bonus() global
-	return 2
+	return 5
 EndFunction
 int Function birth_born_in_a_library__magicka_regen() global
-	return 2
+	return 5
 EndFunction
 int Function birth_born_in_a_library__speech() global
-	return 2
+	return 5
 EndFunction
 int Function birth_born_mid_battle__bonus() global
-	return 2
+	return 5
 EndFunction
 int Function birth_you_fell_right_out__speed() global
-	return 2
+	return 5
 EndFunction
 int Function creature_daedroth__fire_resist() global
 	return 5
@@ -990,7 +990,7 @@ int Function good_a_werewolf_best_friend__a_stamina_regen() global
 	return 15
 EndFunction
 int Function good_a_werewolf_best_friend__goal() global
-	return 12
+	return 15
 EndFunction
 int Function good_a_werewolf_best_friend__swing() global
 	return 10
@@ -1167,7 +1167,7 @@ int Function good_born_to_sneak__speed() global
 	return 10
 EndFunction
 int Function good_east_empire_sailor__breath() global
-	return 5
+	return 10
 EndFunction
 int Function good_east_empire_sailor__buy() global
 	return 10
@@ -1578,7 +1578,7 @@ int Function good_the_freezing_argonian__duration() global
 	return 10
 EndFunction
 int Function good_the_freezing_argonian__goal() global
-	return 110
+	return 100
 EndFunction
 int Function good_the_freezing_argonian__potency() global
 	return 15
@@ -1671,31 +1671,31 @@ int Function good_the_lonely_khajiit_ghost__goal() global
 	return 100
 EndFunction
 int Function good_the_lonely_khajiit_ghost__undead_taken() global
-	return 10
+	return 15
 EndFunction
 int Function good_the_runaway_atronach__fire_resist() global
-	return 5
+	return 15
 EndFunction
 int Function good_the_shooting_star__a_cost() global
-	return 10
+	return 15
 EndFunction
 int Function good_the_shooting_star__a_goal() global
 	return 500
 EndFunction
 int Function good_the_shooting_star__am_cast() global
-	return 10
+	return 15
 EndFunction
 int Function good_the_shooting_star__am_cost() global
-	return 15
+	return 20
 EndFunction
 int Function good_the_shooting_star__am_magicka_regen() global
 	return 25
 EndFunction
 int Function good_the_shooting_star__b_damage() global
-	return 10
+	return 15
 EndFunction
 int Function good_the_shooting_star__b_duration() global
-	return 10
+	return 15
 EndFunction
 int Function good_the_shooting_star__b_goal() global
 	return 500
@@ -1914,28 +1914,28 @@ int Function youth_budding_alchemist__potions() global
 	return 10
 EndFunction
 int Function youth_inspired_by_a_wizard__cast_speed() global
-	return 2
+	return 5
 EndFunction
 int Function youth_inspired_by_a_wizard__spell_cost() global
-	return 3
+	return 5
 EndFunction
 int Function youth_market_guard_in_training__armor_weight() global
-	return 8
+	return 10
 EndFunction
 int Function youth_market_guard_in_training__speed() global
-	return 5
+	return 8
 EndFunction
 int Function youth_minor_clerk__book_xp() global
 	return 25
 EndFunction
 int Function youth_minor_clerk__scrolls() global
-	return 25
+	return 15
 EndFunction
 int Function youth_saved_by_a_healer__healing() global
-	return 12
+	return 15
 EndFunction
 int Function youth_saved_by_a_healer__healing_cost() global
-	return 6
+	return 5
 EndFunction
 int Function youth_street_thief__gold() global
 	return 5

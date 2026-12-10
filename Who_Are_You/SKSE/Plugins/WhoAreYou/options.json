@@ -1349,7 +1349,7 @@
    {
     "id": "birth_a_bad_home",
     "name": "A bad home",
-    "desc": "In a bad home. Gain +2% to sneak, light armor, and blocking.",
+    "desc": "In a bad home. Gain +5% to sneak, light armor, and blocking.",
     "effects": [
      {
       "type": "spell",
@@ -1358,14 +1358,14 @@
     ],
     "status": "all",
     "chunks": [
-     "In a bad home. Gain +2% to sneak, light armor, and blocking."
+     "In a bad home. Gain +5% to sneak, light armor, and blocking."
     ],
     "label": "A bad home "
    },
    {
     "id": "birth_born_mid_battle",
     "name": "Born mid-battle",
-    "desc": "When your parents were fighting something: Gain +2 health, and your heavy armor and melee weapon damage are 2% better.",
+    "desc": "When your parents were fighting something: Gain +2 health, and your heavy armor and melee weapon damage are 5% better.",
     "effects": [
      {
       "type": "spell",
@@ -1374,14 +1374,14 @@
     ],
     "status": "all",
     "chunks": [
-     "When your parents were fighting something: Gain +2 health, and your heavy armor and melee weapon damage are 2% better."
+     "When your parents were fighting something: Gain +2 health, and your heavy armor and melee weapon damage are 5% better."
     ],
     "label": "Born mid-battle "
    },
    {
     "id": "birth_you_fell_right_out",
     "name": "You fell right out",
-    "desc": "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Move 2% faster and gain +2 stamina.",
+    "desc": "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Move 5% faster and gain +2 stamina.",
     "effects": [
      {
       "type": "spell",
@@ -1390,14 +1390,14 @@
     ],
     "status": "all",
     "chunks": [
-     "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Move 2% faster and gain +2 stamina."
+     "Unexpectedly, your mother's water randomly broke and you literally fell out in a second: Move 5% faster and gain +2 stamina."
     ],
     "label": "You fell right out "
    },
    {
     "id": "birth_born_in_a_library",
     "name": "Born in a library",
-    "desc": "In a library: Gain +2 magic, your magic regenerates 2% faster, and your speech is 2% better.",
+    "desc": "In a library: Gain +2 magic, your magic regenerates 5% faster, and your speech is 5% better.",
     "effects": [
      {
       "type": "spell",
@@ -1406,7 +1406,7 @@
     ],
     "status": "all",
     "chunks": [
-     "In a library: Gain +2 magic, your magic regenerates 2% faster, and your speech is 2% better."
+     "In a library: Gain +2 magic, your magic regenerates 5% faster, and your speech is 5% better."
     ],
     "label": "Born in a library "
    }
@@ -1561,7 +1561,7 @@
    {
     "id": "youth_market_guard_in_training",
     "name": "Market guard in training",
-    "desc": "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +5% movement speed, armor slows you down 8% less.",
+    "desc": "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +8% movement speed, armor slows you down 10% less.",
     "effects": [
      {
       "type": "spell",
@@ -1570,7 +1570,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +5% movement speed, armor slows you down 8% less."
+     "You were a market guard in training that had to chase down a petty thief or stop a brawl or two. +8% movement speed, armor slows you down 10% less."
     ],
     "label": "Market guard in training "
    },
@@ -1591,7 +1591,7 @@
      {
       "type": "script",
       "what": "scrolls",
-      "value": 25.0
+      "value": 15.0
      }
     ],
     "status": "all",
@@ -1645,7 +1645,7 @@
    {
     "id": "youth_inspired_by_a_wizard",
     "name": "Inspired by a wizard",
-    "desc": "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster.",
+    "desc": "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 5% less to cast and are cast 5% faster.",
     "effects": [
      {
       "type": "spell",
@@ -1654,12 +1654,12 @@
      {
       "type": "script",
       "what": "cast_speed",
-      "value": 2.0
+      "value": 5.0
      }
     ],
     "status": "all",
     "chunks": [
-     "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 3% less to cast and are cast 2% faster."
+     "You saw a wizard perform some impressive spells when defending himself from some rats, this greatly inspired you. All spells cost 5% less to cast and are cast 5% faster."
     ],
     "label": "Inspired by a wizard "
    },
@@ -1687,7 +1687,7 @@
    {
     "id": "youth_saved_by_a_healer",
     "name": "Saved by a healer",
-    "desc": "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12% more and cost 6% less to cast.",
+    "desc": "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 15% more and cost 5% less to cast.",
     "effects": [
      {
       "type": "spell",
@@ -1696,8 +1696,8 @@
     ],
     "status": "all",
     "chunks": [
-     "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 12%",
-     "more and cost 6% less to cast."
+     "You were saved by a healer when your best friend accidentally nearly cut your chest open with a blade. You have been fascinated with helping others since. Healing spells heal 15%",
+     "more and cost 5% less to cast."
     ],
     "label": "Saved by a healer "
    },
@@ -1787,7 +1787,7 @@
    {
     "id": "good_the_runaway_atronach",
     "name": "The runaway atronach",
-    "desc": "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist.",
+    "desc": "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 15% fire resist.",
     "effects": [
      {
       "type": "spell",
@@ -1796,7 +1796,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 5% fire resist."
+     "You figured out how to summon a flame atronach, got a potion of fire resist and found out. Gain 15% fire resist."
     ],
     "label": "The runaway atronach "
    },
@@ -1918,7 +1918,7 @@
    {
     "id": "good_the_lonely_khajiit_ghost",
     "name": "The lonely Khajiit ghost",
-    "desc": "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night's sleep. They would wail about never having children or getting married, how they were always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal 10% less damage to you.",
+    "desc": "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night's sleep. They would wail about never having children or getting married, how they were always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal 15% less damage to you.",
     "effects": [
      {
       "type": "spell",
@@ -1939,7 +1939,7 @@
     "chunks": [
      "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night's sleep. They would wail about never having children or getting married,",
      "how they were always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal",
-     "10% less damage to you."
+     "15% less damage to you."
     ],
     "label": "The lonely Khajiit ghost "
    },
@@ -1967,7 +1967,7 @@
    {
     "id": "good_east_empire_sailor",
     "name": "East Empire sailor",
-    "desc": "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath 5% longer.",
+    "desc": "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath 10% longer.",
     "effects": [
      {
       "type": "spell",
@@ -1976,13 +1976,13 @@
      {
       "type": "script",
       "what": "hold_breath",
-      "value": 5.0
+      "value": 10.0
      }
     ],
     "status": "all",
     "chunks": [
      "You grew up on ships and love to sail, so it was obvious for you to join up with the EEC. You buy for 10% less and sell for 5% more. You also swim 10% faster and hold your breath",
-     "5% longer."
+     "10% longer."
     ],
     "label": "East Empire sailor "
    },
@@ -2708,7 +2708,7 @@
    {
     "id": "bad_the_bandit_raid",
     "name": "The bandit raid",
-    "desc": "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your head. You take 10% more damage from bandits, and you find only half the gold, gems, potions, ingredients and arrows on their bodies and in their camps. Kill 25 bandits to overcome this fear, and 75 in all to conquer it.",
+    "desc": "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your head. You take 10% more damage from bandits, and you find only half the gold, gems, potions, ingredients and arrows on their bodies and in their camps. Kill 50 bandits to overcome this fear, and 100 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2731,8 +2731,8 @@
     "status": "all",
     "chunks": [
      "A group of bandits strolled into your town and killed everyone except you and your family. The bandits' laughter as they dragged away their captives and loot still echoes in your",
-     "head. You take 10% more damage from bandits, and you find only half the gold, gems, potions, ingredients and arrows on their bodies and in their camps. Kill 25 bandits to overcome",
-     "this fear, and 75 in all to conquer it."
+     "head. You take 10% more damage from bandits, and you find only half the gold, gems, potions, ingredients and arrows on their bodies and in their camps. Kill 50 bandits to overcome",
+     "this fear, and 100 in all to conquer it."
     ],
     "label": "The bandit raid ",
     "group_label": "Fears "
@@ -2740,7 +2740,7 @@
    {
     "id": "bad_captured_by_the_falmer",
     "name": "Captured by the Falmer",
-    "desc": "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more damage from their poisons and have -20 stamina and magic when fighting them. Kill 20 Falmer to overcome this fear, and 60 in all to conquer it.",
+    "desc": "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more damage from their poisons and have -20 stamina and magic when fighting them. Kill 30 Falmer to overcome this fear, and 90 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2763,7 +2763,7 @@
     "status": "all",
     "chunks": [
      "When adventuring in Skyrim you and your party were kidnapped by the Falmer. Only you survived, the things they did to you, and they made you do to your party... Take 10% more",
-     "damage from their poisons and have -20 stamina and magic when fighting them. Kill 20 Falmer to overcome this fear, and 60 in all to conquer it."
+     "damage from their poisons and have -20 stamina and magic when fighting them. Kill 30 Falmer to overcome this fear, and 90 in all to conquer it."
     ],
     "label": "Captured by the Falmer ",
     "group_label": "Fears "
@@ -2802,7 +2802,7 @@
    {
     "id": "bad_the_spider_in_your_stomach",
     "name": "The spider in your stomach",
-    "desc": "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10% more damage from them and their venom deals 15% more damage to you. Kill 30 frostbite spiders to overcome this fear, and 90 in all to conquer it.",
+    "desc": "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10% more damage from them and their venom deals 15% more damage to you. Kill 40 frostbite spiders to overcome this fear, and 80 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2825,7 +2825,7 @@
     "status": "all",
     "chunks": [
      "Spiders, you hate spiders. One crawled into your mouth and survived in your stomach for three days, you could feel it desperately trying to get out the entire time. You take 10%",
-     "more damage from them and their venom deals 15% more damage to you. Kill 30 frostbite spiders to overcome this fear, and 90 in all to conquer it."
+     "more damage from them and their venom deals 15% more damage to you. Kill 40 frostbite spiders to overcome this fear, and 80 in all to conquer it."
     ],
     "label": "The spider in your stomach ",
     "group_label": "Fears "
@@ -2864,7 +2864,7 @@
    {
     "id": "bad_the_bear_attack",
     "name": "The bear attack",
-    "desc": "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard enough. You take 15% more damage from them and are unable to harvest their furs or claws. Kill 10 bears to overcome this fear, and 30 in all to conquer it.",
+    "desc": "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard enough. You take 15% more damage from them and are unable to harvest their furs or claws. Kill 15 bears to overcome this fear, and 35 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2887,7 +2887,7 @@
     "status": "all",
     "chunks": [
      "When you were a young kid, two bears came into your small village and ate three people. They screamed for help, no one came. You can still hear them screaming if you focus hard",
-     "enough. You take 15% more damage from them and are unable to harvest their furs or claws. Kill 10 bears to overcome this fear, and 30 in all to conquer it."
+     "enough. You take 15% more damage from them and are unable to harvest their furs or claws. Kill 15 bears to overcome this fear, and 35 in all to conquer it."
     ],
     "label": "The bear attack ",
     "group_label": "Fears "
@@ -2895,7 +2895,7 @@
    {
     "id": "bad_the_haunted_house",
     "name": "The haunted house",
-    "desc": "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra. Kill 10 daedra to overcome this fear, and 30 in all to conquer it.",
+    "desc": "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra. Kill 10 daedra to overcome this fear, and 35 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2919,7 +2919,7 @@
     "chunks": [
      "You were helping a friend move some boxes into an old house that was believed to be haunted. They wanted to prove everyone wrong, you both found out he was wrong when a daedric",
      "blade bisected him from head to toes. You were next if the local wizard didn't banish him. You deal 10% less damage to them and are unable to summon daedra. Kill 10 daedra to",
-     "overcome this fear, and 30 in all to conquer it."
+     "overcome this fear, and 35 in all to conquer it."
     ],
     "label": "The haunted house ",
     "group_label": "Fears "
@@ -2927,7 +2927,7 @@
    {
     "id": "bad_the_vampire_in_the_nursery",
     "name": "The vampire in the nursery",
-    "desc": "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting vampires deal 10% less damage to them and take 5% more damage as well. Kill 8 vampires to overcome this fear, and 24 in all to conquer it.",
+    "desc": "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting vampires deal 10% less damage to them and take 5% more damage as well. Kill 10 vampires to overcome this fear, and 30 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2950,7 +2950,7 @@
     "status": "all",
     "chunks": [
      "When you were young a vampire broke into your home and drank your baby brother dry, leaving his little body a dried shriveled husk, leaving you terrified of vampires. When fighting",
-     "vampires deal 10% less damage to them and take 5% more damage as well. Kill 8 vampires to overcome this fear, and 24 in all to conquer it."
+     "vampires deal 10% less damage to them and take 5% more damage as well. Kill 10 vampires to overcome this fear, and 30 in all to conquer it."
     ],
     "label": "The vampire in the nursery ",
     "group_label": "Fears "
@@ -2958,7 +2958,7 @@
    {
     "id": "bad_the_werewolf_rampage",
     "name": "The werewolf rampage",
-    "desc": "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more. Kill 8 werewolves to overcome this fear, and 24 in all to conquer it.",
+    "desc": "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of them. When fighting a werewolf you deal 10% less damage and take 15% more. Kill 5 werewolves to overcome this fear, and 20 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -2981,7 +2981,7 @@
     "status": "all",
     "chunks": [
      "You were in the market one day when a werewolf broke out of the prison and went on a rampage in the city. It took the guards hours to finally kill it. Leaving you terrified of",
-     "them. When fighting a werewolf you deal 10% less damage and take 15% more. Kill 8 werewolves to overcome this fear, and 24 in all to conquer it."
+     "them. When fighting a werewolf you deal 10% less damage and take 15% more. Kill 5 werewolves to overcome this fear, and 20 in all to conquer it."
     ],
     "label": "The werewolf rampage ",
     "group_label": "Fears "
@@ -2989,7 +2989,7 @@
    {
     "id": "bad_the_melted_magician",
     "name": "The melted magician",
-    "desc": "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast. Kill 15 people who fight with magic to overcome this fear, and 45 in all to conquer it.",
+    "desc": "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast. Kill 20 people who fight with magic to overcome this fear, and 55 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -3012,8 +3012,8 @@
     "status": "all",
     "chunks": [
      "You were watching the local magician with your friends as he made fun tricks with his abilities for the kids. When a man in all black laughed and said that's not real magic. Then",
-     "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast. Kill 15 people who fight with",
-     "magic to overcome this fear, and 45 in all to conquer it."
+     "pointed his finger at the magician and melted him into a screaming pile of flesh. This traumatized you. -10 to magic and spells cost 15% more to cast. Kill 20 people who fight with",
+     "magic to overcome this fear, and 55 in all to conquer it."
     ],
     "label": "The melted magician ",
     "group_label": "Fears "
@@ -3021,7 +3021,7 @@
    {
     "id": "bad_kidnapped_by_necromancers",
     "name": "Kidnapped by necromancers",
-    "desc": "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems. Kill 40 undead (necromancers count twice) to overcome this fear, and 120 in all to conquer it.",
+    "desc": "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems. Kill 50 undead (necromancers count twice) to overcome this fear, and 100 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -3044,8 +3044,8 @@
     "status": "all",
     "chunks": [
      "Your class was kidnapped by necromancers when on a school trip. You watched them steal the soul of the Dunmer kid next to you and reanimate his corpse to use as a living bomb. You",
-     "survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems. Kill 40 undead (necromancers count twice) to",
-     "overcome this fear, and 120 in all to conquer it."
+     "survived only when a bunch of Meridia cultists killed the entire group. You deal 10% less damage to undead and cannot fill soul gems. Kill 50 undead (necromancers count twice) to",
+     "overcome this fear, and 100 in all to conquer it."
     ],
     "label": "Kidnapped by necromancers ",
     "group_label": "Fears "
@@ -3053,7 +3053,7 @@
    {
     "id": "bad_the_forsworn_ambush",
     "name": "The Forsworn ambush",
-    "desc": "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less. Kill 25 Forsworn to overcome this fear, and 75 in all to conquer it.",
+    "desc": "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the forsworn and deal 5% less. Kill 30 Forsworn to overcome this fear, and 80 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -3076,7 +3076,7 @@
     "status": "all",
     "chunks": [
      "Your caravan was attacked by the forsworn, they took great pleasure in killing the Nord's young, many of whom were your friends. You now fear them. Take 15% more damage from the",
-     "forsworn and deal 5% less. Kill 25 Forsworn to overcome this fear, and 75 in all to conquer it."
+     "forsworn and deal 5% less. Kill 30 Forsworn to overcome this fear, and 80 in all to conquer it."
     ],
     "label": "The Forsworn ambush ",
     "group_label": "Fears "
