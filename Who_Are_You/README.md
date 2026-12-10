@@ -23,8 +23,9 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-09): 0.37.0, Stages 1 to 9 are complete.**
-Every choice in the creator now does something. Ideas for later: `docs/design/ideas-for-later.md`.
+**Status (2026-12-09): 0.38.0, Stages 1 to 9 are complete.**
+Every choice in the creator now does something. Every percentage and goal is in `tools/balance.json`,
+edited with `docs/Balance_Editor.html` (see `docs/patch/v102-balance-editor.md`). Ideas for later: `docs/design/ideas-for-later.md`.
 
 ## Progress
 - [x] **Stage 1** – the creator, MCM, journal and start-room pedestals (0.1.16)
@@ -136,7 +137,11 @@ change them.
    `tools/stubs/SKI_ConfigBase.psc` is a compile-only stub of SkyUI's MCM base script
    (signatures only, never shipped).
    Before packaging, run `py -I tools/simulate_creator.py`, an offline test of the creator's
-   logic against `options.json`.
+   logic against `options.json`, and `py -I tools/check_balance.py`, which finds any percentage or goal
+   typed into a text instead of taken from `tools/balance.json`.
+   **Balance:** to change numbers, edit `tools/balance.json` (or use `docs/Balance_Editor.html` and paste the
+   changes), then build steps 1 to 3 again; `py -I tools/build_balance_page.py` remakes the editor page.
+   `tools/build_plugins.py` also writes `Source/Scripts/WAY_Balance.psc`, so build the scripts after the plugins.
 4. **SKSE plugin:** `powershell -ExecutionPolicy Bypass -File Plugin\Build-Plugin.ps1`. Needs Visual
    Studio 2026 with C++ and vcpkg in `..\..\Tools\vcpkg` (relative to `Plugin\`). The first run
    clones CommonLibSSE-NG (alandtse/CommonLibVR, branch `ng`, pinned commit) into `Plugin\extern\`.

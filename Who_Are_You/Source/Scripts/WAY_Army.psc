@@ -354,6 +354,13 @@ int Function CountAlive()
 	return n
 EndFunction
 
+; 0.38.0: the balance numbers (Tools/balance.json) again on every load (WAY_PlayerAlias.OnPlayerLoadGame): a save
+; keeps the property values it was made with (Tools/build_plugins.LIVE_PROPS)
+Function LoadBalance()
+	SwarmRisePct = WAY_Balance.SwarmRisePct()
+	SwarmAuraPct = WAY_Balance.SwarmAuraPct()
+EndFunction
+
 ; 0.22.1 (Rusted-1's first Swarm test: late attacks, running around): each Papyrus call on an actor waits for a
 ; frame, and a tick made several per soldier, so with 31 soldiers a tick took seconds. Now one call to the DLL
 ; reads them all (WAY_Native.ArmyStatus); without the DLL, the same from Papyrus.

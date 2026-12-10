@@ -186,6 +186,12 @@ for name, lst in lists.items():
 
 # ---- perks (Stage 2 step 2): structure, links and conditions ------------------------------------
 import bonuses
+import balance as _balance     # 0.38.0: the tests compare against Tools/balance.json, not today's numbers
+def bv(key):
+    return _balance.VALUES[key]
+def bt(text):
+    """A text with {key} placeholders filled from the balance file (what the player reads)."""
+    return _balance.T(text)
 import skeleton_meshes          # 0.22.1: its nif reader (skin shapes)
 full = Plugin(esp_path)
 mine = {r.formid: r for r in full.records}
@@ -451,10 +457,14 @@ def family(male, female):   # lines listed ancestors -> parents
     return ch
 # the spec's example family (Docs/Stage2_Bonus_Spec.md, Q1 option a)
 got = apply_story(family(['nord', 'nord', 'imperial', 'nord'], ['breton'] * 4))
-if got.get(race_form('race_nord')) != 9 or got.get(race_form('race_breton')) != 12:
-    fail('family-tree math: spec example should give Nord 9 / Breton 12, got %r' % got)
-if apply_story(family(['nord'] * 4, ['nord'] * 4)).get(race_form('race_nord')) != 22:
-    fail('family-tree math: an all-Nord tree should give 22')
+_G = {g: bv('family_tree.gen_' + g) for g in ('ancestors', 'great_grandparents', 'grandparents', 'parents')}
+_base = bv('family_tree.race_base')
+_nord = _base + _G['ancestors'] + _G['great_grandparents'] + _G['parents']   # 9 with the first numbers
+_breton = _base + sum(_G.values())                                            # 12
+if got.get(race_form('race_nord')) != _nord or got.get(race_form('race_breton')) != _breton:
+    fail('family-tree math: spec example should give Nord %d / Breton %d, got %r' % (_nord, _breton, got))
+if apply_story(family(['nord'] * 4, ['nord'] * 4)).get(race_form('race_nord')) != _base + 2 * sum(_G.values()):
+    fail('family-tree math: an all-Nord tree should give %d' % (_base + 2 * sum(_G.values())))
 def script_bonus(choices, oid, what):
     """Mirror of ApplyEffect for one script bonus: its total (family-scaled like the races)."""
     e = next(x for x in find(lists['races'] if oid.startswith('race_') else
@@ -463,8 +473,8 @@ def script_bonus(choices, oid, what):
     if e.get('scale') == 'family':
         return e['base'] + sum(s.get('gen_bonus', 0) for s, cc in zip(steps, choices) if cc == oid)
     return e['value']
-if script_bonus(family(['nord', 'nord', 'imperial', 'nord'], ['breton'] * 4), 'race_imperial', 'gold') != 5:
-    fail('Imperial gold: the spec example family should give 5%')
+if script_bonus(family(['nord', 'nord', 'imperial', 'nord'], ['breton'] * 4), 'race_imperial', 'gold') != _base + _G['grandparents']:
+    fail('Imperial gold: the spec example family should give %d%%' % (_base + _G['grandparents']))
 wb = race_form('race_argonian', 1)
 if wb in apply_story(family(['argonian', 'argonian', 'argonian', 'nord'], ['nord'] * 4)):
     fail('water breathing given without an Argonian parent')
@@ -473,13 +483,13 @@ if wb not in apply_story(family(['nord'] * 4, ['nord', 'nord', 'nord', 'argonian
 
 # casting speed (0.5.0): Hagraven 5% + Inspired by a Wizard 2%, sent to the SKSE plugin
 everything = [o for l in lists.values() for o in l]
-if script_bonus([], 'creature_hagraven', 'cast_speed') != 5 or \
-   script_bonus([], 'youth_inspired_by_a_wizard', 'cast_speed') != 2:
+if script_bonus([], 'creature_hagraven', 'cast_speed') != bv('creature_hagraven.cast_speed') or \
+   script_bonus([], 'youth_inspired_by_a_wizard', 'cast_speed') != bv('youth_inspired_by_a_wizard.cast_speed'):
     fail('casting speed: Hagraven should give 5% and Inspired by a Wizard 2%')
 speedy = sorted(o['id'] for o in everything
                 if any(e['type'] == 'script' and e['what'] == 'cast_speed' for e in o['effects']))
 if speedy != ['creature_hagraven', 'good_the_shooting_star', 'youth_inspired_by_a_wizard'] or \
-   script_bonus([], 'good_the_shooting_star', 'cast_speed') != 10:
+   script_bonus([], 'good_the_shooting_star', 'cast_speed') != bv('good_the_shooting_star.cast'):
     fail('casting speed: unexpected options %r' % speedy)
 # WAY_Native's native functions are exactly the ones the plugin registers
 native_src = open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read()
@@ -552,7 +562,7 @@ skills = ''.join(re.findall(r'"([^"]*)"', tick.split('StringUtil')[0])).split(',
 if len(skills) != 18 or len(set(skills)) != 18:
     fail('Drain Knowledge: the random skill list should have the 18 skills, has %r' % skills)
 # Talos: 10% per shout (actor action 4), registered on every load
-if script_bonus([], 'divine_talos', 'talos_ghost') != 10:
+if script_bonus([], 'divine_talos', 'talos_ghost') != bv('divine_talos.ghost_chance'):
     fail('Talos ghost: should be a 10% chance')
 if 'UpdateInjuryWatch()' not in alias_src.split('Function Setup()')[1].split('EndFunction')[0] or    'UpdateShoutWatch()' not in alias_src.split('Function UpdateInjuryWatch()')[1].split('EndFunction')[0] or \
    'actionType == 4' not in alias_src:
@@ -607,7 +617,8 @@ if ap.get('FearKeys') != [f[0] for f in F] or ap.get('FearOvercomeAt') != [f[3] 
 if any(not n.endswith('.') for n in ap.get('FearNames', [])) or any(not n.endswith(' ') for n in ap.get('FearRows', [])) \
    or len(ap.get('FearRows', [])) != len(F):
     fail('Fear names must end in "." and MCM rows in a space (Papyrus string pooling)')
-decisions = {'werewolves': (8, 24), 'caves': (10, 30), 'undead': (40, 120)}
+decisions = {k: (bv(F[bonuses.FEAR_INDEX[k]][1] + '.overcome'), bv(F[bonuses.FEAR_INDEX[k]][1] + '.conquer'))
+             for k in ('werewolves', 'caves', 'undead')}   # 8/24, 10/30 and 40/120 at first
 for k, (ov, cq) in decisions.items():
     f = F[bonuses.FEAR_INDEX[k]]
     if (f[3], f[4]) != (ov, cq):
@@ -754,15 +765,15 @@ for oid in bonuses.INJURIES:
 if ap.get('InjuryAbility') != [by_edid[bonuses.ability_edid(o)].formid for o in _built] or    ap.get('InjuryTitle') != [bonuses.B[o][0] + ' ' for o in _built] or len(ap.get('InjuryScript', [])) != len(_built)    or len(ap.get('InjuryScriptValue', [])) != len(_built):
     fail('WAY_PlayerAlias Injury* arrays differ from the built injuries')
 _hb = find(everything, 'bad_headbutting_rocks')
-if not _hb or not any(e['type'] == 'script' and e.get('what') == 'persuade' and e['value'] == -25.0 for e in _hb['effects']):
+if not _hb or not any(e['type'] == 'script' and e.get('what') == 'persuade' and e['value'] == -bv('bad_headbutting_rocks.persuade') for e in _hb['effects']):
     fail('Headbutting rocks: persuasion 25% harder (script)')
 # 0.16.0: Stiff Fingers is the DLL's attack speed (-15% for every attack), no WeaponSpeedMult effect is left
 _cf = find(everything, 'bad_the_snapped_bowstring')
-if not _cf or not any(e['type'] == 'script' and e.get('what') == 'attack_speed' and e['value'] == -15.0 and not e.get('who')
+if not _cf or not any(e['type'] == 'script' and e.get('what') == 'attack_speed' and e['value'] == -bv('bad_the_snapped_bowstring.attack_speed') and not e.get('who')
                       for e in _cf['effects']):
     fail('Cut Fingers: attack_speed -15 for every attack (script)')
 _ci = _built.index('bad_the_snapped_bowstring') if 'bad_the_snapped_bowstring' in _built else -1
-if _ci < 0 or ap.get('InjuryScript', [''] * 99)[_ci] != 'attack_speed' or ap.get('InjuryScriptValue', [0] * 99)[_ci] != -15:
+if _ci < 0 or ap.get('InjuryScript', [''] * 99)[_ci] != 'attack_speed' or ap.get('InjuryScriptValue', [0] * 99)[_ci] != -bv('bad_the_snapped_bowstring.attack_speed'):
     fail('Cut Fingers: the Testing page must add attack_speed -15 too (InjuryScript)')
 for _r in full.records:
     if _r.type == 'MGEF' and _r.edid.startswith('WAY_') and struct.unpack_from('<i', _r.get('DATA'), 0x44)[0] == 85 \
@@ -863,7 +874,7 @@ if 'ElseIf !PlayerRef.HasSpell(s)' not in _creator:
 # Quick Hands (0.16.0): melee weapons swing 10% faster through the DLL; the ability keeps its 20 Stamina
 for _oid in ('good_a_werewolf_best_friend', 'good_watching_the_fighters'):
     _o = find(everything, _oid)
-    if not _o or not any(e['type'] == 'script' and e.get('what') == 'attack_speed' and e['value'] == 10.0
+    if not _o or not any(e['type'] == 'script' and e.get('what') == 'attack_speed' and e['value'] == bv(_oid + '.swing')
                          and e.get('who') == 'melee' for e in _o['effects']):
         fail('%s: melee weapons swing 10%% faster (attack_speed melee 10)' % _oid)
 _ab = by_edid[bonuses.ability_edid('good_a_werewolf_best_friend')]
@@ -987,7 +998,8 @@ if 'GrantForStage(i)' not in _body(_gcsrc, 'Choose(int i, int which)') or 'Grant
    or 'PlayerRef.RemoveSpell(ab)' not in _body(_gcsrc, 'ClearAll()') or 'GrantAll()' not in _gcsrc.split('Event OnPlayerLoadGame')[1].split('EndEvent')[0] \
    or 'story.AddBonus(' not in _body(_gcsrc, 'Grant(int i, int part)'):
     fail('WAY_GoodChains: perks must be given on choosing and Mastery, again on load, and removed on Reset')
-for _h in ('WAY_SpChainParalyze10', 'WAY_SpChainSlow15', 'WAY_SpChainSlow20'):
+for _h in ['WAY_SpChainParalyze10'] + ['WAY_SpChainSlow%d' % bv(k) for k in ('good_arrow_through_the_window.bm_slow',
+             'good_watching_the_fighters.am_slow', 'good_throwing_hands.bm_slow')]:
     if _h not in by_edid:
         fail('hit spell %s missing' % _h)
 # ---- 0.13.0: the chain perks' hits and kills (Stage 4 step 3b build 1) ---------------------------
@@ -1103,7 +1115,8 @@ for (_o, _pt), _v in bonuses.CHAIN_PERKS.items():
         for _w, _val, _who in _v[4]:
             if _w == 'harvest_more':
                 _hm[_who] = _hm.get(_who, 0) + _val
-if _hm != {'3': 50, '4': 30, '5': 10}:
+if _hm != {'3': bv('good_the_ingredient_hunter.bm_triple_chance'), '4': bv('good_the_ingredient_hunter.bm_quad_chance'),
+           '5': bv('good_the_ingredient_hunter.bm_quint_chance')}:
     fail('The ingredient hunter with its Mastery should give 50%% triple, 30%% x4, 10%% x5 in all (%r)' % _hm)
 for _sig, _reg in (('Function SetHarvestMore(int times, float percent) global native', '"SetHarvestMore"sv'),
                    ('Actor[] Function GetAlliesNear(ObjectReference center, float radius) global native', '"GetAlliesNear"sv'),
@@ -1161,8 +1174,8 @@ _desc = next(ast.literal_eval(n.value) for n in _bo.body
              if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'DESC_UPDATES')
 for oid, pairs in _desc.items():
     o = find(everything, oid)
-    for old, new in pairs:
-        if not o or new not in o['desc']:
+    for old, new in pairs:   # (the numbers in it come from the balance file: any number matches)
+        if not o or not re.search(re.sub(r'\d+(?:\\\.\d+)?', lambda m: r'[\d.]+', re.escape(new)), o['desc']):
             fail('%s: description update %r not in options.json' % (oid, new[:40]))
 for key, fid, name, ov, cq, fight in bonuses.FEARS:
     o = find(everything, fid)
@@ -2037,7 +2050,8 @@ else:
        or struct.unpack_from('<f', _cd6[0], 4)[0] != 0.0 or _cd6[0][0] >> 5 != 0:
         fail('WAY_FxLegionAura: only on those not hostile to you (IsHostileToActor player == 0)')
     _ev6 = [struct.unpack('<f', d)[0] for s, d in _pk6.subs if s == 'EPFD']
-    if sorted(round(x, 4) for x in _ev6) != [0.75, 0.75, 1.25, 1.25]:
+    _lp6 = bv('good_kinship_with_the_dead.am_aura')
+    if sorted(round(x, 4) for x in _ev6) != sorted([bonuses.down(_lp6)] * 2 + [bonuses.up(_lp6)] * 2):
         fail('WAY_Perk_LegionAura: +25% damage (weapons, damage spells), 25% less taken (weapons, fire/frost/shock)')
 # 0.22.0: the Swarm commander's aura: a 35 m cloak whose spell raises SpeedMult by 10 (with the carry nudge)
 # for those not hostile to you; the attack speed is the DLL's
@@ -2049,7 +2063,7 @@ _mg7 = [struct.unpack_from('<f', d)[0] for s, d in _sp7.subs if s == 'EFIT'] if 
 if _ab7 is None or struct.unpack('<IIIfIIffI', _ab7.get('SPIT'))[2] != 4 or struct.unpack_from('<f', _ab7.get('EFIT'))[0] != bonuses.feet(35) \
    or _ck7 is None or _ck7.edid != 'WAY_FxCloakSwarm' or struct.unpack_from('<I', _ck7.get('DATA'), 0x40)[0] != 35 \
    or _sp7 is None or _sp7.edid != 'WAY_SpSwarmAura' or [e[0].edid if e[0] is not None else None for e in _ef7] != ['WAY_FxSwarmSpeed', 'WAY_FxSwarmNudge'] \
-   or _mg7 != [10.0, struct.unpack('<f', struct.pack('<f', 0.1))[0]]:
+   or _mg7 != [float(bv('good_kinship_with_the_dead.bm_aura')), struct.unpack('<f', struct.pack('<f', 0.1))[0]]:
     fail("The Swarm commander's aura: an ability with a 35 m cloak applying WAY_SpSwarmAura (+10 SpeedMult, the carry nudge)")
 else:
     for (_e7,), _av7 in zip(_ef7, (30, 32)):
@@ -2096,8 +2110,9 @@ if not _mark or len(_marks) != 3 or any(struct.unpack_from('<I', c, 12)[0] & 0xF
                                         for c in _marks):
     fail('Bending Mastery: its weapon, spell and incoming-damage entries must check WAY_FxMagelightMark (%d found, 3 expected)'
          % len(_marks))
-if bonuses.AURA_NUM.get('MagelightMeters') != 10 or bonuses.AURA_NUM.get('MagelightPct') != 5 \
-        or bonuses.AURA_NUM.get('BreathPct') != 5 or bonuses.AURA_NUM.get('LockBreakOpenPct') != 5:
+if bonuses.AURA_NUM.get('MagelightMeters') != 10 or bonuses.AURA_NUM.get('MagelightPct') != bv('good_bending_the_world.am_mark') \
+        or bonuses.AURA_NUM.get('BreathPct') != bv('good_east_empire_sailor.breath') \
+        or bonuses.AURA_NUM.get('LockBreakOpenPct') != bv('good_the_useful_lockpick.b_open_chance'):
     fail('step 5a: the design says Magelight 10 m and 5%, breath 5% longer, a lucky break 5%')
 _ref = _body(_ausrc, 'Refresh()')
 for _n in ('WAY_Native.SetLockBreakOpen(AuraLockBreakOpenPct as float)', 'WAY_Native.SetLockBreakOpen(0.0)',
@@ -2117,7 +2132,7 @@ for _n in ('Event OnLockLucky(', 'Event OnPlayerBowShot(', 'Function SetResearch
         fail('WAY_ChainAuras: missing %s' % _n)
 if 'what == "hold_breath"' not in alias_src:
     fail('WAY_PlayerAlias.AddBonus: hold_breath')
-if "hold your breath 5% longer" not in bonuses.PERKS['good_east_empire_sailor'][1] \
+if bt("hold your breath {good_east_empire_sailor.breath}% longer") not in bonuses.PERKS['good_east_empire_sailor'][1] \
         or bonuses.B['good_east_empire_sailor'][2] != 'all':
     fail('East Empire sailor: its text names holding your breath, and the moment is now fully active')
 for _n in ('InstallStep5Hooks();', 'static constexpr std::size_t idx = 0x1C;',
@@ -2151,7 +2166,7 @@ if not _vfx or struct.unpack_from('<I', _vfx.get('DATA'), 0)[0] & 0x5:
     fail('WAY_FxVampireGift must not be hostile or detrimental (the vampire would fight again)')
 if not by_edid.get('WAY_SpVampireGift'):
     fail('WAY_SpVampireGift is missing')
-for _k, _v in (('VampireTurnChance', 25), ('VampireTurnHealth', 50), ('VampireTurnMeters', 30), ('VampirePersuadePct', 10)):
+for _k, _v in (('VampireTurnChance', 25), ('VampireTurnHealth', 50), ('VampireTurnMeters', 30), ('VampirePersuadePct', bv('good_a_vampire_friend.bm_persuade'))):
     if bonuses.AURA_NUM.get(_k) != _v:
         fail('A vampire friend B Mastery: Aura%s should be %d' % (_k, _v))
 if 'vampBM' not in bonuses.AURA_REACTS or bonuses.CHAIN_REACTS.get('vampBM') != ('good_a_vampire_friend', 'bm'):
@@ -2217,24 +2232,26 @@ if 'arrowsId = AddTextOption("Extra arrows per bow shot "' not in mcm_src:
 
 # ---- Stage 4 step 5 (0.24.9): Bending the world B Mastery, magic to Magicka -------------------------------
 _bm = ('good_bending_the_world', 'bm')
-if (bonuses.MAGIC_TO_MAGICKA_PCT, bonuses.MAGIC_RESIST_BM) != (80, 25):
+if (bonuses.MAGIC_TO_MAGICKA_PCT, bonuses.MAGIC_RESIST_BM) != (bv('good_bending_the_world.bm_to_magicka'),
+                                                               bv('good_bending_the_world.bm_magic_resist')):
     fail('Bending the world B Mastery: the design says 80% back as Magicka and 25% less magic damage')
 if _bm in bonuses.CHAIN_LATER:
     fail('Bending the world B Mastery is all built in 0.24.9: it must leave CHAIN_LATER')
 if any(e[0] == 'chain_absorb' for e in bonuses.CHAIN_PERKS[_bm][2]):
     fail('Bending the world B Mastery: the 20% absorb chance was replaced in 0.24.9')
-if ('resist_magic', 25) not in bonuses.CHAIN_PERKS[_bm][2]:
+if ('resist_magic', bv('good_bending_the_world.bm_magic_resist')) not in bonuses.CHAIN_PERKS[_bm][2]:
     fail('Bending the world B Mastery: 25% magic resistance')
-if ('magic_to_magicka', 80, None) not in bonuses.CHAIN_PERKS[_bm][4]:
+if ('magic_to_magicka', bv('good_bending_the_world.bm_to_magicka'), None) not in bonuses.CHAIN_PERKS[_bm][4]:
     fail('Bending the world B Mastery: missing its magic_to_magicka script bonus')
-for _w in ('25% less damage from magic', '80% of the damage magic does to you comes back as Magicka'):
+for _w in (bt('{good_bending_the_world.bm_magic_resist}% less damage from magic'),
+           bt('{good_bending_the_world.bm_to_magicka}% of the damage magic does to you comes back as Magicka')):
     if _w not in bonuses.CHAIN_PERKS[_bm][1]:
         fail('Bending the world B Mastery text: missing "%s"' % _w)
 if 'reflect' in bonuses.CHAIN_PERKS[_bm][1].lower() or 'absorb' in bonuses.CHAIN_PERKS[_bm][1].lower():
     fail('Bending the world B Mastery text still tells about reflecting or absorbing spells')
 _fid = int(_ids.get('WAY_Ab_' + bonuses.chain_key(*_bm), '0'), 16)
 _mm = _body(alias_src, 'MagicToMagickaPct()')
-if not _fid or 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell' % _fid not in _mm or 'return %d' % bonuses.MAGIC_TO_MAGICKA_PCT not in _mm:
+if not _fid or 'Game.GetFormFromFile(0x%06X, "WhoAreYou.esp") as Spell' % _fid not in _mm or 'return WAY_Balance.good_bending_the_world__bm_to_magicka()' not in _mm:
     fail('WAY_PlayerAlias.MagicToMagickaPct: must look up the B Mastery ability by its permanent ID (%s) and give 80' % (_fid and hex(_fid)))
 if 'WAY_Native.SetMagicToMagicka((MagicToMagickaPct() as float) / 100.0)' not in _body(alias_src, 'SendSpeed()'):
     fail('WAY_PlayerAlias.SendSpeed must send the magic-to-Magicka share')
@@ -2263,8 +2280,10 @@ if 'magickaBackId = AddTextOption("Magic damage back as Magicka "' not in mcm_sr
 
 # ---- Stage 4 step 5c (0.24.13): alchemy ----------------------------------------------------------------------
 if (bonuses.INGREDIENT_KEEP_START, bonuses.INGREDIENT_KEEP_AM, bonuses.ALCHEMY_LONGER_START, bonuses.POTION_LONGER_AM,
-        bonuses.POISON_LONGER_B) != (50, 50, 10, 15, 15):
-    fail('5c: the numbers changed; WAY_PlayerAlias has them written in (PotionLongerPct and the others)')
+        bonuses.POISON_LONGER_B) != tuple(bv(k) for k in ('good_the_ingredient_hunter.keep_chance',
+        'good_the_ingredient_hunter.am_keep_chance', 'good_the_freezing_argonian.duration',
+        'good_the_freezing_argonian.am_duration', 'good_the_freezing_argonian.b_duration')):
+    fail('5c: the numbers must be the balance file\'s (WAY_PlayerAlias reads them from WAY_Balance)')
 for _k in (('good_the_ingredient_hunter', 'am'), ('good_the_freezing_argonian', 'am'), ('good_the_freezing_argonian', 'b')):
     if _k in bonuses.CHAIN_LATER:
         fail('%s %s is built in 0.24.13: it must leave CHAIN_LATER' % _k)
@@ -2273,15 +2292,20 @@ for _k in (('good_the_ingredient_hunter', 'am'), ('good_the_freezing_argonian', 
 for _oid in ('good_the_ingredient_hunter', 'good_the_freezing_argonian'):
     if ('alchemy_dll', 1, None) not in bonuses.SCRIPTS[_oid]:
         fail('%s: missing its alchemy_dll script bonus' % _oid)
-for _k, _w in ((('good_the_ingredient_hunter', 'am'), '75% in all'), (('good_the_freezing_argonian', 'am'), 'last 15% longer'),
-               (('good_the_freezing_argonian', 'b'), 'last 15% longer')):
+for _k, _w in ((('good_the_ingredient_hunter', 'am'), bt('{=100-(100-good_the_ingredient_hunter.keep_chance)*(100-good_the_ingredient_hunter.am_keep_chance)/100}% in all')),
+               (('good_the_freezing_argonian', 'am'), bt('last {good_the_freezing_argonian.am_duration}% longer')),
+               (('good_the_freezing_argonian', 'b'), bt('last {good_the_freezing_argonian.b_duration}% longer'))):
     if _w not in bonuses.CHAIN_PERKS[_k][1]:
         fail('%s %s text: missing "%s"' % (_k + (_w,)))
-if '50% chance not to be used up' not in bonuses.PERKS['good_the_ingredient_hunter'][1] or         'last 10% longer' not in bonuses.PERKS['good_the_freezing_argonian'][1]:
+if bt('{good_the_ingredient_hunter.keep_chance}% chance not to be used up') not in bonuses.PERKS['good_the_ingredient_hunter'][1] or \
+        bt('last {good_the_freezing_argonian.duration}% longer') not in bonuses.PERKS['good_the_freezing_argonian'][1]:
     fail('5c: the starting texts must tell about ingredients not used up and lasting 10% longer')
-_alias_fns = {'PotionLongerPct()': [('good_the_freezing_argonian', None, 10), ('good_the_freezing_argonian', 'am', 15)],
-              'PoisonLongerPct()': [('good_the_freezing_argonian', None, 10), ('good_the_freezing_argonian', 'b', 15)],
-              'IngredientKeepPct()': [('good_the_ingredient_hunter', None, 50), ('good_the_ingredient_hunter', 'am', 50)]}
+_alias_fns = {'PotionLongerPct()': [('good_the_freezing_argonian', None, 'n += WAY_Balance.good_the_freezing_argonian__duration()'),
+                                    ('good_the_freezing_argonian', 'am', 'n += WAY_Balance.good_the_freezing_argonian__am_duration()')],
+              'PoisonLongerPct()': [('good_the_freezing_argonian', None, 'n += WAY_Balance.good_the_freezing_argonian__duration()'),
+                                    ('good_the_freezing_argonian', 'b', 'n += WAY_Balance.good_the_freezing_argonian__b_duration()')],
+              'IngredientKeepPct()': [('good_the_ingredient_hunter', None, '(100 - WAY_Balance.good_the_ingredient_hunter__keep_chance())'),
+                                      ('good_the_ingredient_hunter', 'am', '(100 - WAY_Balance.good_the_ingredient_hunter__am_keep_chance())')]}
 for _fn, _rows in _alias_fns.items():
     _b = _body(alias_src, _fn)
     for _oid, _p, _v in _rows:
@@ -2289,8 +2313,8 @@ for _fn, _rows in _alias_fns.items():
         _fid = int(_ids.get(_edid, '0'), 16)
         if not _fid or 'HasAbilityId(0x%06X)' % _fid not in _b:
             fail('WAY_PlayerAlias.%s: must look up %s by its permanent ID (%s)' % (_fn, _edid, _fid and hex(_fid)))
-        if ('n += %d' % _v) not in _b and ('(100 - %d)' % _v) not in _b:
-            fail('WAY_PlayerAlias.%s: %s gives %d' % (_fn, _edid, _v))
+        if _v not in _b:
+            fail('WAY_PlayerAlias.%s: %s gives %s' % (_fn, _edid, _v))
 if 'WAY_Native.SetAlchemyBonuses(PotionLongerPct() as float, PoisonLongerPct() as float, IngredientKeepPct() as float)' not in _body(alias_src, 'SendSpeed()'):
     fail('WAY_PlayerAlias.SendSpeed must send the alchemy bonuses')
 if 'Function SetAlchemyBonuses(float potionPct, float poisonPct, float keepPct) global native' not in open(os.path.join(psc_dir, 'WAY_Native.psc'), encoding='utf-8').read():
@@ -2308,8 +2332,9 @@ if 'alchemyId = AddTextOption("Alchemy: longer / kept "' not in mcm_src:
     fail('the Testing page: the alchemy row')
 
 # ---- Stage 4 step 5d (0.24.14): combat ------------------------------------------------------------------------
-if (bonuses.LOCK_HIT_OPEN_PCT, bonuses.ILLUSION_AREA_B, bonuses.ILLUSION_AREA_BM, bonuses.RAISED_SKELETONS) != (10, 10, 25, 2):
-    fail('5d: the numbers changed; WAY_PlayerAlias has them written in (LockHitOpenPct and the others)')
+if (bonuses.LOCK_HIT_OPEN_PCT, bonuses.ILLUSION_AREA_B, bonuses.ILLUSION_AREA_BM, bonuses.RAISED_SKELETONS) != \
+        (bv('good_the_useful_lockpick.bm_open_chance'), bv('good_the_ice_cream_prank.b_area'), bv('good_the_ice_cream_prank.bm_area'), 2):
+    fail('5d: the numbers must be the balance file\'s (and two skeletons: WAY_PlayerAlias.RaisedSkeletons has it written in)')
 _5d = (('good_the_useful_lockpick', 'bm'), ('good_the_ice_cream_prank', 'b'), ('good_the_ice_cream_prank', 'bm'),
        ('good_kinship_with_the_dead', 'b'))
 for _k in _5d:
@@ -2317,12 +2342,15 @@ for _k in _5d:
         fail('%s %s is built in 0.24.14: it must leave CHAIN_LATER' % _k)
     if ('combat_dll', 1, None) not in bonuses.CHAIN_PERKS[_k][4]:
         fail('%s %s: missing its combat_dll script bonus' % _k)
-for _k, _w in ((_5d[0], '10% chance per hit'), (_5d[1], '10% bigger area'), (_5d[2], '25% bigger area again'),
+for _k, _w in ((_5d[0], bt('{good_the_useful_lockpick.bm_open_chance}% chance per hit')),
+               (_5d[1], bt('{good_the_ice_cream_prank.b_area}% bigger area')),
+               (_5d[2], bt('{good_the_ice_cream_prank.bm_area}% bigger area again')),
                (_5d[3], 'two weak skeletons rise beside you to fight for 30 seconds')):
     if _w not in bonuses.CHAIN_PERKS[_k][1]:
         fail('%s %s text: missing "%s"' % (_k + (_w,)))
-_alias_fns = {'LockHitOpenPct()': [('good_the_useful_lockpick', 'bm', 'return 10')],
-              'IllusionAreaPct()': [('good_the_ice_cream_prank', 'b', 'n += 10'), ('good_the_ice_cream_prank', 'bm', 'n += 25')],
+_alias_fns = {'LockHitOpenPct()': [('good_the_useful_lockpick', 'bm', 'return WAY_Balance.good_the_useful_lockpick__bm_open_chance()')],
+              'IllusionAreaPct()': [('good_the_ice_cream_prank', 'b', 'n += WAY_Balance.good_the_ice_cream_prank__b_area()'),
+                                    ('good_the_ice_cream_prank', 'bm', 'n += WAY_Balance.good_the_ice_cream_prank__bm_area()')],
               'RaisedSkeletons()': [('good_kinship_with_the_dead', 'b', 'return 2')]}
 for _fn, _rows in _alias_fns.items():
     _b = _body(alias_src, _fn)
@@ -2384,8 +2412,8 @@ if 'heavyId = AddTextOption("Make me over-encumbered "' not in mcm_src or 'Playe
     fail('the Testing page: the over-encumbered button')
 
 # ---- Stage 4 step 5e (0.24.18): Pockets and pouches -----------------------------------------------------------
-if (bonuses.POCKETS_SLOW_A, bonuses.POCKETS_SLOW_AM) != (30, 15):
-    fail('5e: the slowdown numbers changed; the perk texts say 30% and 15%')
+if (bonuses.POCKETS_SLOW_A, bonuses.POCKETS_SLOW_AM) != (bv('good_pockets_and_pouches.a_run_slow'), bv('good_pockets_and_pouches.am_run_slow')):
+    fail('5e: the slowdown numbers must be the balance file\'s')
 for _p in ('a', 'am', 'b', 'bm'):
     _k = ('good_pockets_and_pouches', _p)
     if _k in bonuses.CHAIN_LATER:
@@ -2394,8 +2422,9 @@ for _p in ('a', 'am', 'b', 'bm'):
         fail('Pockets and pouches %s: missing its pockets_dll script bonus' % _p)
 if ('pockets_dll', 1, None) not in bonuses.SCRIPTS['good_pockets_and_pouches']:
     fail('Pockets and pouches (start): missing its pockets_dll script bonus')
-if ('chain_speed', -30, 'over_limit') not in bonuses.CHAIN_PERKS[('good_pockets_and_pouches', 'a')][2] or         ('chain_speed', 15, 'over_limit') not in bonuses.CHAIN_PERKS[('good_pockets_and_pouches', 'am')][2]:
-    fail('Pockets A / A Mastery: the slowdown while over your limit (-30, then +15 back)')
+if ('chain_speed', -bv('good_pockets_and_pouches.a_run_slow'), 'over_limit') not in bonuses.CHAIN_PERKS[('good_pockets_and_pouches', 'a')][2] or \
+        ('chain_speed', bv('good_pockets_and_pouches.a_run_slow') - bv('good_pockets_and_pouches.am_run_slow'), 'over_limit') not in bonuses.CHAIN_PERKS[('good_pockets_and_pouches', 'am')][2]:
+    fail('Pockets A / A Mastery: the slowdown while over your limit (-30, then +15 back: 15% slower in all)')
 _alias_fns = {'PocketsWeightRules()': [('WAY_Ab_good_pockets_and_pouches', 'rules += 1'),
                                        ('WAY_Ab_chain_pockets_and_pouches_b', 'rules += 2'),
                                        ('WAY_Ab_chain_pockets_and_pouches_bm', 'rules += 4')],
@@ -2424,8 +2453,8 @@ if 'pocketsId = AddTextOption("Pockets: weights / over limit "' not in mcm_src:
     fail('the Testing page: the Pockets row')
 
 # ---- Stage 4 step 5b (0.25.0): Born to smith ----------------------------------------------------------------------
-if (bonuses.SMITH_REFUND_IMPROVE, bonuses.SMITH_REFUND_MAKE) != (25, 25):
-    fail('5b: the refund numbers changed; the texts and WAY_PlayerAlias say 25%')
+if (bonuses.SMITH_REFUND_IMPROVE, bonuses.SMITH_REFUND_MAKE) != (bv('good_born_to_smith.refund_chance'), bv('good_born_to_smith.a_refund_chance')):
+    fail('5b: the refund numbers must be the balance file\'s')
 for _p in ('a', 'am', 'b', 'bm'):
     _k = ('good_born_to_smith', _p)
     if _k in bonuses.CHAIN_LATER:
@@ -2434,13 +2463,16 @@ for _p in ('a', 'am', 'b', 'bm'):
         fail('Born to smith %s: missing its smith_dll script bonus' % _p)
 if ('smith_dll', 1, None) not in bonuses.SCRIPTS['good_born_to_smith']:
     fail('Born to smith (start): missing its smith_dll script bonus')
-_want_entries = {'a': ('armor_weight', 0.5), 'am': ('armor_weight', 0.6667), 'b': ('smithing', 1.1), 'bm': ('smithing', 1.1818)}
+_sb, _sbm = bv('good_born_to_smith.b_improve'), bv('good_born_to_smith.bm_improve')
+_want_entries = {'a': ('armor_weight', 0.5), 'am': ('armor_weight', 0.6667), 'b': ('smithing', (100 + _sb) / 100.0),
+                 'bm': ('smithing', round((100.0 + _sbm) / (100 + _sb), 4))}   # 1.1 and 1.1818 at first
 for _p, (_ep, _v) in _want_entries.items():
     if not any(e['ep'] == _ep and abs(e['value'] - _v) < 1e-4 for e in bonuses.CHAIN_PERKS[('good_born_to_smith', _p)][3]):
         fail('Born to smith %s: its perk entry %s x%s' % (_p, _ep, _v))
 _alias_fns = {'SmithDivisor()': [('WAY_Ab_chain_born_to_smith_am', 'return 4'), ('WAY_Ab_good_born_to_smith', 'return 2')],
-              'SmithImproveRefund()': [('WAY_Ab_chain_born_to_smith_am', 'return 100.0'), ('WAY_Ab_good_born_to_smith', 'return 25.0')],
-              'SmithMakeRefund()': [('WAY_Ab_chain_born_to_smith_a', 'return 25.0')],
+              'SmithImproveRefund()': [('WAY_Ab_chain_born_to_smith_am', 'return 100.0'),
+                                       ('WAY_Ab_good_born_to_smith', 'return WAY_Balance.good_born_to_smith__refund_chance() as float')],
+              'SmithMakeRefund()': [('WAY_Ab_chain_born_to_smith_a', 'return WAY_Balance.good_born_to_smith__a_refund_chance() as float')],
               'SmithMadeLevel()': [('WAY_Ab_chain_born_to_smith_bm', 'return 2'), ('WAY_Ab_chain_born_to_smith_b', 'return 1')]}
 for _fn, _rows in _alias_fns.items():
     _b = _body(alias_src, _fn)
@@ -2466,7 +2498,8 @@ if 'smithId = AddTextOption("Smithing: materials / refunds / made "' not in mcm_
 # ---- Stage 5 build 5a (0.26.0): the Conquered perks' later parts, fleeing and burning ----------------------------
 if (bonuses.CONQ_BANDIT_FLEE, bonuses.CONQ_FORSWORN_FLEE, bonuses.CONQ_FLEE_SECONDS, bonuses.CONQ_FLEE_METERS,
         bonuses.CONQ_SUN_DPS, bonuses.CONQ_SUN_SECONDS, bonuses.CONQ_VAMP_BLAST_CHANCE, bonuses.CONQ_VAMP_BLAST,
-        bonuses.CONQ_VAMP_BLAST_METERS, bonuses.CONQ_STOMP_FEET) != (15, 10, 15, 20, 5, 10, 10, 150, 5, 5):
+        bonuses.CONQ_VAMP_BLAST_METERS, bonuses.CONQ_STOMP_FEET) != (bv('bad_the_bandit_raid.conq_flee_chance'),
+        bv('bad_the_forsworn_ambush.conq_flee_chance'), 15, 20, 5, 10, bv('bad_the_vampire_in_the_nursery.conq_explode_chance'), 150, 5, 5):
     fail('5a: a number changed; WAY_PlayerAlias, the texts and the MCM say 15% / 10% / 15 s / 20 m / 5 a second '
          'for 10 s / 10% / 150 / 5 m / 1.5 m')
 for _k in ('bandits', 'vampires', 'forsworn'):
@@ -2481,11 +2514,11 @@ for _edid in ('WAY_SpConqFlee', 'WAY_SpConqBurningSun', 'WAY_SpConqSunBlast'):
 _ch = _body(alias_src, 'ConquerHit(Actor target)')
 _ck = _body(alias_src, 'ConquerKill(Actor victim)')
 _vb = _body(alias_src, 'VampireBlast(Actor victim)')
-for _src, _need, _what in ((_ch, 'Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKeys.Find("forsworn"))', 'Forsworn 10% a hit'),
+for _src, _need, _what in ((_ch, 'Utility.RandomInt(1, 100) <= WAY_Balance.bad_the_forsworn_ambush__conq_flee_chance() && FearWeight(target, FearKeys.Find("forsworn"))', 'Forsworn 10% a hit'),
                            (_ch, 'conqSun.Cast(PlayerRef, target)', 'Burning Sun on a hit'),
-                           (_ck, 'Utility.RandomInt(1, 100) <= 15', 'bandits 15% a kill'),
+                           (_ck, 'Utility.RandomInt(1, 100) <= WAY_Balance.bad_the_bandit_raid__conq_flee_chance()', 'bandits 15% a kill'),
                            (_ck, 'NearestOfFear(bandits, victim, 20.0)', 'bandits within 20 m'),
-                           (_ck, 'Utility.RandomInt(1, 100) <= 10 && FearWeight(victim, FearKeys.Find("vampires"))', 'vampires 10% a kill'),
+                           (_ck, 'Utility.RandomInt(1, 100) <= WAY_Balance.bad_the_vampire_in_the_nursery__conq_explode_chance() && FearWeight(victim, FearKeys.Find("vampires"))', 'vampires 10% a kill'),
                            (_vb, 'WAY_Native.GetHostilesNear(victim, 5.0 * 70.0)', 'the blast within 5 m'),
                            (_vb, 'Game.GetFormFromFile(0x08C1AC, "Skyrim.esm") as Explosion', 'ExplosionTurnUndeadMass01'),
                            (_body(alias_src, 'OnPlayerKill(Actor victim)'), 'ConquerKill(victim)', 'kills reach ConquerKill')):
@@ -2717,30 +2750,35 @@ def _family(male, female, mine):
         shape.append('How?')
     return {r: sum(n for _, n in v) for r, v in out.items()}, shape
 _P, _o = 'race_nord', [x['id'] for x in data['lists']['races'] if x['id'] != 'race_nord']
+_F = bonuses.FAMILY_MODS   # 0.38.0: from the balance file (8, 2, 6, 3, 1, 1, 1 at first)
 _tests = [  # the Testing page's shapes (WAY_Creator.TestFamilyShape), then more
-    ([_P] * 4, [_P] * 4, _P, {_P: 8}, ['Pure Blood']),
-    ([_P] * 4, [_o[0]] * 4, _P, {_P: 2, _o[0]: 2}, ['Intertwined']),
-    ([_P] * 4, [_o[0], _o[1], _o[0], _P], _P, {_P: 6}, ['Favored']),
-    ([_P, _o[0], _P, _o[0]], [_o[0], _P, _o[0], _P], _P, {_P: 3, _o[0]: 3}, ['50-50']),
-    ([_P] * 4, [_P, _P, _P, _o[0]], _P, {_P: 6, _o[0]: 1}, ['Favored', 'Outlier']),
-    ([_o[0], _o[1], _o[2], _P], _o[3:7], _P, dict((x, 1) for x in [_o[0], _o[1], _o[2], _P] + _o[3:7]), ['Genetic Soup']),
-    ([_P, _o[1], _o[2], _o[0]], [_o[1], _o[2], _P, _o[0]], _P, {_o[0]: 2}, ['How?']),
-    ([_P] * 4, [_P] * 4, _o[0], {_P: 10}, ['Pure Blood', 'How?']),        # all Nord, you're not: +8 and +2
-    ([_P] * 4, [_o[0]] * 4, _o[1], {_P: 3, _o[0]: 3}, ['Intertwined', 'How?']),
-    ([_P] * 4, [_o[0]] * 4, '', {_P: 3, _o[0]: 3}, ['Intertwined', 'How?']),  # a race from another mod
+    ([_P] * 4, [_P] * 4, _P, {_P: _F['pure_blood']}, ['Pure Blood']),
+    ([_P] * 4, [_o[0]] * 4, _P, {_P: _F['intertwined'], _o[0]: _F['intertwined']}, ['Intertwined']),
+    ([_P] * 4, [_o[0], _o[1], _o[0], _P], _P, {_P: _F['favored']}, ['Favored']),
+    ([_P, _o[0], _P, _o[0]], [_o[0], _P, _o[0], _P], _P, {_P: _F['fifty_fifty'], _o[0]: _F['fifty_fifty']}, ['50-50']),
+    ([_P] * 4, [_P, _P, _P, _o[0]], _P, {_P: _F['favored'], _o[0]: _F['outlier']}, ['Favored', 'Outlier']),
+    ([_o[0], _o[1], _o[2], _P], _o[3:7], _P, dict((x, _F['genetic_soup']) for x in [_o[0], _o[1], _o[2], _P] + _o[3:7]), ['Genetic Soup']),
+    ([_P, _o[1], _o[2], _o[0]], [_o[1], _o[2], _P, _o[0]], _P, {_o[0]: 2 * _F['how']}, ['How?']),
+    ([_P] * 4, [_P] * 4, _o[0], {_P: _F['pure_blood'] + 2 * _F['how']}, ['Pure Blood', 'How?']),   # all Nord, you're not
+    ([_P] * 4, [_o[0]] * 4, _o[1], {_P: _F['intertwined'] + _F['how'], _o[0]: _F['intertwined'] + _F['how']}, ['Intertwined', 'How?']),
+    ([_P] * 4, [_o[0]] * 4, '', {_P: _F['intertwined'] + _F['how'], _o[0]: _F['intertwined'] + _F['how']}, ['Intertwined', 'How?']),  # a race from another mod
     ([_P, _o[0], _P, _o[1]], [_o[2], _o[0], _o[3], _P], _P, {}, []),
 ]
 for _m, _f, _mine, _want, _wshape in _tests:
     _got, _gshape = _family(_m, _f, _mine)
     if _got != _want or _gshape != _wshape:
         fail('Stage 7: family %s / %s (you %s) gives %s %s, expected %s %s' % (_m, _f, _mine, _got, _gshape, _want, _wshape))
-if bonuses.FAMILY_MODS != {'pure_blood': 8, 'favored': 6, 'fifty_fifty': 3, 'intertwined': 2, 'outlier': 1,
-                           'genetic_soup': 1, 'how': 1}:
-    fail('Stage 7: a modifier number changed; WAY_Creator.WorkOutFamily has them written in')
+if bonuses.FAMILY_MODS != {k: bv('family_tree.' + k) for k in ('pure_blood', 'favored', 'fifty_fifty', 'intertwined',
+                                                                    'outlier', 'genetic_soup', 'how')}:
+    fail('Stage 7: the family modifiers must be the balance file\'s (WAY_Creator.WorkOutFamily reads them from WAY_Balance)')
 _wf = _body(_creator, 'WorkOutFamily()')
-for _n in ('AddFamilyMod(male[0], 8, "Pure Blood ")', 'AddFamilyMod(female[0], 2, "Intertwined ")',
-           'AddFamilyMod(male[0], 6, "Favored ")', 'AddFamilyMod(other, 3, "50-50 ")', 'AddFamilyMod(father, 1, "Outlier ")',
-           'AddFamilyMod(all[i], 1, "Genetic Soup ")', 'AddFamilyMod(father, 2, "How? ")', 'If mine != father && mine != mother'):
+for _n in ('int pure = WAY_Balance.family_tree__pure_blood()', 'int twined = WAY_Balance.family_tree__intertwined()',
+           'int favored = WAY_Balance.family_tree__favored()', 'int fifty = WAY_Balance.family_tree__fifty_fifty()',
+           'int outlier = WAY_Balance.family_tree__outlier()', 'int soupMod = WAY_Balance.family_tree__genetic_soup()',
+           'int how = WAY_Balance.family_tree__how()',
+           'AddFamilyMod(male[0], pure, "Pure Blood ")', 'AddFamilyMod(female[0], twined, "Intertwined ")',
+           'AddFamilyMod(male[0], favored, "Favored ")', 'AddFamilyMod(other, fifty, "50-50 ")', 'AddFamilyMod(father, outlier, "Outlier ")',
+           'AddFamilyMod(all[i], soupMod, "Genetic Soup ")', 'AddFamilyMod(father, 2 * how, "How? ")', 'If mine != father && mine != mother'):
     if _n not in _wf:
         fail('Stage 7: WorkOutFamily (%s)' % _n)
 if 'int total = base + FamilyBonus(raceId)' not in _body(_creator, 'FamilyTotal(string raceId, int base)') \
@@ -2795,10 +2833,11 @@ if 'ShowFamilyNotes() ; Stage 7' not in _body(_creator, 'ApplyStory()') \
     fail('0.35.0: each family modifier must leave a notification, shown when the story is written')
 
 # ---- Stage 8 (0.36.0): the Thalmor fear --------------------------------------------------------------------------------
-if bonuses.FEARS[-1] != ('thalmor', 'bad_the_thalmor_interrogation', 'the Thalmor', 15, 30, True) \
+if bonuses.FEARS[-1] != ('thalmor', 'bad_the_thalmor_interrogation', 'the Thalmor', bv('bad_the_thalmor_interrogation.overcome'),
+                          bv('bad_the_thalmor_interrogation.conquer'), True) \
         or [f[0] for f in bonuses.FEARS[:12]] != ['bandits', 'falmer', 'caves', 'spiders', 'wolves', 'bears', 'daedra',
                                                    'vampires', 'werewolves', 'magic', 'undead', 'forsworn']:
-    fail('Stage 8: the Thalmor fear is the 13th (never reorder the fears), 15 to overcome and 30 to conquer')
+    fail('Stage 8: the Thalmor fear is the 13th (never reorder the fears), with the balance file\'s goals')
 if [x[1] for x in bonuses.FEAR_MATCH['thalmor']] != ['ThalmorFaction', 'MGThalmorFaction']:
     fail('Stage 8: who counts as Thalmor')
 if len(alias_props.get('FearKeys', [])) != len(bonuses.FEARS) or 'FearKey' in alias_props:
@@ -2811,8 +2850,47 @@ if 'Game.GetFormFromFile(0x02E504, "Skyrim.esm") ; SoulGemBlackFilled' not in _t
 if 'TestSpawnActors(TestSpawns[i], TestSpawnCounts[i], FearKeys[i] == "thalmor")' not in alias_src:
     fail('Stage 8: the spawned Thalmor must attack')
 _th = [x for x in data['lists']['bad'] if x['id'] == 'bad_the_thalmor_interrogation']
-if not _th or _th[0].get('kind') != 'fear' or 'Kill 15 Thalmor to overcome this fear, and 30 in all' not in _th[0]['desc']:
+if not _th or _th[0].get('kind') != 'fear' or bt('Kill {bad_the_thalmor_interrogation.overcome} Thalmor to overcome this fear, and {bad_the_thalmor_interrogation.conquer} in all') not in _th[0]['desc']:
     fail('Stage 8: the Thalmor fear in the Bad moments')
+
+# ---- 0.38.0: the balance file (Tools/balance.json, Docs/Balance_Editor.html) -------------------------------------------
+# Every number in it is used by the game (balance.N) and shown to the player: in a text (balance.T), in a creator
+# description (build_options.DESC_NUMBERS, the fears' lines), or by the scripts (the chain goals in the menu's progress
+# rows, the family modifiers in the family notes). A number the player never sees doesn't belong in the editor.
+_DN = next(ast.literal_eval(n.value) for n in _bo.body
+           if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'DESC_NUMBERS')
+_shown = set(_balance.SHOWN) | {(k if '.' in k else oid + '.' + k) for oid, ks in _DN.items() for k in ks if k not in (None, '-')} \
+    | {f[1] + '.' + w for f in bonuses.FEARS for w in ('overcome', 'conquer')}
+_by_scripts = {k for k in _balance.VALUES if k.startswith('family_tree.') or k.split('.')[1] in ('goal', 'a_goal', 'b_goal')}
+if set(_balance.VALUES) - _balance.USED:
+    fail('balance.json: numbers the game never uses: %s' % sorted(set(_balance.VALUES) - _balance.USED))
+if set(_balance.VALUES) - _shown - _by_scripts:
+    fail('balance.json: numbers the player never sees: %s' % sorted(set(_balance.VALUES) - _shown - _by_scripts))
+if _shown - set(_balance.VALUES):
+    fail('build_options.DESC_NUMBERS: keys missing from balance.json: %s' % sorted(_shown - set(_balance.VALUES)))
+_gc = _body(_gcsrc, 'LoadBalance()') + _body(alias_src, 'LoadBalance()') + _body(_ausrc, 'LoadBalance()') \
+    + _body(open(os.path.join(psc_dir, 'WAY_Army.psc'), encoding='utf-8').read(), 'LoadBalance()')
+_LIVE = next(ast.literal_eval(n.value) for n in ast.parse(open(os.path.join(ROOT, 'Tools', 'build_plugins.py'), encoding='utf-8').read()).body
+             if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'LIVE_PROPS')
+for _s, _ps in _LIVE.items():
+    for _pn in _ps:
+        if '%s = WAY_Balance.%s()' % (_pn, _pn) not in _gc:
+            fail('0.38.0: %s.LoadBalance must give %s again from WAY_Balance (old saves)' % (_s, _pn))
+for _n in ('LoadBalance() ; 0.38.0', 'Auras().LoadBalance()', '(GetOwningQuest() as WAY_Army).LoadBalance()'):
+    if _n not in alias_src.split('Event OnPlayerLoadGame()')[1].split('EndEvent')[0]:
+        fail('0.38.0: WAY_PlayerAlias.OnPlayerLoadGame must call %s' % _n)
+if 'LoadBalance() ; 0.38.0' not in _gcsrc.split('Event OnPlayerLoadGame()')[1].split('EndEvent')[0]:
+    fail('0.38.0: WAY_GoodChains.OnPlayerLoadGame must call LoadBalance before CheckAll')
+_wb = open(os.path.join(psc_dir, 'WAY_Balance.psc'), encoding='cp1252').read()
+for _k, _v in _balance.VALUES.items():
+    if 'int Function %s() global\n\treturn %d\n' % (_k.replace('.', '__'), _v) not in _wb:
+        fail('Source/Scripts/WAY_Balance.psc is out of date (%s): run Tools/build_plugins.py' % _k)
+        break
+for _src_name in os.listdir(psc_dir):
+    if _src_name.endswith('.psc'):
+        for _call in set(re.findall(r'WAY_Balance\.(\w+)\(\)', open(os.path.join(psc_dir, _src_name), encoding='cp1252').read())):
+            if 'Function %s() global' % _call not in _wb:
+                fail('%s calls WAY_Balance.%s, which the balance file does not have' % (_src_name, _call))
 
 # ---- Stage 9 (0.37.0): recognizing DLC and other mods' content (Docs/Stage9_Compatibility_Spec.md)
 # 1. the kind keywords exist, and the DLL knows the same kinds in the same order (people: the 9th to 18th)
@@ -2864,7 +2942,7 @@ if bonuses.SUMMON_DAEDRA != [bonuses.c('SpellHasKeyword', 'WAY_SummonDaedra')] \
    or not _has(bonuses.SUMMON_UNDEAD, 'SpellHasKeyword', 'WAY_SummonUndead') \
    or not _has(bonuses.MAGELIGHT, 'GetIsID', 'Magelight') or not _has(bonuses.MAGELIGHT, 'SpellHasKeyword', 'WAY_ThrownLight'):
     fail('Stage 9: daedra summons by the kind; undead summons and Magelight by vanilla OR the kind')
-if bonuses.CAST_KEYWORDS[3] != 'WAY_SummonDaedra' or ('keyword_cast', 10, 'WAY_SummonDaedra') not in \
+if bonuses.CAST_KEYWORDS[3] != 'WAY_SummonDaedra' or ('keyword_cast', bv('good_scamps_for_chores.b_cast'), 'WAY_SummonDaedra') not in \
         bonuses.CHAIN_PERKS[('good_scamps_for_chores', 'b')][4]:
     fail('Stage 9: Scamps for chores casts daedra summons 10% faster by the kind (4th cast keyword: old saves)')
 # 4. the scripts

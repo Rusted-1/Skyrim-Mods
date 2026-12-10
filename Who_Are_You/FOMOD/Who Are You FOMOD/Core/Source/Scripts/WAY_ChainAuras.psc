@@ -197,6 +197,20 @@ Potion[] poisonedWith
 float[] poisonedAt
 int poisonedNext = 0
 
+; 0.38.0: the balance numbers (Tools/balance.json) again on every load (WAY_PlayerAlias.OnPlayerLoadGame): a save
+; keeps the property values it was made with (Tools/build_plugins.LIVE_PROPS)
+Function LoadBalance()
+	AuraHeartPct = WAY_Balance.AuraHeartPct()
+	AuraMagelightPct = WAY_Balance.AuraMagelightPct()
+	AuraBreathPct = WAY_Balance.AuraBreathPct()
+	AuraLockBreakOpenPct = WAY_Balance.AuraLockBreakOpenPct()
+	AuraVampirePersuadePct = WAY_Balance.AuraVampirePersuadePct()
+	AuraFoxyHelp = WAY_Balance.AuraFoxyHelp()
+	AuraComebackPct = WAY_Balance.AuraComebackPct()
+	AuraSoulChance = WAY_Balance.AuraSoulChance()
+	AuraSkeletonChance = WAY_Balance.AuraSkeletonChance()
+EndFunction
+
 WAY_GoodChains Function Chains()
 	return (self as ReferenceAlias) as WAY_GoodChains
 EndFunction

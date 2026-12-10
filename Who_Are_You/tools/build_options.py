@@ -9,7 +9,8 @@ import sys, re, html, json, os
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'SKSE', 'Plugins', 'WhoAreYou', 'options.json')
+OUT = os.environ.get('WAY_OPTIONS_OUT') or os.path.join(HERE, '..', 'SKSE', 'Plugins', 'WhoAreYou', 'options.json')
+# (WAY_OPTIONS_OUT: Tools/check_balance.py's probe build writes elsewhere)
 
 root = ET.parse(sys.argv[1]).getroot()
 cells = {c.get('id'): c for c in root.iter('mxCell')}
@@ -81,6 +82,7 @@ WAY = 'WhoAreYou.esp'
 # ---- bonuses: Tools/bonuses.py says which option gets which ability; formids.json holds their IDs
 sys.path.insert(0, HERE)
 import bonuses, formids
+from balance import T
 IDS = formids.load()
 def form(edid): return '__formData|%s|0x%X' % (WAY, formids.get(IDS, edid))
 ABILITY_EFFECTS = {}   # option id -> effects for options.json
@@ -242,15 +244,15 @@ def who(name):
     return PLURAL[name]
 
 def prej_text(name, k):
-    n = {key: v * k for key, v in PREJ_BASE.items()}
-    return ('You deal %d%% more damage to %s and take %d%% less damage from them, and intimidating them '
-            'is %d%% easier. However, buying, selling and persuasion with them are %d%% harder.'
-            % (n['damage'], who(name), n['taken'], n['intimidate'], n['trade']))
+    m = '*2' if k == 2 else ''
+    return T('You deal {prejudice.damage%s}%% more damage to %s and take {prejudice.taken%s}%% less damage from them, '
+             'and intimidating them is {prejudice.intimidate%s}%% easier. However, buying, selling and persuasion with '
+             'them are {prejudice.trade%s}%% harder.' % (m, who(name), m, m, m))
 
 def attr_text(name, k):
-    n = {key: v * k for key, v in ATTR_BASE.items()}
-    return ('Persuading %s is %d%% easier, and you get %d%% better prices when buying and selling with them.'
-            % (who(name), n['persuade'], n['prices']))
+    m = '*2' if k == 2 else ''
+    return T('Persuading %s is {attraction.persuade%s}%% easier, and you get {attraction.prices%s}%% better prices when '
+             'buying and selling with them.' % (who(name), m, m))
 
 def peoples(prefix, text):
     out = [{'id': prefix + '_' + g.lower(), 'name': g, 'group': 'A people', 'desc': text(g, 1)}
@@ -405,6 +407,163 @@ DESC_UPDATES = {
                               '5% less damage to small animals (foxes, skeevers, rabbits, mudcrabs, chickens, dogs and goats)')],
     'bad_the_dwemer_trap': [('cool dwemer place', 'cool Dwemer place'), ('in a dwemer ruin', 'in a Dwemer ruin')],
 }
+# ---- balance numbers in the descriptions (Tools/balance.json; see Tools/balance.py) ---------------------------------
+# option id -> what each number in its description is, in order: a key ("what" alone = "<option id>.what", or a whole
+# "owner.what"), or None for a number that isn't a percentage or a goal (points, seconds, meters, times of day). The
+# build puts the balance value in, so the text always says what the game does. If the description changes, the
+# build stops until this list is checked again.
+_RACE = ['family_tree.race_base']
+DESC_NUMBERS = {
+    'creature_dragon': ['fire_spells', 'fire_resist'],
+    'creature_frost_dragon': ['frost_spells', 'frost_resist'],
+    'creature_dragon_priest': ['shouts', 'shout_recovery'],
+    'creature_daedroth': ['fire_resist', 'unarmed'],
+    'creature_xivilai': ['fire_resist', 'melee'],
+    'creature_spider_daedra': ['speed', None],
+    'creature_winged_twilight': ['fall_damage', 'bows'],
+    'creature_golden_saint_aureal': ['intimidation', 'opposite_sex'],
+    'creature_dark_seducer_mazken': ['persuade', 'same_sex'],
+    'creature_werewolf': ['unarmed', None],
+    'creature_vampire_lord': [None],
+    'creature_werebear': ['damage_taken', 'speed'],
+    'creature_lich': [None, 'magicka_regen'],
+    'creature_giant': ['power_attacks', 'speed'],
+    'creature_hagraven': ['cast_speed', None],
+    'creature_troll': ['health_regen', 'melee'],
+    'divine_akatosh': ['dragon_damage_taken', 'magicka_regen'],
+    'divine_arkay': [None, 'health_regen'],
+    'divine_dibella': ['speech_xp', 'persuade'],
+    'divine_julianos': ['magic_resist', 'magicka_regen'],
+    'divine_kynareth': [None],
+    'divine_mara': ['restoration_power', 'restoration_cost', 'persuade'],
+    'divine_stendarr': ['block', 'daedra_damage'],
+    'divine_talos': ['shouts', None],
+    'divine_zenithar': ['buy', 'sell'],
+    'daedric_azura': ['recharge', 'twilight_damage', None, None, None, None],
+    'daedric_boethiah': ['persuade'],
+    'daedric_clavicus_vile': ['speech_xp', 'buy'],
+    'daedric_hermaeus_mora': ['skill_xp'],
+    'daedric_hircine': ['animal_damage', 'animal_damage_taken'],
+    'daedric_jyggalag': ['outlaw_damage'],
+    'daedric_malacath': ['power_attacks', 'power_attack_cost'],
+    'daedric_mehrunes_dagon': ['destruction', 'two_handed_power'],
+    'daedric_mephala': ['poison_duration', 'poison_strength'],
+    'daedric_meridia': ['undead_damage', 'undead_damage_taken'],
+    'daedric_molag_bal': ['intimidation'],
+    'daedric_namira': [None, None],
+    'daedric_nocturnal': ['sneak_speed', 'thief'],
+    'daedric_peryite': ['resist'],
+    'daedric_sanguine': ['persuade'],
+    'daedric_sheogorath': [None, None, None],
+    'daedric_vaermina': [],
+    'birth_a_loving_home': [None],
+    'birth_a_bad_home': ['bonus'],
+    'birth_born_mid_battle': [None, 'bonus'],
+    'birth_you_fell_right_out': ['speed', None],
+    'birth_born_in_a_library': [None, 'magicka_regen', 'speech'],
+    'home_skyrim': ['frost_resist'],
+    'home_cyrodiil': ['buy', 'sell'],
+    'home_high_rock': ['light_armor'],
+    'home_hammerfell': ['two_handed'],
+    'home_morrowind': ['fire_resist'],
+    'home_summerset_isle': ['magicka_regen'],
+    'home_valenwood': ['animal_damage'],
+    'home_elsweyr': ['sneak_speed'],
+    'home_black_marsh': ['resist'],
+    'youth_market_guard_in_training': ['speed', 'armor_weight'],
+    'youth_minor_clerk': [],
+    'youth_street_thief': ['pickpocket'],
+    'youth_budding_alchemist': ['potions'],
+    'youth_inspired_by_a_wizard': ['spell_cost', 'cast_speed'],
+    'youth_a_lord_s_helper': ['persuade'],
+    'youth_saved_by_a_healer': ['healing', 'healing_cost'],
+    'youth_student_of_the_dwemer': ['smithing', 'recharge'],
+    'prej_none': ['persuade', 'block', 'armor', 'healing_cost'],
+    # fears (the overcome / conquer goals are added after: fear_line)
+    'bad_the_bandit_raid': ['damage_taken'],
+    'bad_captured_by_the_falmer': ['poison_taken', None],
+    'bad_trapped_in_a_cave': ['speed', None, None],
+    'bad_the_spider_in_your_stomach': ['damage_taken', 'venom'],
+    'bad_wolves_took_your_sister': ['damage_dealt', None],
+    'bad_the_bear_attack': ['damage_taken'],
+    'bad_the_haunted_house': ['damage_dealt'],
+    'bad_the_vampire_in_the_nursery': ['damage_dealt', 'damage_taken'],
+    'bad_the_werewolf_rampage': ['damage_dealt', 'damage_taken'],
+    'bad_the_melted_magician': [None, 'spell_cost'],
+    'bad_kidnapped_by_necromancers': ['damage_dealt'],
+    'bad_the_forsworn_ambush': ['damage_taken', 'damage_dealt'],
+    'bad_the_thalmor_interrogation': ['damage_taken', 'speed'],
+    # injuries and losses
+    'bad_trying_to_breathe_water': [None, 'stamina_regen', 'speed'],
+    'bad_ate_the_alchemist_s_shop': [None],
+    'bad_the_belly_flop': [None, 'stamina_regen'],
+    'bad_melted_the_forge': ['smithing_xp', 'dagger_chance', 'fire_chance', None, None],
+    'bad_allergic_to_the_sun': [None, 'speed', 'stamina_regen'],
+    'bad_can_t_swim': ['swim_speed', 'rain_speed'],
+    'bad_a_weak_stomach': [None, None, 'speed'],
+    'bad_the_fus_mishap': ['chance', None],
+    'bad_down_the_stairs': ['speed', None],
+    'bad_the_snapped_bowstring': ['attack_speed', 'damage'],
+    'bad_magic_makes_you_sick': [None, 'spell_cost', 'fire_chance', None, None],
+    'bad_alchemy_disaster': ['potions', 'harvest_loss', 'mishap_chance', None, None],
+    'bad_headbutting_rocks': [None, 'persuade', 'prices', 'damage_taken'],
+    'bad_foxy_passes_away': ['damage'],
+    'bad_the_dwemer_trap': [None, 'stamina_regen'],
+    # Good moments ('-': a number the diagram gives that the mod doesn't build as such; flagged to Rusted-1)
+    'good_the_dragon_dreams': ['damage', 'taken'],
+    'good_foxy': ['help_chance'],
+    'good_the_runaway_atronach': ['fire_resist'],
+    'good_a_werewolf_best_friend': ['swing', None],
+    'good_heart_and_soul_healing': ['cost', None, None, None],
+    'good_lost_in_a_dwemer_factory': [],
+    'good_kinship_with_the_dead': [None, None],
+    'good_the_lonely_khajiit_ghost': ['frost_resist', 'undead_taken'],
+    'good_joining_the_vigilants': ['damage', 'taken'],
+    'good_east_empire_sailor': ['buy', 'sell', 'swim_speed', 'breath'],
+    'good_arrow_through_the_window': ['damage', 'knockdown_chance', None],
+    'good_the_freezing_argonian': ['potency', 'duration'],
+    'good_watching_the_fighters': ['-', 'swing', 'speed'],
+    'good_struck_by_lightning': ['damage', None, 'shock_resist', 'comeback_health'],
+    'good_the_ingredient_hunter': ['double_chance', 'keep_chance', 'potency'],
+    'good_the_shooting_star': ['cast', 'cost'],
+    'good_throwing_hands': ['damage'],
+    'good_rage_against_the_dead': ['damage', None, None],
+    'good_one_with_the_snow': ['damage', '-', 'frost_resist', 'atronach_damage', 'atronach_taken'],
+    'good_born_to_smith': ['refund_chance'],
+    'good_reading_the_dragon_tongue': ['shout_recovery', 'shout_damage'],
+    'good_a_vampire_friend': ['taken', 'damage'],
+    'good_pockets_and_pouches': [None, None],
+    'good_fire_and_flame': ['damage', None, 'fire_resist', None],
+    'good_born_to_sneak': ['detection', 'speed'],
+    'good_the_useful_lockpick': ['lockpick'],
+    'good_the_ice_cream_prank': ['cost', 'cast'],
+    'good_bending_the_world': ['magnitude', 'cost'],
+    'good_scamps_for_chores': ['cost', 'duration'],
+    'good_the_atronach_returns': ['fire_resist'],
+    'good_foxy_s_spirit': [None],
+    'good_mechanical_defenders': ['bonus', None],
+    'good_banisher_of_daedra': ['taken', None, None, None, None, 'finish_health', None],
+    'good_feared_by_the_daedra': ['damage', 'taken'],
+    'good_around_the_world': ['persuade', 'intimidate'],
+}
+DESC_NUMBERS.update({'race_' + r: _RACE for r in ('nord', 'imperial', 'breton', 'redguard', 'orsimer', 'dunmer',
+                                                 'bosmer', 'altmer', 'khajiit', 'argonian')})
+NUMBER = re.compile(r'(?<![\w.])\d+(?:\.\d+)?(?!\d)')
+
+def bind_numbers(oid, d):
+    """The description with its percentages and goals taken from the balance file (DESC_NUMBERS)."""
+    keys = DESC_NUMBERS.get(oid)
+    if keys is None:
+        return d
+    found = NUMBER.findall(d)
+    assert len(found) == len(keys), ('%s: the description has %d numbers, DESC_NUMBERS lists %d - check '
+                                     'build_options.DESC_NUMBERS. Text: %s' % (oid, len(found), len(keys), d))
+    it = iter(keys)
+    def sub(m):
+        k = next(it)
+        return m.group(0) if k in (None, '-') else '{%s}' % (k if '.' in k else oid + '.' + k)
+    return T(NUMBER.sub(sub, d))
+
 # Every fear also says how it is overcome and conquered (bonuses.FEARS numbers).
 FEAR_KILLS = {'bandits': 'bandits', 'falmer': 'Falmer', 'spiders': 'frostbite spiders', 'wolves': 'wolves',
               'bears': 'bears', 'daedra': 'daedra', 'vampires': 'vampires', 'werewolves': 'werewolves',
@@ -415,8 +574,10 @@ def fear_line(oid):
     for key, fid, name, ov, cq, fight in bonuses.FEARS:
         if fid == oid:
             if key == 'caves':
-                return ' Clear %d caves or dungeons to overcome this fear, and %d in all to conquer it.' % (ov, cq)
-            return ' Kill %d %s to overcome this fear, and %d in all to conquer it.' % (ov, FEAR_KILLS[key], cq)
+                return T(' Clear {%s.overcome} caves or dungeons to overcome this fear, and {%s.conquer} in all to '
+                         'conquer it.' % (fid, fid))
+            return T(' Kill {%s.overcome} %s to overcome this fear, and {%s.conquer} in all to conquer it.'
+                     % (fid, FEAR_KILLS[key], fid))
     return ''
 
 def fix_text(o):
@@ -434,7 +595,7 @@ def fix_text(o):
     for old, new in DESC_UPDATES.get(o['id'], []):
         assert old in d, '%s: description update no longer matches (%r) - check build_options.DESC_UPDATES' % (o['id'], old)
         d = d.replace(old, new)
-    d = d.rstrip()
+    d = bind_numbers(o['id'], d).rstrip()
     if d and d.rstrip('"\'')[-1:] not in ('.', '!', '?'):
         d += '.'   # a few diagram texts end without a full stop (a quote that ends in one is fine)
     return d + fear_line(o['id'])
@@ -469,18 +630,19 @@ def step_help(s):
     if k.startswith('tree_'):
         gen = k[5:-2]
         line = 'male' if k.endswith('_m') else 'female'
-        return ('Pick the race of the %s line of your %s. Every race in your family tree adds its bonus, '
-                'and closer generations count for more: this generation adds +%d to its race\'s bonus.'
-                '\n\nSome families add more:'
-                '\nPure Blood: all 8 picks one race, +%d to it.'
-                '\nIntertwined: the male line all one race and the female line all another, +%d to both.'
-                '\nFavored: one line all one race, +%d to it.'
-                '\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +%d to both.'
-                '\nOutlier: all one race except one parent, +%d to that parent\'s race.'
-                '\nGenetic Soup: 8 different races, +%d to each.'
-                '\nHow?: you are neither parent\'s race, +%d to each parent\'s race.'
-                % ((line, gen.replace('_', '-'), GEN_BONUS[gen]) + tuple(bonuses.FAMILY_MODS[k] for k in
-                   ('pure_blood', 'intertwined', 'favored', 'fifty_fifty', 'outlier', 'genetic_soup', 'how'))))
+        return T('Pick the race of the %s line of your %s. Every race in your family tree adds its bonus, '
+                 'and closer generations count for more: this generation adds +{family_tree.gen_%s} to its race\'s bonus.'
+                 '\n\nSome families add more:'
+                 '\nPure Blood: all 8 picks one race, +{family_tree.pure_blood} to it.'
+                 '\nIntertwined: the male line all one race and the female line all another, +{family_tree.intertwined} '
+                 'to both.'
+                 '\nFavored: one line all one race, +{family_tree.favored} to it.'
+                 '\n50-50: 4 picks of one race and 4 of another, mixed between the lines, +{family_tree.fifty_fifty} '
+                 'to both.'
+                 '\nOutlier: all one race except one parent, +{family_tree.outlier} to that parent\'s race.'
+                 '\nGenetic Soup: 8 different races, +{family_tree.genetic_soup} to each.'
+                 '\nHow?: you are neither parent\'s race, +{family_tree.how} to each parent\'s race.'
+                 % (line, gen.replace('_', '-'), gen))
     return {'birth': 'How you came into the world.',
             'homeland': 'The land you grew up in.',
             'youth': 'What you spent your childhood doing.',

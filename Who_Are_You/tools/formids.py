@@ -17,6 +17,8 @@ def load():
     return {'next': FIRST_FREE, 'ids': {}, 'retired': {}}
 
 def save(db):
+    if os.environ.get('WAY_BALANCE_PROBE'):   # a balance test build (Tools/balance.py) never hands out permanent IDs
+        return
     out = {'next': '0x%X' % db['next'], 'ids': {k: '0x%X' % v for k, v in sorted(db['ids'].items(), key=lambda kv: kv[1])},
            'retired': {k: '0x%X' % v for k, v in sorted(db['retired'].items(), key=lambda kv: kv[1])}}
     with open(PATH, 'w', encoding='utf-8') as f:

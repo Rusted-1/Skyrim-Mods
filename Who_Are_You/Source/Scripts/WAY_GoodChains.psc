@@ -215,11 +215,33 @@ Event OnInit()
 EndEvent
 
 Event OnPlayerLoadGame()
+	LoadBalance() ; 0.38.0: before CheckAll reads the goals
 	Init()
 	Register()
 	CheckAll()
 	GrantAll() ; a save from before 0.12.0 gets the perks its chains already earned
 EndEvent
+
+; 0.38.0: the balance numbers (Tools/balance.json) again on every load: a save keeps the property values it was
+; made with, so an edited balance file would not reach it otherwise (Tools/build_plugins.LIVE_PROPS)
+Function LoadBalance()
+	ChainGoal = WAY_Balance.ChainGoal()
+	ChainGoalA = WAY_Balance.ChainGoalA()
+	ChainGoalB = WAY_Balance.ChainGoalB()
+	ChainTextA = WAY_Balance.ChainTextA()
+	ChainTextB = WAY_Balance.ChainTextB()
+	ChainScriptValue = WAY_Balance.ChainScriptValue()
+	HitBanisherFinish = WAY_Balance.HitBanisherFinish()
+	HitShockStunA = WAY_Balance.HitShockStunA()
+	HitShockStunAM = WAY_Balance.HitShockStunAM()
+	HitShockBlast = WAY_Balance.HitShockBlast()
+	HitShockKill = WAY_Balance.HitShockKill()
+	HitShockRise = WAY_Balance.HitShockRise()
+	HitFlyChance = WAY_Balance.HitFlyChance()
+	HitPrankStun = WAY_Balance.HitPrankStun()
+	HitFrostExplode = WAY_Balance.HitFrostExplode()
+	HitShockTouchStun = WAY_Balance.HitShockTouchStun()
+EndFunction
 
 ; WAY_PlayerAlias.AddBonus("good_chain", i): the story (or the Testing page) has this Good moment.
 Function Start(int i)

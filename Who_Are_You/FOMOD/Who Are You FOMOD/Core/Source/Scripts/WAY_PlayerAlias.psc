@@ -320,6 +320,9 @@ Event OnInit()
 EndEvent
 
 Event OnPlayerLoadGame()
+	LoadBalance() ; 0.38.0: before anything reads the goals
+	Auras().LoadBalance()
+	(GetOwningQuest() as WAY_Army).LoadBalance()
 	Setup()
 	ConquerCatchUp() ; 0.28.0
 	RestoreSpeech() ; a save can't be made mid-conversation, but never leave them lowered
@@ -339,6 +342,23 @@ Event OnLocationChange(Location akOldLoc, Location akNewLoc)
 		Debug.Notification("The raid comes back to you. You can't bring yourself to take it all.")
 	EndIf
 EndEvent
+
+; 0.38.0: the balance numbers (Tools/balance.json) again on every load: a save keeps the property values it was
+; made with, so an edited balance file would not reach it otherwise (Tools/build_plugins.LIVE_PROPS)
+Function LoadBalance()
+	FearOvercomeAt = WAY_Balance.FearOvercomeAt()
+	FearConquerAt = WAY_Balance.FearConquerAt()
+	SummonBoostHealthPct = WAY_Balance.SummonBoostHealthPct()
+	SummonBoostStaminaPct = WAY_Balance.SummonBoostStaminaPct()
+	ConquerBanditBonus = WAY_Balance.ConquerBanditBonus()
+	FusChance = WAY_Balance.FusChance()
+	ForgeDaggerChance = WAY_Balance.ForgeDaggerChance()
+	ForgeFireChance = WAY_Balance.ForgeFireChance()
+	MagicFireChance = WAY_Balance.MagicFireChance()
+	HarvestLoss = WAY_Balance.HarvestLoss()
+	AlchemyMishapChance = WAY_Balance.AlchemyMishapChance()
+	InjuryScriptValue = WAY_Balance.InjuryScriptValue()
+EndFunction
 
 Function Setup()
 	UpdateNamiraKey() ; 0.33.0
@@ -454,7 +474,7 @@ EndFunction
 int Function MagicToMagickaPct()
 	Spell bm = Game.GetFormFromFile(0x000B24, "WhoAreYou.esp") as Spell ; WAY_Ab_chain_bending_the_world_bm
 	If bm && PlayerRef.HasSpell(bm)
-		return 80
+		return WAY_Balance.good_bending_the_world__bm_to_magicka()
 	EndIf
 	return 0
 EndFunction
@@ -471,10 +491,10 @@ EndFunction
 int Function PotionLongerPct()
 	int n = 0
 	If HasAbilityId(0x0009EC) ; WAY_Ab_good_the_freezing_argonian
-		n += 10
+		n += WAY_Balance.good_the_freezing_argonian__duration()
 	EndIf
 	If HasAbilityId(0x000AF4) ; WAY_Ab_chain_the_freezing_argonian_am
-		n += 15
+		n += WAY_Balance.good_the_freezing_argonian__am_duration()
 	EndIf
 	return n
 EndFunction
@@ -483,22 +503,22 @@ EndFunction
 int Function PoisonLongerPct()
 	int n = 0
 	If HasAbilityId(0x0009EC) ; WAY_Ab_good_the_freezing_argonian
-		n += 10
+		n += WAY_Balance.good_the_freezing_argonian__duration()
 	EndIf
 	If HasAbilityId(0x000AF5) ; WAY_Ab_chain_the_freezing_argonian_b
-		n += 15
+		n += WAY_Balance.good_the_freezing_argonian__b_duration()
 	EndIf
 	return n
 EndFunction
 
-; the chance, in percent, that an ingredient a brew uses isn't used up (two rolls: 50% and 50% = 75%)
+; the chance, in percent, that an ingredient a brew uses isn't used up (two rolls: 50% and 50% = 75% by default)
 int Function IngredientKeepPct()
 	float lost = 100.0
 	If HasAbilityId(0x0009EF) ; WAY_Ab_good_the_ingredient_hunter
-		lost = lost * (100 - 50) / 100.0
+		lost = lost * (100 - WAY_Balance.good_the_ingredient_hunter__keep_chance()) / 100.0
 	EndIf
 	If HasAbilityId(0x000C39) ; WAY_Ab_chain_the_ingredient_hunter_am
-		lost = lost * (100 - 50) / 100.0
+		lost = lost * (100 - WAY_Balance.good_the_ingredient_hunter__am_keep_chance()) / 100.0
 	EndIf
 	return (100.0 - lost) as int
 EndFunction
@@ -508,7 +528,7 @@ EndFunction
 ; the chance, in percent, that a melee hit breaks a locked chest open
 int Function LockHitOpenPct()
 	If HasAbilityId(0x000C42) ; WAY_Ab_chain_the_useful_lockpick_bm
-		return 10
+		return WAY_Balance.good_the_useful_lockpick__bm_open_chance()
 	EndIf
 	return 0
 EndFunction
@@ -517,10 +537,10 @@ EndFunction
 int Function IllusionAreaPct()
 	int n = 0
 	If HasAbilityId(0x000B1F) ; WAY_Ab_chain_the_ice_cream_prank_b
-		n += 10
+		n += WAY_Balance.good_the_ice_cream_prank__b_area()
 	EndIf
 	If HasAbilityId(0x000B20) ; WAY_Ab_chain_the_ice_cream_prank_bm
-		n += 25
+		n += WAY_Balance.good_the_ice_cream_prank__bm_area()
 	EndIf
 	return n
 EndFunction
@@ -569,12 +589,12 @@ int Function SmithDivisor()
 	return 1
 EndFunction
 
-; The chance (%) all of an improvement's materials come back: 100 with A Mastery, 25 with the starting bonus.
+; The chance (%) all of an improvement's materials come back: 100 with A Mastery, 25 (balance) with the starting bonus.
 float Function SmithImproveRefund()
 	If HasAbilityId(0x000C51) ; WAY_Ab_chain_born_to_smith_am
 		return 100.0
 	ElseIf HasAbilityId(0x000A4F) ; WAY_Ab_good_born_to_smith
-		return 25.0
+		return WAY_Balance.good_born_to_smith__refund_chance() as float
 	EndIf
 	return 0.0
 EndFunction
@@ -582,7 +602,7 @@ EndFunction
 ; The chance (%) for each kind of material when making at a forge: 25 with A.
 float Function SmithMakeRefund()
 	If HasAbilityId(0x000C50) ; WAY_Ab_chain_born_to_smith_a
-		return 25.0
+		return WAY_Balance.good_born_to_smith__a_refund_chance() as float
 	EndIf
 	return 0.0
 EndFunction
@@ -2065,7 +2085,7 @@ Function ConquerHit(Actor target)
 		Auras().FalmerHit() ; 0.30.0 (Stage 5e): for 5 s the Falmer can't detect you while you sneak
 	EndIf
 	bool vampire = Conquered("vampires") && FearWeight(target, FearKeys.Find("vampires")) > 0
-	bool forsworn = Conquered("forsworn") && Utility.RandomInt(1, 100) <= 10 && FearWeight(target, FearKeys.Find("forsworn")) > 0
+	bool forsworn = Conquered("forsworn") && Utility.RandomInt(1, 100) <= WAY_Balance.bad_the_forsworn_ambush__conq_flee_chance() && FearWeight(target, FearKeys.Find("forsworn")) > 0
 	If !vampire && !forsworn
 		return
 	EndIf
@@ -2079,13 +2099,13 @@ Function ConquerHit(Actor target)
 	EndIf
 EndFunction
 
-; From OnPlayerKill. Bandits: 15% a kill, the nearest other bandit fighting you within 20 m flees for 15 s.
+; From OnPlayerKill (the chances: Tools/balance.json). Bandits: 15% a kill, the nearest other bandit fighting you within 20 m flees for 15 s.
 ; Vampires: 10% a kill, the body bursts into sunlight (VampireBlast).
 Function ConquerKill(Actor victim)
 	If !fearStage || !victim
 		return
 	EndIf
-	If Conquered("bandits") && Utility.RandomInt(1, 100) <= 15
+	If Conquered("bandits") && Utility.RandomInt(1, 100) <= WAY_Balance.bad_the_bandit_raid__conq_flee_chance()
 		int bandits = FearKeys.Find("bandits")
 		If FearWeight(victim, bandits) > 0
 			Actor other = NearestOfFear(bandits, victim, 20.0)
@@ -2096,7 +2116,7 @@ Function ConquerKill(Actor victim)
 			EndIf
 		EndIf
 	EndIf
-	If Conquered("vampires") && Utility.RandomInt(1, 100) <= 10 && FearWeight(victim, FearKeys.Find("vampires")) > 0
+	If Conquered("vampires") && Utility.RandomInt(1, 100) <= WAY_Balance.bad_the_vampire_in_the_nursery__conq_explode_chance() && FearWeight(victim, FearKeys.Find("vampires")) > 0
 		VampireBlast(victim)
 	EndIf
 	If Conquered("thalmor") && FearWeight(victim, FearKeys.Find("thalmor")) > 0

@@ -199,6 +199,67 @@ def compat_form(x):
         return '%s|0x%03X' % (MAIN, formids.get(IDS, x))
     return 'Skyrim.esm|0x%06X' % skyrim_id(x)
 
+# ---- 0.38.0: Source/Scripts/WAY_Balance.psc, the balance numbers for the scripts ----------------------------------
+# A save keeps every script property's value from the day it was made, so an edited Tools/balance.json would never
+# reach an older save through the properties alone. These properties are given again on every game load from
+# WAY_Balance (each script's LoadBalance), which the build writes from the same values. Every balance number is
+# there too, for the scripts that use one directly (WAY_Balance.<owner>__<what>()).
+# Tools/check_balance.py checks that every quest-script property the balance changes is listed here.
+LIVE_PROPS = {
+    'WAY_PlayerAlias': ['FearOvercomeAt', 'FearConquerAt', 'SummonBoostHealthPct', 'SummonBoostStaminaPct',
+                        'ConquerBanditBonus', 'FusChance', 'ForgeDaggerChance', 'ForgeFireChance', 'MagicFireChance',
+                        'HarvestLoss', 'AlchemyMishapChance', 'InjuryScriptValue'],
+    'WAY_GoodChains': ['ChainGoal', 'ChainGoalA', 'ChainGoalB', 'ChainTextA', 'ChainTextB', 'ChainScriptValue',
+                       'HitBanisherFinish', 'HitShockStunA', 'HitShockStunAM', 'HitShockBlast', 'HitShockKill',
+                       'HitShockRise', 'HitFlyChance', 'HitPrankStun', 'HitFrostExplode', 'HitShockTouchStun'],
+    'WAY_ChainAuras': ['AuraHeartPct', 'AuraMagelightPct', 'AuraBreathPct', 'AuraLockBreakOpenPct',
+                       'AuraVampirePersuadePct', 'AuraFoxyHelp', 'AuraComebackPct', 'AuraSoulChance',
+                       'AuraSkeletonChance'],
+    'WAY_Army': ['SwarmRisePct', 'SwarmAuraPct'],
+}
+BALANCE_PSC = os.path.join('Source', 'Scripts', 'WAY_Balance.psc')
+BALANCE_TEXT, PROPS_DUMP = '', {}
+
+def _psc_str(s):
+    return '"%s"' % s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+
+def _psc_num(v, kind):
+    if kind.startswith('float'):
+        return repr(float(v))
+    return '%d' % int(round(v))   # whole numbers (the probe's fractions are rounded: its scripts are never compiled)
+
+def balance_psc(scripts):
+    """WAY_Balance.psc's text. scripts: {script name: its property list (esp.Prop)}."""
+    import balance
+    out = ['Scriptname WAY_Balance Hidden',
+           '{Who Are You? - the balance numbers (Tools/balance.json). Written by Tools/build_plugins.py: do not edit,',
+           'change Tools/balance.json (Docs/Balance_Editor.html) and build again.}', '']
+    names = set()
+    for sname, props in scripts.items():
+        by_name = {p.name: p for p in props}
+        out.append('; ---- %s: given again on every game load (%s.LoadBalance)' % (sname, sname))
+        for pn in LIVE_PROPS[sname]:
+            p = by_name[pn]
+            assert pn not in names, pn
+            names.add(pn)
+            base = p.kind.rstrip('[]')
+            ptype = {'int': 'int', 'float': 'float', 'string': 'string'}[base]
+            if p.kind.endswith('[]'):
+                assert 0 < len(p.value) <= 128, (pn, len(p.value))
+                out += ['%s[] Function %s() global' % (ptype, pn), '\t%s[] a = new %s[%d]' % (ptype, ptype, len(p.value))]
+                for i, v in enumerate(p.value):
+                    out.append('\ta[%d] = %s' % (i, _psc_str(v) if base == 'string' else _psc_num(v, base)))
+                out += ['\treturn a', 'EndFunction', '']
+            else:
+                out += ['%s Function %s() global' % (ptype, pn),
+                        '\treturn %s' % (_psc_str(p.value) if base == 'string' else _psc_num(p.value, base)), 'EndFunction', '']
+    out.append('; ---- every balance number, for the scripts that use one directly')
+    for k in sorted(balance.VALUES):
+        fn = k.replace('.', '__')
+        assert fn.lower() not in {n.lower() for n in names}, fn
+        out += ['int Function %s() global' % fn, '\treturn %s' % _psc_num(balance.VALUES[k], 'int'), 'EndFunction']
+    return '\n'.join(out) + '\n'
+
 COMPAT_FILE = os.path.join('SKSE', 'Plugins', 'WhoAreYou', 'Compat', 'WhoAreYou_Base.json')
 def compat_base():
     """Stage 9 (0.37.0): SKSE/Plugins/WhoAreYou/Compat/WhoAreYou_Base.json from bonuses.COMPAT (the format is
@@ -1449,6 +1510,12 @@ def main_plugin():
                    prop_object('SummonFX', skyrim_id('SummonTargetFXActivator'))] + fear_alias_props(me) + m_props + g_props
     # Alias 0 = the player, running WAY_PlayerAlias: on every save load it re-applies the family-tree
     # numbers (SKSE's SetNthEffectMagnitude changes the spell only until the game closes).
+    global BALANCE_TEXT
+    PROPS_DUMP.update({s: {p.name: p.value for p in ps} for s, ps in (
+        ('WAY_Creator', creator_props), ('WAY_Army', army_props), ('WAY_PlayerAlias', alias_props),
+        ('WAY_GoodChains', chain_props), ('WAY_ChainAuras', a_props + breach_props))})
+    BALANCE_TEXT = balance_psc({'WAY_PlayerAlias': alias_props, 'WAY_GoodChains': chain_props,
+                                'WAY_ChainAuras': a_props + breach_props, 'WAY_Army': army_props})
     creator = record('QUST', cid, [
         ('EDID', zstr('WAY_CreatorQuest')),
         ('VMAD', vmad([script('WAY_Creator', creator_props), script('WAY_Army', army_props)],
@@ -1569,3 +1636,11 @@ if __name__ == '__main__':
         json.dump(compat_base(), f, indent=1)
         f.write('\n')
     print('wrote', COMPAT_FILE)
+    path = os.path.join(ROOT, BALANCE_PSC)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='cp1252', newline='\n') as f:
+        f.write(BALANCE_TEXT)
+    print('wrote', BALANCE_PSC)
+    if os.environ.get('WAY_PROPS_DUMP'):   # Tools/check_balance.py: every quest script's properties
+        with open(os.environ['WAY_PROPS_DUMP'], 'w', encoding='utf-8') as f:
+            json.dump(PROPS_DUMP, f)

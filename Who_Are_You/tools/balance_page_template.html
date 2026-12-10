@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Are You? - Balance editor</title>
+<!-- Written by Tools/build_balance_page.py from Tools/balance_page_template.html: edit those, not this page. -->
+<style>
+:root {
+  --bg: #f6f4ef; --panel: #ffffff; --text: #23211c; --muted: #6d685d; --line: #e2ddd2;
+  --accent: #8a5a1c; --accent-soft: #f3e6d2; --changed: #1f6f5c; --changed-soft: #dcefe8;
+  --bad: #b3261e; --bad-soft: #fbe3e1; --input: #fffdf8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1a17; --panel: #24221e; --text: #ece7dc; --muted: #a39d90; --line: #3a372f;
+    --accent: #e0a85a; --accent-soft: #3a2f20; --changed: #6fd1b5; --changed-soft: #1d3a33;
+    --bad: #ff8a80; --bad-soft: #3d2220; --input: #2c2a25;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 130px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 20px; }
+.top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+h1 small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+input[type=search] { width: 260px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--input); color: var(--text); font: inherit; }
+label.toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; cursor: pointer; user-select: none; }
+button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { button.primary { color: #1b1a17; } }
+button:disabled { opacity: .45; cursor: default; }
+.count { font-size: 14px; color: var(--muted); min-width: 92px; }
+.count b { color: var(--changed); }
+.help { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 18px 20px 120px; }
+nav { position: sticky; top: 120px; align-self: start; max-height: calc(100vh - 140px); overflow: auto; font-size: 13px; padding-right: 6px; }
+nav .cat { margin: 14px 0 4px; font-weight: 600; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .6px; }
+nav a { display: flex; justify-content: space-between; gap: 6px; color: var(--text); text-decoration: none; padding: 2px 6px; border-radius: 6px; }
+nav a:hover { background: var(--accent-soft); }
+nav a .n { color: var(--changed); font-weight: 600; }
+nav a.hidden { display: none; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } nav { display: none; } }
+h2.cat { font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 28px 0 8px; }
+section.opt { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px 8px; margin: 0 0 12px; }
+section.opt.hidden, .part.hidden, .row.hidden, h2.cat.hidden { display: none; }
+section.opt h3 { margin: 0 0 4px; font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+section.opt h3 .badge { font-size: 12px; font-weight: 600; color: var(--changed); background: var(--changed-soft); padding: 1px 8px; border-radius: 99px; }
+section.opt h3 .badge:empty { display: none; }
+.part h4 { margin: 10px 0 2px; font-size: 13px; color: var(--accent); font-weight: 600; }
+.row { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); }
+.part .row:first-of-type { border-top: 0; }
+.src { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.txt { min-width: 0; white-space: pre-line; }
+.txt .of { font-weight: 600; }
+.num { width: 4.2em; padding: 1px 4px; margin: 0 1px; text-align: right; font: inherit; font-weight: 600; color: var(--accent);
+       background: var(--input); border: 1px solid var(--line); border-radius: 6px; -moz-appearance: textfield; }
+.num::-webkit-outer-spin-button, .num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.num.goal { width: 5.4em; }
+.num:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.num.changed { color: var(--changed); background: var(--changed-soft); border-color: var(--changed); }
+.num.bad { color: var(--bad); background: var(--bad-soft); border-color: var(--bad); }
+.calc { font-weight: 600; color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.calc.changed { color: var(--changed); border-color: var(--changed); }
+.undo { visibility: hidden; font-size: 12px; padding: 2px 8px; }
+.row.has-change .undo { visibility: visible; }
+.empty { color: var(--muted); text-align: center; padding: 40px 0; display: none; }
+#tray { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 10px 20px;
+        max-height: 40vh; overflow: auto; display: none; z-index: 6; box-shadow: 0 -6px 18px rgba(0,0,0,.08); }
+#tray.open { display: block; }
+#tray h5 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+#tray table { border-collapse: collapse; width: 100%; font-size: 13px; }
+#tray td { padding: 3px 8px; border-top: 1px solid var(--line); }
+#tray td.k { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+#tray td.v { white-space: nowrap; }
+#toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+         padding: 8px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; }
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Who Are You? balance editor <small id="sub"></small></h1>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search an option or a sentence" autocomplete="off">
+      <label class="toggle"><input type="checkbox" id="onlyChanged"> Only my changes</label>
+      <span class="count" id="count"></span>
+      <button id="review" disabled>Review</button>
+      <button id="resetAll" disabled>Undo all</button>
+      <button id="copy" class="primary" disabled>Copy my changes</button>
+    </div>
+  </div>
+  <p class="help">Change any number in a box (whole numbers only). Grey dotted numbers are worked out from the boxes, so
+    they follow along. Your changes stay in this browser until you copy them; then paste them to Claude, who builds and
+    pushes the mod. Kill counts and goals reach old saves on the next load; other numbers need a new game or "Reset my
+    story" for a moment you already have.</p>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"><p class="empty" id="empty">Nothing matches.</p></main>
+</div>
+<div id="tray"><h5><span>Your changes</span><button id="closeTray">Close</button></h5><table id="list"></table></div>
+<div id="toast"></div>
+<script>
+const DATA = /*DATA*/null;
+const STORE = 'way-balance-edits-v1';
+const V0 = DATA.values;                      // the numbers in Tools/balance.json when the page was built
+const COUNTS = new Set(DATA.counts);
+const cur = Object.assign({}, V0);
+const bad = new Set();
+const PH = /\{(=[a-z0-9_.+\-*/() ]+|[a-z0-9_]+\.[a-z0-9_]+(?:\*\d+(?:\.\d+)?)?)\}/g;
+const KEY = /[a-z_][a-z0-9_]*\.[a-z0-9_]+/g;
+const ownerName = {};
+DATA.groups.forEach(g => ownerName[g.id] = g.name);
+
+function fmt(v) {
+  v = Math.round(v * 100) / 100;
+  return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+}
+function workOut(expr) {
+  const code = expr.replace(KEY, k => '(' + Number(cur[k]) + ')');
+  if (!/^[0-9.+\-*/() e]+$/.test(code)) return NaN;
+  return Function('"use strict"; return (' + code + ');')();
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// ---- build the page
+const main = document.getElementById('main'), nav = document.getElementById('nav');
+const inputs = {}, calcs = [], rowsAll = [], sections = [], catHeads = {};
+let lastCat = null;
+for (const g of DATA.groups) {
+  if (g.cat !== lastCat) {
+    const h = el('h2', 'cat', g.cat); h.id = 'cat-' + g.cat.replace(/\W+/g, '-').toLowerCase();
+    main.insertBefore(h, document.getElementById('empty'));
+    nav.appendChild(el('div', 'cat', g.cat));
+    catHeads[g.cat] = h; lastCat = g.cat;
+  }
+  const sec = el('section', 'opt'); sec.id = g.id; sec.dataset.cat = g.cat;
+  const h3 = el('h3'); h3.appendChild(el('span', '', g.name)); const badge = el('span', 'badge'); h3.appendChild(badge);
+  sec.appendChild(h3);
+  const a = el('a'); a.href = '#' + g.id; a.appendChild(el('span', '', g.name)); const an = el('span', 'n'); a.appendChild(an);
+  nav.appendChild(a);
+  const secInfo = {sec, badge, navLink: a, navN: an, name: g.name.toLowerCase(), cat: g.cat, rows: [], parts: []};
+  for (const p of g.parts) {
+    const pd = el('div', 'part');
+    if (p.title) pd.appendChild(el('h4', '', p.title));
+    const partInfo = {el: pd, rows: []};
+    for (const r of p.rows) {
+      const row = el('div', 'row');
+      const src = el('span', 'src', {creator: 'Creator', goal: 'Goal', choice: 'Perk choice', game: 'In game'}[r.src]);
+      src.title = {creator: 'The description in the creator', goal: 'The menu\'s progress row',
+                   choice: 'The text when you pick the perk', game: 'The perk, spell or effect text in the game'}[r.src];
+      row.appendChild(src);
+      const txt = el('span', 'txt'); const keys = new Set();
+      if (r.of) txt.appendChild(el('b', 'of', r.of + ': '));
+      let last = 0;
+      for (const m of r.text.matchAll(PH)) {
+        txt.appendChild(document.createTextNode(r.text.slice(last, m.index)));
+        last = m.index + m[0].length;
+        const ph = m[1];
+        if (ph[0] === '=' || ph.includes('*')) {
+          const c = el('span', 'calc');
+          const ks = ph[0] === '=' ? (ph.match(KEY) || []) : [ph.split('*')[0]];
+          ks.forEach(k => keys.add(k));
+          c.title = ph[0] === '=' ? 'Worked out: ' + ph.slice(1).replace(KEY, k => k.split('.')[1]) : 'Worked out: ' + ph.split('*')[0].split('.')[1] + ' × ' + ph.split('*')[1];
+          calcs.push({el: c, ph, keys: ks});
+          txt.appendChild(c);
+        } else {
+          const inp = el('input', 'num' + (COUNTS.has(ph) ? ' goal' : ''));
+          inp.type = 'number'; inp.step = 1; inp.min = 1; inp.max = DATA.limits[ph]; inp.inputMode = 'numeric';
+          inp.dataset.key = ph; inp.setAttribute('aria-label', ph);
+          inp.title = ph + ' (was ' + V0[ph] + ', 1 to ' + DATA.limits[ph] + ')';
+          (inputs[ph] = inputs[ph] || []).push(inp);
+          keys.add(ph);
+          txt.appendChild(inp);
+        }
+      }
+      txt.appendChild(document.createTextNode(r.text.slice(last)));
+      row.appendChild(txt);
+      const undo = el('button', 'undo', 'Undo'); undo.type = 'button';
+      undo.addEventListener('click', () => { keys.forEach(k => setValue(k, V0[k])); refresh(); });
+      row.appendChild(undo);
+      pd.appendChild(row);
+      const info = {row, txt, keys: [...keys], sec: secInfo};
+      rowsAll.push(info); secInfo.rows.push(info); partInfo.rows.push(info);
+    }
+    sec.appendChild(pd); secInfo.parts.push(partInfo);
+  }
+  main.insertBefore(sec, document.getElementById('empty'));
+  sections.push(secInfo);
+}
+document.getElementById('sub').textContent = Object.keys(V0).length + ' numbers';
+
+// ---- values
+function valid(k, v) { return Number.isInteger(v) && v >= 1 && v <= DATA.limits[k]; }
+function setValue(k, v) {
+  cur[k] = v; bad.delete(k);
+  (inputs[k] || []).forEach(i => { if (Number(i.value) !== v || i.value === '') i.value = v; });
+}
+function changed() { const o = {}; for (const k in V0) if (cur[k] !== V0[k] && !bad.has(k)) o[k] = cur[k]; return o; }
+window.wayChanges = changed;           // Claude reads the changes from here too
+function save() { try { localStorage.setItem(STORE, JSON.stringify({base: V0, edits: changed()})); } catch (e) {} }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (!s) return;
+    for (const [k, v] of Object.entries(s.edits || {}))
+      if (k in V0 && s.base && s.base[k] === V0[k] && valid(k, v)) cur[k] = v;   // the file changed since: drop it
+  } catch (e) {}
+}
+
+function refresh() {
+  const ch = changed(), n = Object.keys(ch).length;
+  for (const k in inputs) for (const i of inputs[k]) {
+    if (document.activeElement !== i) i.value = bad.has(k) ? i.value : cur[k];
+    i.classList.toggle('changed', cur[k] !== V0[k] && !bad.has(k));
+    i.classList.toggle('bad', bad.has(k));
+  }
+  for (const c of calcs) {
+    const v = c.ph[0] === '=' ? workOut(c.ph.slice(1)) : cur[c.ph.split('*')[0]] * Number(c.ph.split('*')[1]);
+    c.el.textContent = isFinite(v) ? fmt(v) : '?';
+    c.el.classList.toggle('changed', c.keys.some(k => k in ch));
+  }
+  for (const s of sections) {
+    let m = 0;
+    for (const r of s.rows) { const has = r.keys.some(k => k in ch); r.row.classList.toggle('has-change', has); }
+    const own = Object.keys(ch).filter(k => k.split('.')[0] === s.sec.id).length;
+    s.badge.textContent = own ? own + ' changed' : '';
+    s.navN.textContent = own ? own : '';
+  }
+  document.getElementById('count').innerHTML = n ? '<b>' + n + '</b> changed' : 'No changes';
+  for (const id of ['copy', 'resetAll', 'review']) document.getElementById(id).disabled = !n;
+  if (document.getElementById('tray').classList.contains('open')) fillTray();
+  filter();
+  save();
+}
+
+// ---- search and "only my changes"
+function filter() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const only = document.getElementById('onlyChanged').checked, ch = changed();
+  let any = false; const catSeen = {};
+  for (const s of sections) {
+    const nameHit = q && (s.name.includes(q) || s.cat.toLowerCase().includes(q));
+    let shown = 0;
+    for (const r of s.rows) {
+      const show = (!only || r.keys.some(k => k in ch)) &&
+                   (!q || nameHit || r.txt.textContent.toLowerCase().includes(q) || r.keys.some(k => k.includes(q)));
+      r.row.classList.toggle('hidden', !show); if (show) shown++;
+    }
+    for (const p of s.parts) p.el.classList.toggle('hidden', !p.rows.some(r => !r.row.classList.contains('hidden')));
+    s.sec.classList.toggle('hidden', !shown); s.navLink.classList.toggle('hidden', !shown);
+    if (shown) { any = true; catSeen[s.cat] = true; }
+  }
+  for (const c in catHeads) catHeads[c].classList.toggle('hidden', !catSeen[c]);
+  document.getElementById('empty').style.display = any ? 'none' : 'block';
+}
+
+// ---- the change list, copy, undo all
+function fillTray() {
+  const t = document.getElementById('list'); t.innerHTML = '';
+  for (const [k, v] of Object.entries(changed())) {
+    const tr = el('tr');
+    tr.appendChild(el('td', '', ownerName[k.split('.')[0]] || k.split('.')[0]));
+    tr.appendChild(el('td', 'k', k.split('.')[1]));
+    tr.appendChild(el('td', 'v', V0[k] + ' → ' + v));
+    const td = el('td'); const b = el('button', '', 'Undo'); b.addEventListener('click', () => { setValue(k, V0[k]); refresh(); });
+    const go = el('button', '', 'Show'); go.addEventListener('click', () => { const i = inputs[k][0]; i.scrollIntoView({block: 'center'}); i.focus(); });
+    td.appendChild(go); td.appendChild(document.createTextNode(' ')); td.appendChild(b); tr.appendChild(td);
+    t.appendChild(tr);
+  }
+}
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+document.getElementById('review').addEventListener('click', () => { document.getElementById('tray').classList.add('open'); fillTray(); });
+document.getElementById('closeTray').addEventListener('click', () => document.getElementById('tray').classList.remove('open'));
+document.getElementById('resetAll').addEventListener('click', () => {
+  if (!confirm('Put every number back to what it was?')) return;
+  for (const k in V0) setValue(k, V0[k]); refresh();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const ch = changed(), text = 'Who Are You? balance changes (' + Object.keys(ch).length + '):\n' + JSON.stringify(ch, null, 1);
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const a = el('textarea'); a.value = text; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast('Copied ' + Object.keys(ch).length + ' changes: paste them to Claude');
+});
+document.getElementById('q').addEventListener('input', filter);
+document.getElementById('onlyChanged').addEventListener('change', filter);
+main.addEventListener('input', e => {
+  const i = e.target; if (!i.classList || !i.classList.contains('num')) return;
+  const k = i.dataset.key, v = Number(i.value);
+  if (i.value.trim() === '' || !valid(k, v)) { bad.add(k); i.title = k + ': a whole number from 1 to ' + DATA.limits[k]; refresh(); return; }
+  setValue(k, v); refresh();
+});
+main.addEventListener('focusout', e => {
+  const i = e.target; if (i.classList && i.classList.contains('num') && bad.has(i.dataset.key)) { setValue(i.dataset.key, cur[i.dataset.key]); refresh(); }
+});
+
+load();
+for (const k in inputs) setValue(k, cur[k]);
+refresh();
+</script>
+</body>
+</html>

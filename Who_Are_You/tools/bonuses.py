@@ -8,7 +8,11 @@ Numbers follow Docs/Stage2_Bonus_Spec.md:
   - percentages are percent, Health/Stamina/Magicka numbers are points (decision 8)
   - a race's 2% counts ONCE, plus the generation bonus of every family-tree pick of that race
     (ancestors +1, great-grandparents +2, grandparents +3, parents +4)  (decision 1 = option a)
+
+Every percentage and goal the player sees comes from Tools/balance.json: N('key') for the number the game uses,
+T('...{key}...') for the text that shows it (Tools/balance.py). Never type one of those numbers in here.
 """
+from balance import N, T
 
 # ---- the mod's own visible magic effects -------------------------------------------------
 # key: (editor id, vanilla template to copy, actor value override or None, name, description)
@@ -35,9 +39,9 @@ EFFECTS = {
     'regen_magicka':   ('WAY_FxRegenMagicka', 'EnchFortifyMagickaRateConstantSelf', None, 'Regenerate Magicka',
                         'Magicka regenerates <mag>% faster.'),
     # Vanilla's shout effect uses fractions (Amulet of Talos: 0.2 = 20% faster), so its text can't
-    # use <mag>. Only Dragon Priest (5%) uses it; change this text if another option ever does.
+    # use <mag>. Only Dragon Priest uses it; change this text if another option ever does.
     'shout_recovery':  ('WAY_FxShoutRecovery', 'EnchFortifyShoutTimerConstantSelf', None, 'Shout Recovery',
-                        'Shouts recharge 5% faster.'),
+                        T('Shouts recharge {creature_dragon_priest.shout_recovery}% faster.')),
     # Skyrim has no visible "fortify speed" effect: copy Fortify Health and point it at SpeedMult (30).
     'speed':           ('WAY_FxSpeed', 'EnchFortifyHealthConstantSelf', 30, 'Swiftness',
                         'You move <mag>% faster.'),
@@ -199,8 +203,9 @@ def damage_from(pct, attacker):
     """pct% less weapon damage from attackers matching `attacker` (Skyrim can't tell who cast a spell)."""
     return [E('incoming_damage', down(pct), t1=attacker)]
 
-def prices(pct, merchant=()):
-    return [E('buy_price', down(pct), t1=merchant), E('sell_price', up(pct), t1=merchant)]
+def prices(pct, merchant=(), sell=None):
+    """You buy pct% cheaper and sell pct% (or `sell`%) higher."""
+    return [E('buy_price', down(pct), t1=merchant), E('sell_price', up(pct if sell is None else sell), t1=merchant)]
 
 def sex_pairs(make, same):
     """Entries for 'the opposite sex' / 'the same sex': one per (your sex, their sex) pair."""
@@ -225,120 +230,172 @@ HIT_SPELLS = {'WAY_SpVampireLordDrain': ('Vampiric Drain', [('EnchAbsorbHealthFF
 
 # option id -> (carrier effect name, Active Effects text, [perk entries])
 PERKS = {
-    'creature_dragon': ('Dragonfire', 'Fire spells you cast are 5% stronger.',
-        [E('spell_magnitude', up(5), t1=any_of('SpellHasKeyword', ['MagicDamageFire']))]),
-    'creature_frost_dragon': ('Dragonfrost', 'Frost spells you cast are 5% stronger.',
-        [E('spell_magnitude', up(5), t1=any_of('SpellHasKeyword', ['MagicDamageFrost']))]),
-    'creature_dragon_priest': ('Voice of the Priests', 'Your shouts are 5% stronger.',
-        [E('spell_magnitude', up(5), t1=any_of('SpellHasKeyword', ['MagicShout']))]),
-    'creature_daedroth': ('Daedroth Fists', 'Unarmed attacks deal 5% more damage.',
-        [E('attack_damage', up(5), t0=UNARMED)]),
-    'creature_xivilai': ('Xivilai Fury', 'Melee weapons deal 5% more damage.',
-        [E('attack_damage', up(5), t1=MELEE)]),
-    'creature_winged_twilight': ('Twilight Wings', 'Bows deal 5% more damage, and you take 5% less fall damage.',
-        [E('attack_damage', up(5), t1=BOW), E('fall_damage', down(5))]),
+    'creature_dragon': ('Dragonfire', T('Fire spells you cast are {creature_dragon.fire_spells}% stronger.'),
+        [E('spell_magnitude', up(N('creature_dragon.fire_spells')), t1=any_of('SpellHasKeyword', ['MagicDamageFire']))]),
+    'creature_frost_dragon': ('Dragonfrost', T('Frost spells you cast are {creature_frost_dragon.frost_spells}% stronger.'),
+        [E('spell_magnitude', up(N('creature_frost_dragon.frost_spells')), t1=any_of('SpellHasKeyword', ['MagicDamageFrost']))]),
+    'creature_dragon_priest': ('Voice of the Priests', T('Your shouts are {creature_dragon_priest.shouts}% stronger.'),
+        [E('spell_magnitude', up(N('creature_dragon_priest.shouts')), t1=any_of('SpellHasKeyword', ['MagicShout']))]),
+    'creature_daedroth': ('Daedroth Fists', T('Unarmed attacks deal {creature_daedroth.unarmed}% more damage.'),
+        [E('attack_damage', up(N('creature_daedroth.unarmed')), t0=UNARMED)]),
+    'creature_xivilai': ('Xivilai Fury', T('Melee weapons deal {creature_xivilai.melee}% more damage.'),
+        [E('attack_damage', up(N('creature_xivilai.melee')), t1=MELEE)]),
+    'creature_winged_twilight': ('Twilight Wings', T('Bows deal {creature_winged_twilight.bows}% more damage, and you '
+        'take {creature_winged_twilight.fall_damage}% less fall damage.'),
+        [E('attack_damage', up(N('creature_winged_twilight.bows')), t1=BOW),
+         E('fall_damage', down(N('creature_winged_twilight.fall_damage')))]),
     'creature_golden_saint_aureal': ('Aureal Presence',
-        'Intimidation is 5% easier, and you deal 5% more damage to the opposite sex.',
-        [E('intimidation', up(5))] + damage_to_sex(5, same=False)),
-    'creature_dark_seducer_mazken': ('Mazken Charm', 'Persuasion is 5% easier, and you deal 5% more damage to the same sex.',
-        damage_to_sex(5, same=True)),
-    'creature_werewolf': ('Werewolf Claws', 'Unarmed attacks deal 5% more damage.',
-        [E('attack_damage', up(5), t0=UNARMED)]),
+        T('Intimidation is {creature_golden_saint_aureal.intimidation}% easier, and you deal '
+          '{creature_golden_saint_aureal.opposite_sex}% more damage to the opposite sex.'),
+        [E('intimidation', up(N('creature_golden_saint_aureal.intimidation')))] +
+        damage_to_sex(N('creature_golden_saint_aureal.opposite_sex'), same=False)),
+    'creature_dark_seducer_mazken': ('Mazken Charm', T('Persuasion is {creature_dark_seducer_mazken.persuade}% easier, '
+        'and you deal {creature_dark_seducer_mazken.same_sex}% more damage to the same sex.'),
+        damage_to_sex(N('creature_dark_seducer_mazken.same_sex'), same=True)),
+    'creature_werewolf': ('Werewolf Claws', T('Unarmed attacks deal {creature_werewolf.unarmed}% more damage.'),
+        [E('attack_damage', up(N('creature_werewolf.unarmed')), t0=UNARMED)]),
     'creature_vampire_lord': ('Vampiric Strikes',
         'Your melee hits drain 2 health, stamina and magicka from the target to you.',
         [E('hit_spell', 'WAY_SpVampireLordDrain', func='spell', t1=MELEE),
          E('hit_spell', 'WAY_SpVampireLordDrain', func='spell', t0=UNARMED)]),
-    'creature_werebear': ('Werebear Hide', 'You take 5% less damage from weapons and damaging spells.',
-        [E('incoming_damage', down(5)), E('incoming_spell', down(5), t1=DAMAGE_EFFECT)]),
-    'creature_giant': ('Giant Strength', 'Power attacks deal 5% more damage.',
-        [E('power_attack_damage', up(5))]),
-    'creature_troll': ('Troll Strength', 'Melee attacks, armed or unarmed, deal 5% more damage.',
-        [E('attack_damage', up(5), t1=MELEE), E('attack_damage', up(5), t0=UNARMED)]),
-    'divine_akatosh': ("Akatosh's Ward", 'You take 5% less damage from dragons, including their breath.',
-        damage_from(5, KW('ActorTypeDragon')) + [E('incoming_spell', down(5), t1=DRAGON_BREATH)]),
-    'divine_dibella': ("Dibella's Voice", 'Speech improves 5% faster, and persuasion is 5% easier.',
-        [E('skill_use', up(5), t0=[c('IsAdvanceSkill', SPEECH)])]),
+    'creature_werebear': ('Werebear Hide', T('You take {creature_werebear.damage_taken}% less damage from weapons and '
+        'damaging spells.'),
+        [E('incoming_damage', down(N('creature_werebear.damage_taken'))),
+         E('incoming_spell', down(N('creature_werebear.damage_taken')), t1=DAMAGE_EFFECT)]),
+    'creature_giant': ('Giant Strength', T('Power attacks deal {creature_giant.power_attacks}% more damage.'),
+        [E('power_attack_damage', up(N('creature_giant.power_attacks')))]),
+    'creature_troll': ('Troll Strength', T('Melee attacks, armed or unarmed, deal {creature_troll.melee}% more damage.'),
+        [E('attack_damage', up(N('creature_troll.melee')), t1=MELEE),
+         E('attack_damage', up(N('creature_troll.melee')), t0=UNARMED)]),
+    'divine_akatosh': ("Akatosh's Ward", T('You take {divine_akatosh.dragon_damage_taken}% less damage from dragons, '
+        'including their breath.'),
+        damage_from(N('divine_akatosh.dragon_damage_taken'), KW('ActorTypeDragon')) +
+        [E('incoming_spell', down(N('divine_akatosh.dragon_damage_taken')), t1=DRAGON_BREATH)]),
+    'divine_dibella': ("Dibella's Voice", T('Speech improves {divine_dibella.speech_xp}% faster, and persuasion is '
+        '{divine_dibella.persuade}% easier.'),
+        [E('skill_use', up(N('divine_dibella.speech_xp')), t0=[c('IsAdvanceSkill', SPEECH)])]),
     'divine_mara': ("Mara's Mercy",
-        'Restoration spells are 5% stronger and cost 5% less, and persuading the opposite sex is 5% easier.',
-        [E('spell_magnitude', up(5), t1=SCHOOL('Restoration')), E('spell_cost', down(5), t1=SCHOOL('Restoration'))]),
-    'divine_stendarr': ("Stendarr's Shield", 'You block 5% more damage and deal 5% more damage to daedra.',
-        [E('block', up(5))] + damage_to(5, KW('ActorTypeDaedra'))),
-    'divine_talos': ("Talos' Voice", 'Your shouts are 5% stronger, and each shout has a 10% chance to call a Nord '
-        'ghost warrior in Ancient Nord armor to fight beside you for 30 seconds.',
-        [E('spell_magnitude', up(5), t1=any_of('SpellHasKeyword', ['MagicShout']))]),
-    'divine_zenithar': ("Zenithar's Trade", 'You buy 5% cheaper and sell 5% higher.', prices(5)),
-    'daedric_azura': ("Azura's Twilight", 'You deal 10% more damage from 5 to 7 am and 6 to 8 pm, and killing '
-        'an animal recharges your equipped enchanted weapons by 5%.',
-        [e for t in TWILIGHT for e in (E('attack_damage', up(10), t0=t),
-                                       E('spell_magnitude', up(10), t0=t, t1=DAMAGE_SPELL))]),
-    'daedric_boethiah': ("Boethiah's Command", 'Persuasion and intimidation are 5% easier, and every person you '
-        'kill trains the weapon or magic skill you killed them with.', [E('intimidation', up(5))]),
-    'daedric_clavicus_vile': ("Clavicus Vile's Bargain", 'Speech improves 5% faster, and you buy 5% cheaper.',
-        [E('skill_use', up(5), t0=[c('IsAdvanceSkill', SPEECH)]), E('buy_price', down(5))]),
-    'daedric_hermaeus_mora': ("Hermaeus Mora's Lore", 'All skills improve 5% faster.', [E('skill_use', up(5))]),
-    'daedric_hircine': ("Hircine's Hunt", 'You deal 5% more damage to animals and take 5% less from them.',
-        damage_to(5, KW('ActorTypeAnimal')) + damage_from(5, KW('ActorTypeAnimal'))),
+        T('Restoration spells are {divine_mara.restoration_power}% stronger and cost {divine_mara.restoration_cost}% '
+          'less, and persuading the opposite sex is {divine_mara.persuade}% easier.'),
+        [E('spell_magnitude', up(N('divine_mara.restoration_power')), t1=SCHOOL('Restoration')),
+         E('spell_cost', down(N('divine_mara.restoration_cost')), t1=SCHOOL('Restoration'))]),
+    'divine_stendarr': ("Stendarr's Shield", T('You block {divine_stendarr.block}% more damage and deal '
+        '{divine_stendarr.daedra_damage}% more damage to daedra.'),
+        [E('block', up(N('divine_stendarr.block')))] + damage_to(N('divine_stendarr.daedra_damage'), KW('ActorTypeDaedra'))),
+    'divine_talos': ("Talos' Voice", T('Your shouts are {divine_talos.shouts}% stronger, and each shout has a '
+        '{divine_talos.ghost_chance}% chance to call a Nord ghost warrior in Ancient Nord armor to fight beside you '
+        'for 30 seconds.'),
+        [E('spell_magnitude', up(N('divine_talos.shouts')), t1=any_of('SpellHasKeyword', ['MagicShout']))]),
+    'divine_zenithar': ("Zenithar's Trade", T('You buy {divine_zenithar.buy}% cheaper and sell {divine_zenithar.sell}% '
+        'higher.'), prices(N('divine_zenithar.buy'), sell=N('divine_zenithar.sell'))),
+    'daedric_azura': ("Azura's Twilight", T('You deal {daedric_azura.twilight_damage}% more damage from 5 to 7 am and '
+        '6 to 8 pm, and killing an animal recharges your equipped enchanted weapons by {daedric_azura.recharge}%.'),
+        [e for t in TWILIGHT for e in (E('attack_damage', up(N('daedric_azura.twilight_damage')), t0=t),
+                                       E('spell_magnitude', up(N('daedric_azura.twilight_damage')), t0=t,
+                                         t1=DAMAGE_SPELL))]),
+    'daedric_boethiah': ("Boethiah's Command", T('Persuasion and intimidation are {daedric_boethiah.persuade}% easier, '
+        'and every person you kill trains the weapon or magic skill you killed them with.'),
+        [E('intimidation', up(N('daedric_boethiah.persuade')))]),
+    'daedric_clavicus_vile': ("Clavicus Vile's Bargain", T('Speech improves {daedric_clavicus_vile.speech_xp}% faster, '
+        'and you buy {daedric_clavicus_vile.buy}% cheaper.'),
+        [E('skill_use', up(N('daedric_clavicus_vile.speech_xp')), t0=[c('IsAdvanceSkill', SPEECH)]),
+         E('buy_price', down(N('daedric_clavicus_vile.buy')))]),
+    'daedric_hermaeus_mora': ("Hermaeus Mora's Lore", T('All skills improve {daedric_hermaeus_mora.skill_xp}% faster.'),
+        [E('skill_use', up(N('daedric_hermaeus_mora.skill_xp')))]),
+    'daedric_hircine': ("Hircine's Hunt", T('You deal {daedric_hircine.animal_damage}% more damage to animals and take '
+        '{daedric_hircine.animal_damage_taken}% less from them.'),
+        damage_to(N('daedric_hircine.animal_damage'), KW('ActorTypeAnimal')) +
+        damage_from(N('daedric_hircine.animal_damage_taken'), KW('ActorTypeAnimal'))),
     # Bounty targets: the creator puts the target of any running Jarl bounty quest (BQ01-BQ04, alias
     # "Bounty") into WAY_BountyTargetFaction, since a perk can't look into another quest's aliases.
-    'daedric_jyggalag': ("Jyggalag's Order", 'You deal 5% more damage to bandits, the Forsworn and bounty targets.',
-        damage_to(5, any_of('GetInFaction', ['BanditFaction', 'ForswornFaction', 'WAY_BountyTargetFaction']))),
-    'daedric_malacath': ("Malacath's Might", 'Power attacks deal 5% more damage and cost 5% less stamina.',
-        [E('power_attack_damage', up(5)), E('power_attack_stamina', down(5))]),
+    'daedric_jyggalag': ("Jyggalag's Order", T('You deal {daedric_jyggalag.outlaw_damage}% more damage to bandits, the '
+        'Forsworn and bounty targets.'),
+        damage_to(N('daedric_jyggalag.outlaw_damage'),
+                  any_of('GetInFaction', ['BanditFaction', 'ForswornFaction', 'WAY_BountyTargetFaction']))),
+    'daedric_malacath': ("Malacath's Might", T('Power attacks deal {daedric_malacath.power_attacks}% more damage and '
+        'cost {daedric_malacath.power_attack_cost}% less stamina.'),
+        [E('power_attack_damage', up(N('daedric_malacath.power_attacks'))),
+         E('power_attack_stamina', down(N('daedric_malacath.power_attack_cost')))]),
     'daedric_mehrunes_dagon': ("Dagon's Ruin",
-        'Destruction spells are 5% stronger, and two-handed power attacks deal 5% more damage.',
-        [E('spell_magnitude', up(5), t1=SCHOOL('Destruction')), E('power_attack_damage', up(5), t1=TWO_HANDED)]),
-    'daedric_mephala': ("Mephala's Venom", 'Poisons you make are 5% stronger, and poisons last 5% longer.',
-        [E('alchemy', up(5), t0=[(501, 'MagicAlchHarmful', '==', 1.0, False), (500, 0, '==', 1.0, False)]),
-         E('spell_duration', up(5), t1=any_of('SpellHasKeyword', ['MagicAlchHarmful']))]),
-    'daedric_meridia': ("Meridia's Light", 'You deal 5% more damage to the undead and take 5% less from them.',
-        damage_to(5, KW('ActorTypeUndead')) + damage_from(5, KW('ActorTypeUndead'))),
-    'daedric_molag_bal': ("Molag Bal's Dominion", 'Intimidation is 5% easier, and enemies you kill are soul '
-        'trapped if you carry an empty soul gem big enough for them.', [E('intimidation', up(5))]),
-    'daedric_nocturnal': ("Nocturnal's Shadow", 'Pickpocketing is 5% easier, and locks are 5% easier to pick.',
-        [E('pickpocket', 5, func='add'), E('lockpick', up(5))]),
+        T('Destruction spells are {daedric_mehrunes_dagon.destruction}% stronger, and two-handed power attacks deal '
+          '{daedric_mehrunes_dagon.two_handed_power}% more damage.'),
+        [E('spell_magnitude', up(N('daedric_mehrunes_dagon.destruction')), t1=SCHOOL('Destruction')),
+         E('power_attack_damage', up(N('daedric_mehrunes_dagon.two_handed_power')), t1=TWO_HANDED)]),
+    'daedric_mephala': ("Mephala's Venom", T('Poisons you make are {daedric_mephala.poison_strength}% stronger, and '
+        'poisons last {daedric_mephala.poison_duration}% longer.'),
+        [E('alchemy', up(N('daedric_mephala.poison_strength')),
+           t0=[(501, 'MagicAlchHarmful', '==', 1.0, False), (500, 0, '==', 1.0, False)]),
+         E('spell_duration', up(N('daedric_mephala.poison_duration')), t1=any_of('SpellHasKeyword', ['MagicAlchHarmful']))]),
+    'daedric_meridia': ("Meridia's Light", T('You deal {daedric_meridia.undead_damage}% more damage to the undead and '
+        'take {daedric_meridia.undead_damage_taken}% less from them.'),
+        damage_to(N('daedric_meridia.undead_damage'), KW('ActorTypeUndead')) +
+        damage_from(N('daedric_meridia.undead_damage_taken'), KW('ActorTypeUndead'))),
+    'daedric_molag_bal': ("Molag Bal's Dominion", T('Intimidation is {daedric_molag_bal.intimidation}% easier, and '
+        'enemies you kill are soul trapped if you carry an empty soul gem big enough for them.'),
+        [E('intimidation', up(N('daedric_molag_bal.intimidation')))]),
+    'daedric_nocturnal': ("Nocturnal's Shadow", T('Pickpocketing is {daedric_nocturnal.thief}% easier, and locks are '
+        '{daedric_nocturnal.thief}% easier to pick.'),
+        [E('pickpocket', N('daedric_nocturnal.thief'), func='add'), E('lockpick', up(N('daedric_nocturnal.thief')))]),
     'birth_a_bad_home': ('Hard Lessons',
-        'You are 2% harder to detect, light armor gives 2% more protection, and you block 2% more damage.',
-        [E('detection', 2, func='add'),
-         E('armor_rating', up(2), t1=KW('ArmorLight') + [c('HasKeyword', 'ArmorShield', value=0)]),
-         E('block', up(2))]),
+        T('You are {birth_a_bad_home.bonus}% harder to detect, light armor gives {birth_a_bad_home.bonus}% more '
+          'protection, and you block {birth_a_bad_home.bonus}% more damage.'),
+        [E('detection', N('birth_a_bad_home.bonus'), func='add'),
+         E('armor_rating', up(N('birth_a_bad_home.bonus')), t1=KW('ArmorLight') + [c('HasKeyword', 'ArmorShield', value=0)]),
+         E('block', up(N('birth_a_bad_home.bonus')))]),
     'birth_born_mid_battle': ('Battle-Born',
-        'Heavy armor gives 2% more protection, and melee weapons deal 2% more damage.',
-        [E('armor_rating', up(2), t1=KW('ArmorHeavy') + [c('HasKeyword', 'ArmorShield', value=0)]),
-         E('attack_damage', up(2), t1=MELEE)]),
-    'birth_born_in_a_library': ('Well-Spoken', 'You buy 2% cheaper and sell 2% higher.', prices(2)),
-    'home_cyrodiil': ('Imperial Markets', 'You buy 2% cheaper and sell 2% higher.', prices(2)),
-    'home_high_rock': ('High Rock Leathers', 'Light armor gives 3% more protection.',
-        [E('armor_rating', up(3), t1=KW('ArmorLight') + [c('HasKeyword', 'ArmorShield', value=0)])]),
-    'home_hammerfell': ('Hammerfell Steel', 'Two-handed weapons deal 3% more damage.',
-        [E('attack_damage', up(3), t1=TWO_HANDED)]),
-    'home_valenwood': ('Valenwood Hunter', 'You deal 3% more damage to animals.',
-        damage_to(3, KW('ActorTypeAnimal'))),
-    'youth_market_guard_in_training': ('Guard Training', 'Armor weighs 8% less, so it slows you down less.',
-        [E('armor_weight', down(8))]),
-    'youth_street_thief': ('Quick Hands', 'Pickpocketing is 10% easier, and you find 5% more gold in containers.',
-        [E('pickpocket', 10, func='add')]),
+        T('Heavy armor gives {birth_born_mid_battle.bonus}% more protection, and melee weapons deal '
+          '{birth_born_mid_battle.bonus}% more damage.'),
+        [E('armor_rating', up(N('birth_born_mid_battle.bonus')),
+           t1=KW('ArmorHeavy') + [c('HasKeyword', 'ArmorShield', value=0)]),
+         E('attack_damage', up(N('birth_born_mid_battle.bonus')), t1=MELEE)]),
+    'birth_born_in_a_library': ('Well-Spoken', T('You buy {birth_born_in_a_library.speech}% cheaper and sell '
+        '{birth_born_in_a_library.speech}% higher.'), prices(N('birth_born_in_a_library.speech'))),
+    'home_cyrodiil': ('Imperial Markets', T('You buy {home_cyrodiil.buy}% cheaper and sell {home_cyrodiil.sell}% higher.'),
+        prices(N('home_cyrodiil.buy'), sell=N('home_cyrodiil.sell'))),
+    'home_high_rock': ('High Rock Leathers', T('Light armor gives {home_high_rock.light_armor}% more protection.'),
+        [E('armor_rating', up(N('home_high_rock.light_armor')),
+           t1=KW('ArmorLight') + [c('HasKeyword', 'ArmorShield', value=0)])]),
+    'home_hammerfell': ('Hammerfell Steel', T('Two-handed weapons deal {home_hammerfell.two_handed}% more damage.'),
+        [E('attack_damage', up(N('home_hammerfell.two_handed')), t1=TWO_HANDED)]),
+    'home_valenwood': ('Valenwood Hunter', T('You deal {home_valenwood.animal_damage}% more damage to animals.'),
+        damage_to(N('home_valenwood.animal_damage'), KW('ActorTypeAnimal'))),
+    'youth_market_guard_in_training': ('Guard Training', T('Armor weighs {youth_market_guard_in_training.armor_weight}% '
+        'less, so it slows you down less.'),
+        [E('armor_weight', down(N('youth_market_guard_in_training.armor_weight')))]),
+    'youth_street_thief': ('Quick Hands', T('Pickpocketing is {youth_street_thief.pickpocket}% easier, and you find '
+        '{youth_street_thief.gold}% more gold in containers.'),
+        [E('pickpocket', N('youth_street_thief.pickpocket'), func='add')]),
     'youth_budding_alchemist': ('Budding Alchemist',
-        'Potions you make are 10% stronger, and you find 10% more ingredients in containers.', [E('alchemy', up(10))]),
-    'youth_inspired_by_a_wizard': ("Wizard's Example", 'All spells cost 3% less, and you cast them 2% faster.', [E('spell_cost', down(3))]),
-    'youth_a_lord_s_helper': ("Courtly Manners", 'Persuasion and intimidation are 5% easier.',
-        [E('intimidation', up(5))]),
-    'youth_saved_by_a_healer': ("Healer's Gift", 'Healing spells heal 12% more and cost 6% less.',
-        [E('spell_magnitude', up(12), t1=any_of('SpellHasKeyword', ['MagicRestoreHealth'])),
-         E('spell_cost', down(6), t1=any_of('SpellHasKeyword', ['MagicRestoreHealth']))]),
+        T('Potions you make are {youth_budding_alchemist.potions}% stronger, and you find '
+          '{youth_budding_alchemist.ingredients}% more ingredients in containers.'),
+        [E('alchemy', up(N('youth_budding_alchemist.potions')))]),
+    'youth_inspired_by_a_wizard': ("Wizard's Example", T('All spells cost {youth_inspired_by_a_wizard.spell_cost}% less, '
+        'and you cast them {youth_inspired_by_a_wizard.cast_speed}% faster.'),
+        [E('spell_cost', down(N('youth_inspired_by_a_wizard.spell_cost')))]),
+    'youth_a_lord_s_helper': ("Courtly Manners", T('Persuasion and intimidation are {youth_a_lord_s_helper.persuade}% '
+        'easier.'),
+        [E('intimidation', up(N('youth_a_lord_s_helper.persuade')))]),
+    'youth_saved_by_a_healer': ("Healer's Gift", T('Healing spells heal {youth_saved_by_a_healer.healing}% more and cost '
+        '{youth_saved_by_a_healer.healing_cost}% less.'),
+        [E('spell_magnitude', up(N('youth_saved_by_a_healer.healing')), t1=any_of('SpellHasKeyword', ['MagicRestoreHealth'])),
+         E('spell_cost', down(N('youth_saved_by_a_healer.healing_cost')),
+           t1=any_of('SpellHasKeyword', ['MagicRestoreHealth']))]),
     'youth_student_of_the_dwemer': ('Dwemer Studies',
-        'You improve weapons and armor 7% better, and soul gems recharge weapons 3% more.',
-        [E('smithing', up(7)), E('soul_gem_recharge', up(3))]),
-    # family-tree races: 2% plus generation bonuses; the number is set in game (multiplier 1 + total/100)
+        T('You improve weapons and armor {youth_student_of_the_dwemer.smithing}% better, and soul gems recharge weapons '
+          '{youth_student_of_the_dwemer.recharge}% more.'),
+        [E('smithing', up(N('youth_student_of_the_dwemer.smithing'))),
+         E('soul_gem_recharge', up(N('youth_student_of_the_dwemer.recharge')))]),
+    # family-tree races: the base plus generation bonuses; the number is set in game (multiplier 1 + total/100)
     'race_orsimer': ('Orsimer Craft', 'Heavy armor gives <mag>% more protection, and smithing improvements are <mag>% better.',
-        [E('armor_rating', up(2), t1=KW('ArmorHeavy') + [c('HasKeyword', 'ArmorShield', value=0)]),
-         E('smithing', up(2))]),
+        [E('armor_rating', up(N('family_tree.race_base')), t1=KW('ArmorHeavy') + [c('HasKeyword', 'ArmorShield', value=0)]),
+         E('smithing', up(N('family_tree.race_base')))]),
     'race_khajiit': ('Khajiit Claws', 'Unarmed attacks deal <mag>% more damage.',
-        [E('attack_damage', up(2), t0=UNARMED)]),
+        [E('attack_damage', up(N('family_tree.race_base')), t0=UNARMED)]),
     # prejudice "No one" (Rusted-1's text): persuasion is a script (SCRIPTS); block, armor and healing are perks
-    'prej_none': ('Fair-Minded', 'Persuasion is 5% easier, you block 5% more damage, armor gives 5% more '
-        'protection, and healing spells cost 5% less.',
-        [E('block', up(5)), E('armor_rating', up(5)),
-         E('spell_cost', down(5), t1=any_of('SpellHasKeyword', ['MagicRestoreHealth']))]),
+    'prej_none': ('Fair-Minded', T('Persuasion is {prej_none.persuade}% easier, you block {prej_none.block}% more '
+        'damage, armor gives {prej_none.armor}% more protection, and healing spells cost {prej_none.healing_cost}% less.'),
+        [E('block', up(N('prej_none.block'))), E('armor_rating', up(N('prej_none.armor'))),
+         E('spell_cost', down(N('prej_none.healing_cost')), t1=any_of('SpellHasKeyword', ['MagicRestoreHealth']))]),
 }
 
 # ---- attraction and prejudice: a people group = base numbers, a single race = doubled ---------
@@ -353,21 +410,23 @@ WHO = {'humans': 'Humans', 'elves': 'Elves', 'beasts': 'Beastfolk', 'nord': 'Nor
        'breton': 'Bretons', 'redguard': 'Redguards', 'orsimer': 'Orsimer', 'dunmer': 'Dunmer', 'bosmer': 'Bosmer',
        'altmer': 'Altmer', 'khajiit': 'Khajiit', 'argonian': 'Argonians'}
 # The numbers for a people group; build_options' option text uses the same table.
-PREJ_BASE = {'damage': 5, 'taken': 2, 'intimidate': 5, 'trade': 5}
-ATTR_BASE = {'persuade': 10, 'prices': 5}   # persuasion: script (step 3), see SCRIPTS
+PREJ_BASE = {k: N('prejudice.' + k) for k in ('damage', 'taken', 'intimidate', 'trade')}
+ATTR_BASE = {k: N('attraction.' + k) for k in ('persuade', 'prices')}   # persuasion: script (step 3), see SCRIPTS
 
 for key in list(GROUPS) + list(RACE_FORMS):
     k = 1 if key in GROUPS else 2
     races = [f for r in GROUPS.get(key, [key]) for f in RACE_FORMS[r]]
     them = or_all(any_of('GetIsRace', races) + [kind(r) for r in GROUPS.get(key, [key])])   # + other mods' (0.37.0)
     n = {x: v * k for x, v in ATTR_BASE.items()}
+    m = '*2' if k == 2 else ''
     PERKS['attr_' + key] = ('Fond of ' + WHO[key],
-        'Persuading %s is %d%% easier, and you get %d%% better prices when trading with them.'
-        % (WHO[key], n['persuade'], n['prices']), prices(n['prices'], them))
+        T('Persuading %s is {attraction.persuade%s}%% easier, and you get {attraction.prices%s}%% better prices when '
+          'trading with them.' % (WHO[key], m, m)), prices(n['prices'], them))
     n = {x: v * k for x, v in PREJ_BASE.items()}
     PERKS['prej_' + key] = ('Grudge against ' + WHO[key],
-        'You deal %d%% more damage to %s and take %d%% less weapon damage from them, and intimidating them is '
-        '%d%% easier. Persuading and trading with them are %d%% harder.' % (n['damage'], WHO[key], n['taken'], n['intimidate'], n['trade']),
+        T('You deal {prejudice.damage%s}%% more damage to %s and take {prejudice.taken%s}%% less weapon damage from them, '
+          'and intimidating them is {prejudice.intimidate%s}%% easier. Persuading and trading with them are '
+          '{prejudice.trade%s}%% harder.' % (m, WHO[key], m, m, m)),
         damage_to(n['damage'], them) + damage_from(n['taken'], them) +
         [E('intimidation', up(n['intimidate']), t1=them),
          E('buy_price', up(n['trade']), t1=them), E('sell_price', down(n['trade']), t1=them)])
@@ -377,23 +436,24 @@ for key in list(GROUPS) + list(RACE_FORMS):
 # away when you overcome the fear (WAY_PlayerAlias removes the ability). Counting starts when the
 # story is written; only the player's own kills count (decision 1). The order is the index the
 # scripts use (WAY_PlayerAlias.Fear* arrays): never reorder, only append.
-#   (key, option id, name in messages, overcome at, conquered at, needs "while fighting them")
+#   (key, option id, name in messages, overcome at, conquered at, needs "while fighting them"); the counts are
+#   Tools/balance.json's <option id>.overcome / .conquer
 # ==========================================================================================
-FEARS = [
-    ('bandits',    'bad_the_bandit_raid',            'bandits',      25,  75, True),
-    ('falmer',     'bad_captured_by_the_falmer',     'the Falmer',   20,  60, True),
-    ('caves',      'bad_trapped_in_a_cave',          'caves',        10,  30, False),  # caves/dungeons CLEARED
-    ('spiders',    'bad_the_spider_in_your_stomach', 'spiders',      30,  90, False),
-    ('wolves',     'bad_wolves_took_your_sister',    'wolves',       20,  60, True),
-    ('bears',      'bad_the_bear_attack',            'bears',        10,  30, False),
-    ('daedra',     'bad_the_haunted_house',          'daedra',       10,  30, False),
-    ('vampires',   'bad_the_vampire_in_the_nursery', 'vampires',      8,  24, False),
-    ('werewolves', 'bad_the_werewolf_rampage',       'werewolves',    8,  24, False),  # 24: x3 rule (decision 5)
-    ('magic',      'bad_the_melted_magician',        'magic users',  15,  45, False),
-    ('undead',     'bad_kidnapped_by_necromancers',  'the undead',   40, 120, False),  # necromancers count 2
-    ('forsworn',   'bad_the_forsworn_ambush',        'the Forsworn', 25,  75, True),
-    ('thalmor',    'bad_the_thalmor_interrogation', 'the Thalmor',  15,  30, True),   # Stage 8 (0.36.0): Rusted-1's numbers
-]
+FEARS = [(k, oid, name, N(oid + '.overcome'), N(oid + '.conquer'), fight) for k, oid, name, fight in [
+    ('bandits',    'bad_the_bandit_raid',            'bandits',      True),
+    ('falmer',     'bad_captured_by_the_falmer',     'the Falmer',   True),
+    ('caves',      'bad_trapped_in_a_cave',          'caves',        False),  # caves/dungeons CLEARED
+    ('spiders',    'bad_the_spider_in_your_stomach', 'spiders',      False),
+    ('wolves',     'bad_wolves_took_your_sister',    'wolves',       True),
+    ('bears',      'bad_the_bear_attack',            'bears',        False),
+    ('daedra',     'bad_the_haunted_house',          'daedra',       False),
+    ('vampires',   'bad_the_vampire_in_the_nursery', 'vampires',     False),
+    ('werewolves', 'bad_the_werewolf_rampage',       'werewolves',   False),  # conquer = x3 (decision 5)
+    ('magic',      'bad_the_melted_magician',        'magic users',  False),
+    ('undead',     'bad_kidnapped_by_necromancers',  'the undead',   False),  # necromancers count 2
+    ('forsworn',   'bad_the_forsworn_ambush',        'the Forsworn', True),
+    ('thalmor',    'bad_the_thalmor_interrogation',  'the Thalmor',  True),   # Stage 8 (0.36.0): Rusted-1's numbers
+]]
 FEAR_INDEX = {f[0]: i for i, f in enumerate(FEARS)}
 # MCM "Your fears" rows (end in a space: Papyrus pools strings case-insensitively).
 FEAR_ROW = {
@@ -495,38 +555,59 @@ def deal_less(pct, target):
             E('spell_magnitude', down(pct), t1=DAMAGE_SPELL, t2=target)]
 
 PERKS.update({
-    'bad_the_bandit_raid': ('Fear of Bandits', 'You take 10% more damage from bandits, and you take only half '
-        'of the gold, gems, potions, ingredients and arrows you find on their bodies and in their camps. '
-        'Kill 25 bandits to overcome it.', hurt_more(10, BANDITS)),
-    'bad_captured_by_the_falmer': ('Fear of the Falmer', 'Falmer poisons hurt you 10% more, and while you '
-        'fight the Falmer you have 20 less Stamina and Magicka. Kill 20 Falmer to overcome it.',
-        [E('incoming_spell', up(10), t1=FALMER_POISON)]),
-    'bad_the_spider_in_your_stomach': ('Fear of Spiders', 'You take 10% more damage from spiders, and their '
-        'venom is 15% stronger on you. Kill 30 spiders to overcome it.',
-        hurt_more(10, SPIDERS) + [E('incoming_spell', up(15), t1=SPIDER_VENOM)]),
-    'bad_wolves_took_your_sister': ('Fear of Wolves', 'You deal 10% less damage to wolves, and while you fight '
-        'them you have 15 less Stamina. Kill 20 wolves to overcome it.', deal_less(10, WOLVES)),
-    'bad_the_bear_attack': ('Fear of Bears', "You take 15% more damage from bears, and you can't bring "
-        'yourself to take their pelts or claws. Kill 10 bears to overcome it.', hurt_more(15, BEARS)),
-    'bad_the_haunted_house': ('Fear of Daedra', "You deal 10% less damage to daedra, and you can't bring "
-        'yourself to summon them. Kill 10 daedra to overcome it.', deal_less(10, DAEDRA)),
-    'bad_the_vampire_in_the_nursery': ('Fear of Vampires', 'You deal 10% less damage to vampires and take 5% '
-        'more from them. Kill 8 vampires to overcome it.', deal_less(10, VAMPIRES) + hurt_more(5, VAMPIRES)),
-    'bad_the_werewolf_rampage': ('Fear of Werewolves', 'You deal 10% less damage to werewolves and take 15% '
-        'more from them. Kill 8 werewolves to overcome it.', deal_less(10, WEREWOLVES) + hurt_more(15, WEREWOLVES)),
-    'bad_the_melted_magician': ('Fear of Magic', 'You have 10 less Magicka, and spells cost you 15% more. '
-        'Kill 15 people who fight with magic to overcome it.', [E('spell_cost', up(15))]),
-    'bad_kidnapped_by_necromancers': ('Fear of the Undead', "You deal 10% less damage to the undead, and you "
-        "can't bring yourself to fill soul gems. Kill 40 undead to overcome it (necromancers count twice).",
-        deal_less(10, UNDEAD)),
-    'bad_the_forsworn_ambush': ('Fear of the Forsworn', 'You take 15% more damage from the Forsworn and deal 5% '
-        'less to them. Kill 25 Forsworn to overcome it.', hurt_more(15, FORSWORN) + deal_less(5, FORSWORN)),
+    'bad_the_bandit_raid': ('Fear of Bandits', T('You take {bad_the_bandit_raid.damage_taken}% more damage from bandits, '
+        'and you take only half of the gold, gems, potions, ingredients and arrows you find on their bodies and in '
+        'their camps. Kill {bad_the_bandit_raid.overcome} bandits to overcome it.'),
+        hurt_more(N('bad_the_bandit_raid.damage_taken'), BANDITS)),
+    'bad_captured_by_the_falmer': ('Fear of the Falmer', T('Falmer poisons hurt you {bad_captured_by_the_falmer.poison_taken}% '
+        'more, and while you fight the Falmer you have 20 less Stamina and Magicka. Kill '
+        '{bad_captured_by_the_falmer.overcome} Falmer to overcome it.'),
+        [E('incoming_spell', up(N('bad_captured_by_the_falmer.poison_taken')), t1=FALMER_POISON)]),
+    'bad_the_spider_in_your_stomach': ('Fear of Spiders', T('You take {bad_the_spider_in_your_stomach.damage_taken}% more '
+        'damage from spiders, and their venom is {bad_the_spider_in_your_stomach.venom}% stronger on you. Kill '
+        '{bad_the_spider_in_your_stomach.overcome} spiders to overcome it.'),
+        hurt_more(N('bad_the_spider_in_your_stomach.damage_taken'), SPIDERS) +
+        [E('incoming_spell', up(N('bad_the_spider_in_your_stomach.venom')), t1=SPIDER_VENOM)]),
+    'bad_wolves_took_your_sister': ('Fear of Wolves', T('You deal {bad_wolves_took_your_sister.damage_dealt}% less damage '
+        'to wolves, and while you fight them you have 15 less Stamina. Kill {bad_wolves_took_your_sister.overcome} '
+        'wolves to overcome it.'), deal_less(N('bad_wolves_took_your_sister.damage_dealt'), WOLVES)),
+    'bad_the_bear_attack': ('Fear of Bears', T("You take {bad_the_bear_attack.damage_taken}% more damage from bears, and "
+        "you can't bring yourself to take their pelts or claws. Kill {bad_the_bear_attack.overcome} bears to overcome it."),
+        hurt_more(N('bad_the_bear_attack.damage_taken'), BEARS)),
+    'bad_the_haunted_house': ('Fear of Daedra', T("You deal {bad_the_haunted_house.damage_dealt}% less damage to daedra, "
+        "and you can't bring yourself to summon them. Kill {bad_the_haunted_house.overcome} daedra to overcome it."),
+        deal_less(N('bad_the_haunted_house.damage_dealt'), DAEDRA)),
+    'bad_the_vampire_in_the_nursery': ('Fear of Vampires', T('You deal {bad_the_vampire_in_the_nursery.damage_dealt}% less '
+        'damage to vampires and take {bad_the_vampire_in_the_nursery.damage_taken}% more from them. Kill '
+        '{bad_the_vampire_in_the_nursery.overcome} vampires to overcome it.'),
+        deal_less(N('bad_the_vampire_in_the_nursery.damage_dealt'), VAMPIRES) +
+        hurt_more(N('bad_the_vampire_in_the_nursery.damage_taken'), VAMPIRES)),
+    'bad_the_werewolf_rampage': ('Fear of Werewolves', T('You deal {bad_the_werewolf_rampage.damage_dealt}% less damage to '
+        'werewolves and take {bad_the_werewolf_rampage.damage_taken}% more from them. Kill '
+        '{bad_the_werewolf_rampage.overcome} werewolves to overcome it.'),
+        deal_less(N('bad_the_werewolf_rampage.damage_dealt'), WEREWOLVES) +
+        hurt_more(N('bad_the_werewolf_rampage.damage_taken'), WEREWOLVES)),
+    'bad_the_melted_magician': ('Fear of Magic', T('You have 10 less Magicka, and spells cost you '
+        '{bad_the_melted_magician.spell_cost}% more. Kill {bad_the_melted_magician.overcome} people who fight with magic '
+        'to overcome it.'), [E('spell_cost', up(N('bad_the_melted_magician.spell_cost')))]),
+    'bad_kidnapped_by_necromancers': ('Fear of the Undead', T("You deal {bad_kidnapped_by_necromancers.damage_dealt}% less "
+        "damage to the undead, and you can't bring yourself to fill soul gems. Kill {bad_kidnapped_by_necromancers.overcome} "
+        "undead to overcome it (necromancers count twice)."),
+        deal_less(N('bad_kidnapped_by_necromancers.damage_dealt'), UNDEAD)),
+    'bad_the_forsworn_ambush': ('Fear of the Forsworn', T('You take {bad_the_forsworn_ambush.damage_taken}% more damage '
+        'from the Forsworn and deal {bad_the_forsworn_ambush.damage_dealt}% less to them. Kill '
+        '{bad_the_forsworn_ambush.overcome} Forsworn to overcome it.'),
+        hurt_more(N('bad_the_forsworn_ambush.damage_taken'), FORSWORN) +
+        deal_less(N('bad_the_forsworn_ambush.damage_dealt'), FORSWORN)),
     # Stage 8 (0.36.0). A perk can't tell who cast a spell at you, so their spells: damage spells while you fight
     # the Thalmor (the fight global).
-    'bad_the_thalmor_interrogation': ('Fear of the Thalmor', 'You take 20% more damage from the Thalmor, and '
-        'while you fight them you move 5% slower and damage spells hurt you 20% more. Kill 15 Thalmor to overcome it.',
-        hurt_more(20, THALMOR) + [E('incoming_spell', up(20), t0=[c('GetGlobalValue', fight_global('thalmor'))],
-                                    t1=DAMAGE_EFFECT)]),
+    'bad_the_thalmor_interrogation': ('Fear of the Thalmor', T('You take {bad_the_thalmor_interrogation.damage_taken}% '
+        'more damage from the Thalmor, and while you fight them you move {bad_the_thalmor_interrogation.speed}% slower '
+        'and damage spells hurt you {bad_the_thalmor_interrogation.damage_taken}% more. Kill '
+        '{bad_the_thalmor_interrogation.overcome} Thalmor to overcome it.'),
+        hurt_more(N('bad_the_thalmor_interrogation.damage_taken'), THALMOR) +
+        [E('incoming_spell', up(N('bad_the_thalmor_interrogation.damage_taken')),
+           t0=[c('GetGlobalValue', fight_global('thalmor'))], t1=DAMAGE_EFFECT)]),
 })
 
 # ==========================================================================================
@@ -551,22 +632,24 @@ PERKS.update({
 # The numbers marked "picked" were not in the design; Rusted-1 approved them (2026-12-05).
 # ==========================================================================================
 SCRIPTS = {
-    'creature_dark_seducer_mazken': [('persuade', 5, None)],
-    'divine_dibella':           [('persuade', 5, None)],
+    'creature_dark_seducer_mazken': [('persuade', N('creature_dark_seducer_mazken.persuade'), None)],
+    'divine_dibella':           [('persuade', N('divine_dibella.persuade'), None)],
     'divine_kynareth':          [('animals_ignore', 1, None)],
-    'divine_mara':              [('persuade', 5, 'opposite_sex')],
-    'creature_hagraven':        [('cast_speed', 5, None)],
-    'daedric_azura':            [('recharge', 5, None)],
-    'daedric_boethiah':         [('persuade', 5, None), ('kill_xp', 3, None)],        # 3% of a level: picked
+    'divine_mara':              [('persuade', N('divine_mara.persuade'), 'opposite_sex')],
+    'creature_hagraven':        [('cast_speed', N('creature_hagraven.cast_speed'), None)],
+    'daedric_azura':            [('recharge', N('daedric_azura.recharge'), None)],
+    'daedric_boethiah':         [('persuade', N('daedric_boethiah.persuade'), None),
+                                 ('kill_xp', 3, None)],   # % of a level: picked (not shown: "a little experience", so not in balance.json)
     'daedric_molag_bal':        [('soul_trap', 1, None)],
-    'daedric_sanguine':         [('persuade', 5, 'opposite_sex'), ('drinks', 1, None)],
-    'youth_street_thief':       [('gold', 5, None)],                                  # "slightly more": picked
-    'youth_budding_alchemist':  [('ingredients', 10, None)],                          # picked
-    'youth_minor_clerk':        [('books', 25, None), ('scrolls', 25, None)],         # both picked
-    'youth_a_lord_s_helper':    [('persuade', 5, None)],
-    'youth_inspired_by_a_wizard': [('cast_speed', 2, None)],
-    'divine_talos':             [('talos_ghost', 10, None)],                          # 10%: Rusted-1, 2026-12-05
-    'prej_none':                [('persuade', 5, None)],
+    'daedric_sanguine':         [('persuade', N('daedric_sanguine.persuade'), 'opposite_sex'), ('drinks', 1, None)],
+    'youth_street_thief':       [('gold', N('youth_street_thief.gold'), None)],                # "slightly more": picked
+    'youth_budding_alchemist':  [('ingredients', N('youth_budding_alchemist.ingredients'), None)],   # picked
+    'youth_minor_clerk':        [('books', N('youth_minor_clerk.book_xp'), None),
+                                 ('scrolls', N('youth_minor_clerk.scrolls'), None)],      # both picked
+    'youth_a_lord_s_helper':    [('persuade', N('youth_a_lord_s_helper.persuade'), None)],
+    'youth_inspired_by_a_wizard': [('cast_speed', N('youth_inspired_by_a_wizard.cast_speed'), None)],
+    'divine_talos':             [('talos_ghost', N('divine_talos.ghost_chance'), None)],      # 10%: Rusted-1, 2026-12-05
+    'prej_none':                [('persuade', N('prej_none.persuade'), None)],
 }
 # ==========================================================================================
 # CONQUERED PERKS (Stage 3 step 2, Docs/Stage3_Fears_Spec.md "Conquered perks: now / later"). When a
@@ -587,97 +670,131 @@ SNEAK_FAR = 105               # 1.5 meters in game units (1 m is about 70); was 
 SUMMON_DAEDRA = [kind('summon_daedra', 'SpellHasKeyword')]
 SUMMON_UNDEAD = or_all([c('SpellHasKeyword', 'MagicSummonUndead'),   # raising and summoning (as Twin Souls)
                         kind('summon_undead', 'SpellHasKeyword')])
-CONQUER_BANDIT_BONUS = 50     # % more gold and gems in bandit-camp containers (WhoAreYou.dll)
+CONQUER_BANDIT_BONUS = N('bad_the_bandit_raid.conq_chest_gold')   # % more gold and gems in bandit-camp containers (WhoAreYou.dll)
 CONQUER_UNDEAD_CAST = 100     # % faster casting of undead summoning spells: "2x as fast" (WhoAreYou.dll)
 CONQUERED = {
-    'bandits': ('Conquered: Bandits', [('boost_speed', 10, 'fight_bandits')], 'Bandits Conquered',
-        'While you fight bandits you move 10% faster and deal 10% more damage to them, and the first time '
-        'you open a chest in a bandit camp it holds 50% more gold and gems. When you kill a bandit, there is a '
-        '15% chance another bandit fighting you flees for 15 seconds.',
-        damage_to(10, BANDITS), 'all'),
+    'bandits': ('Conquered: Bandits', [('boost_speed', N('bad_the_bandit_raid.conq_speed'), 'fight_bandits')],
+        'Bandits Conquered',
+        T('While you fight bandits you move {bad_the_bandit_raid.conq_speed}% faster and deal '
+          '{bad_the_bandit_raid.conq_damage}% more damage to them, and the first time you open a chest in a bandit camp '
+          'it holds {bad_the_bandit_raid.conq_chest_gold}% more gold and gems. When you kill a bandit, there is a '
+          '{bad_the_bandit_raid.conq_flee_chance}% chance another bandit fighting you flees for 15 seconds.'),
+        damage_to(N('bad_the_bandit_raid.conq_damage'), BANDITS), 'all'),
     'falmer': ('Conquered: The Falmer', [], 'The Falmer Conquered',
-        "The Falmer can't detect you while you sneak more than 1.5 meters away from them. You deal 10% more "
-        'damage to them, and their poisons hurt you 10% less. For 5 seconds after you hit a Falmer, the Falmer '
-        "can't detect you at all while you sneak.",
-        damage_to(10, FALMER) + [E('incoming_spell', down(10), t1=FALMER_POISON),
-                                 E('detection', 100, func='add', t0=[c('IsSneaking')],
-                                   t1=FALMER + [c('GetDistance', PLAYER, '>', SNEAK_FAR)]),
-                                 # Stage 5e (0.30.0): any distance, while WAY_ChainAuras holds the global up
-                                 E('detection', 1000, func='add', t0=[c('IsSneaking'), c('GetGlobalValue', 'WAY_FalmerHiddenGlobal')],
-                                   t1=FALMER)], 'all'),
-    'caves': ('Conquered: Caves', [('boost_speed', 10, 'underground'), ('boost_stamina', 20, 'underground'),
+        T("The Falmer can't detect you while you sneak more than 1.5 meters away from them. You deal "
+          '{bad_captured_by_the_falmer.conq_damage}% more damage to them, and their poisons hurt you '
+          '{bad_captured_by_the_falmer.conq_poison}% less. For 5 seconds after you hit a Falmer, the Falmer '
+          "can't detect you at all while you sneak."),
+        damage_to(N('bad_captured_by_the_falmer.conq_damage'), FALMER) +
+        [E('incoming_spell', down(N('bad_captured_by_the_falmer.conq_poison')), t1=FALMER_POISON),
+         E('detection', 100, func='add', t0=[c('IsSneaking')],
+           t1=FALMER + [c('GetDistance', PLAYER, '>', SNEAK_FAR)]),
+         # Stage 5e (0.30.0): any distance, while WAY_ChainAuras holds the global up
+         E('detection', 1000, func='add', t0=[c('IsSneaking'), c('GetGlobalValue', 'WAY_FalmerHiddenGlobal')],
+           t1=FALMER)], 'all'),
+    'caves': ('Conquered: Caves', [('boost_speed', N('bad_trapped_in_a_cave.conq_speed'), 'underground'),
+                                   ('boost_stamina', 20, 'underground'),
                                    ('boost_magicka', 20, 'underground')], 'Caves Conquered',
-        'In caves and dungeons you move 10% faster and have 20 more Stamina and Magicka.', [], 'all'),
+        T('In caves and dungeons you move {bad_trapped_in_a_cave.conq_speed}% faster and have 20 more Stamina and '
+          'Magicka.'), [], 'all'),
     'spiders': ('Conquered: Spiders', [('aura_stomp', 5)], 'Spiders Conquered',   # 5 feet: 1.5 m (Stage 5a)
-        "Frostbite spider venom can't hurt you, and you take 10% less damage from spiders. Small frostbite spiders "
-        'that come at you and get within 1.5 meters are stepped on and die at once. Dead frostbite spiders carry '
-        'up to five bottles of Frostbite Venom, and Frostbite Venom on your weapon is three times as strong.',
-        damage_from(10, SPIDERS) + [E('incoming_spell', 0.0, t1=SPIDER_VENOM)], 'all'),
+        T("Frostbite spider venom can't hurt you, and you take {bad_the_spider_in_your_stomach.conq_damage_taken}% less "
+          'damage from spiders. Small frostbite spiders that come at you and get within 1.5 meters are stepped on and '
+          'die at once. Dead frostbite spiders carry up to five bottles of Frostbite Venom, and Frostbite Venom on your '
+          'weapon is three times as strong.'),
+        damage_from(N('bad_the_spider_in_your_stomach.conq_damage_taken'), SPIDERS) +
+        [E('incoming_spell', 0.0, t1=SPIDER_VENOM)], 'all'),
     'daedra': ('Conquered: Daedra', [], 'Daedra Conquered',
-        'You can summon one more daedra, you deal 20% more damage to daedra, and daedra summoning spells '
-        'cost 15% less. Your summons take 10% less damage and move 5% faster. When one of your summons kills an '
-        'enemy, a weak Dremora warrior appears where it fell and fights for you until it dies (at most 3 at once; '
-        'each leaves after 2 minutes out of combat).',
-        damage_to(20, DAEDRA) + [E('summon_count', 1, func='add', t1=SUMMON_DAEDRA, prio=1),
-                                 E('spell_cost', down(15), t1=SUMMON_DAEDRA)], 'all'),
-    'vampires': ('Conquered: Vampires', [], 'Vampires Conquered', 'You deal 10% more damage to vampires. Every '
-        'hit you land on a vampire gives it Burning Sun: 5 sun damage a second for 10 seconds. When you kill one, '
-        'there is a 10% chance it explodes, dealing 150 sun damage to hostile undead within 5 meters and giving '
-        'them Burning Sun.',
-        damage_to(10, VAMPIRES), 'all'),
+        T('You can summon one more daedra, you deal {bad_the_haunted_house.conq_damage}% more damage to daedra, and '
+          'daedra summoning spells cost {bad_the_haunted_house.conq_summon_cost}% less. Your summons take '
+          '{bad_the_haunted_house.conq_summon_damage_taken}% less damage and move {bad_the_haunted_house.conq_summon_speed}% '
+          'faster. When one of your summons kills an enemy, a weak Dremora warrior appears where it fell and fights for '
+          'you until it dies (at most 3 at once; each leaves after 2 minutes out of combat).'),
+        damage_to(N('bad_the_haunted_house.conq_damage'), DAEDRA) +
+        [E('summon_count', 1, func='add', t1=SUMMON_DAEDRA, prio=1),
+         E('spell_cost', down(N('bad_the_haunted_house.conq_summon_cost')), t1=SUMMON_DAEDRA)], 'all'),
+    'vampires': ('Conquered: Vampires', [], 'Vampires Conquered',
+        T('You deal {bad_the_vampire_in_the_nursery.conq_damage}% more damage to vampires. Every hit you land on a '
+          'vampire gives it Burning Sun: 5 sun damage a second for 10 seconds. When you kill one, there is a '
+          '{bad_the_vampire_in_the_nursery.conq_explode_chance}% chance it explodes, dealing 150 sun damage to hostile '
+          'undead within 5 meters and giving them Burning Sun.'),
+        damage_to(N('bad_the_vampire_in_the_nursery.conq_damage'), VAMPIRES), 'all'),
     'magic': ('Conquered: Magic', [('boost_magicka', 20)], 'Magic Conquered',
-        'You have 20 more Magicka, and your spells are 5% stronger and cost 20% less.',
-        [E('spell_magnitude', up(5)), E('spell_cost', down(20))], 'all'),
+        T('You have 20 more Magicka, and your spells are {bad_the_melted_magician.conq_spells}% stronger and cost '
+          '{bad_the_melted_magician.conq_spell_cost}% less.'),
+        [E('spell_magnitude', up(N('bad_the_melted_magician.conq_spells'))),
+         E('spell_cost', down(N('bad_the_melted_magician.conq_spell_cost')))], 'all'),
     'undead': ('Conquered: The Undead', [], 'The Undead Conquered',
-        'You can raise or summon one more undead, and undead summoning spells cost 15% less and cast twice '
-        'as fast. Your summons deal 10% more damage and take 10% less. When your undead summons or raised dead '
-        'kill a living enemy, it rises and fights for you for 30 seconds (at most 4 at once), and it can raise '
-        'others the same way.',
+        T('You can raise or summon one more undead, and undead summoning spells cost '
+          '{bad_kidnapped_by_necromancers.conq_summon_cost}% less and cast twice as fast. Your summons deal '
+          '{bad_kidnapped_by_necromancers.conq_summon_damage}% more damage and take '
+          '{bad_kidnapped_by_necromancers.conq_summon_damage_taken}% less. When your undead summons or raised dead '
+          'kill a living enemy, it rises and fights for you for 30 seconds (at most 4 at once), and it can raise '
+          'others the same way.'),
         [E('summon_count', 1, func='add', t1=SUMMON_UNDEAD, prio=1),
-         E('spell_cost', down(15), t1=SUMMON_UNDEAD),
+         E('spell_cost', down(N('bad_kidnapped_by_necromancers.conq_summon_cost')), t1=SUMMON_UNDEAD),
          # Stage 5b (0.27.0): the risen victims' own raise spell may have 8 more raised at once, so it never
          # sends away your own summons (the game checks the limit with the spell being cast)
          E('summon_count', 8, func='add', t1=[c('GetIsID', 'WAY_SpConqRise')], prio=2)], 'all'),
-    'forsworn': ('Conquered: The Forsworn', [('boost_speed', 15, 'fight_forsworn')], 'The Forsworn Conquered',
-        'While you fight the Forsworn you move 15% faster. You deal 10% more damage to them, take 10% less '
-        'from them, and their armor protects them 15% less. Each hit has a 10% chance to send the Forsworn you '
-        'hit fleeing for 15 seconds.',
-        damage_to(10, FORSWORN) + damage_from(10, FORSWORN) + [E('target_armor', down(15), t2=FORSWORN)], 'all'),
+    'forsworn': ('Conquered: The Forsworn', [('boost_speed', N('bad_the_forsworn_ambush.conq_speed'), 'fight_forsworn')],
+        'The Forsworn Conquered',
+        T('While you fight the Forsworn you move {bad_the_forsworn_ambush.conq_speed}% faster. You deal '
+          '{bad_the_forsworn_ambush.conq_damage}% more damage to them, take {bad_the_forsworn_ambush.conq_damage_taken}% '
+          'less from them, and their armor protects them {bad_the_forsworn_ambush.conq_armor}% less. Each hit has a '
+          '{bad_the_forsworn_ambush.conq_flee_chance}% chance to send the Forsworn you hit fleeing for 15 seconds.'),
+        damage_to(N('bad_the_forsworn_ambush.conq_damage'), FORSWORN) +
+        damage_from(N('bad_the_forsworn_ambush.conq_damage_taken'), FORSWORN) +
+        [E('target_armor', down(N('bad_the_forsworn_ambush.conq_armor')), t2=FORSWORN)], 'all'),
     # Stage 8 (0.36.0): the gem and the Conjuration experience are WAY_PlayerAlias.ThalmorSoul
     'thalmor': ('Conquered: The Thalmor', [], 'The Thalmor Conquered',
-        'You deal 25% more damage to the Thalmor. Each Thalmor you kill gives you a filled black soul gem, as you '
-        'deny them the afterlife they wish for, and Conjuration experience as if you had trapped their soul.',
-        damage_to(25, THALMOR), 'all'),
+        T('You deal {bad_the_thalmor_interrogation.conq_damage}% more damage to the Thalmor. Each Thalmor you kill gives '
+          'you a filled black soul gem, as you deny them the afterlife they wish for, and Conjuration experience as if '
+          'you had trapped their soul.'),
+        damage_to(N('bad_the_thalmor_interrogation.conq_damage'), THALMOR), 'all'),
     # Stage 5 build 5c (0.28.0): friendly animals. "Beside you" = a friendly one of that kind fighting within 20 m
     # while you fight (WAY_ChainAuras' one-second timer sets the WAY_*BesideGlobal globals).
-    'wolves': ('Conquered: Wolves', [('boost_speed', 10, 'wolves_beside')], 'Wolves Conquered',
-        'Wild wolves are no longer hostile to you and help you when you fight near them. While a friendly wolf '
-        'fights within 20 meters of you, you move 10% faster and deal 5% more damage.',
-        [E('attack_damage', up(5), t0=[c('GetGlobalValue', 'WAY_WolvesBesideGlobal')]),
-         E('spell_magnitude', up(5), t0=[c('GetGlobalValue', 'WAY_WolvesBesideGlobal')], t1=DAMAGE_SPELL)], 'all'),
+    'wolves': ('Conquered: Wolves', [('boost_speed', N('bad_wolves_took_your_sister.conq_speed'), 'wolves_beside')],
+        'Wolves Conquered',
+        T('Wild wolves are no longer hostile to you and help you when you fight near them. While a friendly wolf '
+          'fights within 20 meters of you, you move {bad_wolves_took_your_sister.conq_speed}% faster and deal '
+          '{bad_wolves_took_your_sister.conq_damage}% more damage.'),
+        [E('attack_damage', up(N('bad_wolves_took_your_sister.conq_damage')),
+           t0=[c('GetGlobalValue', 'WAY_WolvesBesideGlobal')]),
+         E('spell_magnitude', up(N('bad_wolves_took_your_sister.conq_damage')),
+           t0=[c('GetGlobalValue', 'WAY_WolvesBesideGlobal')], t1=DAMAGE_SPELL)], 'all'),
     'bears': ('Conquered: Bears', [], 'Bears Conquered',
-        'Wild bears are no longer hostile to you and help you when you fight near them. While a friendly bear '
-        'fights within 20 meters of you, you take 10% less damage. Once a day, a friendly bear may walk up to you '
-        'with honey and 10 bear claws.',
-        [E('incoming_damage', down(10), t0=[c('GetGlobalValue', 'WAY_BearsBesideGlobal')]),
-         E('incoming_spell', down(10), t0=[c('GetGlobalValue', 'WAY_BearsBesideGlobal')], t1=DAMAGE_EFFECT)], 'all'),
+        T('Wild bears are no longer hostile to you and help you when you fight near them. While a friendly bear '
+          'fights within 20 meters of you, you take {bad_the_bear_attack.conq_damage_taken}% less damage. Once a day, a '
+          'friendly bear may walk up to you with honey and 10 bear claws.'),
+        [E('incoming_damage', down(N('bad_the_bear_attack.conq_damage_taken')),
+           t0=[c('GetGlobalValue', 'WAY_BearsBesideGlobal')]),
+         E('incoming_spell', down(N('bad_the_bear_attack.conq_damage_taken')),
+           t0=[c('GetGlobalValue', 'WAY_BearsBesideGlobal')], t1=DAMAGE_EFFECT)], 'all'),
     'werewolves': ('Conquered: Werewolves', [], 'Werewolves Conquered',
-        'Wild werewolves and werebears are no longer hostile to you and help you when you fight near them. While a '
-        'friendly werewolf fights within 20 meters of you, your melee and unarmed attacks deal 15% more damage and '
-        'you take 5% less damage. You also have the power Call Pack.',
-        [E('attack_damage', up(15), t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')], t1=MELEE),
-         E('attack_damage', up(15), t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')] + UNARMED),
-         E('incoming_damage', down(5), t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')]),
-         E('incoming_spell', down(5), t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')], t1=DAMAGE_EFFECT)], 'all'),
+        T('Wild werewolves and werebears are no longer hostile to you and help you when you fight near them. While a '
+          'friendly werewolf fights within 20 meters of you, your melee and unarmed attacks deal '
+          '{bad_the_werewolf_rampage.conq_damage}% more damage and you take {bad_the_werewolf_rampage.conq_damage_taken}% '
+          'less damage. You also have the power Call Pack.'),
+        [E('attack_damage', up(N('bad_the_werewolf_rampage.conq_damage')),
+           t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')], t1=MELEE),
+         E('attack_damage', up(N('bad_the_werewolf_rampage.conq_damage')),
+           t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')] + UNARMED),
+         E('incoming_damage', down(N('bad_the_werewolf_rampage.conq_damage_taken')),
+           t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')]),
+         E('incoming_spell', down(N('bad_the_werewolf_rampage.conq_damage_taken')),
+           t0=[c('GetGlobalValue', 'WAY_WerewolvesBesideGlobal')], t1=DAMAGE_EFFECT)], 'all'),
 }
 CONQUER_LATER_ONLY = set()   # 0.28.0: every fear has a Conquered ability now
 # Your summons (and raised dead) get these when the watcher cloak reaches them
 # (WAY_PlayerAlias.NoteSummon; WhoAreYou.dll says whose summon it is). A magic effect's perk works on
 # any actor, so the summon's own damage is changed. fear key -> (name, [(effect key, number)], [entries])
 SUMMON_BOOST = {
-    'daedra': ('Conquered Daedra: Your Summon', [('boost_speed', 5)],   # the speed nudge is automatic (0.9.1)
-               [E('incoming_damage', down(10))]),
-    'undead': ('Conquered Undead: Your Summon', [], [E('incoming_damage', down(10))] + damage_to(10, ())),
+    'daedra': ('Conquered Daedra: Your Summon', [('boost_speed', N('bad_the_haunted_house.conq_summon_speed'))],
+               # the speed nudge is automatic (0.9.1)
+               [E('incoming_damage', down(N('bad_the_haunted_house.conq_summon_damage_taken')))]),
+    'undead': ('Conquered Undead: Your Summon', [],
+               [E('incoming_damage', down(N('bad_kidnapped_by_necromancers.conq_summon_damage_taken')))] +
+               damage_to(N('bad_kidnapped_by_necromancers.conq_summon_damage'), ())),
 }
 def conquer_key(key):  return 'conquered_' + key
 def summon_key(key):   return 'summon_boost_' + key
@@ -698,14 +815,15 @@ WATCHER_NEEDED = {'animals_ignore', 'recharge', 'kill_xp', 'soul_trap', 'fear'}
 # every bonus is listed there.  option id -> (name, text)
 SCRIPT_CARRIERS = {
     'divine_kynareth': ("Kynareth's Calm", 'Wild animals ignore you unless you attack them first.'),
-    'daedric_sanguine': ("Sanguine's Revelry", 'Persuading the opposite sex is 5% easier, and drinks are twice '
-                         'as strong.'),
-    'youth_minor_clerk': ("Clerk's Learning", 'A new skill book also gives an extra 25% of a level, and you find 25% more '
-                          'scrolls in containers.'),
+    'daedric_sanguine': ("Sanguine's Revelry", T('Persuading the opposite sex is {daedric_sanguine.persuade}% easier, '
+                         'and drinks are twice as strong.')),
+    'youth_minor_clerk': ("Clerk's Learning", T('A new skill book also gives an extra {youth_minor_clerk.book_xp}% of a '
+                          'level, and you find {youth_minor_clerk.scrolls}% more scrolls in containers.')),
     'race_imperial': ('Imperial Fortune', 'You find <mag>% more gold in containers.'),
-    'creature_hagraven': ("Hagraven's Quickness", 'You cast spells 5% faster.'),
-    'bad_trapped_in_a_cave': ('Fear of the Dark Below', 'In caves and underground you move 5% slower and have '
-        '20 less Stamina and 10 less Magicka. Clear 10 caves or dungeons to overcome it.'),
+    'creature_hagraven': ("Hagraven's Quickness", T('You cast spells {creature_hagraven.cast_speed}% faster.')),
+    'bad_trapped_in_a_cave': ('Fear of the Dark Below', T('In caves and underground you move '
+        '{bad_trapped_in_a_cave.speed}% slower and have 20 less Stamina and 10 less Magicka. Clear '
+        '{bad_trapped_in_a_cave.overcome} caves or dungeons to overcome it.')),
 }
 
 # The Conquered carriers (see CONQUERED): with perk entries a perk, without them a plain carrier.
@@ -726,7 +844,8 @@ assert set(CONQUERED) | CONQUER_LATER_ONLY == {f[0] for f in FEARS}
 # ==========================================================================================
 SUMMON_SECONDS = 30          # every summon: design text
 DRAIN_KNOWLEDGE = {'cost': 5, 'damage': 7,  # Magicka per second, Health damage per second (7: Rusted-1, 2026-12-06; was 2)
-                   'every': 5, 'xp_pct': 5} # every 5 s on a living target: 5% of a level to a random skill (Rusted-1)
+                   'every': 5, 'xp_pct': N('daedric_hermaeus_mora.drain_xp')}
+                            # every 5 s on a living target: this % of a level to a random skill (Rusted-1)
 POWERS = {
     # lesser, not greater: Rusted-1 2026-12-05 ("they aren't very powerful"); one pair at a time, like Raise Bones
     'creature_spider_daedra': ('lesser', 'Spider Call', 'WAY_PowerSpiderCall',
@@ -734,8 +853,8 @@ POWERS = {
     'creature_lich': ('lesser', 'Raise Bones', 'WAY_PowerRaiseBones',
         'A skeleton rises to fight for you for 30 seconds. Only one at a time.'),
     'daedric_hermaeus_mora': ('spell', 'Drain Knowledge', 'WAY_SpellDrainKnowledge',
-        'A beam that drains <mag> points of Health per second. Every 5 seconds it stays on a living '
-        'target, one of your skills, picked at random, gains 5% of a level.'),
+        T('A beam that drains <mag> points of Health per second. Every 5 seconds it stays on a living '
+          'target, one of your skills, picked at random, gains {daedric_hermaeus_mora.drain_xp}% of a level.')),
 }
 
 # ==========================================================================================
@@ -746,27 +865,28 @@ POWERS = {
 # ==========================================================================================
 B = {
     # bloodline: creatures
-    'creature_dragon':          ('Bloodline: Dragon', [('resist_fire', 5)], 'all'),
-    'creature_frost_dragon':    ('Bloodline: Frost Dragon', [('resist_frost', 5)], 'all'),
-    'creature_dragon_priest':   ('Bloodline: Dragon Priest', [('shout_recovery', 5)], 'all'),
-    'creature_daedroth':        ('Bloodline: Daedroth', [('resist_fire', 5)], 'all'),
-    'creature_xivilai':         ('Bloodline: Xivilai', [('resist_fire', 5)], 'all'),
-    'creature_spider_daedra':   ('Bloodline: Spider Daedra', [('speed', 5)], 'all'),           # + power: POWERS
+    'creature_dragon':          ('Bloodline: Dragon', [('resist_fire', N('creature_dragon.fire_resist'))], 'all'),
+    'creature_frost_dragon':    ('Bloodline: Frost Dragon', [('resist_frost', N('creature_frost_dragon.frost_resist'))], 'all'),
+    'creature_dragon_priest':   ('Bloodline: Dragon Priest', [('shout_recovery', N('creature_dragon_priest.shout_recovery'))], 'all'),
+    'creature_daedroth':        ('Bloodline: Daedroth', [('resist_fire', N('creature_daedroth.fire_resist'))], 'all'),
+    'creature_xivilai':         ('Bloodline: Xivilai', [('resist_fire', N('creature_xivilai.fire_resist'))], 'all'),
+    'creature_spider_daedra':   ('Bloodline: Spider Daedra', [('speed', N('creature_spider_daedra.speed'))], 'all'),           # + power: POWERS
     'creature_winged_twilight': ('Bloodline: Winged Twilight', [], 'all'),
     'creature_golden_saint_aureal': ('Bloodline: Golden Saint', [], 'all'),
     'creature_dark_seducer_mazken': ('Bloodline: Dark Seducer', [], 'all'),
     'creature_werewolf':        ('Bloodline: Werewolf', [('fortify_stamina', 5)], 'all'),
     'creature_vampire_lord':    ('Bloodline: Vampire Lord', [], 'all'),
-    'creature_werebear':        ('Bloodline: Werebear', [('speed', 5)], 'all'),
-    'creature_lich':            ('Bloodline: Lich', [('regen_magicka', 5)], 'all'),            # + power: POWERS
-    'creature_giant':           ('Bloodline: Giant', [('speed', 5)], 'all'),
+    'creature_werebear':        ('Bloodline: Werebear', [('speed', N('creature_werebear.speed'))], 'all'),
+    'creature_lich':            ('Bloodline: Lich', [('regen_magicka', N('creature_lich.magicka_regen'))], 'all'),            # + power: POWERS
+    'creature_giant':           ('Bloodline: Giant', [('speed', N('creature_giant.speed'))], 'all'),
     'creature_hagraven':        ('Bloodline: Hagraven', [('fortify_magicka', 5)], 'all'),      # casting speed: SCRIPTS (plugin)
-    'creature_troll':           ('Bloodline: Troll', [('regen_health', 5)], 'all'),
+    'creature_troll':           ('Bloodline: Troll', [('regen_health', N('creature_troll.health_regen'))], 'all'),
     # bloodline: Divines
-    'divine_akatosh':           ('Blessing of Akatosh', [('regen_magicka', 5)], 'all'),
-    'divine_arkay':             ('Blessing of Arkay', [('fortify_health', 5), ('regen_health', 5)], 'all'),
+    'divine_akatosh':           ('Blessing of Akatosh', [('regen_magicka', N('divine_akatosh.magicka_regen'))], 'all'),
+    'divine_arkay':             ('Blessing of Arkay', [('fortify_health', 5), ('regen_health', N('divine_arkay.health_regen'))], 'all'),
     'divine_dibella':           ('Blessing of Dibella', [], 'all'),
-    'divine_julianos':          ('Blessing of Julianos', [('resist_magic', 5), ('regen_magicka', 5)], 'all'),
+    'divine_julianos':          ('Blessing of Julianos', [('resist_magic', N('divine_julianos.magic_resist')),
+                                                       ('regen_magicka', N('divine_julianos.magicka_regen'))], 'all'),
     'divine_kynareth':          ('Blessing of Kynareth', [('fortify_stamina', 5)], 'all'),
     'divine_mara':              ('Blessing of Mara', [], 'all'),
     'divine_stendarr':          ('Blessing of Stendarr', [], 'all'),
@@ -785,27 +905,30 @@ B = {
     'daedric_mephala':          ("Mephala's Pact", [], 'all'),
     'daedric_meridia':          ("Meridia's Pact", [], 'all'),
     'daedric_molag_bal':        ("Molag Bal's Pact", [], 'all'),
-    'daedric_nocturnal':        ("Nocturnal's Pact", [('speed', 5, 'sneaking')], 'all'),
-    'daedric_peryite':          ("Peryite's Pact", [('resist_poison', 5), ('resist_disease', 5)], 'all'),
+    'daedric_nocturnal':        ("Nocturnal's Pact", [('speed', N('daedric_nocturnal.sneak_speed'), 'sneaking')], 'all'),
+    'daedric_peryite':          ("Peryite's Pact", [('resist_poison', N('daedric_peryite.resist')),
+                                                    ('resist_disease', N('daedric_peryite.resist'))], 'all'),
     # birth
     'birth_a_loving_home':      ('Born: A Loving Home',
                                  [('fortify_health', 5), ('fortify_stamina', 5), ('fortify_magicka', 5)], 'all'),
     'birth_a_bad_home':         ('Born: A Bad Home', [], 'all'),
     'birth_born_mid_battle':    ('Born: Mid-Battle', [('fortify_health', 2)], 'all'),
-    'birth_you_fell_right_out': ('Born: Fell Right Out', [('speed', 2), ('fortify_stamina', 2)], 'all'),
-    'birth_born_in_a_library':  ('Born: In a Library', [('fortify_magicka', 2), ('regen_magicka', 2)], 'all'),
+    'birth_you_fell_right_out': ('Born: Fell Right Out', [('speed', N('birth_you_fell_right_out.speed')), ('fortify_stamina', 2)], 'all'),
+    'birth_born_in_a_library':  ('Born: In a Library', [('fortify_magicka', 2),
+                                                           ('regen_magicka', N('birth_born_in_a_library.magicka_regen'))], 'all'),
     # homeland
-    'home_skyrim':              ('Raised in Skyrim', [('resist_frost', 3)], 'all'),
+    'home_skyrim':              ('Raised in Skyrim', [('resist_frost', N('home_skyrim.frost_resist'))], 'all'),
     'home_cyrodiil':            ('Raised in Cyrodiil', [], 'all'),
     'home_high_rock':           ('Raised in High Rock', [], 'all'),
     'home_hammerfell':          ('Raised in Hammerfell', [], 'all'),
-    'home_morrowind':           ('Raised in Morrowind', [('resist_fire', 3)], 'all'),
-    'home_summerset_isle':      ('Raised on Summerset Isle', [('regen_magicka', 3)], 'all'),
+    'home_morrowind':           ('Raised in Morrowind', [('resist_fire', N('home_morrowind.fire_resist'))], 'all'),
+    'home_summerset_isle':      ('Raised on Summerset Isle', [('regen_magicka', N('home_summerset_isle.magicka_regen'))], 'all'),
     'home_valenwood':           ('Raised in Valenwood', [], 'all'),
-    'home_elsweyr':             ('Raised in Elsweyr', [('speed', 3, 'sneaking')], 'all'),
-    'home_black_marsh':         ('Raised in Black Marsh', [('resist_poison', 3), ('resist_disease', 3)], 'all'),
+    'home_elsweyr':             ('Raised in Elsweyr', [('speed', N('home_elsweyr.sneak_speed'), 'sneaking')], 'all'),
+    'home_black_marsh':         ('Raised in Black Marsh', [('resist_poison', N('home_black_marsh.resist')),
+                                                              ('resist_disease', N('home_black_marsh.resist'))], 'all'),
     # youth
-    'youth_market_guard_in_training': ('Youth: Market Guard', [('speed', 5)], 'all'),
+    'youth_market_guard_in_training': ('Youth: Market Guard', [('speed', N('youth_market_guard_in_training.speed'))], 'all'),
     'youth_street_thief':       ('Youth: Street Thief', [], 'all'),
     'youth_budding_alchemist':  ('Youth: Budding Alchemist', [], 'all'),
     'youth_inspired_by_a_wizard': ('Youth: Inspired by a Wizard', [], 'all'),                  # casting speed: SCRIPTS (plugin)
@@ -819,7 +942,8 @@ B.update({
     'bad_the_bandit_raid':            ('Fear: Bandits', [], 'part'),
     'bad_captured_by_the_falmer':     ('Fear: The Falmer', [('fear_stamina', 20, 'fight_falmer'),
                                                             ('fear_magicka', 20, 'fight_falmer')], 'part'),
-    'bad_trapped_in_a_cave':          ('Fear: Caves', [('fear_speed', 5, 'underground'), ('fear_stamina', 20, 'underground'),
+    'bad_trapped_in_a_cave':          ('Fear: Caves', [('fear_speed', N('bad_trapped_in_a_cave.speed'), 'underground'),
+                                                       ('fear_stamina', 20, 'underground'),
                                                        ('fear_magicka', 10, 'underground')], 'part'),
     'bad_the_spider_in_your_stomach': ('Fear: Spiders', [], 'part'),
     'bad_wolves_took_your_sister':    ('Fear: Wolves', [('fear_stamina', 15, 'fight_wolves')], 'part'),
@@ -830,7 +954,8 @@ B.update({
     'bad_the_melted_magician':        ('Fear: Magic', [('fear_magicka', 10)], 'part'),
     'bad_kidnapped_by_necromancers':  ('Fear: The Undead', [], 'part'),
     'bad_the_forsworn_ambush':        ('Fear: The Forsworn', [], 'part'),
-    'bad_the_thalmor_interrogation': ('Fear: The Thalmor', [('fear_speed', 5, 'fight_thalmor')], 'part'),
+    'bad_the_thalmor_interrogation': ('Fear: The Thalmor', [('fear_speed', N('bad_the_thalmor_interrogation.speed'), 'fight_thalmor')],
+                                       'part'),
 })
 # 0.8.0: a fear whose Conquered perk has no "later" parts is now fully built
 for _f in FEARS:
@@ -873,66 +998,79 @@ SMALL_ANIMALS = or_all(any_of('GetIsRace', SMALL_ANIMAL_RACES) + [kind('small_an
 WEAPONS_AND_BOWS = KW('WeapTypeSword', 'WeapTypeWarAxe', 'WeapTypeMace', 'WeapTypeDagger', 'WeapTypeGreatsword',
                       'WeapTypeBattleaxe', 'WeapTypeWarhammer', 'WeapTypeBow')
 PERKS.update({
-    'bad_melted_the_forge': ('Forge Burns', 'Smithing improves 25% slower. When you make something at a forge, '
-        'there is a 25% chance it becomes an iron dagger and a 10% chance you catch fire (1 fire damage per '
-        'second for 10 seconds).',
-        [E('skill_use', down(25), t0=[c('IsAdvanceSkill', SMITHING)])]),
-    'bad_the_snapped_bowstring': ('Cut Fingers', 'Bows draw and melee weapons swing 15% slower, and they deal '
-        '5% less damage.', [E('attack_damage', down(5), t1=WEAPONS_AND_BOWS)]),
-    'bad_magic_makes_you_sick': ('Magic Sickness', 'You have 50 less Magicka, spells cost 50% more and take twice '
-        'as long to charge, and each spell you cast has a 10% chance to set you on fire (3 fire damage per '
-        'second for 5 seconds).',
-        [E('spell_cost', up(50))]),
-    'bad_alchemy_disaster': ('Botched Alchemy', 'Potions you make are 25% weaker, a plant you harvest has a 25% '
-        'chance to give you nothing, and each potion you make has a 10% chance to paralyze you for 5 seconds '
-        'while you take 2 shock damage per second.', [E('alchemy', down(25))]),
-    'bad_headbutting_rocks': ('Brain Damage', 'Your skills improve 1.5 times as slowly, persuasion is 25% '
-        'harder, prices are 25% worse, and sneak attacks and power attacks hurt you 5% more.',
-        [E('skill_use', round(1 / 1.5, 4))] + prices(-25) +
-        [E('incoming_damage', up(5), t1=[c('IsSneaking', OR=True), c('IsPowerAttacking')])]),
-    'bad_foxy_passes_away': ("Foxy's Memory", 'You deal 5% less damage to small animals: foxes, skeevers, '
-        'rabbits, mudcrabs, chickens, dogs and goats.', deal_less(5, SMALL_ANIMALS)),
+    'bad_melted_the_forge': ('Forge Burns', T('Smithing improves {bad_melted_the_forge.smithing_xp}% slower. When you make '
+        'something at a forge, there is a {bad_melted_the_forge.dagger_chance}% chance it becomes an iron dagger and a '
+        '{bad_melted_the_forge.fire_chance}% chance you catch fire (1 fire damage per second for 10 seconds).'),
+        [E('skill_use', down(N('bad_melted_the_forge.smithing_xp')), t0=[c('IsAdvanceSkill', SMITHING)])]),
+    'bad_the_snapped_bowstring': ('Cut Fingers', T('Bows draw and melee weapons swing '
+        '{bad_the_snapped_bowstring.attack_speed}% slower, and they deal {bad_the_snapped_bowstring.damage}% less damage.'),
+        [E('attack_damage', down(N('bad_the_snapped_bowstring.damage')), t1=WEAPONS_AND_BOWS)]),
+    'bad_magic_makes_you_sick': ('Magic Sickness', T('You have 50 less Magicka, spells cost '
+        '{bad_magic_makes_you_sick.spell_cost}% more and take twice as long to charge, and each spell you cast has a '
+        '{bad_magic_makes_you_sick.fire_chance}% chance to set you on fire (3 fire damage per second for 5 seconds).'),
+        [E('spell_cost', up(N('bad_magic_makes_you_sick.spell_cost')))]),
+    'bad_alchemy_disaster': ('Botched Alchemy', T('Potions you make are {bad_alchemy_disaster.potions}% weaker, a plant '
+        'you harvest has a {bad_alchemy_disaster.harvest_loss}% chance to give you nothing, and each potion you make has '
+        'a {bad_alchemy_disaster.mishap_chance}% chance to paralyze you for 5 seconds while you take 2 shock damage per '
+        'second.'), [E('alchemy', down(N('bad_alchemy_disaster.potions')))]),
+    'bad_headbutting_rocks': ('Brain Damage', T('Your skills improve 1.5 times as slowly, persuasion is '
+        '{bad_headbutting_rocks.persuade}% harder, prices are {bad_headbutting_rocks.prices}% worse, and sneak attacks '
+        'and power attacks hurt you {bad_headbutting_rocks.damage_taken}% more.'),
+        [E('skill_use', round(1 / 1.5, 4))] + prices(-N('bad_headbutting_rocks.prices')) +
+        [E('incoming_damage', up(N('bad_headbutting_rocks.damage_taken')),
+           t1=[c('IsSneaking', OR=True), c('IsPowerAttacking')])]),
+    'bad_foxy_passes_away': ("Foxy's Memory", T('You deal {bad_foxy_passes_away.damage}% less damage to small animals: '
+        'foxes, skeevers, rabbits, mudcrabs, chickens, dogs and goats.'),
+        deal_less(N('bad_foxy_passes_away.damage'), SMALL_ANIMALS)),
 })
 SCRIPT_CARRIERS.update({
-    'bad_trying_to_breathe_water': ('Damaged Lungs', 'You have 25 less Stamina, it regenerates 20% slower, '
-        'and you move 10% slower.'),
-    'bad_the_belly_flop': ('Broken Ribs', 'You can carry 20 less, and your Stamina regenerates 15% slower.'),
-    'bad_allergic_to_the_sun': ('Sun Allergy', 'In direct sunlight you take 1 fire damage per second, move 15% '
-        'slower, and your Stamina regenerates 20% slower.'),
+    'bad_trying_to_breathe_water': ('Damaged Lungs', T('You have 25 less Stamina, it regenerates '
+        '{bad_trying_to_breathe_water.stamina_regen}% slower, and you move {bad_trying_to_breathe_water.speed}% slower.')),
+    'bad_the_belly_flop': ('Broken Ribs', T('You can carry 20 less, and your Stamina regenerates '
+        '{bad_the_belly_flop.stamina_regen}% slower.')),
+    'bad_allergic_to_the_sun': ('Sun Allergy', T('In direct sunlight you take 1 fire damage per second, move '
+        '{bad_allergic_to_the_sun.speed}% slower, and your Stamina regenerates {bad_allergic_to_the_sun.stamina_regen}% '
+        'slower.')),
     'bad_ate_the_alchemist_s_shop': ('Alchemical Hiccups', 'Every minute you gain a random effect that an '
         'ingredient can give (anything but Frenzy) for 5 seconds.'),
-    'bad_a_weak_stomach': ('Weak Stomach', 'Eating raw meat or fish poisons you for 8 seconds: 3 damage per '
-        'second, you move 5% slower, and your Stamina doesn\'t regenerate.'),
-    'bad_the_fus_mishap': ('Fus Mishap', 'Every time you shout, there is a 10% chance that 5 mudcrabs and/or '
-        'spiders appear and attack you.'),
-    'bad_can_t_swim': ("Can't Swim", 'You swim 50% slower, and in the rain you move 15% slower.'),
-    'bad_down_the_stairs': ('Bad Legs', 'You move 15% slower, and jumping costs 10 Stamina.'),
-    'bad_the_dwemer_trap': ('Dwemer Dread', 'In a Dwemer ruin with a companion you have 10 less Stamina, and '
-        'it regenerates 12% slower.'),
+    'bad_a_weak_stomach': ('Weak Stomach', T('Eating raw meat or fish poisons you for 8 seconds: 3 damage per '
+        'second, you move {bad_a_weak_stomach.speed}% slower, and your Stamina doesn\'t regenerate.')),
+    'bad_the_fus_mishap': ('Fus Mishap', T('Every time you shout, there is a {bad_the_fus_mishap.chance}% chance that 5 '
+        'mudcrabs and/or spiders appear and attack you.')),
+    'bad_can_t_swim': ("Can't Swim", T('You swim {bad_can_t_swim.swim_speed}% slower, and in the rain you move '
+        '{bad_can_t_swim.rain_speed}% slower.')),
+    'bad_down_the_stairs': ('Bad Legs', T('You move {bad_down_the_stairs.speed}% slower, and jumping costs 10 Stamina.')),
+    'bad_the_dwemer_trap': ('Dwemer Dread', T('In a Dwemer ruin with a companion you have 10 less Stamina, and '
+        'it regenerates {bad_the_dwemer_trap.stamina_regen}% slower.')),
 })
-SCRIPTS['bad_headbutting_rocks'] = [('persuade', -25, None)]
+SCRIPTS['bad_headbutting_rocks'] = [('persuade', -N('bad_headbutting_rocks.persuade'), None)]
 # status: 'all' = everything the design says is in (0.9.2: the moment parts too, see INJURY_MOMENTS).
 B.update({
     'bad_ate_the_alchemist_s_shop': ('Injury: Alchemical Hiccups', [], 'all'),
     'bad_a_weak_stomach':          ('Injury: Weak Stomach', [], 'all'),
     'bad_the_fus_mishap':          ('Injury: Fus Mishap', [], 'all'),
-    'bad_trying_to_breathe_water': ('Injury: Damaged Lungs', [('fear_stamina', 25), ('hurt_stamina_rate', 20),
-                                                             ('fear_speed', 10)], 'all'),
-    'bad_the_belly_flop':          ('Injury: Broken Ribs', [('hurt_carry', 20), ('hurt_stamina_rate', 15)], 'all'),
+    'bad_trying_to_breathe_water': ('Injury: Damaged Lungs', [('fear_stamina', 25),
+                                    ('hurt_stamina_rate', N('bad_trying_to_breathe_water.stamina_regen')),
+                                    ('fear_speed', N('bad_trying_to_breathe_water.speed'))], 'all'),
+    'bad_the_belly_flop':          ('Injury: Broken Ribs', [('hurt_carry', 20),
+                                    ('hurt_stamina_rate', N('bad_the_belly_flop.stamina_regen'))], 'all'),
     'bad_melted_the_forge':        ('Injury: Forge Burns', [], 'all'),
-    'bad_allergic_to_the_sun':     ('Injury: Sun Allergy', [('sun_burn', 1, 'sunlight'), ('fear_speed', 15, 'sunlight'),
-                                                            ('hurt_stamina_rate', 20, 'sunlight')], 'all'),
-    'bad_can_t_swim':              ("Injury: Can't Swim", [('fear_speed', 50, 'swimming'), ('fear_speed', 15, 'rain')],
-                                    'all'),
-    'bad_down_the_stairs':         ('Injury: Bad Legs', [('fear_speed', 15)], 'all'),
-    'bad_the_snapped_bowstring':   ('Injury: Cut Fingers', [('weapon_speed', 0.85, 'no_weapon_speed_boost'),
-                                                            ('weapon_speed', -0.15, 'weapon_speed_boost')], 'all'),
+    'bad_allergic_to_the_sun':     ('Injury: Sun Allergy', [('sun_burn', 1, 'sunlight'),
+                                    ('fear_speed', N('bad_allergic_to_the_sun.speed'), 'sunlight'),
+                                    ('hurt_stamina_rate', N('bad_allergic_to_the_sun.stamina_regen'), 'sunlight')], 'all'),
+    'bad_can_t_swim':              ("Injury: Can't Swim", [('fear_speed', N('bad_can_t_swim.swim_speed'), 'swimming'),
+                                                          ('fear_speed', N('bad_can_t_swim.rain_speed'), 'rain')], 'all'),
+    'bad_down_the_stairs':         ('Injury: Bad Legs', [('fear_speed', N('bad_down_the_stairs.speed'))], 'all'),
+    'bad_the_snapped_bowstring':   ('Injury: Cut Fingers', [   # replaced by the DLL's attack speed (see below)
+        ('weapon_speed', down(N('bad_the_snapped_bowstring.attack_speed')), 'no_weapon_speed_boost'),
+        ('weapon_speed', -N('bad_the_snapped_bowstring.attack_speed') / 100.0, 'weapon_speed_boost')], 'all'),
     'bad_magic_makes_you_sick':    ('Injury: Magic Sickness', [('fear_magicka', 50)], 'all'),
     'bad_alchemy_disaster':        ('Injury: Botched Alchemy', [], 'all'),
     'bad_headbutting_rocks':       ('Injury: Brain Damage', [], 'all'),
     'bad_foxy_passes_away':        ("Loss: Foxy's Memory", [], 'all'),
     'bad_the_dwemer_trap':         ('Loss: Dwemer Dread', [('fear_stamina', 10, 'dwemer_companion'),
-                                                           ('hurt_stamina_rate', 12, 'dwemer_companion')], 'all'),
+                                    ('hurt_stamina_rate', N('bad_the_dwemer_trap.stamina_regen'), 'dwemer_companion')],
+                                    'all'),
 })
 assert all(k in INJURIES for k in B if k in INJURIES)
 # The moment parts (0.9.2, Rusted-1's decisions 2026-12-06). WAY_PlayerAlias runs them; the chances and
@@ -945,12 +1083,16 @@ INJURY_MOMENTS = {
     'raw_foods': ['FoodBeef', 'FoodChicken', 'FoodDogMeat', 'FoodHorkerMeat', 'FoodHorseMeat', 'FoodGoatMeat',
                   'FoodMammothMeat', 'DA03FoodMammothMeat', 'FoodPheasant', 'FoodRabbit', 'FoodVenison',
                   'FoodSalmon', 'FoodClamMeat'],
-    'stomach_seconds': 8, 'stomach_poison': 3, 'stomach_slow': 5,
-    'fus_chance': 10, 'fus_count': 5, 'fus_creatures': ['LCharMudcrab', 'LCharFrostbiteSpiderNoGiant'],
-    'forge_dagger': 25, 'forge_fire': 10, 'forge_burn': (1, 10),      # damage per second, seconds
+    'stomach_seconds': 8, 'stomach_poison': 3, 'stomach_slow': N('bad_a_weak_stomach.speed'),
+    'fus_chance': N('bad_the_fus_mishap.chance'), 'fus_count': 5,
+    'fus_creatures': ['LCharMudcrab', 'LCharFrostbiteSpiderNoGiant'],
+    'forge_dagger': N('bad_melted_the_forge.dagger_chance'), 'forge_fire': N('bad_melted_the_forge.fire_chance'),
+    'forge_burn': (1, 10),      # damage per second, seconds
     'jump_stamina': 10.0,
-    'magic_fire': 10, 'magic_burn': (3, 5), 'cast_slow': 2.0,          # spells take twice as long to charge
-    'harvest_loss': 25, 'alchemy_mishap': 10, 'mishap_shock': (2, 5), 'mishap_paralysis': 5,
+    'magic_fire': N('bad_magic_makes_you_sick.fire_chance'), 'magic_burn': (3, 5),
+    'cast_slow': 2.0,          # spells take twice as long to charge
+    'harvest_loss': N('bad_alchemy_disaster.harvest_loss'), 'alchemy_mishap': N('bad_alchemy_disaster.mishap_chance'),
+    'mishap_shock': (2, 5), 'mishap_paralysis': 5,
 }
 
 # attraction / prejudice abilities (prices etc. are perks, persuasion is a script)
@@ -960,7 +1102,7 @@ for key in list(GROUPS) + list(RACE_FORMS):
 B['prej_none'] = ('Prejudice: No One', [], 'all')
 
 # ---- family tree races: base 2 + generation bonuses, computed in game ---------------------
-RACE_BASE = 2
+RACE_BASE = N('family_tree.race_base')   # Altmer: points of Magicka
 RACES = {
     'race_nord':     ('Heritage: Nord', ['resist_frost'], 'all'),
     'race_imperial': ('Heritage: Imperial', [], 'all'),     # gold: script (SCRIPTS)
@@ -978,7 +1120,7 @@ RACE_UNIT = {'race_altmer': ' Magicka'}  # everything else: '%'
 # Extra ability given when either PARENT pick is this race (decision 2).
 PARENT_BONUS = {'race_argonian': ('Argonian Lungs', [('water_breathing', 1)])}
 SCRIPTS['race_imperial'] = [('gold', RACE_BASE, 'family')]   # 2% + generation bonuses, like the other races
-GEN_BONUS = {'ancestors': 1, 'great_grandparents': 2, 'grandparents': 3, 'parents': 4}
+GEN_BONUS = {g: N('family_tree.gen_' + g) for g in ('ancestors', 'great_grandparents', 'grandparents', 'parents')}
 
 def perk_key(option_id):
     return 'perk:' + option_id
@@ -1080,73 +1222,74 @@ HIT_SPELLS.update({
     'WAY_SpCleansingLight': ('Cleansing Light', [('cleansing_light', 5, 10)]),
 })
 GOOD = {   # numbers picked where the design says "small" / "random" / "more" (flagged to Rusted-1)
-    'arrow_knockdown': 8, 'cleansing_chance': 10, 'lockpicks_pct': 50, 'ingredients_pct': 50,
-    'harvest_double': 50, 'vampire_dust': 1,
+    'arrow_knockdown': N('good_arrow_through_the_window.knockdown_chance'), 'cleansing_chance': N('good_rage_against_the_dead.light_chance'),
+    'lockpicks_pct': N('good_the_useful_lockpick.more_lockpicks'), 'ingredients_pct': N('good_the_ingredient_hunter.double_chance'),
+    'harvest_double': N('good_the_ingredient_hunter.double_chance'), 'vampire_dust': 1,
 }
 
 PERKS.update({
-    'good_the_dragon_dreams': ('Dragon Dreams', 'You deal 20% more damage to dragons and take 15% less damage '
+    'good_the_dragon_dreams': ('Dragon Dreams', 'You deal {good_the_dragon_dreams.damage}% more damage to dragons and take {good_the_dragon_dreams.taken}% less damage '
         'from them, including their breath.',
-        damage_to(20, DRAGONS) + damage_from(15, DRAGONS) + [E('incoming_spell', down(15), t1=DRAGON_BREATH)]),
+        damage_to(N('good_the_dragon_dreams.damage'), DRAGONS) + damage_from(N('good_the_dragon_dreams.taken'), DRAGONS) + [E('incoming_spell', down(N('good_the_dragon_dreams.taken')), t1=DRAGON_BREATH)]),
     'good_heart_and_soul_healing': ('Heart and Soul', 'Healing spells cost 5% less.',
-        [E('spell_cost', down(5), t1=HEALING)]),
-    'good_the_lonely_khajiit_ghost': ("The Ghost's Love", 'The undead deal 10% less damage to you.',
-        damage_from(10, UNDEAD)),
-    'good_joining_the_vigilants': ('Vigilant', 'You deal 10% more damage to daedra and take 5% less damage from them.',
-        damage_to(10, DAEDRA) + damage_from(5, DAEDRA)),
-    'good_east_empire_sailor': ("Sailor's Bargains", 'You buy 10% cheaper and sell 5% higher.',
-        [E('buy_price', down(10)), E('sell_price', up(5))]),
-    'good_arrow_through_the_window': ('Through the Window', 'Bows deal 10% more damage, and each arrow that hits '
-        'has an 8% chance to knock the enemy down for 4 seconds.',
-        [E('attack_damage', up(10), t1=BOW),
+        [E('spell_cost', down(N('good_heart_and_soul_healing.cost')), t1=HEALING)]),
+    'good_the_lonely_khajiit_ghost': ("The Ghost's Love", 'The undead deal {good_the_lonely_khajiit_ghost.undead_taken}% less damage to you.',
+        damage_from(N('good_the_lonely_khajiit_ghost.undead_taken'), UNDEAD)),
+    'good_joining_the_vigilants': ('Vigilant', 'You deal {good_joining_the_vigilants.damage}% more damage to daedra and take {good_joining_the_vigilants.taken}% less damage from them.',
+        damage_to(N('good_joining_the_vigilants.damage'), DAEDRA) + damage_from(N('good_joining_the_vigilants.taken'), DAEDRA)),
+    'good_east_empire_sailor': ("Sailor's Bargains", 'You buy {good_east_empire_sailor.buy}% cheaper and sell {good_east_empire_sailor.sell}% higher.',
+        [E('buy_price', down(N('good_east_empire_sailor.buy'))), E('sell_price', up(N('good_east_empire_sailor.sell')))]),
+    'good_arrow_through_the_window': ('Through the Window', 'Bows deal {good_arrow_through_the_window.damage}% more damage, and each arrow that hits '
+        'has an {good_arrow_through_the_window.knockdown_chance}% chance to knock the enemy down for 4 seconds.',
+        [E('attack_damage', up(N('good_arrow_through_the_window.damage')), t1=BOW),
          E('hit_spell', 'WAY_SpArrowKnockdown', func='spell', t0=CHANCE(GOOD['arrow_knockdown']), t1=BOW)]),
     'good_the_freezing_argonian': ("The Argonian's Lessons", 'Potions and poisons you make are 15% stronger.',
-        [E('alchemy', up(15))]),
-    'good_watching_the_fighters': ("The Fighters' Speed", 'Melee weapons swing 10% faster, and you move 5% faster '
+        [E('alchemy', up(N('good_the_freezing_argonian.potency')))]),
+    'good_watching_the_fighters': ("The Fighters' Speed", 'Melee weapons swing {good_watching_the_fighters.swing}% faster, and you move {good_watching_the_fighters.speed}% faster '
         'in combat.', []),
     'good_struck_by_lightning': ('Lightning-Touched', 'Shock spells are 20% stronger.',
-        [E('spell_magnitude', up(20), t1=SHOCK)]),
+        [E('spell_magnitude', up(N('good_struck_by_lightning.damage')), t1=SHOCK)]),
     'good_the_ingredient_hunter': ('Ingredient Hunter', 'Potions you make are 25% stronger. A plant you harvest, '
         'or ingredients you take from a container or body, have a 50% chance to give you double.',
-        [E('alchemy', up(25), t0=MAKING_POTION)]),
-    'good_the_shooting_star': ('Starstruck', 'Spells cost 15% less and cast 10% faster.',
-        [E('spell_cost', down(15))]),
+        [E('alchemy', up(N('good_the_ingredient_hunter.potency')), t0=MAKING_POTION)]),
+    'good_the_shooting_star': ('Starstruck', 'Spells cost {good_the_shooting_star.cost}% less and cast {good_the_shooting_star.cast}% faster.',
+        [E('spell_cost', down(N('good_the_shooting_star.cost')))]),
     'good_throwing_hands': ('Throwing Hands', 'Unarmed attacks deal 15% more damage.',
-        [E('attack_damage', up(15), t0=UNARMED)]),
-    'good_rage_against_the_dead': ('Rage against the Dead', 'You deal 15% more damage to the undead, and your weapon '
-        'hits have a 10% chance to make them burst into cleansing light (5 fire damage per second for 10 seconds).',
-        damage_to(15, UNDEAD) +
+        [E('attack_damage', up(N('good_throwing_hands.damage')), t0=UNARMED)]),
+    'good_rage_against_the_dead': ('Rage against the Dead', 'You deal {good_rage_against_the_dead.damage}% more damage to the undead, and your weapon '
+        'hits have a {good_rage_against_the_dead.light_chance}% chance to make them burst into cleansing light (5 fire damage per second for 10 seconds).',
+        damage_to(N('good_rage_against_the_dead.damage'), UNDEAD) +
         [E('hit_spell', 'WAY_SpCleansingLight', func='spell', t0=CHANCE(GOOD['cleansing_chance']), t2=UNDEAD)]),
-    'good_one_with_the_snow': ('One with the Snow', 'Frost spells are 20% stronger (their damage and Stamina drain), '
-        'and your frost atronachs deal 15% more damage and take 10% less.',
-        [E('spell_magnitude', up(20), t1=FROST)]),
-    'good_reading_the_dragon_tongue': ('Dragon Tongue', 'Shouts recharge 25% faster and are 15% stronger.',
-        [E('spell_magnitude', up(15), t1=SHOUTS)]),
-    'good_a_vampire_friend': ("A Vampire's Friend", 'You deal 15% more damage to vampires and take 10% less damage '
+    'good_one_with_the_snow': ('One with the Snow', 'Frost spells are {good_one_with_the_snow.damage}% stronger (their damage and Stamina drain), '
+        'and your frost atronachs deal {good_one_with_the_snow.atronach_damage}% more damage and take {good_one_with_the_snow.atronach_taken}% less.',
+        [E('spell_magnitude', up(N('good_one_with_the_snow.damage')), t1=FROST)]),
+    'good_reading_the_dragon_tongue': ('Dragon Tongue', 'Shouts recharge {good_reading_the_dragon_tongue.shout_recovery}% faster and are {good_reading_the_dragon_tongue.shout_damage}% stronger.',
+        [E('spell_magnitude', up(N('good_reading_the_dragon_tongue.shout_damage')), t1=SHOUTS)]),
+    'good_a_vampire_friend': ("A Vampire's Friend", 'You deal {good_a_vampire_friend.damage}% more damage to vampires and take {good_a_vampire_friend.taken}% less damage '
         'from them, and vampires you kill drop an extra pile of vampire dust.',
-        damage_to(15, VAMPIRES) + damage_from(10, VAMPIRES)),
+        damage_to(N('good_a_vampire_friend.damage'), VAMPIRES) + damage_from(N('good_a_vampire_friend.taken'), VAMPIRES)),
     'good_fire_and_flame': ('Fire and Flame', 'Fire spells are 50% stronger.',
-        [E('spell_magnitude', up(50), t1=FIRE)]),
-    'good_born_to_sneak': ('Born to Sneak', 'You are 15% harder to detect.', [E('detection', 15, func='add')]),
-    'good_the_useful_lockpick': ('The Useful Lockpick', 'Locks are 10% easier to pick, and you find 50% more '
-        'lockpicks in containers and on bodies.', [E('lockpick', up(10))]),
-    'good_the_ice_cream_prank': ('Ice Cream Prank', 'Illusion spells cost 10% less and cast 5% faster.',
-        [E('spell_cost', down(10), t1=SCHOOL('Illusion'))]),
-    'good_bending_the_world': ('Bending the World', 'Alteration spells are 15% stronger and cost 5% less.',
-        [E('spell_magnitude', up(15), t1=SCHOOL('Alteration')), E('spell_cost', down(5), t1=SCHOOL('Alteration'))]),
-    'good_scamps_for_chores': ('Scamps for Chores', 'Daedra summoning spells cost 15% less and last 5% longer, and '
+        [E('spell_magnitude', up(N('good_fire_and_flame.damage')), t1=FIRE)]),
+    'good_born_to_sneak': ('Born to Sneak', 'You are {good_born_to_sneak.detection}% harder to detect.', [E('detection', N('good_born_to_sneak.detection'), func='add')]),
+    'good_the_useful_lockpick': ('The Useful Lockpick', 'Locks are {good_the_useful_lockpick.lockpick}% easier to pick, and you find {good_the_useful_lockpick.more_lockpicks}% more '
+        'lockpicks in containers and on bodies.', [E('lockpick', up(N('good_the_useful_lockpick.lockpick')))]),
+    'good_the_ice_cream_prank': ('Ice Cream Prank', 'Illusion spells cost {good_the_ice_cream_prank.cost}% less and cast {good_the_ice_cream_prank.cast}% faster.',
+        [E('spell_cost', down(N('good_the_ice_cream_prank.cost')), t1=SCHOOL('Illusion'))]),
+    'good_bending_the_world': ('Bending the World', 'Alteration spells are {good_bending_the_world.magnitude}% stronger and cost {good_bending_the_world.cost}% less.',
+        [E('spell_magnitude', up(N('good_bending_the_world.magnitude')), t1=SCHOOL('Alteration')), E('spell_cost', down(N('good_bending_the_world.cost')), t1=SCHOOL('Alteration'))]),
+    'good_scamps_for_chores': ('Scamps for Chores', 'Daedra summoning spells cost {good_scamps_for_chores.cost}% less and last {good_scamps_for_chores.duration}% longer, and '
         'you can summon one more daedra if that summoning spell is Apprentice or lower.',
-        [E('spell_cost', down(15), t1=SUMMON_DAEDRA), E('spell_duration', up(5), t1=SUMMON_DAEDRA),
+        [E('spell_cost', down(N('good_scamps_for_chores.cost')), t1=SUMMON_DAEDRA), E('spell_duration', up(N('good_scamps_for_chores.duration')), t1=SUMMON_DAEDRA),
          E('summon_count', 1, func='add', t1=SUMMON_DAEDRA + APPRENTICE_OR_LOWER, prio=1)]),
-    'good_mechanical_defenders': ('Dwemer Know-How', 'You improve weapons and armor 5% better, heavy armor gives 5% '
+    'good_mechanical_defenders': ('Dwemer Know-How', 'You improve weapons and armor {good_mechanical_defenders.bonus}% better, heavy armor gives {good_mechanical_defenders.bonus}% '
         'more protection, and in a full set of Dwemer armor you have 15 more armor.',
-        [E('smithing', up(5)),
-         E('armor_rating', up(5), t1=KW('ArmorHeavy') + [c('HasKeyword', 'ArmorShield', value=0)])]),
-    'good_banisher_of_daedra': ('Banisher', 'Daedra deal 5% less damage to you.', damage_from(5, DAEDRA)),
-    'good_feared_by_the_daedra': ('Feared by Daedra', 'You deal 25% more damage to daedra and take 10% less damage '
-        'from them.', damage_to(25, DAEDRA) + damage_from(10, DAEDRA)),
-    'good_around_the_world': ('Worldly', 'Persuasion is 8% easier, and intimidation is 5% easier.',
-        [E('intimidation', up(5))]),
+        [E('smithing', up(N('good_mechanical_defenders.bonus'))),
+         E('armor_rating', up(N('good_mechanical_defenders.bonus')), t1=KW('ArmorHeavy') + [c('HasKeyword', 'ArmorShield', value=0)])]),
+    'good_banisher_of_daedra': ('Banisher', 'Daedra deal 5% less damage to you.', damage_from(N('good_banisher_of_daedra.taken'), DAEDRA)),
+    'good_feared_by_the_daedra': ('Feared by Daedra', 'You deal {good_feared_by_the_daedra.damage}% more damage to daedra and take {good_feared_by_the_daedra.taken}% less damage '
+        'from them.', damage_to(N('good_feared_by_the_daedra.damage'), DAEDRA) + damage_from(N('good_feared_by_the_daedra.taken'), DAEDRA)),
+    'good_around_the_world': ('Worldly', 'Persuasion is {good_around_the_world.persuade}% easier, and intimidation is {good_around_the_world.intimidate}% easier.',
+        [E('intimidation', up(N('good_around_the_world.intimidate')))]),
     'good_kinship_with_the_dead': ('Kinship with the Dead', 'Your undead summons and raised dead have 10 more '
         'Health and deal 10 more damage.', []),
 })
@@ -1157,7 +1300,7 @@ SCRIPT_CARRIERS.update({
     'good_foxy': ('Foxy', 'Foxes, rabbits, chickens and goats no longer run from you.'),
     'good_lost_in_a_dwemer_factory': ('Dwemer Friend', 'Dwemer constructs are friendly toward you and fight beside '
         'you.'),
-    'good_a_werewolf_best_friend': ('Werewolf Rides', 'Melee weapons swing 10% faster.'),
+    'good_a_werewolf_best_friend': ('Werewolf Rides', 'Melee weapons swing {good_a_werewolf_best_friend.swing}% faster.'),
 })
 
 SCRIPTS.update({
@@ -1167,11 +1310,11 @@ SCRIPTS.update({
     'good_one_with_the_snow':        [('summon_boost', 1, 'good_one_with_the_snow')],
     'good_the_ingredient_hunter':    [('ingredients', GOOD['ingredients_pct'], None),
                                       ('harvest_double', GOOD['harvest_double'], None)],
-    'good_the_shooting_star':        [('cast_speed', 10, None)],
+    'good_the_shooting_star':        [('cast_speed', N('good_the_shooting_star.cast'), None)],
     'good_a_vampire_friend':         [('vampire_dust', GOOD['vampire_dust'], None)],
     'good_the_useful_lockpick':      [('lockpicks', GOOD['lockpicks_pct'], None)],
-    'good_the_ice_cream_prank':      [('school_cast', 5, 'Illusion')],
-    'good_around_the_world':         [('persuade', 8, None)],
+    'good_the_ice_cream_prank':      [('school_cast', N('good_the_ice_cream_prank.cast'), 'Illusion')],
+    'good_around_the_world':         [('persuade', N('good_around_the_world.persuade'), None)],
 })
 WATCHER_NEEDED |= {'vampire_dust', 'small_animals_calm', 'summon_boost'}
 # Foxy: Kynareth's calm, but only for the small animals that run away (Rusted-1's "no longer flee")
@@ -1182,7 +1325,7 @@ SUMMON_BOOST.update({
     'good_kinship_with_the_dead': ('Kinship with the Dead: Your Undead', [('fortify_health', 10)],
                                    [E('attack_damage', 10, func='add')]),
     'good_one_with_the_snow':     ('One with the Snow: Your Atronach', [],
-                                   damage_to(15, ()) + [E('incoming_damage', down(10))]),
+                                   damage_to(N('good_one_with_the_snow.atronach_damage'), ()) + [E('incoming_damage', down(N('good_one_with_the_snow.atronach_taken')))]),
 })
 SUMMON_BOOST_KIND = {'good_kinship_with_the_dead': 'ActorTypeUndead',   # + raised dead (script)
                      'good_one_with_the_snow': 'AtronachFrostRace'}
@@ -1195,35 +1338,35 @@ VANILLA_SPELLS = {'good_joining_the_vigilants': ['BanishDaedra'], 'good_bending_
 B.update({
     'good_the_dragon_dreams':          ('Good: The Dragon Dreams', [], 'part'),
     'good_foxy':                       ('Good: Foxy', [], 'part'),
-    'good_the_runaway_atronach':       ('Good: The Runaway Atronach', [('resist_fire', 5)], 'all'),
+    'good_the_runaway_atronach':       ('Good: The Runaway Atronach', [('resist_fire', N('good_the_runaway_atronach.fire_resist'))], 'all'),
     'good_a_werewolf_best_friend':     ('Good: A Werewolf Best Friend', [('fortify_stamina', 20)] +
                                         melee_speed('good_weapon_speed_a', 10), 'part'),
     'good_heart_and_soul_healing':     ('Good: Heart and Soul Healing', [], 'part'),
     'good_lost_in_a_dwemer_factory':   ('Good: Lost in a Dwemer Factory', [], 'all'),
     'good_kinship_with_the_dead':      ('Good: Kinship with the Dead', [], 'part'),
-    'good_the_lonely_khajiit_ghost':   ('Good: The Lonely Khajiit Ghost', [('resist_frost', 10)], 'part'),
+    'good_the_lonely_khajiit_ghost':   ('Good: The Lonely Khajiit Ghost', [('resist_frost', N('good_the_lonely_khajiit_ghost.frost_resist'))], 'part'),
     'good_joining_the_vigilants':      ('Good: Joining the Vigilants', [], 'all'),
-    'good_east_empire_sailor':         ('Good: East Empire Sailor', [('speed', 10, 'swimming')], 'part'),
+    'good_east_empire_sailor':         ('Good: East Empire Sailor', [('speed', N('good_east_empire_sailor.swim_speed'), 'swimming')], 'part'),
     'good_arrow_through_the_window':   ('Good: Arrow through the Window', [], 'part'),
     'good_the_freezing_argonian':      ('Good: The Freezing Argonian', [], 'part'),
     'good_watching_the_fighters':      ('Good: Watching the Fighters', melee_speed('good_weapon_speed_b', 10) +
                                         [('speed', 5, 'in_combat')], 'part'),
-    'good_struck_by_lightning':        ('Good: Struck by Lightning', [('resist_shock', 25)], 'part'),
+    'good_struck_by_lightning':        ('Good: Struck by Lightning', [('resist_shock', N('good_struck_by_lightning.shock_resist'))], 'part'),
     'good_the_ingredient_hunter':      ('Good: The Ingredient Hunter', [], 'part'),
     'good_the_shooting_star':          ('Good: The Shooting Star', [], 'part'),
     'good_throwing_hands':             ('Good: Throwing Hands', [], 'part'),
     'good_rage_against_the_dead':      ('Good: Rage against the Dead', [], 'part'),
-    'good_one_with_the_snow':          ('Good: One with the Snow', [('resist_frost', 25)], 'part'),
-    'good_reading_the_dragon_tongue':  ('Good: Reading the Dragon Tongue', [('good_shout_recovery', 25)], 'part'),
+    'good_one_with_the_snow':          ('Good: One with the Snow', [('resist_frost', N('good_one_with_the_snow.frost_resist'))], 'part'),
+    'good_reading_the_dragon_tongue':  ('Good: Reading the Dragon Tongue', [('good_shout_recovery', N('good_reading_the_dragon_tongue.shout_recovery'))], 'part'),
     'good_a_vampire_friend':           ('Good: A Vampire Friend', [], 'part'),
     'good_pockets_and_pouches':        ('Good: Pockets and Pouches', [('fortify_carry', 50)], 'part'),
-    'good_fire_and_flame':             ('Good: Fire and Flame', [('resist_fire', 20)], 'part'),
-    'good_born_to_sneak':              ('Good: Born to Sneak', [('speed', 10, 'sneaking')], 'part'),
+    'good_fire_and_flame':             ('Good: Fire and Flame', [('resist_fire', N('good_fire_and_flame.fire_resist'))], 'part'),
+    'good_born_to_sneak':              ('Good: Born to Sneak', [('speed', N('good_born_to_sneak.speed'), 'sneaking')], 'part'),
     'good_the_useful_lockpick':        ('Good: The Useful Lockpick', [], 'part'),
     'good_the_ice_cream_prank':        ('Good: The Ice Cream Prank', [], 'part'),
     'good_bending_the_world':          ('Good: Bending the World', [], 'part'),
     'good_scamps_for_chores':          ('Good: Scamps for Chores', [], 'part'),
-    'good_the_atronach_returns':       ('Good: The Atronach Returns', [('resist_fire', 5)], 'part'),
+    'good_the_atronach_returns':       ('Good: The Atronach Returns', [('resist_fire', N('good_the_atronach_returns.fire_resist'))], 'part'),
     'good_foxy_s_spirit':              ("Good: Foxy's Spirit", [('fortify_magicka', 5)], 'part'),
     'good_mechanical_defenders':       ('Good: Mechanical Defenders', [('good_armor', 15, 'full_dwemer')], 'part'),
     'good_banisher_of_daedra':         ('Good: Banisher of Daedra', [], 'part'),
@@ -1279,30 +1422,30 @@ COUNTER_INDEX = {c[0]: i for i, c in enumerate(COUNTERS)}
 # (option id, goal 1 counter, goal 1, A's counter, A's goal, B's counter, B's goal); no A/B = one goal, one perk.
 # Numbers: the diagram's boxes (decision 10). Kinship's 250 counts the same way as its 100 (in combat).
 GOOD_CHAINS = [
-    ('good_the_dragon_dreams',         'kill_dragon', 20),
-    ('good_a_werewolf_best_friend',    'days', 12),
-    ('good_heart_and_soul_healing',    'heal', 20000),
-    ('good_the_lonely_khajiit_ghost',  'kill_undead', 100),
-    ('good_kinship_with_the_dead',     'summon_undead', 100, 'summon_undead', 250, 'summon_undead', 250),
-    ('good_arrow_through_the_window',  'kill_bow', 100, 'kill_bow', 250, 'kill_bow', 250),
-    ('good_the_freezing_argonian',     'brew_any', 110, 'brew_potion', 220, 'brew_poison', 220),
-    ('good_watching_the_fighters',     'kill_melee', 100, 'kill_two_handed', 250, 'kill_one_handed', 250),
-    ('good_struck_by_lightning',       'kill_shock', 100, 'kill_shock', 250, 'kill_shock', 250),
-    ('good_the_ingredient_hunter',     'gather', 100, 'gather', 200, 'gather', 200),
-    ('good_the_shooting_star',         'base_magicka', 300, 'base_magicka', 500, 'base_magicka', 500),
-    ('good_throwing_hands',            'kill_unarmed', 100, 'kill_unarmed', 200, 'kill_unarmed', 200),
-    ('good_rage_against_the_dead',     'kill_undead', 100, 'kill_undead', 200, 'kill_undead', 200),
-    ('good_one_with_the_snow',         'kill_frost', 100, 'kill_frost', 250, 'kill_frost', 250),
-    ('good_born_to_smith',             'smith', 100, 'smith', 200, 'smith', 200),
-    ('good_reading_the_dragon_tongue', 'words', 30, 'words', 50, 'words', 50),
-    ('good_a_vampire_friend',          'kill_vampire', 50, 'kill_vampire', 100, 'kill_vampire', 100),
-    ('good_pockets_and_pouches',       'base_stamina', 300, 'base_stamina', 500, 'base_stamina', 500),
-    ('good_fire_and_flame',            'kill_fire', 100, 'kill_fire', 250, 'kill_fire', 250),
-    ('good_born_to_sneak',             'sneak', 50, 'sneak', 100, 'sneak', 100),
-    ('good_the_useful_lockpick',       'locks', 50, 'locks', 100, 'locks', 100),
-    ('good_the_ice_cream_prank',       'cast_illusion', 100, 'cast_illusion', 200, 'cast_illusion', 200),
-    ('good_bending_the_world',         'cast_alteration', 100, 'cast_alteration', 200, 'cast_alteration', 200),
-    ('good_scamps_for_chores',         'summon_daedra', 100, 'summon_daedra', 200, 'summon_daedra', 200),
+    ('good_the_dragon_dreams',         'kill_dragon', N('good_the_dragon_dreams.goal')),
+    ('good_a_werewolf_best_friend',    'days', N('good_a_werewolf_best_friend.goal')),
+    ('good_heart_and_soul_healing',    'heal', N('good_heart_and_soul_healing.goal')),
+    ('good_the_lonely_khajiit_ghost',  'kill_undead', N('good_the_lonely_khajiit_ghost.goal')),
+    ('good_kinship_with_the_dead',     'summon_undead', N('good_kinship_with_the_dead.goal'), 'summon_undead', N('good_kinship_with_the_dead.a_goal'), 'summon_undead', N('good_kinship_with_the_dead.b_goal')),
+    ('good_arrow_through_the_window',  'kill_bow', N('good_arrow_through_the_window.goal'), 'kill_bow', N('good_arrow_through_the_window.a_goal'), 'kill_bow', N('good_arrow_through_the_window.b_goal')),
+    ('good_the_freezing_argonian',     'brew_any', N('good_the_freezing_argonian.goal'), 'brew_potion', N('good_the_freezing_argonian.a_goal'), 'brew_poison', N('good_the_freezing_argonian.b_goal')),
+    ('good_watching_the_fighters',     'kill_melee', N('good_watching_the_fighters.goal'), 'kill_two_handed', N('good_watching_the_fighters.a_goal'), 'kill_one_handed', N('good_watching_the_fighters.b_goal')),
+    ('good_struck_by_lightning',       'kill_shock', N('good_struck_by_lightning.goal'), 'kill_shock', N('good_struck_by_lightning.a_goal'), 'kill_shock', N('good_struck_by_lightning.b_goal')),
+    ('good_the_ingredient_hunter',     'gather', N('good_the_ingredient_hunter.goal'), 'gather', N('good_the_ingredient_hunter.a_goal'), 'gather', N('good_the_ingredient_hunter.b_goal')),
+    ('good_the_shooting_star',         'base_magicka', N('good_the_shooting_star.goal'), 'base_magicka', N('good_the_shooting_star.a_goal'), 'base_magicka', N('good_the_shooting_star.b_goal')),
+    ('good_throwing_hands',            'kill_unarmed', N('good_throwing_hands.goal'), 'kill_unarmed', N('good_throwing_hands.a_goal'), 'kill_unarmed', N('good_throwing_hands.b_goal')),
+    ('good_rage_against_the_dead',     'kill_undead', N('good_rage_against_the_dead.goal'), 'kill_undead', N('good_rage_against_the_dead.a_goal'), 'kill_undead', N('good_rage_against_the_dead.b_goal')),
+    ('good_one_with_the_snow',         'kill_frost', N('good_one_with_the_snow.goal'), 'kill_frost', N('good_one_with_the_snow.a_goal'), 'kill_frost', N('good_one_with_the_snow.b_goal')),
+    ('good_born_to_smith',             'smith', N('good_born_to_smith.goal'), 'smith', N('good_born_to_smith.a_goal'), 'smith', N('good_born_to_smith.b_goal')),
+    ('good_reading_the_dragon_tongue', 'words', N('good_reading_the_dragon_tongue.goal'), 'words', N('good_reading_the_dragon_tongue.a_goal'), 'words', N('good_reading_the_dragon_tongue.b_goal')),
+    ('good_a_vampire_friend',          'kill_vampire', N('good_a_vampire_friend.goal'), 'kill_vampire', N('good_a_vampire_friend.a_goal'), 'kill_vampire', N('good_a_vampire_friend.b_goal')),
+    ('good_pockets_and_pouches',       'base_stamina', N('good_pockets_and_pouches.goal'), 'base_stamina', N('good_pockets_and_pouches.a_goal'), 'base_stamina', N('good_pockets_and_pouches.b_goal')),
+    ('good_fire_and_flame',            'kill_fire', N('good_fire_and_flame.goal'), 'kill_fire', N('good_fire_and_flame.a_goal'), 'kill_fire', N('good_fire_and_flame.b_goal')),
+    ('good_born_to_sneak',             'sneak', N('good_born_to_sneak.goal'), 'sneak', N('good_born_to_sneak.a_goal'), 'sneak', N('good_born_to_sneak.b_goal')),
+    ('good_the_useful_lockpick',       'locks', N('good_the_useful_lockpick.goal'), 'locks', N('good_the_useful_lockpick.a_goal'), 'locks', N('good_the_useful_lockpick.b_goal')),
+    ('good_the_ice_cream_prank',       'cast_illusion', N('good_the_ice_cream_prank.goal'), 'cast_illusion', N('good_the_ice_cream_prank.a_goal'), 'cast_illusion', N('good_the_ice_cream_prank.b_goal')),
+    ('good_bending_the_world',         'cast_alteration', N('good_bending_the_world.goal'), 'cast_alteration', N('good_bending_the_world.a_goal'), 'cast_alteration', N('good_bending_the_world.b_goal')),
+    ('good_scamps_for_chores',         'summon_daedra', N('good_scamps_for_chores.goal'), 'summon_daedra', N('good_scamps_for_chores.a_goal'), 'summon_daedra', N('good_scamps_for_chores.b_goal')),
 ]
 CHAIN_INDEX = {c[0]: i for i, c in enumerate(GOOD_CHAINS)}
 CHAIN_TEST_ADD = 10       # Testing page: "Add 10 to the count"
@@ -1311,102 +1454,102 @@ CHAIN_TEST_ADD = 10       # Testing page: "Add 10 to the count"
 CHAIN_CHOICES = {
     'good_kinship_with_the_dead': (
         'You have learned that preserving your undead can lead to the best outcomes, build them up, make them '
-        'better. Make them more. Summoned and raised undead last 1.5 times as long, have 30% more health and armor, '
-        'and deal 10% more damage. You also gain +20 Magic.',
+        'better. Make them more. Summoned and raised undead last {=1+good_kinship_with_the_dead.a_duration/100} times as long, have {good_kinship_with_the_dead.a_health_armor}% more health and armor, '
+        'and deal {good_kinship_with_the_dead.a_damage}% more damage. You also gain +20 Magic.',
         'You have learned that throwing as many bodies at a problem is a great solution. You gain +2 to your summon '
-        'limit, summon double of any novice to apprentice undead summon, magic regenerates 10% faster for any allied '
-        'undead in combat. When in combat, 10% chance every 10 seconds a weak skeleton archer or melee unit will '
+        'limit, summon double of any novice to apprentice undead summon, magic regenerates {good_kinship_with_the_dead.b_magicka_regen}% faster for any allied '
+        'undead in combat. When in combat, {good_kinship_with_the_dead.b_skeleton_chance}% chance every 10 seconds a weak skeleton archer or melee unit will '
         'spawn in for 30 seconds.'),
     'good_arrow_through_the_window': (
-        'You have figured out that shooting someone a lot usually works at killing them quickly. You shoot bows 25% '
-        'faster, deal 10% more damage, when you shoot you fire two arrows at once, but it only costs one to fire.',
-        'Each shot is like a ballista shot, nailing the target exactly where you want it. Gain 15% more armor '
-        'penetration, deal 5% more damage with both bows and arrows.'),
+        'You have figured out that shooting someone a lot usually works at killing them quickly. You shoot bows {good_arrow_through_the_window.a_draw}% '
+        'faster, deal {good_arrow_through_the_window.a_damage}% more damage, when you shoot you fire two arrows at once, but it only costs one to fire.',
+        'Each shot is like a ballista shot, nailing the target exactly where you want it. Gain {good_arrow_through_the_window.b_armor_pen}% more armor '
+        'penetration, deal {good_arrow_through_the_window.b_damage}% more damage with both bows and arrows.'),
     'good_the_freezing_argonian': (
-        'Your potions are prized above others. All brewed potions are 20% more powerful and always restore 5 '
+        'Your potions are prized above others. All brewed potions are {good_the_freezing_argonian.a_potency}% more powerful and always restore 5 '
         'stamina, health, and magic to you.',
-        'What better way to stop a target than by making them sicker than Peryite? Poisons deal 30% more damage, '
-        'last for 15% longer. Enemies that die to your poisons vomit poison upon death, affecting all other enemies '
+        'What better way to stop a target than by making them sicker than Peryite? Poisons deal {good_the_freezing_argonian.b_potency}% more damage, '
+        'last for {good_the_freezing_argonian.b_duration}% longer. Enemies that die to your poisons vomit poison upon death, affecting all other enemies '
         'in a 5 meter radius with that poison.'),
     'good_watching_the_fighters': (
-        'Two-handed weapons are the stuff. The big swings never cease to make you smile. Deal 30% more damage with '
-        'two-handed weapons, 15% chance to paralyze an enemy for 10 seconds when you hit them. You also have a 5% '
+        'Two-handed weapons are the stuff. The big swings never cease to make you smile. Deal {good_watching_the_fighters.a_damage}% more damage with '
+        'two-handed weapons, {good_watching_the_fighters.a_paralyze_chance}% chance to paralyze an enemy for 10 seconds when you hit them. You also have a {good_watching_the_fighters.a_fly_chance}% '
         'chance to send them flying when you hit them.',
-        'One-handed weapons are easier to swing and handle. Deal 25% more damage with one-handed weapons, when using '
-        'a shield gain 15% more armor, when dual wielding deal an additional 15% more damage, if you have a spell in '
-        'one hand, that spell charges 15% faster and you swing 10% faster.'),
+        'One-handed weapons are easier to swing and handle. Deal {good_watching_the_fighters.b_damage}% more damage with one-handed weapons, when using '
+        'a shield gain {good_watching_the_fighters.b_armor}% more armor, when dual wielding deal an additional {good_watching_the_fighters.b_dual_damage}% more damage, if you have a spell in '
+        'one hand, that spell charges {good_watching_the_fighters.b_cast}% faster and you swing {good_watching_the_fighters.b_swing}% faster.'),
     'good_struck_by_lightning': (
         'You find that shock spells can do funny things to the human body. Hitting an enemy with a shock spell can '
-        'paralyze them for 5 seconds. 10% chance of this happening.',
-        'Your ability to maximize the output of your spells is shocking. Shock spells cost 10% less, cast 5% faster, '
-        'when dual wielding the cost is reduced by an additional 10%.'),
+        'paralyze them for 5 seconds. {good_struck_by_lightning.a_paralyze_chance}% chance of this happening.',
+        'Your ability to maximize the output of your spells is shocking. Shock spells cost {good_struck_by_lightning.b_cost}% less, cast {good_struck_by_lightning.b_cast}% faster, '
+        'when dual wielding the cost is reduced by an additional {good_struck_by_lightning.b_dual_cost}%.'),
     'good_the_ingredient_hunter': (
-        'Making the most amount of potions and preserving materials is a solid strategy. Potions are 50% stronger, '
+        'Making the most amount of potions and preserving materials is a solid strategy. Potions are {good_the_ingredient_hunter.a_potency}% stronger, '
         'and you now brew 3x more.',
-        'Your ability to find more ingredients never ceases to amaze. You always pick 2X more ingredients with a 10% '
+        'Your ability to find more ingredients never ceases to amaze. You always pick 2X more ingredients with a {good_the_ingredient_hunter.b_triple_chance}% '
         'chance of picking 3X.'),
     'good_the_shooting_star': (
-        'That rock inside you has started to get warm. Spells cost 10% less to cast, and gain +10 magic.',
-        'The rock inside of you feels heavy. Spells deal 10% more damage and last for 10% longer.'),
+        'That rock inside you has started to get warm. Spells cost {good_the_shooting_star.a_cost}% less to cast, and gain +10 magic.',
+        'The rock inside of you feels heavy. Spells deal {good_the_shooting_star.b_damage}% more damage and last for {good_the_shooting_star.b_duration}% longer.'),
     'good_throwing_hands': (
-        'Your punches hit far faster than they used to, unarmed attacks swing 15% faster and cost 5% less stamina.',
-        'Hit them hard. Unarmed attacks deal 15% more damage and swing 5% faster.'),
+        'Your punches hit far faster than they used to, unarmed attacks swing {good_throwing_hands.a_swing}% faster and cost {good_throwing_hands.a_stamina}% less stamina.',
+        'Hit them hard. Unarmed attacks deal {good_throwing_hands.b_damage}% more damage and swing {good_throwing_hands.b_swing}% faster.'),
     'good_rage_against_the_dead': (
-        'The undead make for great practice. Deal 10% more damage to them and attack them 5% faster.',
-        'The undead are wary of your presence. They move and attack 5% slower in your presence and deal 10% less '
+        'The undead make for great practice. Deal {good_rage_against_the_dead.a_damage}% more damage to them and attack them {good_rage_against_the_dead.a_attack_speed}% faster.',
+        'The undead are wary of your presence. They move and attack {good_rage_against_the_dead.b_slow}% slower in your presence and deal {good_rage_against_the_dead.b_taken}% less '
         'damage to you.'),
     'good_one_with_the_snow': (
         'You find that annoying your enemies with frost spells is really funny. Frost spells now slow the enemy by '
-        '15% in both movement and attack.',
+        '{good_one_with_the_snow.a_slow}% in both movement and attack.',
         'You like the snow a lot more now. When entering combat a friendly frost atronach spawns next to you and '
-        'helps you in combat. Frost spells cost 15% less to cast.'),
+        'helps you in combat. Frost spells cost {good_one_with_the_snow.b_cost}% less to cast.'),
     'good_born_to_smith': (
         'You figured out a way to make your gear lighter and save materials. Armor you smith weighs half of what it '
-        'usually does, and you have a 25% chance to refund a material.',
+        'usually does, and you have a {good_born_to_smith.a_refund_chance}% chance to refund a material.',
         'Your blades and armor are valued above most others. Any gear you smith is 1.5 times as strong and you can '
-        'improve gear 10% stronger.'),
+        'improve gear {good_born_to_smith.b_improve}% stronger.'),
     'good_reading_the_dragon_tongue': (
-        "Your Thu'ums recharge 25% faster, and you gain 5x the Speech experience from the word walls. You also deal "
-        '5% more damage with them.',
-        "Your Thu'ums deal 25% more damage and throw all targets off their feet for 5 seconds. They also recharge 5% "
+        "Your Thu'ums recharge {good_reading_the_dragon_tongue.a_recovery}% faster, and you gain 5x the Speech experience from the word walls. You also deal "
+        '{good_reading_the_dragon_tongue.a_damage}% more damage with them.',
+        "Your Thu'ums deal {good_reading_the_dragon_tongue.b_damage}% more damage and throw all targets off their feet for 5 seconds. They also recharge {good_reading_the_dragon_tongue.b_recovery}% "
         'faster.'),
     'good_a_vampire_friend': (
-        "You've figured out vamps ain't so tough. You deal 15% more damage to them and harvest 2X the amount of "
+        "You've figured out vamps ain't so tough. You deal {good_a_vampire_friend.a_damage}% more damage to them and harvest 2X the amount of "
         'vampire dust.',
-        'Your good looks put vampires to shame, when fighting them you take 10% less damage and they move 5% slower.'),
+        'Your good looks put vampires to shame, when fighting them you take {good_a_vampire_friend.b_taken}% less damage and they move {good_a_vampire_friend.b_slow}% slower.'),
     'good_pockets_and_pouches': (
         'You gain +50 carry weight and can now run and fast travel when over-encumbered, running costs 5x as much '
         'stamina as before.',
         'All items under 10 pounds now weigh only 1 pound. You can fast travel when over-encumbered.'),
     'good_fire_and_flame': (
-        'You find that the faster something is on fire the faster it goes away. Fire spells cast 10% faster and when '
-        'dual wielding fire spells you move 10% faster and they cost 10% less when dual wielding.',
-        'You like setting things on fire. Fire spells cost 15% less and you heal 5 health for every enemy that is on '
+        'You find that the faster something is on fire the faster it goes away. Fire spells cast {good_fire_and_flame.a_cast}% faster and when '
+        'dual wielding fire spells you move {good_fire_and_flame.a_dual_speed}% faster and they cost {good_fire_and_flame.a_dual_cost}% less when dual wielding.',
+        'You like setting things on fire. Fire spells cost {good_fire_and_flame.b_cost}% less and you heal 5 health for every enemy that is on '
         'fire.'),
     'good_born_to_sneak': (
-        'Getting in and getting out fast you find is the best way to get something done. Move 25% faster when '
-        'sneaking and are an additional 5% harder to detect.',
-        'Slow and steady wins the race. You move 5% faster when sneaking, but are 20% harder to see.'),
+        'Getting in and getting out fast you find is the best way to get something done. Move {good_born_to_sneak.a_speed}% faster when '
+        'sneaking and are an additional {good_born_to_sneak.a_detection}% harder to detect.',
+        'Slow and steady wins the race. You move {good_born_to_sneak.b_speed}% faster when sneaking, but are {good_born_to_sneak.b_detection}% harder to see.'),
     'good_the_useful_lockpick': (
-        'Lock-picking is an art, a way to express yourself. Locks are 20% easier to break, and you are harder to '
+        'Lock-picking is an art, a way to express yourself. Locks are {good_the_useful_lockpick.a_lockpick}% easier to break, and you are harder to '
         'detect when lock-picking.',
-        'Open damn you. Breaking a lockpick has a 5% chance to automatically break the lock.'),
+        'Open damn you. Breaking a lockpick has a {good_the_useful_lockpick.b_open_chance}% chance to automatically break the lock.'),
     'good_the_ice_cream_prank': (
         'Making someone believe something for longer is the best way to go about things. Illusion spells last for '
-        '25% longer, and take 5% less time to cast.',
-        'A quick and thoughtful distraction usually wins the day. Illusion spells cost 20% less to cast, can be cast '
-        '10% farther.'),
+        '{good_the_ice_cream_prank.a_duration}% longer, and take {good_the_ice_cream_prank.a_cast}% less time to cast.',
+        'A quick and thoughtful distraction usually wins the day. Illusion spells cost {good_the_ice_cream_prank.b_cost}% less to cast, can be cast '
+        '{good_the_ice_cream_prank.b_area}% farther.'),
     'good_bending_the_world': (
-        'Drawing out the spells and making them last is your preference. Alteration spells last for 25% longer and '
-        'cost 10% less, Magelight lasts an additional 20% longer.',
+        'Drawing out the spells and making them last is your preference. Alteration spells last for {good_bending_the_world.a_duration}% longer and '
+        'cost {good_bending_the_world.a_cost}% less, Magelight lasts an additional {good_bending_the_world.a_magelight}% longer.',
         'Engagements are shockingly short in practice, so having more powerful spells is far more helpful. '
-        'Alteration spells are 20% stronger, any spell that affects you also applies thorns, any enemy that hits you '
+        'Alteration spells are {good_bending_the_world.b_magnitude}% stronger, any spell that affects you also applies thorns, any enemy that hits you '
         'takes 15 points of damage.'),
     'good_scamps_for_chores': (
         'Your control and understanding of the daedra has made you and whatever you summon a force to be respected. '
-        'Daedra summons have 25% more health, stamina, and deal 15% more damage.',
+        'Daedra summons have {good_scamps_for_chores.a_health_stamina}% more health, stamina, and deal {good_scamps_for_chores.a_damage}% more damage.',
         'Chaos and unpredictability rule the battle. Unlock the spell Minor Oblivion Gate, also summoning Daedra '
-        'costs 15% less and they cast 10% faster. Max of one on the battlefield.'),
+        'costs {good_scamps_for_chores.b_cost}% less and they cast {good_scamps_for_chores.b_cast}% faster. Max of one on the battlefield.'),
 }
 assert set(CHAIN_CHOICES) == {c[0] for c in GOOD_CHAINS if len(c) > 3}
 for _i, _c in enumerate(GOOD_CHAINS):
@@ -1455,9 +1598,14 @@ MAGELIGHT = or_all([c('GetIsID', 'Magelight'), kind('thrown_light', 'SpellHasKey
 # Hit spells for the chain perks (like the starting ones). The slow is vanilla's frost-enchantment slow.
 HIT_SPELLS.update({
     'WAY_SpChainParalyze10': ('Stunned', [('ParalysisFFContact', 0, 10)]),
-    'WAY_SpChainSlow15': ('Slowed', [('FrostSlowFFContact', 15, 10)]),
-    'WAY_SpChainSlow20': ('Slowed', [('FrostSlowFFContact', 20, 10)]),
 })
+def slow_spell(pct):
+    """The 10-second slow a hit gives, one spell per strength (named by it, so a balance change makes its own)."""
+    edid = 'WAY_SpChainSlow%d' % round(pct)
+    HIT_SPELLS.setdefault(edid, ('Slowed', [('FrostSlowFFContact', pct, 10)]))
+    return edid
+for _k in ('good_arrow_through_the_window.bm_slow', 'good_watching_the_fighters.am_slow', 'good_throwing_hands.bm_slow'):
+    slow_spell(N(_k))
 def on_hit(spell, pct, weapon=(), me=()):
     return E('hit_spell', spell, func='spell', t0=CHANCE(pct) + list(me), t1=weapon)
 
@@ -1470,190 +1618,191 @@ CHAIN_PERKS = {
     # ---- Kinship with the dead
     ('good_kinship_with_the_dead', 'a'): ('Kinship: Build Them Up',
         'Your summoned and raised undead last 50% longer and deal 10% more damage. You have 20 more Magicka.',
-        [('chain_magicka', 20)], [E('spell_duration', up(50), t1=SUMMON_UNDEAD)],
+        [('chain_magicka', 20)], [E('spell_duration', up(N('good_kinship_with_the_dead.a_duration')), t1=SUMMON_UNDEAD)],
         [('summon_boost', 1, 'chain_kinship_a')]),
     ('good_kinship_with_the_dead', 'b'): ('Kinship: More Bodies', 'You can have two more summons at once.',
         [], [E('summon_count', 2, func='add', prio=2)], []),
     # ---- Arrow through the window
     ('good_arrow_through_the_window', 'a'): ('Arrow: Quick Draw', 'Bows deal 10% more damage.',
-        [], [E('attack_damage', up(10), t1=BOW)], []),
+        [], [E('attack_damage', up(N('good_arrow_through_the_window.a_damage')), t1=BOW)], []),
     ('good_arrow_through_the_window', 'b'): ('Arrow: Piercing Shots',
-        "Bows deal 5% more damage, and your arrows ignore 15% of the target's armor.",
-        [], [E('attack_damage', up(5), t1=BOW), E('target_armor', down(15), t1=BOW)], []),
+        "Bows deal {good_arrow_through_the_window.b_damage}% more damage, and your arrows ignore {good_arrow_through_the_window.b_armor_pen}% of the target's armor.",
+        [], [E('attack_damage', up(N('good_arrow_through_the_window.b_damage')), t1=BOW), E('target_armor', down(N('good_arrow_through_the_window.b_armor_pen')), t1=BOW)], []),
     ('good_arrow_through_the_window', 'bm'): ('Arrow Mastery: Crippling Shots',
         'Bows deal 30% more damage and arrows 10% more. An arrow that hits has a 20% chance to knock the enemy '
         'down for 4 seconds and a 15% chance to slow them by 15% for 10 seconds.',
-        [], [E('attack_damage', up(30), t1=BOW), E('attack_damage', up(10), t1=BOW),
-             on_hit('WAY_SpArrowKnockdown', 20, BOW), on_hit('WAY_SpChainSlow15', 15, BOW)], []),
+        [], [E('attack_damage', up(N('good_arrow_through_the_window.bm_damage')), t1=BOW), E('attack_damage', up(N('good_arrow_through_the_window.bm_arrow_damage')), t1=BOW),
+             on_hit('WAY_SpArrowKnockdown', N('good_arrow_through_the_window.bm_knockdown_chance'), BOW), on_hit(slow_spell(N('good_arrow_through_the_window.bm_slow')), N('good_arrow_through_the_window.bm_slow_chance'), BOW)], []),
     # ---- The freezing Argonian
     ('good_the_freezing_argonian', 'a'): ("Argonian: The Healer's Brew", 'Potions you make are 20% stronger.',
-        [], [E('alchemy', up(20), t0=MAKING_POTION)], []),
+        [], [E('alchemy', up(N('good_the_freezing_argonian.a_potency')), t0=MAKING_POTION)], []),
     ('good_the_freezing_argonian', 'am'): ("Argonian Mastery: The Healer's Art",
-        'Potions you make are 30% stronger again.', [], [E('alchemy', up(30), t0=MAKING_POTION)], []),
+        'Potions you make are 30% stronger again.', [], [E('alchemy', up(N('good_the_freezing_argonian.am_potency')), t0=MAKING_POTION)], []),
     ('good_the_freezing_argonian', 'b'): ("Argonian: The Poisoner's Brew", 'Poisons you make are 30% stronger.',
-        [], [E('alchemy', up(30), t0=MAKING_POISON)], []),
+        [], [E('alchemy', up(N('good_the_freezing_argonian.b_potency')), t0=MAKING_POISON)], []),
     # ---- Watching the fighters
     ('good_watching_the_fighters', 'a'): ('Fighters: Two-Handed',
         'Two-handed weapons deal 30% more damage, and each hit has a 15% chance to paralyze the enemy for '
-        '10 seconds.', [], [E('attack_damage', up(30), t1=TWO_HANDED),
-                            on_hit('WAY_SpChainParalyze10', 15, TWO_HANDED)], []),
+        '10 seconds.', [], [E('attack_damage', up(N('good_watching_the_fighters.a_damage')), t1=TWO_HANDED),
+                            on_hit('WAY_SpChainParalyze10', N('good_watching_the_fighters.a_paralyze_chance'), TWO_HANDED)], []),
     ('good_watching_the_fighters', 'am'): ('Fighters Mastery: Two-Handed',
         'Two-handed weapons deal 20% more damage again, and every hit slows the enemy by 20% for 10 seconds.',
-        [], [E('attack_damage', up(20), t1=TWO_HANDED), on_hit('WAY_SpChainSlow20', 100, TWO_HANDED)], []),
+        [], [E('attack_damage', up(N('good_watching_the_fighters.am_damage')), t1=TWO_HANDED), on_hit(slow_spell(N('good_watching_the_fighters.am_slow')), 100, TWO_HANDED)], []),
     ('good_watching_the_fighters', 'b'): ('Fighters: One-Handed',
         'One-handed weapons deal 25% more damage, and 15% more again when you hold one in each hand. With a '
         'shield your armor is 15% better.',
-        [], [E('attack_damage', up(25), t1=ONE_HANDED), E('attack_damage', up(15), t0=DUAL_ONE_HANDED, t1=ONE_HANDED),
-             E('armor_rating', up(15), t0=SHIELD_HELD)], []),
+        [], [E('attack_damage', up(N('good_watching_the_fighters.b_damage')), t1=ONE_HANDED), E('attack_damage', up(N('good_watching_the_fighters.b_dual_damage')), t0=DUAL_ONE_HANDED, t1=ONE_HANDED),
+             E('armor_rating', up(N('good_watching_the_fighters.b_armor')), t0=SHIELD_HELD)], []),
     # ---- Struck by lightning
     ('good_struck_by_lightning', 'b'): ('Lightning: Cheap Sparks', 'Shock spells cost 10% less.',
-        [], [E('spell_cost', down(10), t1=SHOCK)], []),
+        [], [E('spell_cost', down(N('good_struck_by_lightning.b_cost')), t1=SHOCK)], []),
     ('good_struck_by_lightning', 'bm'): ('Lightning Mastery: The Storm',
         'Shock spells cost 20% less and are 20% stronger, and 15% stronger again against enemies above half '
-        'Health.', [], [E('spell_cost', down(20), t1=SHOCK), E('spell_magnitude', up(20), t1=SHOCK),
-                        E('spell_magnitude', up(15), t1=SHOCK, t2=ABOVE_HALF)], []),
+        'Health.', [], [E('spell_cost', down(N('good_struck_by_lightning.bm_cost')), t1=SHOCK), E('spell_magnitude', up(N('good_struck_by_lightning.bm_damage')), t1=SHOCK),
+                        E('spell_magnitude', up(N('good_struck_by_lightning.bm_healthy_damage')), t1=SHOCK, t2=ABOVE_HALF)], []),
     # ---- The ingredient hunter
     ('good_the_ingredient_hunter', 'a'): ('Hunter: Strong Brews', 'Potions you make are 50% stronger.',
-        [], [E('alchemy', up(50), t0=MAKING_POTION)], []),
+        [], [E('alchemy', up(N('good_the_ingredient_hunter.a_potency')), t0=MAKING_POTION)], []),
     ('good_the_ingredient_hunter', 'b'): ('Hunter: Full Baskets',
         'Every plant you harvest gives double, and containers and bodies hold 50% more ingredients again.',
-        [], [], [('harvest_double', 50, None), ('ingredients', 50, None)]),
+        [], [], [('harvest_double', 100 - N('good_the_ingredient_hunter.double_chance'), None),   # every plant: on top of the start's chance
+             ('ingredients', N('good_the_ingredient_hunter.b_more_ingredients'), None)]),
     # ---- The shooting star
-    ('good_the_shooting_star', 'a'): ('Star: Thrifty Magic', 'Spells cost 10% less, and you have 10 more Magicka.',
-        [('chain_magicka', 10)], [E('spell_cost', down(10))], []),
+    ('good_the_shooting_star', 'a'): ('Star: Thrifty Magic', 'Spells cost {good_the_shooting_star.a_cost}% less, and you have 10 more Magicka.',
+        [('chain_magicka', 10)], [E('spell_cost', down(N('good_the_shooting_star.a_cost')))], []),
     ('good_the_shooting_star', 'am'): ('Star Mastery: The Wellspring',
-        'You have 50 more Magicka, it regenerates 25% faster, spells cost 15% less and cast 10% faster.',
-        [('chain_magicka', 50), ('chain_magicka_rate', 25)], [E('spell_cost', down(15))], [('cast_speed', 10, None)]),
-    ('good_the_shooting_star', 'b'): ('Star: Bright Magic', 'Damage spells deal 10% more damage, and spells last '
-        '10% longer.', [], [E('spell_magnitude', up(10), t1=DAMAGE_SPELL), E('spell_duration', up(10))], []),
+        'You have 50 more Magicka, it regenerates {good_the_shooting_star.am_magicka_regen}% faster, spells cost {good_the_shooting_star.am_cost}% less and cast {good_the_shooting_star.am_cast}% faster.',
+        [('chain_magicka', 50), ('chain_magicka_rate', N('good_the_shooting_star.am_magicka_regen'))], [E('spell_cost', down(N('good_the_shooting_star.am_cost')))], [('cast_speed', N('good_the_shooting_star.am_cast'), None)]),
+    ('good_the_shooting_star', 'b'): ('Star: Bright Magic', 'Damage spells deal {good_the_shooting_star.b_damage}% more damage, and spells last '
+        '{good_the_shooting_star.b_duration}% longer.', [], [E('spell_magnitude', up(N('good_the_shooting_star.b_damage')), t1=DAMAGE_SPELL), E('spell_duration', up(N('good_the_shooting_star.b_duration')))], []),
     ('good_the_shooting_star', 'bm'): ('Star Mastery: The Comet', 'Damage spells deal 25% more damage, and spells '
-        'last 30% longer.', [], [E('spell_magnitude', up(25), t1=DAMAGE_SPELL), E('spell_duration', up(30))], []),
+        'last 30% longer.', [], [E('spell_magnitude', up(N('good_the_shooting_star.bm_damage')), t1=DAMAGE_SPELL), E('spell_duration', up(N('good_the_shooting_star.bm_duration')))], []),
     # ---- Throwing hands
     ('good_throwing_hands', 'a'): ('Hands: Light Feet', 'Unarmed power attacks cost 5% less Stamina.',
-        [], [E('power_attack_stamina', down(5), t0=UNARMED)], []),
+        [], [E('power_attack_stamina', down(N('good_throwing_hands.a_stamina')), t0=UNARMED)], []),
     ('good_throwing_hands', 'am'): ('Hands Mastery: Whirlwind',
         'With empty hands you move 20% faster, deal 10% more unarmed damage, and power attacks cost 20% less '
-        'Stamina.', [('chain_speed', 20, 'unarmed')],
-        [E('attack_damage', up(10), t0=UNARMED), E('power_attack_stamina', down(20), t0=UNARMED)], []),
+        'Stamina.', [('chain_speed', N('good_throwing_hands.am_speed'), 'unarmed')],
+        [E('attack_damage', up(N('good_throwing_hands.am_damage')), t0=UNARMED), E('power_attack_stamina', down(N('good_throwing_hands.am_stamina')), t0=UNARMED)], []),
     ('good_throwing_hands', 'b'): ('Hands: Heavy Fists', 'Unarmed attacks deal 15% more damage.',
-        [], [E('attack_damage', up(15), t0=UNARMED)], []),
+        [], [E('attack_damage', up(N('good_throwing_hands.b_damage')), t0=UNARMED)], []),
     ('good_throwing_hands', 'bm'): ('Hands Mastery: Iron Fists',
-        'Unarmed attacks deal 50% more damage and slow the enemy by 20% for 10 seconds, with a 10% chance to '
-        "paralyze them for 10 seconds. Unarmed power attacks deal 20% more and ignore 10% of the target's armor.",
-        [], [E('attack_damage', up(50), t0=UNARMED), on_hit('WAY_SpChainSlow20', 100, me=UNARMED),
-             on_hit('WAY_SpChainParalyze10', 10, me=UNARMED),
-             E('power_attack_damage', up(20), t0=UNARMED), E('target_armor', down(10), t0=UNARMED + POWER_ATTACK)], []),
+        'Unarmed attacks deal {good_throwing_hands.bm_damage}% more damage and slow the enemy by {good_throwing_hands.bm_slow}% for 10 seconds, with a {good_throwing_hands.bm_paralyze_chance}% chance to '
+        "paralyze them for 10 seconds. Unarmed power attacks deal {good_throwing_hands.bm_power_damage}% more and ignore {good_throwing_hands.bm_armor_pen}% of the target's armor.",
+        [], [E('attack_damage', up(N('good_throwing_hands.bm_damage')), t0=UNARMED), on_hit(slow_spell(N('good_throwing_hands.bm_slow')), 100, me=UNARMED),
+             on_hit('WAY_SpChainParalyze10', N('good_throwing_hands.bm_paralyze_chance'), me=UNARMED),
+             E('power_attack_damage', up(N('good_throwing_hands.bm_power_damage')), t0=UNARMED), E('target_armor', down(N('good_throwing_hands.bm_armor_pen')), t0=UNARMED + POWER_ATTACK)], []),
     # ---- Rage against the dead
     ('good_rage_against_the_dead', 'a'): ('Rage: Grave Hatred', 'You deal 10% more damage to the undead.',
-        [], damage_to(10, UNDEAD), []),
+        [], damage_to(N('good_rage_against_the_dead.a_damage'), UNDEAD), []),
     ('good_rage_against_the_dead', 'am'): ('Rage Mastery: The Undying Hunter',
         "You deal 40% more damage to the undead, and your attacks ignore 30% of their armor.",
-        [], damage_to(40, UNDEAD) + [E('target_armor', down(30), t2=UNDEAD)], []),
+        [], damage_to(N('good_rage_against_the_dead.am_damage'), UNDEAD) + [E('target_armor', down(N('good_rage_against_the_dead.am_armor_pen')), t2=UNDEAD)], []),
     ('good_rage_against_the_dead', 'b'): ('Rage: Grave Ward', 'The undead deal 10% less damage to you.',
         [], damage_from(10, UNDEAD), []),
     # ---- One with the snow
     ('good_one_with_the_snow', 'am'): ('Snow Mastery: Deep Winter', 'Frost spells cost 30% less.',
-        [], [E('spell_cost', down(30), t1=FROST)], []),
+        [], [E('spell_cost', down(N('good_one_with_the_snow.am_cost')), t1=FROST)], []),
     ('good_one_with_the_snow', 'b'): ('Snow: Winter Friends', 'Frost spells cost 15% less.',
-        [], [E('spell_cost', down(15), t1=FROST)], []),
+        [], [E('spell_cost', down(N('good_one_with_the_snow.b_cost')), t1=FROST)], []),
     ('good_one_with_the_snow', 'bm'): ('Snow Mastery: The Frozen Heart', 'You take 30% less frost damage.',
-        [('chain_resist_frost', 30)], [], []),
+        [('chain_resist_frost', N('good_one_with_the_snow.bm_frost_resist'))], [], []),
     # ---- Reading the dragon tongue
     ('good_reading_the_dragon_tongue', 'a'): ('Tongue: Quick Voice',
         'Shouts recharge 25% faster and deal 5% more damage.',
-        [('chain_shout', 25)], [E('spell_magnitude', up(5), t1=SHOUTS)], []),
+        [('chain_shout', N('good_reading_the_dragon_tongue.a_recovery'))], [E('spell_magnitude', up(N('good_reading_the_dragon_tongue.a_damage')), t1=SHOUTS)], []),
     ('good_reading_the_dragon_tongue', 'am'): ('Tongue Mastery: The Endless Voice',
-        'Shouts recharge 50% faster again and deal 10% more damage.',
-        [('chain_shout', 50)], [E('spell_magnitude', up(10), t1=SHOUTS)], []),
+        'Shouts recharge {good_reading_the_dragon_tongue.am_recovery}% faster again and deal {good_reading_the_dragon_tongue.am_damage}% more damage.',
+        [('chain_shout', N('good_reading_the_dragon_tongue.am_recovery'))], [E('spell_magnitude', up(N('good_reading_the_dragon_tongue.am_damage')), t1=SHOUTS)], []),
     ('good_reading_the_dragon_tongue', 'b'): ('Tongue: Thunder Voice',
         'Shouts deal 25% more damage and recharge 5% faster.',
-        [('chain_shout', 5)], [E('spell_magnitude', up(25), t1=SHOUTS)], []),
-    ('good_reading_the_dragon_tongue', 'bm'): ('Tongue Mastery: The Storm Voice', 'Shouts deal 50% more damage again.',
-        [], [E('spell_magnitude', up(50), t1=SHOUTS)], []),
+        [('chain_shout', N('good_reading_the_dragon_tongue.b_recovery'))], [E('spell_magnitude', up(N('good_reading_the_dragon_tongue.b_damage')), t1=SHOUTS)], []),
+    ('good_reading_the_dragon_tongue', 'bm'): ('Tongue Mastery: The Storm Voice', 'Shouts deal {good_reading_the_dragon_tongue.bm_damage}% more damage again.',
+        [], [E('spell_magnitude', up(N('good_reading_the_dragon_tongue.bm_damage')), t1=SHOUTS)], []),
     # ---- A vampire friend
     ('good_a_vampire_friend', 'a'): ('Vampire: Ash Collector',
-        'You deal 15% more damage to vampires, and they leave twice as much vampire dust.',
-        [], damage_to(15, VAMPIRES), [('vampire_dust', 1, None)]),
+        'You deal {good_a_vampire_friend.a_damage}% more damage to vampires, and they leave twice as much vampire dust.',
+        [], damage_to(N('good_a_vampire_friend.a_damage'), VAMPIRES), [('vampire_dust', 1, None)]),
     ('good_a_vampire_friend', 'am'): ('Vampire Mastery: Ash Hoarder',
         'You deal 20% more damage to vampires again, and they leave four times as much vampire dust.',
-        [], damage_to(20, VAMPIRES), [('vampire_dust', 2, None)]),
+        [], damage_to(N('good_a_vampire_friend.am_damage'), VAMPIRES), [('vampire_dust', 2, None)]),
     ('good_a_vampire_friend', 'b'): ('Vampire: Old Friends', 'Vampires deal 10% less damage to you.',
-        [], damage_from(10, VAMPIRES), []),
+        [], damage_from(N('good_a_vampire_friend.b_taken'), VAMPIRES), []),
     # ---- Pockets and pouches
     ('good_pockets_and_pouches', 'a'): ('Pockets: Deep Pockets', 'You can carry 50 more.', [('chain_carry', 50)], [], []),
     ('good_pockets_and_pouches', 'am'): ('Pockets Mastery: Bottomless Bags', 'You can carry 100 more again.',
         [('chain_carry', 100)], [], []),
     # ---- Fire and flame
     ('good_fire_and_flame', 'am'): ('Flame Mastery: Wildfire', 'Fire spells cost 40% less and are 15% stronger.',
-        [], [E('spell_cost', down(40), t1=FIRE), E('spell_magnitude', up(15), t1=FIRE)], []),
+        [], [E('spell_cost', down(N('good_fire_and_flame.am_cost')), t1=FIRE), E('spell_magnitude', up(N('good_fire_and_flame.am_damage')), t1=FIRE)], []),
     ('good_fire_and_flame', 'b'): ('Flame: Kindling', 'Fire spells cost 15% less.',
-        [], [E('spell_cost', down(15), t1=FIRE)], []),
+        [], [E('spell_cost', down(N('good_fire_and_flame.b_cost')), t1=FIRE)], []),
     ('good_fire_and_flame', 'bm'): ('Flame Mastery: Pure Burn', 'Fire spells are 30% stronger and last 25% longer.',
-        [], [E('spell_magnitude', up(30), t1=FIRE), E('spell_duration', up(25), t1=FIRE)], []),
+        [], [E('spell_magnitude', up(N('good_fire_and_flame.bm_damage')), t1=FIRE), E('spell_duration', up(N('good_fire_and_flame.bm_duration')), t1=FIRE)], []),
     # ---- Born to sneak
-    ('good_born_to_sneak', 'a'): ('Sneak: Quick Shadow', 'You sneak 25% faster and are 5% harder to detect.',
-        [('chain_speed', 25, 'sneaking')], [E('detection', 5, func='add')], []),
+    ('good_born_to_sneak', 'a'): ('Sneak: Quick Shadow', 'You sneak {good_born_to_sneak.a_speed}% faster and are {good_born_to_sneak.a_detection}% harder to detect.',
+        [('chain_speed', N('good_born_to_sneak.a_speed'), 'sneaking')], [E('detection', N('good_born_to_sneak.a_detection'), func='add')], []),
     ('good_born_to_sneak', 'am'): ('Sneak Mastery: The Quick Shadow',
         'You sneak 35% faster again and are 10% harder to detect again.',
-        [('chain_speed', 35, 'sneaking')], [E('detection', 10, func='add')], []),
-    ('good_born_to_sneak', 'b'): ('Sneak: Unseen', 'You sneak 5% faster and are 20% harder to detect.',
-        [('chain_speed', 5, 'sneaking')], [E('detection', 20, func='add')], []),
+        [('chain_speed', N('good_born_to_sneak.am_speed'), 'sneaking')], [E('detection', N('good_born_to_sneak.am_detection'), func='add')], []),
+    ('good_born_to_sneak', 'b'): ('Sneak: Unseen', 'You sneak {good_born_to_sneak.b_speed}% faster and are {good_born_to_sneak.b_detection}% harder to detect.',
+        [('chain_speed', N('good_born_to_sneak.b_speed'), 'sneaking')], [E('detection', N('good_born_to_sneak.b_detection'), func='add')], []),
     ('good_born_to_sneak', 'bm'): ('Sneak Mastery: The Unseen', 'You are 30% harder to detect again and sneak 5% '
-        'faster again.', [('chain_speed', 5, 'sneaking')], [E('detection', 30, func='add')], []),
+        'faster again.', [('chain_speed', N('good_born_to_sneak.bm_speed'), 'sneaking')], [E('detection', N('good_born_to_sneak.bm_detection'), func='add')], []),
     # ---- The useful lockpick
     ('good_the_useful_lockpick', 'a'): ('Lockpick: Light Touch', 'Locks are 20% easier to pick.',
-        [], [E('lockpick', up(20))], []),
+        [], [E('lockpick', up(N('good_the_useful_lockpick.a_lockpick')))], []),
     ('good_the_useful_lockpick', 'am'): ('Lockpick Mastery: Master Touch', 'Locks are 35% easier to pick again.',
-        [], [E('lockpick', up(35))], []),
+        [], [E('lockpick', up(N('good_the_useful_lockpick.am_lockpick')))], []),
     # ---- The ice cream prank
-    ('good_the_ice_cream_prank', 'a'): ('Prank: Lasting Tricks', 'Illusion spells last 25% longer and cast 5% faster.',
-        [], [E('spell_duration', up(25), t1=SCHOOL('Illusion'))], [('school_cast', 5, 'Illusion')]),
+    ('good_the_ice_cream_prank', 'a'): ('Prank: Lasting Tricks', 'Illusion spells last {good_the_ice_cream_prank.a_duration}% longer and cast {good_the_ice_cream_prank.a_cast}% faster.',
+        [], [E('spell_duration', up(N('good_the_ice_cream_prank.a_duration')), t1=SCHOOL('Illusion'))], [('school_cast', N('good_the_ice_cream_prank.a_cast'), 'Illusion')]),
     ('good_the_ice_cream_prank', 'am'): ('Prank Mastery: The Long Joke', 'Illusion spells last 50% longer again.',
-        [], [E('spell_duration', up(50), t1=SCHOOL('Illusion'))], []),
+        [], [E('spell_duration', up(N('good_the_ice_cream_prank.am_duration')), t1=SCHOOL('Illusion'))], []),
     ('good_the_ice_cream_prank', 'b'): ('Prank: Cheap Tricks', 'Illusion spells cost 20% less.',
-        [], [E('spell_cost', down(20), t1=SCHOOL('Illusion'))], []),
+        [], [E('spell_cost', down(N('good_the_ice_cream_prank.b_cost')), t1=SCHOOL('Illusion'))], []),
     ('good_the_ice_cream_prank', 'bm'): ('Prank Mastery: Free Tricks', 'Illusion spells cost 25% less again.',
-        [], [E('spell_cost', down(25), t1=SCHOOL('Illusion'))], []),
+        [], [E('spell_cost', down(N('good_the_ice_cream_prank.bm_cost')), t1=SCHOOL('Illusion'))], []),
     # ---- Bending the world
     ('good_bending_the_world', 'a'): ('Bending: Lasting Change',
-        'Alteration spells last 25% longer and cost 10% less, and Magelight lasts 20% longer.',
-        [], [E('spell_duration', up(25), t1=SCHOOL('Alteration')), E('spell_cost', down(10), t1=SCHOOL('Alteration')),
-             E('spell_duration', up(20), t1=MAGELIGHT)], []),
+        'Alteration spells last {good_bending_the_world.a_duration}% longer and cost {good_bending_the_world.a_cost}% less, and Magelight lasts {good_bending_the_world.a_magelight}% longer.',
+        [], [E('spell_duration', up(N('good_bending_the_world.a_duration')), t1=SCHOOL('Alteration')), E('spell_cost', down(N('good_bending_the_world.a_cost')), t1=SCHOOL('Alteration')),
+             E('spell_duration', up(N('good_bending_the_world.a_magelight')), t1=MAGELIGHT)], []),
     ('good_bending_the_world', 'am'): ('Bending Mastery: Lasting World',
-        'Alteration spells last 30% longer again and cost 25% less again, and Magelight lasts 50% longer.',
-        [], [E('spell_duration', up(30), t1=SCHOOL('Alteration')), E('spell_cost', down(25), t1=SCHOOL('Alteration')),
-             E('spell_duration', up(50), t1=MAGELIGHT)], []),
+        'Alteration spells last {good_bending_the_world.am_duration}% longer again and cost {good_bending_the_world.am_cost}% less again, and Magelight lasts {good_bending_the_world.am_magelight}% longer.',
+        [], [E('spell_duration', up(N('good_bending_the_world.am_duration')), t1=SCHOOL('Alteration')), E('spell_cost', down(N('good_bending_the_world.am_cost')), t1=SCHOOL('Alteration')),
+             E('spell_duration', up(N('good_bending_the_world.am_magelight')), t1=MAGELIGHT)], []),
     ('good_bending_the_world', 'b'): ('Bending: Strong Change', 'Alteration spells are 20% stronger.',
-        [], [E('spell_magnitude', up(20), t1=SCHOOL('Alteration'))], []),
+        [], [E('spell_magnitude', up(N('good_bending_the_world.b_magnitude')), t1=SCHOOL('Alteration'))], []),
     ('good_bending_the_world', 'bm'): ('Bending Mastery: Strong World', 'Alteration spells are 30% stronger again.',
-        [], [E('spell_magnitude', up(30), t1=SCHOOL('Alteration'))], []),
+        [], [E('spell_magnitude', up(N('good_bending_the_world.bm_magnitude')), t1=SCHOOL('Alteration'))], []),
     # ---- Scamps for chores
     ('good_scamps_for_chores', 'a'): ('Scamps: Strong Helpers', 'Your summoned daedra deal 15% more damage.',
         [], [], [('summon_boost', 1, 'chain_scamps_a')]),
     ('good_scamps_for_chores', 'am'): ('Scamps Mastery: The Household',
         'You can summon one more daedra, daedra summons last 25% longer, and your summoned daedra deal 30% more '
         'damage.', [], [E('summon_count', 1, func='add', t1=SUMMON_DAEDRA, prio=2),
-                        E('spell_duration', up(25), t1=SUMMON_DAEDRA)], [('summon_boost', 1, 'chain_scamps_am')]),
+                        E('spell_duration', up(N('good_scamps_for_chores.am_duration')), t1=SUMMON_DAEDRA)], [('summon_boost', 1, 'chain_scamps_am')]),
     ('good_scamps_for_chores', 'b'): ('Scamps: Cheap Gates', 'Daedra summoning spells cost 15% less.',
-        [], [E('spell_cost', down(15), t1=SUMMON_DAEDRA)], []),
+        [], [E('spell_cost', down(N('good_scamps_for_chores.b_cost')), t1=SUMMON_DAEDRA)], []),
     # ---- the one-goal chains (their perk is 'a')
     ('good_the_dragon_dreams', 'a'): ('Dragon Dreams: Dragonbane',
-        'You deal 15% more damage to dragons, and their breath hurts you 10% less.',
-        [], damage_to(15, DRAGONS) + [E('incoming_spell', down(10), t1=DRAGON_BREATH)], []),
+        'You deal {good_the_dragon_dreams.a_damage}% more damage to dragons, and their breath hurts you {good_the_dragon_dreams.a_breath}% less.',
+        [], damage_to(N('good_the_dragon_dreams.a_damage'), DRAGONS) + [E('incoming_spell', down(N('good_the_dragon_dreams.a_breath')), t1=DRAGON_BREATH)], []),
     ('good_a_werewolf_best_friend', 'a'): ("Werewolf: The Pack's Breath",
-        'You have 20 more Stamina, and it regenerates 15% faster.',
-        [('chain_stamina', 20), ('chain_stamina_rate', 15)], [], []),
+        'You have 20 more Stamina, and it regenerates {good_a_werewolf_best_friend.a_stamina_regen}% faster.',
+        [('chain_stamina', 20), ('chain_stamina_rate', N('good_a_werewolf_best_friend.a_stamina_regen'))], [], []),
     ('good_heart_and_soul_healing', 'a'): ('Heart and Soul: The Healer',
         'Restoration spells cost 10% less, and healing spells heal 15% more.',
-        [], [E('spell_cost', down(10), t1=SCHOOL('Restoration')), E('spell_magnitude', up(15), t1=HEALING)], []),
+        [], [E('spell_cost', down(N('good_heart_and_soul_healing.a_cost')), t1=SCHOOL('Restoration')), E('spell_magnitude', up(N('good_heart_and_soul_healing.a_heal')), t1=HEALING)], []),
     ('good_the_lonely_khajiit_ghost', 'a'): ("Khajiit Ghost: The Ghost's Ward", 'The undead deal 30% less damage to you.',
-        [], damage_from(30, UNDEAD), []),
+        [], damage_from(N('good_the_lonely_khajiit_ghost.a_undead_taken'), UNDEAD), []),
 }
 # Your summons get these (the watcher puts them on, like the starting ones)
 SUMMON_BOOST.update({
-    'chain_kinship_a': ('Kinship: Your Undead', [], damage_to(10, ())),
-    'chain_scamps_a': ('Scamps: Your Daedra', [], damage_to(15, ())),
-    'chain_scamps_am': ('Scamps Mastery: Your Daedra', [], damage_to(30, ())),
+    'chain_kinship_a': ('Kinship: Your Undead', [], damage_to(N('good_kinship_with_the_dead.a_damage'), ())),
+    'chain_scamps_a': ('Scamps: Your Daedra', [], damage_to(N('good_scamps_for_chores.a_damage'), ())),
+    'chain_scamps_am': ('Scamps Mastery: Your Daedra', [], damage_to(N('good_scamps_for_chores.am_damage'), ())),
 })
 SUMMON_BOOST_KIND.update({'chain_kinship_a': 'ActorTypeUndead', 'chain_scamps_a': 'ActorTypeDaedra',
                           'chain_scamps_am': 'ActorTypeDaedra'})
@@ -1774,12 +1923,12 @@ CHAIN_HIT_EFFECTS = {
 SCRIPT_SPELLS = {
     'WAY_SpChainStun5': ('ChainStun5', 'Stunned', [('WAY_FxChainParalyze', 0, 5)]),
     'WAY_SpChainStun7': ('ChainStun7', 'Stunned', [('WAY_FxChainParalyze', 0, 7)]),
-    'WAY_SpChainChill': ('ChainChill', 'Chilled', [('WAY_FxChainSlow', 15, 10)]),
-    'WAY_SpChainDeepFreeze': ('ChainDeepFreeze', 'Deep Freeze', [('WAY_FxChainSlow', 60, 10),
+    'WAY_SpChainChill': ('ChainChill', 'Chilled', [('WAY_FxChainSlow', N('good_one_with_the_snow.a_slow'), 10)]),
+    'WAY_SpChainDeepFreeze': ('ChainDeepFreeze', 'Deep Freeze', [('WAY_FxChainSlow', N('good_one_with_the_snow.am_slow'), 10),
                                                                  ('WAY_FxChainNumbingCold', 10, 10)]),
     'WAY_SpChainShockBlast': ('ChainShockBlast', 'Shock Blast', [('WAY_FxChainShockBlast', 50, 0)]),
     'WAY_SpChainFrostBlast': ('ChainFrostBlast', 'Frost Blast', [('WAY_FxChainFrostBlast', 50, 0),
-                                                                 ('WAY_FxChainSlow', 20, 10)]),
+                                                                 ('WAY_FxChainSlow', N('good_one_with_the_snow.bm_slow'), 10)]),
     'WAY_SpChainPureBurn': ('ChainPureBurn', 'Pure Burn', [('WAY_FxChainPureBurn', 20, 10)]),
     # vanilla Dread Zombie's raise, Target Actor version; magnitude = highest level it raises
     'WAY_SpChainRaise': ('ChainRaise', 'Raise Zombie', [('ReanimateFFTargetActor75', 1000, 30),
@@ -1793,8 +1942,10 @@ CHAIN_HELPERS = {'WAY_HelperFlameAtronach': ('SummonAtronachFlame', 'Flame Atron
 CHAIN_HELPER_MAX = 3
 # The numbers WAY_GoodChains uses (property 'Hit' + key; chances in %, distances in meters)
 CHAIN_HIT = {
-    'ShockStunA': 10, 'ShockStunAM': 20, 'ShockDrain': 15, 'ShockBlast': 15, 'ShockKill': 2, 'ShockRise': 5,
-    'FlyChance': 5, 'WhittleHits': 10, 'WhittleSeconds': 5, 'PrankStun': 15, 'FrostExplode': 20,
+    'ShockStunA': N('good_struck_by_lightning.a_paralyze_chance'), 'ShockStunAM': N('good_struck_by_lightning.am_paralyze_chance'), 'ShockDrain': 15,
+    'ShockBlast': N('good_struck_by_lightning.am_explode_chance'), 'ShockKill': N('good_struck_by_lightning.am_kill_chance'), 'ShockRise': N('good_struck_by_lightning.am_helper_chance'),
+    'FlyChance': N('good_watching_the_fighters.a_fly_chance'), 'WhittleHits': 10, 'WhittleSeconds': 5,
+    'PrankStun': N('good_the_ice_cream_prank.bm_paralyze_chance'), 'FrostExplode': N('good_one_with_the_snow.bm_explode_chance'),
     'UndeadHeal': 15, 'BurnJumpMeters': 3, 'BlastMeters': 5, 'KnockdownMeters': 5, 'HelperMax': CHAIN_HELPER_MAX,
 }
 # Arrow Mastery's disarm is a perk hit spell (vanilla shield-bash disarm)
@@ -1811,34 +1962,34 @@ def _chain_set(oid, part, name=None, text=None, add_effs=(), add_entries=(), lat
         CHAIN_LATER[key] = later
 
 _chain_set('good_struck_by_lightning', 'a', 'Lightning: Stunning Sparks',
-           'Shock spells have a 10% chance to paralyze the enemy for 5 seconds.')
+           'Shock spells have a {good_struck_by_lightning.a_paralyze_chance}% chance to paralyze the enemy for 5 seconds.')
 _chain_set('good_struck_by_lightning', 'am', 'Lightning Mastery: The Living Storm',
-           'Shock spells drain 15 Magicka from the enemy. Each hit has a 20% chance to paralyze them for 5 '
-           'seconds, a 15% chance to explode for 50 shock damage on enemies within 5 meters, and a 2% chance '
-           'to kill them outright (not dragons or essential people). Such a kill has a 5% chance to leave a '
+           'Shock spells drain 15 Magicka from the enemy. Each hit has a {good_struck_by_lightning.am_paralyze_chance}% chance to paralyze them for 5 '
+           'seconds, a {good_struck_by_lightning.am_explode_chance}% chance to explode for 50 shock damage on enemies within 5 meters, and a {good_struck_by_lightning.am_kill_chance}% chance '
+           'to kill them outright (not dragons or essential people). Such a kill has a {good_struck_by_lightning.am_helper_chance}% chance to leave a '
            'helper for 30 seconds: a zombie if they were a person, a storm atronach if not.')
 _chain_set('good_one_with_the_snow', 'a', 'Snow: Chilling Touch',
-           'Frost spells slow the enemy by 15% for 10 seconds.')
+           'Frost spells slow the enemy by {good_one_with_the_snow.a_slow}% for 10 seconds.')
 _chain_set('good_one_with_the_snow', 'am', text='Frost spells cost 30% less, slow the enemy by 60% for 10 '
            'seconds and drain 10 Stamina per second while they do.', later='casting 20% faster')
-_chain_set('good_one_with_the_snow', 'bm', text='You take 30% less frost damage. A frost kill has a 20% chance to '
-           'explode, dealing 50 frost damage to enemies within 5 meters and slowing them by 20%, and to leave '
+_chain_set('good_one_with_the_snow', 'bm', text='You take {good_one_with_the_snow.bm_frost_resist}% less frost damage. A frost kill has a {good_one_with_the_snow.bm_explode_chance}% chance to '
+           'explode, dealing 50 frost damage to enemies within 5 meters and slowing them by {good_one_with_the_snow.bm_slow}%, and to leave '
            'a frost atronach for 30 seconds.', later='the atronach and ice wraith power')
 _chain_set('good_the_ice_cream_prank', 'bm', text='Illusion spells cost 25% less again and have a 15% chance to '
            'paralyze the enemy for 5 seconds.', later='25% more range (research)')
-_chain_set('good_arrow_through_the_window', 'bm', text='Bows deal 30% more damage and arrows 10% more. An arrow '
-           'that hits has a 20% chance to knock the enemy down for 4 seconds, a 15% chance to slow them by 15% '
-           'for 10 seconds, and a 30% chance to disarm them.', add_entries=[on_hit('WAY_SpChainDisarm', 30, BOW)])
-_chain_set('good_watching_the_fighters', 'a', text='Two-handed weapons deal 30% more damage. Each hit has a 15% '
-           'chance to paralyze the enemy for 10 seconds and a 5% chance to send them flying.')
-_chain_set('good_watching_the_fighters', 'am', text='Two-handed weapons deal 20% more damage again, every hit '
-           'slows the enemy by 20% for 10 seconds, and your two-handed power attacks knock down every enemy '
+_chain_set('good_arrow_through_the_window', 'bm', text='Bows deal {good_arrow_through_the_window.bm_damage}% more damage and arrows {good_arrow_through_the_window.bm_arrow_damage}% more. An arrow '
+           'that hits has a {good_arrow_through_the_window.bm_knockdown_chance}% chance to knock the enemy down for 4 seconds, a {good_arrow_through_the_window.bm_slow_chance}% chance to slow them by {good_arrow_through_the_window.bm_slow}% '
+           'for 10 seconds, and a {good_arrow_through_the_window.bm_disarm_chance}% chance to disarm them.', add_entries=[on_hit('WAY_SpChainDisarm', N('good_arrow_through_the_window.bm_disarm_chance'), BOW)])
+_chain_set('good_watching_the_fighters', 'a', text='Two-handed weapons deal {good_watching_the_fighters.a_damage}% more damage. Each hit has a {good_watching_the_fighters.a_paralyze_chance}% '
+           'chance to paralyze the enemy for 10 seconds and a {good_watching_the_fighters.a_fly_chance}% chance to send them flying.')
+_chain_set('good_watching_the_fighters', 'am', text='Two-handed weapons deal {good_watching_the_fighters.am_damage}% more damage again, every hit '
+           'slows the enemy by {good_watching_the_fighters.am_slow}% for 10 seconds, and your two-handed power attacks knock down every enemy '
            'within 5 meters.')
 _chain_set('good_watching_the_fighters', 'bm', 'Fighters Mastery: Whittled',
            'Ten one-handed hits on the same enemy within 5 seconds whittle them down: they lose all their '
-           'Stamina and are knocked down for 7 seconds. Your Stamina regenerates 15% faster.',
-           add_effs=[('chain_stamina_rate', 15)])
-_chain_set('good_reading_the_dragon_tongue', 'b', text='Shouts deal 25% more damage, recharge 5% faster, and knock '
+           'Stamina and are knocked down for 7 seconds. Your Stamina regenerates {good_watching_the_fighters.bm_stamina_regen}% faster.',
+           add_effs=[('chain_stamina_rate', N('good_watching_the_fighters.bm_stamina_regen'))])
+_chain_set('good_reading_the_dragon_tongue', 'b', text='Shouts deal {good_reading_the_dragon_tongue.b_damage}% more damage, recharge {good_reading_the_dragon_tongue.b_recovery}% faster, and knock '
            'the enemies they hit down for 5 seconds.')
 _chain_set('good_rage_against_the_dead', 'am', text='You deal 40% more damage to the undead, your attacks ignore '
            '30% of their armor, and every undead you kill heals you for 15 Health.',
@@ -1897,14 +2048,14 @@ AURA_EFFECTS = {
 }
 # ability effect key -> (cloak effect, the spell it applies, [(applied effect, magnitude per second)])
 AURAS = {
-    'aura_rage_b': ('WAY_FxCloakRageB', 'WAY_SpAuraRageB', [('WAY_FxAuraUndeadSlow', 5)]),
-    'aura_rage_bm': ('WAY_FxCloakRageBM', 'WAY_SpAuraRageBM', [('WAY_FxAuraUndeadSlow', 15), ('WAY_FxAuraSunBurn', 5),
+    'aura_rage_b': ('WAY_FxCloakRageB', 'WAY_SpAuraRageB', [('WAY_FxAuraUndeadSlow', N('good_rage_against_the_dead.b_slow'))]),
+    'aura_rage_bm': ('WAY_FxCloakRageBM', 'WAY_SpAuraRageBM', [('WAY_FxAuraUndeadSlow', N('good_rage_against_the_dead.bm_slow')), ('WAY_FxAuraSunBurn', 5),
                                                                ('WAY_FxAuraTurnCheck', 0)]),
-    'aura_vampire_b': ('WAY_FxCloakVampireB', 'WAY_SpAuraVampireB', [('WAY_FxAuraVampireSlow', 5)]),
+    'aura_vampire_b': ('WAY_FxCloakVampireB', 'WAY_SpAuraVampireB', [('WAY_FxAuraVampireSlow', N('good_a_vampire_friend.b_slow'))]),
     'aura_star_10': ('WAY_FxCloakStar10', 'WAY_SpAuraStar10', [('WAY_FxAuraDrainHealth', 10), ('WAY_FxAuraDrainMagicka', 10)]),
     'aura_star_5': ('WAY_FxCloakStar5', 'WAY_SpAuraStar5', [('WAY_FxAuraDrainHealth', 5), ('WAY_FxAuraDrainMagicka', 5)]),
 }
-AURA_TURN_CHANCE = 5          # Rage Mastery: each undead that comes within 3 m, once
+AURA_TURN_CHANCE = N('good_rage_against_the_dead.bm_turn_chance')          # Rage Mastery: each undead that comes within 3 m, once
 SPELL_HAND = 9                # GetEquippedItemType: a spell
 EFFECT_CONDITIONS.update({
     'both_spells': [c('GetEquippedItemType', 0, '==', SPELL_HAND), c('GetEquippedItemType', 1, '==', SPELL_HAND)],
@@ -1937,14 +2088,14 @@ SCRIPT_SPELLS.update({
 AURA_SPELLS = {
     'WAY_SpChainThorns': ('ChainThorns', 'Thorns', 3, [('WAY_FxChainThorns', 15, 0)]),
     'WAY_SpChainTurn': (None, 'Turn Undead', 3, [('WAY_FxChainTurn', 1000, 30)]),   # cast by WAY_AuraTurnEffect
-    'WAY_SpChainQuickShadow': ('ChainQuickShadow', 'Quick Shadow', 0, [('WAY_FxChainQuickShadow', 20, 5),
+    'WAY_SpChainQuickShadow': ('ChainQuickShadow', 'Quick Shadow', 0, [('WAY_FxChainQuickShadow', N('good_born_to_sneak.am_burst'), 5),
                                                                         ('WAY_FxNudgeTimed', 0.1, 5)]),
     'WAY_SpChainVanish': ('ChainVanish', 'Vanish', 0, [('InvisibillityFFSelf', 0, 5)]),
 }
 CHAIN_GLOBALS = ['WAY_LockpickingGlobal']   # 1 while you pick a lock (and a few seconds after)
 LOCKPICKING = [c('GetGlobalValue', 'WAY_LockpickingGlobal')]
 # WAY_ChainAuras' numbers (property 'Aura' + key)
-AURA_NUM = {'FireHeal': 5, 'FireEvery': 2, 'FireMeters': 20, 'SoulChance': 50, 'SoulRestore': 5, 'SoulEvery': 2,
+AURA_NUM = {'FireHeal': 5, 'FireEvery': 2, 'FireMeters': 20, 'SoulChance': N('good_heart_and_soul_healing.a_restore_chance'), 'SoulRestore': 5, 'SoulEvery': 2,
             'WordXpPct': 25, 'VanishEvery': 15, 'VanishMeters': 30, 'LockAfter': 5}
 
 _chain_set('good_rage_against_the_dead', 'b', text='The undead deal 10% less damage to you, and hostile undead within '
@@ -1955,39 +2106,39 @@ _chain_set('good_rage_against_the_dead', 'bm', "Rage Mastery: Dawn's Ward",
            'flee for 30 seconds.', add_effs=[('aura_rage_bm', feet(3))],
            add_entries=damage_from(30, UNDEAD + NEAR_3M) + damage_to(10, UNDEAD + NEAR_3M),
            later='the undead attacking slower')
-_chain_set('good_a_vampire_friend', 'b', text='Vampires deal 10% less damage to you, and hostile vampires within '
-           '30 meters move 5% slower.', add_effs=[('aura_vampire_b', feet(30))])
-_chain_set('good_the_shooting_star', 'bm', text='Damage spells deal 25% more damage, and spells last 30% longer. '
+_chain_set('good_a_vampire_friend', 'b', text='Vampires deal {good_a_vampire_friend.b_taken}% less damage to you, and hostile vampires within '
+           '30 meters move {good_a_vampire_friend.b_slow}% slower.', add_effs=[('aura_vampire_b', feet(30))])
+_chain_set('good_the_shooting_star', 'bm', text='Damage spells deal {good_the_shooting_star.bm_damage}% more damage, and spells last {good_the_shooting_star.bm_duration}% longer. '
            'A kill with a fire, frost or shock spell leaves an atronach of that element for 30 seconds. While you '
            'hold a spell in each hand, enemies within 5 meters lose 10 Health and 10 Magicka per second (5 each '
            'with a spell in one hand).',
            add_effs=[('aura_star_10', feet(5), 'both_spells'), ('aura_star_5', feet(5), 'right_spell_only'),
                      ('aura_star_5', feet(5), 'left_spell_only')], later='the Second Heart')
-_chain_set('good_bending_the_world', 'b', text='Alteration spells are 20% stronger. While an Alteration armor spell '
+_chain_set('good_bending_the_world', 'b', text='Alteration spells are {good_bending_the_world.b_magnitude}% stronger. While an Alteration armor spell '
            '(Oakflesh and the like) is on you, anyone who hits you takes 15 damage.')
 _chain_set('good_bending_the_world', 'bm', text='Alteration spells are 30% stronger again, your thorns also hurt '
            'anyone who hits your allies, and you have a 20% chance to absorb spells that hit you.',
            add_effs=[('chain_absorb', 20)], later='reflecting spells (research)')
-_chain_set('good_the_ice_cream_prank', 'am', text='Illusion spells last 50% longer again. Your Illusion spells give '
+_chain_set('good_the_ice_cream_prank', 'am', text='Illusion spells last {good_the_ice_cream_prank.am_duration}% longer again. Your Illusion spells give '
            'allies a little courage and make enemies more likely to flee, for 30 seconds.')
-_chain_set('good_fire_and_flame', 'b', text='Fire spells cost 15% less. In a fight, every 2 seconds you heal 5 Health '
+_chain_set('good_fire_and_flame', 'b', text='Fire spells cost {good_fire_and_flame.b_cost}% less. In a fight, every 2 seconds you heal 5 Health '
            'for each enemy within 20 meters that is on fire.')
-_chain_set('good_one_with_the_snow', 'b', text='Frost spells cost 15% less, and when a fight starts a frost '
+_chain_set('good_one_with_the_snow', 'b', text='Frost spells cost {good_one_with_the_snow.b_cost}% less, and when a fight starts a frost '
            'atronach comes to fight for you for 30 seconds.')
-_chain_set('good_heart_and_soul_healing', 'a', text='Restoration spells cost 10% less, and healing spells heal 15% '
-           'more. While you cast a Restoration spell, every 2 seconds you have a 50% chance to restore 5 Stamina or '
+_chain_set('good_heart_and_soul_healing', 'a', text='Restoration spells cost {good_heart_and_soul_healing.a_cost}% less, and healing spells heal {good_heart_and_soul_healing.a_heal}% '
+           'more. While you cast a Restoration spell, every 2 seconds you have a {good_heart_and_soul_healing.a_restore_chance}% chance to restore 5 Stamina or '
            'Magicka (whichever is lower).')
-_chain_set('good_reading_the_dragon_tongue', 'a', text='Shouts recharge 25% faster and deal 5% more damage, and every '
+_chain_set('good_reading_the_dragon_tongue', 'a', text='Shouts recharge {good_reading_the_dragon_tongue.a_recovery}% faster and deal {good_reading_the_dragon_tongue.a_damage}% more damage, and every '
            'Word of Power you learn from a wall gives you a quarter of a Speech level.')
-_chain_set('good_born_to_sneak', 'am', text='You sneak 35% faster again and are 10% harder to detect again. When you '
-           'crouch, you move 20% faster for 5 seconds.')
-_chain_set('good_born_to_sneak', 'bm', text='You are 30% harder to detect again and sneak 5% faster again. When you '
+_chain_set('good_born_to_sneak', 'am', text='You sneak {good_born_to_sneak.am_speed}% faster again and are {good_born_to_sneak.am_detection}% harder to detect again. When you '
+           'crouch, you move {good_born_to_sneak.am_burst}% faster for 5 seconds.')
+_chain_set('good_born_to_sneak', 'bm', text='You are {good_born_to_sneak.bm_detection}% harder to detect again and sneak {good_born_to_sneak.bm_speed}% faster again. When you '
            'crouch, you turn invisible for 5 seconds and enemies within 30 meters lose track of you (once every '
            '15 seconds).')
-_chain_set('good_the_useful_lockpick', 'a', text='Locks are 20% easier to pick, and while you pick a lock (and for '
-           '5 seconds after) you are 50% harder to detect.',
-           add_entries=[E('detection', 50, func='add', t0=LOCKPICKING)])
-_chain_set('good_the_useful_lockpick', 'am', text='Locks are 35% easier to pick again, and picking a lock leaves you '
+_chain_set('good_the_useful_lockpick', 'a', text='Locks are {good_the_useful_lockpick.a_lockpick}% easier to pick, and while you pick a lock (and for '
+           '5 seconds after) you are {good_the_useful_lockpick.a_detection}% harder to detect.',
+           add_entries=[E('detection', N('good_the_useful_lockpick.a_detection'), func='add', t0=LOCKPICKING)])
+_chain_set('good_the_useful_lockpick', 'am', text='Locks are {good_the_useful_lockpick.am_lockpick}% easier to pick again, and picking a lock leaves you '
            'invisible for 5 seconds.')
 _chain_set('good_bending_the_world', 'am', later='Magelight weakening enemies (research: where the light lands)')
 for (_oid, _part), (_name, _text, _effs, _entries, _scripts) in CHAIN_PERKS.items():
@@ -2024,10 +2175,11 @@ def _chain_entries(oid, part, entries, text):
     n, _t, effs, _e, scr = CHAIN_PERKS[(oid, part)]
     CHAIN_PERKS[(oid, part)] = (n, text, effs, entries, scr)
     PERKS[chain_key(oid, part)] = (n, text, entries)
-_chain_entries('good_rage_against_the_dead', 'b', less_damage_near_undead(10),
+_chain_entries('good_rage_against_the_dead', 'b', less_damage_near_undead(N('good_rage_against_the_dead.b_taken')),
                'While a hostile undead is within 5 meters, you take 10% less damage of every kind, and hostile '
                'undead that close move 5% slower.')
-_chain_entries('good_rage_against_the_dead', 'bm', less_damage_near_undead(30) + damage_to(10, UNDEAD + NEAR_3M),
+_chain_entries('good_rage_against_the_dead', 'bm', less_damage_near_undead(N('good_rage_against_the_dead.bm_taken')) +
+               damage_to(N('good_rage_against_the_dead.bm_damage'), UNDEAD + NEAR_3M),
                'While a hostile undead is within 5 meters, you take 30% less damage of every kind. Hostile undead '
                'within 3 meters take 5 sun damage per second, move 15% slower and take 10% more damage from you. '
                'Each one that comes that close has a 5% chance to be turned and flee for 30 seconds.')
@@ -2039,8 +2191,11 @@ AURA_REACTS += ['rageB', 'rageBM']
 # ==========================================================================================
 # Summons: % more Health / Stamina, added to each summon once (WAY_PlayerAlias.NoteSummon, when the
 # boost ability is put on it): boost key -> (Health %, Stamina %). Armor: a perk on the summon.
-SUMMON_BOOST_PCT = {'chain_kinship_a': (30, 0), 'chain_scamps_a': (25, 25), 'chain_scamps_am': (40, 0)}
-SUMMON_BOOST['chain_kinship_a'] = ('Kinship: Your Undead', [], damage_to(10, ()) + [E('armor_rating', up(30))])
+SUMMON_BOOST_PCT = {'chain_kinship_a': (N('good_kinship_with_the_dead.a_health_armor'), 0),
+                    'chain_scamps_a': (N('good_scamps_for_chores.a_health_stamina'), N('good_scamps_for_chores.a_health_stamina')),
+                    'chain_scamps_am': (N('good_scamps_for_chores.am_health'), 0)}
+SUMMON_BOOST['chain_kinship_a'] = ('Kinship: Your Undead', [], damage_to(N('good_kinship_with_the_dead.a_damage'), ()) +
+                                   [E('armor_rating', up(N('good_kinship_with_the_dead.a_health_armor')))])
 PERKS[summon_key('chain_kinship_a')] = (SUMMON_BOOST['chain_kinship_a'][0], '', SUMMON_BOOST['chain_kinship_a'][2])
 # Kinship B: Magicka regenerates 10% faster per allied undead in a fight (WAY_ChainAuras counts them into
 # WAY_UndeadAlliesGlobal every second; one conditioned effect per ally, up to KINSHIP_COUNTED)
@@ -2048,22 +2203,22 @@ CHAIN_GLOBALS.append('WAY_UndeadAlliesGlobal')
 KINSHIP_COUNTED = 6
 for _n in range(1, KINSHIP_COUNTED + 1):
     EFFECT_CONDITIONS['undead_allies_%d' % _n] = [c('GetGlobalValue', 'WAY_UndeadAlliesGlobal', '>=', _n)]
-AURA_NUM.update({'SkeletonEvery': 10, 'SkeletonChance': 10, 'PotionAllyMeters': 10, 'PotionRestore': 5,
+AURA_NUM.update({'SkeletonEvery': 10, 'SkeletonChance': N('good_kinship_with_the_dead.b_skeleton_chance'), 'PotionAllyMeters': 10, 'PotionRestore': 5,
                  'PoisonSpreadKill': 5, 'PoisonSpreadHit': 10, 'PoisonSpreadDeath': 20, 'PoisonTimes': 3,
                  'PoisonSeconds': 30})
 
-_chain_set('good_kinship_with_the_dead', 'a', text='Your summoned and raised undead last 50% longer, deal 10% more '
-           'damage and have 30% more Health and armor. You have 20 more Magicka.')
+_chain_set('good_kinship_with_the_dead', 'a', text='Your summoned and raised undead last {good_kinship_with_the_dead.a_duration}% longer, deal {good_kinship_with_the_dead.a_damage}% more '
+           'damage and have {good_kinship_with_the_dead.a_health_armor}% more Health and armor. You have 20 more Magicka.')
 _chain_set('good_kinship_with_the_dead', 'b', text='You can have two more summons at once. In a fight, your Magicka '
-           'regenerates 10% faster for each of your undead, and every 10 seconds there is a 10% chance a '
+           'regenerates {good_kinship_with_the_dead.b_magicka_regen}% faster for each of your undead, and every 10 seconds there is a {good_kinship_with_the_dead.b_skeleton_chance}% chance a '
            'skeleton rises to help you for 30 seconds.',
-           add_effs=[('chain_magicka_rate', 10, 'undead_allies_%d' % _n) for _n in range(1, KINSHIP_COUNTED + 1)],
+           add_effs=[('chain_magicka_rate', N('good_kinship_with_the_dead.b_magicka_regen'), 'undead_allies_%d' % _n) for _n in range(1, KINSHIP_COUNTED + 1)],
            later='double undead from Novice and Apprentice spells (research)')
-_chain_set('good_scamps_for_chores', 'a', text='Your summoned daedra deal 15% more damage and have 25% more Health '
+_chain_set('good_scamps_for_chores', 'a', text='Your summoned daedra deal {good_scamps_for_chores.a_damage}% more damage and have {good_scamps_for_chores.a_health_stamina}% more Health '
            'and Stamina.')
-_chain_set('good_scamps_for_chores', 'am', text='You can summon one more daedra, daedra summons last 25% longer, and '
-           'your summoned daedra deal 30% more damage and have 40% more Health.')
-_chain_set('good_the_freezing_argonian', 'a', text='Potions you make are 20% stronger, and drinking one also restores '
+_chain_set('good_scamps_for_chores', 'am', text='You can summon one more daedra, daedra summons last {good_scamps_for_chores.am_duration}% longer, and '
+           'your summoned daedra deal {good_scamps_for_chores.am_damage}% more damage and have {good_scamps_for_chores.am_health}% more Health.')
+_chain_set('good_the_freezing_argonian', 'a', text='Potions you make are {good_the_freezing_argonian.a_potency}% stronger, and drinking one also restores '
            '5 Health, Stamina and Magicka.')
 _chain_set('good_the_freezing_argonian', 'am', text='Potions you make are 30% stronger again, and when you drink one, '
            'your followers and summons within 10 meters get it too.', later='potions lasting 15% longer (research)')
@@ -2073,15 +2228,16 @@ _chain_set('good_the_freezing_argonian', 'b', text='Poisons you make are 30% str
 _chain_set('good_the_freezing_argonian', 'bm', "Argonian Mastery: The Plague",
            'Your poisons hit three times as hard and spread to enemies within 10 meters with every poisoned hit, '
            'and to enemies within 20 meters when a poisoned enemy dies.')
-_chain_set('good_the_ingredient_hunter', 'b', text='Every plant you harvest gives double (with a 10% chance of '
-           'triple), and containers and bodies hold 50% more ingredients again.')
-CHAIN_PERKS[('good_the_ingredient_hunter', 'b')][4].append(('harvest_more', 10, '3'))
+_chain_set('good_the_ingredient_hunter', 'b', text='Every plant you harvest gives double (with a {good_the_ingredient_hunter.b_triple_chance}% chance of '
+           'triple), and containers and bodies hold {good_the_ingredient_hunter.b_more_ingredients}% more ingredients again.')
+CHAIN_PERKS[('good_the_ingredient_hunter', 'b')][4].append(('harvest_more', N('good_the_ingredient_hunter.b_triple_chance'), '3'))
 _chain_set('good_the_ingredient_hunter', 'bm', 'Hunter Mastery: Overflowing Baskets',
-           'Every plant you harvest gives at least double: a 50% chance of triple, 30% of four times and 10% of '
+           'Every plant you harvest gives at least double: a {good_the_ingredient_hunter.bm_triple_chance}% chance of triple, {good_the_ingredient_hunter.bm_quad_chance}% of four times and {good_the_ingredient_hunter.bm_quint_chance}% of '
            'five times as much.')
-# (the Mastery comes on top of the second perk's 10% triple: 40 + 10 = 50% triple in all)
-CHAIN_PERKS[('good_the_ingredient_hunter', 'bm')][4].extend([('harvest_more', 40, '3'), ('harvest_more', 30, '4'),
-                                                             ('harvest_more', 10, '5')])
+# (the Mastery comes on top of the second perk's triple chance: 40 + 10 = 50% triple in all)
+CHAIN_PERKS[('good_the_ingredient_hunter', 'bm')][4].extend([
+    ('harvest_more', N('good_the_ingredient_hunter.bm_triple_chance') - N('good_the_ingredient_hunter.b_triple_chance'), '3'), ('harvest_more', N('good_the_ingredient_hunter.bm_quad_chance'), '4'),
+    ('harvest_more', N('good_the_ingredient_hunter.bm_quint_chance'), '5')])
 for (_oid, _part), (_name, _text, _effs, _entries, _scripts) in CHAIN_PERKS.items():
     _k = chain_key(_oid, _part)
     if _entries:
@@ -2125,11 +2281,11 @@ SPEED_WHATS = {'attack_speed', 'undead_slow', 'keyword_cast', 'dual_keyword_cast
 
 # the old WeaponSpeedMult effects go
 B['bad_the_snapped_bowstring'] = ('Injury: Cut Fingers', [], 'all')
-SCRIPTS['bad_the_snapped_bowstring'] = [('attack_speed', -15, None)]
+SCRIPTS['bad_the_snapped_bowstring'] = [('attack_speed', -N('bad_the_snapped_bowstring.attack_speed'), None)]
 B['good_a_werewolf_best_friend'] = ('Good: A Werewolf Best Friend', [('fortify_stamina', 20)], 'part')
-B['good_watching_the_fighters'] = ('Good: Watching the Fighters', [('speed', 5, 'in_combat')], 'part')
-SCRIPTS.setdefault('good_a_werewolf_best_friend', []).append(('attack_speed', 10, 'melee'))
-SCRIPTS.setdefault('good_watching_the_fighters', []).append(('attack_speed', 10, 'melee'))
+B['good_watching_the_fighters'] = ('Good: Watching the Fighters', [('speed', N('good_watching_the_fighters.speed'), 'in_combat')], 'part')
+SCRIPTS.setdefault('good_a_werewolf_best_friend', []).append(('attack_speed', N('good_a_werewolf_best_friend.swing'), 'melee'))
+SCRIPTS.setdefault('good_watching_the_fighters', []).append(('attack_speed', N('good_watching_the_fighters.swing'), 'melee'))
 for _k in ['weapon_speed'] + GOOD_WEAPON_SPEED:
     EFFECTS.pop(_k)
     ALWAYS_HIDDEN.discard(_k)
@@ -2151,68 +2307,70 @@ def _scripts(oid, part, *items):
 
 _chain_set('good_arrow_through_the_window', 'a', text='Bows deal 10% more damage and draw 25% faster.',
            later='two arrows per shot (research)')
-_scripts('good_arrow_through_the_window', 'a', ('attack_speed', 25, 'bow'))
+_scripts('good_arrow_through_the_window', 'a', ('attack_speed', N('good_arrow_through_the_window.a_draw'), 'bow'))
 CHAIN_PERKS[('good_arrow_through_the_window', 'am')] = ('Arrow Mastery: Rapid Fire', 'Bows draw 30% faster again.',
-                                                         [], [], [('attack_speed', 30, 'bow')])
+                                                         [], [], [('attack_speed', N('good_arrow_through_the_window.am_draw'), 'bow')])
 CHAIN_LATER[('good_arrow_through_the_window', 'am')] = 'five arrows per shot (research)'
-_chain_set('good_watching_the_fighters', 'b', text='One-handed weapons deal 25% more damage, and 15% more again '
-           'when you hold one in each hand. With a shield your armor is 15% better. With a spell in the other '
-           'hand, your one-handed weapon swings 10% faster and your spells charge 15% faster.')
-_scripts('good_watching_the_fighters', 'b', ('attack_speed', 10, 'spell_hand'), ('weapon_hand_cast', 15, None))
-_chain_set('good_struck_by_lightning', 'b', text='Shock spells cost 10% less and cast 5% faster. While you hold '
-           'a shock spell in each hand, they cost 10% less again.',
-           add_entries=[E('spell_cost', down(10), t0=both_hands('MagicDamageShock'), t1=SHOCK)])
-_scripts('good_struck_by_lightning', 'b', ('keyword_cast', 5, 'MagicDamageShock'))
-_chain_set('good_struck_by_lightning', 'bm', text='Shock spells cost 20% less, cast 20% faster and are 20% '
-           'stronger, and 15% stronger again against enemies above half Health.')
-_scripts('good_struck_by_lightning', 'bm', ('keyword_cast', 20, 'MagicDamageShock'))
-_chain_set('good_throwing_hands', 'a', text='Your fists swing 15% faster, and unarmed power attacks cost 5% less '
+_chain_set('good_watching_the_fighters', 'b', text='One-handed weapons deal {good_watching_the_fighters.b_damage}% more damage, and {good_watching_the_fighters.b_dual_damage}% more again '
+           'when you hold one in each hand. With a shield your armor is {good_watching_the_fighters.b_armor}% better. With a spell in the other '
+           'hand, your one-handed weapon swings {good_watching_the_fighters.b_swing}% faster and your spells charge {good_watching_the_fighters.b_cast}% faster.')
+_scripts('good_watching_the_fighters', 'b', ('attack_speed', N('good_watching_the_fighters.b_swing'), 'spell_hand'), ('weapon_hand_cast', N('good_watching_the_fighters.b_cast'), None))
+_chain_set('good_struck_by_lightning', 'b', text='Shock spells cost {good_struck_by_lightning.b_cost}% less and cast {good_struck_by_lightning.b_cast}% faster. While you hold '
+           'a shock spell in each hand, they cost {good_struck_by_lightning.b_dual_cost}% less again.',
+           add_entries=[E('spell_cost', down(N('good_struck_by_lightning.b_dual_cost')), t0=both_hands('MagicDamageShock'), t1=SHOCK)])
+_scripts('good_struck_by_lightning', 'b', ('keyword_cast', N('good_struck_by_lightning.b_cast'), 'MagicDamageShock'))
+_chain_set('good_struck_by_lightning', 'bm', text='Shock spells cost {good_struck_by_lightning.bm_cost}% less, cast {good_struck_by_lightning.bm_cast}% faster and are {good_struck_by_lightning.bm_damage}% '
+           'stronger, and {good_struck_by_lightning.bm_healthy_damage}% stronger again against enemies above half Health.')
+_scripts('good_struck_by_lightning', 'bm', ('keyword_cast', N('good_struck_by_lightning.bm_cast'), 'MagicDamageShock'))
+_chain_set('good_throwing_hands', 'a', text='Your fists swing {good_throwing_hands.a_swing}% faster, and unarmed power attacks cost {good_throwing_hands.a_stamina}% less '
            'Stamina.')
-_scripts('good_throwing_hands', 'a', ('attack_speed', 15, 'unarmed'))
-_chain_set('good_throwing_hands', 'am', text='With empty hands you move 20% faster, your fists swing 30% faster '
-           'again, you deal 10% more unarmed damage, and power attacks cost 20% less Stamina.')
-_scripts('good_throwing_hands', 'am', ('attack_speed', 30, 'unarmed'))
-_chain_set('good_throwing_hands', 'b', text='Unarmed attacks deal 15% more damage, and your fists swing 5% faster.')
-_scripts('good_throwing_hands', 'b', ('attack_speed', 5, 'unarmed'))
-_chain_set('good_rage_against_the_dead', 'a', text='You deal 10% more damage to the undead, and while a hostile '
-           'undead is within 5 meters you attack 5% faster.')
-_scripts('good_rage_against_the_dead', 'a', ('attack_speed', 5, 'vs_undead'))
-_chain_set('good_rage_against_the_dead', 'am', text='You deal 40% more damage to the undead, your attacks ignore '
-           '30% of their armor, and every undead you kill heals you for 15 Health. While a hostile undead is '
-           'within 5 meters, you move and attack 10% faster.', add_effs=[('chain_speed', 10, 'undead_near')])
-_scripts('good_rage_against_the_dead', 'am', ('attack_speed', 10, 'vs_undead'))
-_chain_set('good_rage_against_the_dead', 'b', text='While a hostile undead is within 5 meters, you take 10% less '
-           'damage of every kind, and hostile undead that close move and attack 5% slower.')
-_scripts('good_rage_against_the_dead', 'b', ('undead_slow', 5, '5'))
-_chain_set('good_rage_against_the_dead', 'bm', text='While a hostile undead is within 5 meters, you take 30% less '
+_scripts('good_throwing_hands', 'a', ('attack_speed', N('good_throwing_hands.a_swing'), 'unarmed'))
+_chain_set('good_throwing_hands', 'am', text='With empty hands you move {good_throwing_hands.am_speed}% faster, your fists swing {good_throwing_hands.am_swing}% faster '
+           'again, you deal {good_throwing_hands.am_damage}% more unarmed damage, and power attacks cost {good_throwing_hands.am_stamina}% less Stamina.')
+_scripts('good_throwing_hands', 'am', ('attack_speed', N('good_throwing_hands.am_swing'), 'unarmed'))
+_chain_set('good_throwing_hands', 'b', text='Unarmed attacks deal {good_throwing_hands.b_damage}% more damage, and your fists swing {good_throwing_hands.b_swing}% faster.')
+_scripts('good_throwing_hands', 'b', ('attack_speed', N('good_throwing_hands.b_swing'), 'unarmed'))
+_chain_set('good_rage_against_the_dead', 'a', text='You deal {good_rage_against_the_dead.a_damage}% more damage to the undead, and while a hostile '
+           'undead is within 5 meters you attack {good_rage_against_the_dead.a_attack_speed}% faster.')
+_scripts('good_rage_against_the_dead', 'a', ('attack_speed', N('good_rage_against_the_dead.a_attack_speed'), 'vs_undead'))
+_chain_set('good_rage_against_the_dead', 'am', text='You deal {good_rage_against_the_dead.am_damage}% more damage to the undead, your attacks ignore '
+           '{good_rage_against_the_dead.am_armor_pen}% of their armor, and every undead you kill heals you for 15 Health. While a hostile undead is '
+           'within 5 meters, you move and attack {good_rage_against_the_dead.am_speed}% faster.', add_effs=[('chain_speed', N('good_rage_against_the_dead.am_speed'), 'undead_near')])
+_scripts('good_rage_against_the_dead', 'am', ('attack_speed', N('good_rage_against_the_dead.am_speed'), 'vs_undead'))
+_chain_set('good_rage_against_the_dead', 'b', text='While a hostile undead is within 5 meters, you take {good_rage_against_the_dead.b_taken}% less '
+           'damage of every kind, and hostile undead that close move and attack {good_rage_against_the_dead.b_slow}% slower.')
+_scripts('good_rage_against_the_dead', 'b', ('undead_slow', N('good_rage_against_the_dead.b_slow'), '5'))
+_chain_set('good_rage_against_the_dead', 'bm', text='While a hostile undead is within 5 meters, you take {good_rage_against_the_dead.bm_taken}% less '
            'damage of every kind. Hostile undead within 3 meters take 5 sun damage per second, move and attack '
-           '15% slower and take 10% more damage from you. Each one that comes that close has a 5% chance to be '
+           '{good_rage_against_the_dead.bm_slow}% slower and take {good_rage_against_the_dead.bm_damage}% more damage from you. Each one that comes that close has a {good_rage_against_the_dead.bm_turn_chance}% chance to be '
            'turned and flee for 30 seconds.')
-_scripts('good_rage_against_the_dead', 'bm', ('undead_slow', 15, '3'))
-_chain_set('good_one_with_the_snow', 'am', text='Frost spells cost 30% less and cast 20% faster, slow the enemy by '
-           '60% for 10 seconds and drain 10 Stamina per second while they do.')
-_scripts('good_one_with_the_snow', 'am', ('keyword_cast', 20, 'MagicDamageFrost'))
-_chain_set('good_a_vampire_friend', 'am', text='You deal 20% more damage to vampires again, and they leave four '
-           'times as much vampire dust. While a hostile vampire is within 5 meters, you move and attack 10% '
-           'faster.', add_effs=[('chain_speed', 10, 'vampire_near')])
-_scripts('good_a_vampire_friend', 'am', ('attack_speed', 10, 'vs_vampire'))
+_scripts('good_rage_against_the_dead', 'bm', ('undead_slow', N('good_rage_against_the_dead.bm_slow'), '3'))
+_chain_set('good_one_with_the_snow', 'am', text='Frost spells cost {good_one_with_the_snow.am_cost}% less and cast {good_one_with_the_snow.am_cast}% faster, slow the enemy by '
+           '{good_one_with_the_snow.am_slow}% for 10 seconds and drain 10 Stamina per second while they do.')
+_scripts('good_one_with_the_snow', 'am', ('keyword_cast', N('good_one_with_the_snow.am_cast'), 'MagicDamageFrost'))
+_chain_set('good_a_vampire_friend', 'am', text='You deal {good_a_vampire_friend.am_damage}% more damage to vampires again, and they leave four '
+           'times as much vampire dust. While a hostile vampire is within 5 meters, you move and attack {good_a_vampire_friend.am_speed}% '
+           'faster.', add_effs=[('chain_speed', N('good_a_vampire_friend.am_speed'), 'vampire_near')])
+_scripts('good_a_vampire_friend', 'am', ('attack_speed', N('good_a_vampire_friend.am_speed'), 'vs_vampire'))
 CHAIN_PERKS[('good_fire_and_flame', 'a')] = (
-    'Flame: Quick Fire', 'Fire spells cast 10% faster. While you hold a fire spell in each hand, you move 10% '
-    'faster and fire spells cost 10% less.', [('chain_speed', 10, 'dual_fire')],
-    [E('spell_cost', down(10), t0=both_hands('MagicDamageFire'), t1=FIRE)], [('keyword_cast', 10, 'MagicDamageFire')])
+    'Flame: Quick Fire', 'Fire spells cast {good_fire_and_flame.a_cast}% faster. While you hold a fire spell in each hand, you move {good_fire_and_flame.a_dual_speed}% '
+    'faster and fire spells cost {good_fire_and_flame.a_dual_cost}% less.', [('chain_speed', N('good_fire_and_flame.a_dual_speed'), 'dual_fire')],
+    [E('spell_cost', down(N('good_fire_and_flame.a_dual_cost')), t0=both_hands('MagicDamageFire'), t1=FIRE)], [('keyword_cast', N('good_fire_and_flame.a_cast'), 'MagicDamageFire')])
 CHAIN_LATER.pop(('good_fire_and_flame', 'a'))
-_chain_set('good_fire_and_flame', 'am', text='Fire spells cost 40% less, are 15% stronger and cast 30% faster. '
-           'While you hold a fire spell in each hand and cast them one at a time, they cast 35% faster again and '
-           'are 10% stronger again.',
-           add_entries=[E('spell_magnitude', up(10), t0=both_hands('MagicDamageFire') + NOT_DUAL_CASTING, t1=FIRE)])
-_scripts('good_fire_and_flame', 'am', ('keyword_cast', 30, 'MagicDamageFire'), ('dual_keyword_cast', 35, 'MagicDamageFire'))
-_chain_set('good_fire_and_flame', 'bm', text='Fire spells are 30% stronger, last 25% longer and cast 10% faster. '
+_chain_set('good_fire_and_flame', 'am', text='Fire spells cost {good_fire_and_flame.am_cost}% less, are {good_fire_and_flame.am_damage}% stronger and cast {good_fire_and_flame.am_cast}% faster. '
+           'While you hold a fire spell in each hand and cast them one at a time, they cast {good_fire_and_flame.am_dual_cast}% faster again and '
+           'are {good_fire_and_flame.am_dual_damage}% stronger again.',
+           add_entries=[E('spell_magnitude', up(N('good_fire_and_flame.am_dual_damage')), t0=both_hands('MagicDamageFire') + NOT_DUAL_CASTING,
+                          t1=FIRE)])
+_scripts('good_fire_and_flame', 'am', ('keyword_cast', N('good_fire_and_flame.am_cast'), 'MagicDamageFire'),
+         ('dual_keyword_cast', N('good_fire_and_flame.am_dual_cast'), 'MagicDamageFire'))
+_chain_set('good_fire_and_flame', 'bm', text='Fire spells are {good_fire_and_flame.bm_damage}% stronger, last {good_fire_and_flame.bm_duration}% longer and cast {good_fire_and_flame.bm_cast}% faster. '
            'They set enemies alight with Pure Burn (20 fire damage per second for 10 seconds), which jumps to '
            'enemies within 3 meters, and an enemy that dies by fire leaves a flame atronach for 30 seconds.')
-_scripts('good_fire_and_flame', 'bm', ('keyword_cast', 10, 'MagicDamageFire'))
+_scripts('good_fire_and_flame', 'bm', ('keyword_cast', N('good_fire_and_flame.bm_cast'), 'MagicDamageFire'))
 _chain_set('good_scamps_for_chores', 'b', text='Daedra summoning spells cost 15% less and cast 10% faster.',
            later='the Minor Oblivion Gate spell')
-_scripts('good_scamps_for_chores', 'b', ('keyword_cast', 10, 'WAY_SummonDaedra'))   # 0.37.0: by what they summon
+_scripts('good_scamps_for_chores', 'b', ('keyword_cast', N('good_scamps_for_chores.b_cast'), 'WAY_SummonDaedra'))   # 0.37.0: by what they summon
 for (_oid, _part), (_name, _text, _effs, _entries, _scripts_) in CHAIN_PERKS.items():
     _k = chain_key(_oid, _part)
     if _entries:
@@ -2247,7 +2405,7 @@ GOOD_POWERS = {
         'Five skeletons rise to fight for you for 60 seconds. Once a day.'),
     'good_foxy_s_spirit': (4, 'spell', 'Summon Foxy', 'WAY_SpellSummonFoxy', 'Novice', 5, 'SummonFamiliar',
         "Foxy's spirit fights for you for 60 seconds. His bite chills the enemy: 5 frost damage over 30 seconds "
-        'and 20% slower.'),
+        'and {good_foxy_s_spirit.bite_slow}% slower.'),
     'good_the_atronach_returns': (5, 'spell', 'Friend-onach', 'WAY_SpellFriendOnach', 'Adept', 0, 'SummonFlameAtronach',
         'Costs 15 Stamina instead of Magicka. A flame atronach fights for you for 60 seconds, with half your '
         'Stamina as Health and 1 more damage for every 5 Stamina you have.'),
@@ -2285,7 +2443,7 @@ AV_INDEX = {'Variable09': 76}
 EFFECTS['foxy_frost'] = ('WAY_FxFoxyFrost', 'AlchDamageHealthDuration', None, "Foxy's Bite",
                          'Frost bite: <mag> frost damage per second.')
 EFFECT_DATA['foxy_frost'] = {'flags_on': 0, 'flags_off': 0, 'resist': 43, 'delivery': 1}   # FrostResist, contact
-HIT_SPELLS['WAY_SpFoxyBite'] = ("Foxy's Bite", [('foxy_frost', round(5 / 30.0, 4), 30), ('FrostSlowFFContact', 20, 30)])
+HIT_SPELLS['WAY_SpFoxyBite'] = ("Foxy's Bite", [('foxy_frost', round(5 / 30.0, 4), 30), ('FrostSlowFFContact', N('good_foxy_s_spirit.bite_slow'), 30)])
 SUMMON_BOOST.update({
     'summon_foxy': ("Foxy's Bite", [], [E('attack_damage', 3, func='set'), E('hit_spell', 'WAY_SpFoxyBite', func='spell')]),
     'summon_friend_onach': ('Friend-onach', [], [E('attack_damage', (AV_INDEX[FRIEND_ONACH_AV], 1.0), func='add_av'),
@@ -2342,13 +2500,13 @@ SCRIPT_SPELLS.update({'WAY_SpChainSunlight': ('ChainSunlight', 'Sunlight', [('WA
 AURA_SPELLS.update({
     'WAY_SpChainHeartBlast': ('ChainHeartBlast', 'Second Heart', 3, [('WAY_FxChainHeartBlast', 500, 0)]),
     'WAY_SpChainHeartSafe': ('ChainHeartSafe', 'Second Heart', 0, [('WAY_FxChainHeartSafe', 0, 5),
-                                                                   ('FortifyMagickaRateFFSelf', 200, 10)]),
+                                                                   ('FortifyMagickaRateFFSelf', N('good_the_shooting_star.heart_magicka_regen'), 10)]),
 })
-AURA_NUM.update({'HeartPct': 10, 'HeartMeters': 10})
-SECOND_HEART_TEXT = ('Once a day, when your Health falls to 10% or less, your second heart beats: enemies within '
+AURA_NUM.update({'HeartPct': N('good_the_shooting_star.heart_health'), 'HeartMeters': 10})
+SECOND_HEART_TEXT = ('Once a day, when your Health falls to {good_the_shooting_star.heart_health}% or less, your second heart beats: enemies within '
                      '10 meters take 500 damage, nothing can hit you for 5 seconds, and your Magicka regenerates '
-                     '200% faster for 10 seconds.')
-_chain_set('good_the_lonely_khajiit_ghost', 'a', text='The undead deal 30% less damage to you. You have the Return '
+                     '{good_the_shooting_star.heart_magicka_regen}% faster for 10 seconds.')
+_chain_set('good_the_lonely_khajiit_ghost', 'a', text='The undead deal {good_the_lonely_khajiit_ghost.a_undead_taken}% less damage to you. You have the Return '
            'to Rest power: once a day, every hostile undead within 15 meters dies, and bosses burn in sunlight '
            'for 10 damage per second for 30 seconds instead.')
 _chain_set('good_one_with_the_snow', 'bm', text=CHAIN_PERKS[('good_one_with_the_snow', 'bm')][1] + ' You have the '
@@ -2378,7 +2536,7 @@ for (_oid, _part) in (('good_the_lonely_khajiit_ghost', 'a'), ('good_one_with_th
 # ==========================================================================================
 START_WHATS = ['small_animals_help', 'heal_pulse', 'shock_touch', 'shocking_comeback', 'down_you_go',
                'fire_touch', 'banisher_blast']
-SCRIPTS['good_foxy'] = SCRIPTS['good_foxy'] + [('small_animals_help', 10, None)]
+SCRIPTS['good_foxy'] = SCRIPTS['good_foxy'] + [('small_animals_help', N('good_foxy.help_chance'), None)]
 SCRIPTS['good_heart_and_soul_healing'] = SCRIPTS.get('good_heart_and_soul_healing', []) + [('heal_pulse', 5, None)]
 SCRIPTS['good_struck_by_lightning'] = SCRIPTS.get('good_struck_by_lightning', []) + [('shock_touch', 1, None), ('shocking_comeback', 1, None)]
 SCRIPTS['good_throwing_hands'] = SCRIPTS.get('good_throwing_hands', []) + [('down_you_go', 1, None)]
@@ -2387,12 +2545,12 @@ SCRIPTS['good_banisher_of_daedra'] = SCRIPTS.get('good_banisher_of_daedra', []) 
 WATCHER_NEEDED |= {'shock_touch', 'down_you_go', 'fire_touch', 'banisher_blast'}   # hits and kills
 
 # numbers the design leaves open are marked "picked" (flagged to Rusted-1)
-CHAIN_HIT.update({'ShockTouchStun': 5,        # picked: "small paralysis chance" -> 5% for 5 s
+CHAIN_HIT.update({'ShockTouchStun': N('good_struck_by_lightning.paralyze_chance'),        # picked: "small paralysis chance" -> 5% for 5 s
                   'ShockTouchDrain': 5,       # picked: "drain the target's Magicka to you" -> 5 per hit
-                  'BanisherMeters': 7, 'BanisherEvery': 60, 'BanisherFinish': 25, 'DownSeconds': 15})
-AURA_NUM.update({'FoxyHelp': 10, 'FoxyMeters': 20,       # picked: animals within 20 m
+                  'BanisherMeters': 7, 'BanisherEvery': 60, 'BanisherFinish': N('good_banisher_of_daedra.finish_health'), 'DownSeconds': 15})
+AURA_NUM.update({'FoxyHelp': N('good_foxy.help_chance'), 'FoxyMeters': 20,       # picked: animals within 20 m
                  'FoxyEvery': 10,                        # picked: a new roll every 10 s of a fight
-                 'ComebackPct': 25, 'ComebackMeters': 10, 'ComebackEvery': 30,
+                 'ComebackPct': N('good_struck_by_lightning.comeback_health'), 'ComebackMeters': 10, 'ComebackEvery': 30,
                  'FireStartHeal': 1, 'PulseHeal': 5, 'PulseEvery': 5, 'PulseMeters': 15})
 FIRE_TOUCH = {'per_second': 2, 'seconds': 15}            # picked: the 15 s burn deals 2 fire damage a second
 BANISH_EFFECTS = ['BanishFFActor50', 'BanishFFActor75', 'EnchBanishFFContact']   # vanilla banishing
@@ -2421,23 +2579,23 @@ PULSE_SHADER = 'HealFXS'                 # 0.19.1: vanilla healing glow on allie
 TEST_FOX = 'EncFox'
 
 SCRIPT_CARRIERS['good_foxy'] = ('Foxy', 'Foxes, rabbits, chickens and goats no longer run from you. In a fight, each '
-                                'one within 20 meters has a 10% chance to fight beside you until the fight ends.')
+                                'one within 20 meters has a {good_foxy.help_chance}% chance to fight beside you until the fight ends.')
 def _start_text(oid, text):
     name, _old, entries = PERKS[oid]
     PERKS[oid] = (name, text, entries)
-_start_text('good_heart_and_soul_healing', 'Healing spells cost 5% less. While you cast a healing spell, and for 5 '
+_start_text('good_heart_and_soul_healing', 'Healing spells cost {good_heart_and_soul_healing.cost}% less. While you cast a healing spell, and for 5 '
             'seconds after, your followers and summons within 15 meters heal 5 Health every 5 seconds.')
-_start_text('good_struck_by_lightning', 'Shock spells are 20% stronger, drain 5 Magicka from the enemy to you, and '
-            'have a 5% chance to paralyze them for 5 seconds. Shocking Comeback: when you fall below 25% Health, '
+_start_text('good_struck_by_lightning', 'Shock spells are {good_struck_by_lightning.damage}% stronger, drain 5 Magicka from the enemy to you, and '
+            'have a {good_struck_by_lightning.paralyze_chance}% chance to paralyze them for 5 seconds. Shocking Comeback: when you fall below {good_struck_by_lightning.comeback_health}% Health, '
             'enemies within 10 meters are stunned for 5 seconds and take 20 shock damage per second for 10 seconds '
             '(at most every 30 seconds).')
-_start_text('good_throwing_hands', 'Unarmed attacks deal 15% more damage. Down you go: an unarmed power attack that '
+_start_text('good_throwing_hands', 'Unarmed attacks deal {good_throwing_hands.damage}% more damage. Down you go: an unarmed power attack that '
             'lands while you are jumping (or just after) knocks the enemy down for 15 seconds.')
-_start_text('good_fire_and_flame', 'Fire spells are 50% stronger and leave the enemy burning for 15 seconds (2 fire '
+_start_text('good_fire_and_flame', 'Fire spells are {good_fire_and_flame.damage}% stronger and leave the enemy burning for 15 seconds (2 fire '
             'damage per second). In a fight, every burning enemy within 20 meters heals you 1 Health per second.')
-_start_text('good_banisher_of_daedra', 'Daedra deal 5% less damage to you. A daedra you kill or banish explodes in a '
+_start_text('good_banisher_of_daedra', 'Daedra deal {good_banisher_of_daedra.taken}% less damage to you. A daedra you kill or banish explodes in a '
             'fireball: enemies within 7 meters take 150 fire damage and then 15 per second for 10 seconds, daedra '
-            'take double, and daedra left under 25% Health are destroyed. At most once a minute.')
+            'take double, and daedra left under {good_banisher_of_daedra.finish_health}% Health are destroyed. At most once a minute.')
 
 # ==========================================================================================
 # Stage 4 step 4 build 4d (0.20.0): Minor Oblivion Gate (Scamps for chores B; B Mastery: two at once).
@@ -2469,7 +2627,7 @@ GOOD_SUMMONS.update({'WAY_GateDremora%d' % (i + 1): (t, 'Dremora', GATE['Seconds
                      for i, t in enumerate(GATE_DREMORA)})
 GOOD_SUMMONS.update({'WAY_GateAtronach%d' % (i + 1): (t, 'Flame Atronach', GATE['Seconds'], False)
                      for i, t in enumerate(GATE_ATRONACH)})
-_chain_set('good_scamps_for_chores', 'b', text='Daedra summoning spells cost 15% less and cast 10% faster. You know '
+_chain_set('good_scamps_for_chores', 'b', text='Daedra summoning spells cost {good_scamps_for_chores.b_cost}% less and cast {good_scamps_for_chores.b_cast}% faster. You know '
            'the Minor Oblivion Gate spell (Expert Conjuration, 120 Magicka): ' + GATE_TEXT[0].lower() + GATE_TEXT[1:]
            + ' One gate at a time.')
 CHAIN_PERKS[('good_scamps_for_chores', 'bm')] = ('Scamps Mastery: Dagon\'s Heir',   # picked name
@@ -2494,7 +2652,7 @@ for (_oid, _part) in (('good_scamps_for_chores', 'b'), ('good_scamps_for_chores'
 # ==========================================================================================
 LEGION_TEXT = ('Seventeen armored skeletons fight for you for 5 in-game hours: 8 warriors, 4 archers, 2 battle mages, '
                'and a commander with 2 guardians. They arrive in waves and fight as one, going after big groups and strong enemies first. Within 20 meters '
-               'of the commander, you and your allies deal 25% more damage and take 25% less. Once a day; using '
+               'of the commander, you and your allies deal {good_kinship_with_the_dead.am_aura}% more damage and take {good_kinship_with_the_dead.am_aura}% less. Once a day; using '
                'it again while they are out sends them back without using up the day.')
 RALLY_TEXT = ('While the Legion is out: switch between following its commander into the fight (going after big '
               'groups and strong enemies) and holding around you (only fighting enemies near you).')
@@ -2580,7 +2738,7 @@ LEGION_FOLLOW = {'Warrior': (250, 550), 'Archer': (450, 800), 'FireMage': (400, 
                  'Guardian': (200, 450), 'Commander': (200, 450)}
 LEGION_AGGRESSION = 1    # 0.21.2: aggressive (attack enemies on sight); the mod's other summons stay unaggressive
 LEGION_LIFETIME = 7200.0           # safety net: a soldier the controller lost goes back after 2 real hours
-LEGION_AURA = {'Meters': 20, 'Pct': 25}
+LEGION_AURA = {'Meters': 20, 'Pct': N('good_kinship_with_the_dead.am_aura')}
 # The aura: +25% damage, and "+25% to all damage resistances" read as 25% less damage from weapons and
 # from fire, frost and shock spells (relative, so it stacks with any overhaul's own perks).
 LEGION_AURA_ENTRIES = [E('attack_damage', up(LEGION_AURA['Pct'])),
@@ -2601,7 +2759,7 @@ LEGION_AURA_ENTRIES = [E('attack_damage', up(LEGION_AURA['Pct'])),
 SWARM_TEXT = ('Thirty-one skeletons fight for you for 5 in-game hours: 16 warriors, 8 archers, 4 mages, and a '
               'commander with 2 guardians. They arrive in waves, then split into small groups that hunt the '
               'weakest enemies first. Within 35 meters of the commander, you and your allies move and attack '
-              '10% faster. A fallen skeleton has a 30% chance to rise once more, weaker. Once a day; using it '
+              '{good_kinship_with_the_dead.bm_aura}% faster. A fallen skeleton has a {good_kinship_with_the_dead.bm_rise_chance}% chance to rise once more, weaker. Once a day; using it '
               'again while they are out sends them back without using up the day.')
 CHAIN_POWERS['kinBM'] = (13, 'lesser', 'Summon the Swarm', 'WAY_PowerSummonTheSwarm', None, 0, 'NN01PerkEffect',
                          SWARM_TEXT)
@@ -2664,10 +2822,10 @@ SWARM = {'Hours': 5.0,            # the design: 5 in-game hours
          'DefendMeters': 15,      # the commander (and his guardians once he falls) only fight enemies within 15 m of you
          'AlertMeters': 25,       # out of a fight, enemies within 25 m of you are hunted at once (as the Legion)
          'LeashMeters': 60,       # out of a fight, a soldier further than 60 m (or behind a door) catches up
-         'RisePct': 30,           # the design: "a chance to rise once more"
+         'RisePct': N('good_kinship_with_the_dead.bm_rise_chance'),           # the design: "a chance to rise once more"
          'RiseHealthPct': 50,     # the design: "as a weaker skeleton": half its Health
          'AuraMeters': 35,        # the design
-         'AuraPct': 10,           # the design: +10% movement and attack speed
+         'AuraPct': N('good_kinship_with_the_dead.bm_aura'),           # the design: +10% movement and attack speed
          'SquadNearMeters': 15}   # 0.22.1: a squad picks among enemies within 15 m of it before those further away
 # Health as % of your base Health (warrior, archer, mage, guardian, commander) and skills: your level + 15
 # (at least 30, at most 100). Weaker one by one than the Legion (iron and leather), but nearly twice as many.
@@ -2791,13 +2949,13 @@ BREACH_BEAM_SOURCE_MODEL = 'Effects\\FXEmptyObject.nif'
 # ==========================================================================================
 EP['potions_created'] = (89, 2)   # tab 1 the potion; as Ordinator's Double Toil and Trouble
 _chain_set('good_the_ingredient_hunter', 'a',
-           text='Potions you make are 50% stronger, and each brew makes three potions.',
+           text='Potions you make are {good_the_ingredient_hunter.a_potency}% stronger, and each brew makes three potions.',
            add_entries=[E('potions_created', 2, func='add')])
 _chain_set('good_the_ingredient_hunter', 'am', 'Hunter Mastery: Maximum Output', 'Each brew makes five potions.',
            add_entries=[E('potions_created', 2, func='add')], later='getting ingredients back')
-LOCK_BREAK_OPEN_PCT = 5            # the design: "a broken lockpick has a 5% chance to open the lock"
+LOCK_BREAK_OPEN_PCT = N('good_the_useful_lockpick.b_open_chance')  # the design: "a broken lockpick has a 5% chance to open the lock"
 _chain_set('good_the_useful_lockpick', 'b', 'Lockpick: Lucky Break',
-           'When a lockpick breaks, there is a 5% chance the lock opens anyway.')
+           'When a lockpick breaks, there is a {good_the_useful_lockpick.b_open_chance}% chance the lock opens anyway.')
 CHAIN_REACTS.update({'lockB': ('good_the_useful_lockpick', 'b'), 'bendAM': ('good_bending_the_world', 'am')})
 AURA_REACTS += ['lockB', 'bendAM']
 MAGELIGHT_MARK = [c('HasMagicEffect', 'WAY_FxMagelightMark')]
@@ -2809,17 +2967,17 @@ CHAIN_HIT_EFFECTS.update({
 })
 SCRIPT_SPELLS.update({'WAY_SpMagelightMark': ('MagelightMark', 'Magelight Weakness', [('WAY_FxMagelightMark', 0, 2)])})
 AURA_NUM.update({'MagelightMeters': 10,   # the design: "enemies within 10 meters"
-                 'MagelightPct': 5})      # the design: 5% less damage dealt, 5% more taken
+                 'MagelightPct': N('good_bending_the_world.am_mark')})      # the design: 5% less damage dealt, 5% more taken
 _chain_set('good_bending_the_world', 'am',
            text=CHAIN_PERKS[('good_bending_the_world', 'am')][1] + ' Where your Magelight lands, enemies within 10 '
-           'meters of it deal you 5% less damage and take 5% more from you.',
-           add_entries=damage_to(5, MAGELIGHT_MARK) + damage_from(5, MAGELIGHT_MARK))
+           'meters of it deal you {good_bending_the_world.am_mark}% less damage and take {good_bending_the_world.am_mark}% more from you.',
+           add_entries=damage_to(N('good_bending_the_world.am_mark'), MAGELIGHT_MARK) + damage_from(N('good_bending_the_world.am_mark'), MAGELIGHT_MARK))
 CHAIN_LATER.pop(('good_the_shooting_star', 'bm'), None)   # the aura passed in build 2a; the Second Heart in 4b
-BREATH_PCT = 5                     # the design: "hold breath 5% longer"
+BREATH_PCT = N('good_east_empire_sailor.breath')  # the design: "hold breath 5% longer"
 START_WHATS.append('hold_breath')
 SCRIPTS['good_east_empire_sailor'] = SCRIPTS.get('good_east_empire_sailor', []) + [('hold_breath', BREATH_PCT, None)]
 PERKS['good_east_empire_sailor'] = (PERKS['good_east_empire_sailor'][0], PERKS['good_east_empire_sailor'][1][:-1]
-                                    + ', and you can hold your breath 5% longer underwater.',
+                                    + ', and you can hold your breath {good_east_empire_sailor.breath}% longer underwater.',
                                     PERKS['good_east_empire_sailor'][2])
 B['good_east_empire_sailor'] = B['good_east_empire_sailor'][:2] + ('all',)
 for _key in (('good_the_ingredient_hunter', 'a'), ('good_the_ingredient_hunter', 'am'),
@@ -2848,9 +3006,9 @@ VAMPIRE_TURN = {'Chance': 25,       # picked (decision 15's suggestion): 1 in 4
                 'Health': 50,       # picked: the roll comes when the vampire first falls below half Health
                 'Meters': 30}       # picked: vampires within 30 m of you
 VAMPIRE_GIFTS = (0x068525, 0x101072)   # Skyrim.esm LItemGems, LItemEnchJewelryAll (picked: one of the two, 50/50)
-VAMPIRE_PERSUADE_PCT = 10           # the design: "10% persuasion chance with vampires"
+VAMPIRE_PERSUADE_PCT = N('good_a_vampire_friend.bm_persuade')  # the design: "10% persuasion chance with vampires"
 _chain_set('good_a_vampire_friend', 'bm', 'Vampire Mastery: Irresistible',
-           'Persuading vampires is 10% easier. In a fight, a vampire of the opposite sex who falls below half Health '
+           'Persuading vampires is {good_a_vampire_friend.bm_persuade}% easier. In a fight, a vampire of the opposite sex who falls below half Health '
            'may give up (1 in 4; not leaders or bosses): they stop fighting, and once the fight is over they walk up '
            'to you, give you a gift (a gem or a piece of enchanted jewelry) and leave.')
 CHAIN_REACTS.update({'vampBM': ('good_a_vampire_friend', 'bm')})
@@ -2877,9 +3035,9 @@ else:
 ARROW_EXTRA = {'a': 1, 'am': 3}     # the design: two arrows per shot, five with the Mastery
 ARROW_SPREAD = 3.0                  # picked: degrees between neighbouring arrows (about 1 m apart at 20 m)
 SPEED_WHATS.add('extra_arrows')
-_chain_set('good_arrow_through_the_window', 'a', text='Bows deal 10% more damage and draw 25% faster, and each '
+_chain_set('good_arrow_through_the_window', 'a', text='Bows deal {good_arrow_through_the_window.a_damage}% more damage and draw {good_arrow_through_the_window.a_draw}% faster, and each '
            'bow shot fires a second arrow beside the first that costs no ammo. Crossbows still fire one bolt.')
-_chain_set('good_arrow_through_the_window', 'am', text='Bows draw 30% faster again, and each bow shot fires five '
+_chain_set('good_arrow_through_the_window', 'am', text='Bows draw {good_arrow_through_the_window.am_draw}% faster again, and each bow shot fires five '
            'arrows in all, fanned out a little; only the first costs ammo.')
 for _p, _n in ARROW_EXTRA.items():
     CHAIN_PERKS[('good_arrow_through_the_window', _p)][4].append(('extra_arrows', _n, None))
@@ -2895,14 +3053,14 @@ for _p, _n in ARROW_EXTRA.items():
 # hostile magic does to you comes back as Magicka, and you take 25% less damage from all magic. WhoAreYou.dll
 # measures the Health really lost to magic (Docs/Stage4_Step5_Research.md, part 8); the resistance is the
 # vanilla Resist Magic actor value on the ability.
-MAGIC_TO_MAGICKA_PCT = 80   # the design
-MAGIC_RESIST_BM = 25        # the design
+MAGIC_TO_MAGICKA_PCT = N('good_bending_the_world.bm_to_magicka')  # the design
+MAGIC_RESIST_BM = N('good_bending_the_world.bm_magic_resist')  # the design
 SPEED_WHATS.add('magic_to_magicka')
 _bm = ('good_bending_the_world', 'bm')
 _name, _text, _effs, _entries, _sc = CHAIN_PERKS[_bm]
 _effs = [e for e in _effs if e[0] != 'chain_absorb'] + [('resist_magic', MAGIC_RESIST_BM)]
-CHAIN_PERKS[_bm] = (_name, 'Alteration spells are 30% stronger again, and your thorns also hurt anyone who hits '
-                    'your allies. You take 25% less damage from magic, and 80% of the damage magic does to you '
+CHAIN_PERKS[_bm] = (_name, 'Alteration spells are {good_bending_the_world.bm_magnitude}% stronger again, and your thorns also hurt anyone who hits '
+                    'your allies. You take {good_bending_the_world.bm_magic_resist}% less damage from magic, and {good_bending_the_world.bm_to_magicka}% of the damage magic does to you '
                     'comes back as Magicka.', _effs, _entries, _sc)
 CHAIN_LATER.pop(_bm, None)
 CHAIN_PERKS[_bm][4].append(('magic_to_magicka', MAGIC_TO_MAGICKA_PCT, None))
@@ -2921,25 +3079,25 @@ else:
 #   from the start; its A Mastery 15% more for potions, its B 15% more for poisons. Only ones you made (their
 #   forms are made in the game, index FF); bought and found ones keep their time.
 # WAY_PlayerAlias reads the abilities by their permanent IDs, so older saves get these too.
-INGREDIENT_KEEP_START = 50   # the design ("a 50% chance to not use an ingredient")
-INGREDIENT_KEEP_AM = 50      # picked: the A Mastery's "chance to get half an ingredient back" as a second 50% roll
-ALCHEMY_LONGER_START = 10    # the design (the freezing Argonian: "last for 10% longer")
-POTION_LONGER_AM = 15        # the design (A Mastery)
-POISON_LONGER_B = 15         # the design (B)
+INGREDIENT_KEEP_START = N('good_the_ingredient_hunter.keep_chance')  # the design ("a 50% chance to not use an ingredient")
+INGREDIENT_KEEP_AM = N('good_the_ingredient_hunter.am_keep_chance')  # picked: the A Mastery's "chance to get half an ingredient back" as a second 50% roll
+ALCHEMY_LONGER_START = N('good_the_freezing_argonian.duration')  # the design (the freezing Argonian: "last for 10% longer")
+POTION_LONGER_AM = N('good_the_freezing_argonian.am_duration')  # the design (A Mastery)
+POISON_LONGER_B = N('good_the_freezing_argonian.b_duration')  # the design (B)
 SPEED_WHATS.add('alchemy_dll')
 _n, _t, _e = PERKS['good_the_ingredient_hunter']
-PERKS['good_the_ingredient_hunter'] = (_n, 'Potions you make are 25% stronger. A plant you harvest, or ingredients '
-                                       'you take from a container or body, have a 50% chance to give you double, and '
-                                       'each ingredient you brew with has a 50% chance not to be used up.', _e)
+PERKS['good_the_ingredient_hunter'] = (_n, 'Potions you make are {good_the_ingredient_hunter.potency}% stronger. A plant you harvest, or ingredients '
+                                       'you take from a container or body, have a {good_the_ingredient_hunter.double_chance}% chance to give you double, and '
+                                       'each ingredient you brew with has a {good_the_ingredient_hunter.keep_chance}% chance not to be used up.', _e)
 _n, _t, _e = PERKS['good_the_freezing_argonian']
-PERKS['good_the_freezing_argonian'] = (_n, 'Potions and poisons you make are 15% stronger and last 10% longer.', _e)
+PERKS['good_the_freezing_argonian'] = (_n, 'Potions and poisons you make are {good_the_freezing_argonian.potency}% stronger and last {good_the_freezing_argonian.duration}% longer.', _e)
 for _oid in ('good_the_ingredient_hunter', 'good_the_freezing_argonian'):
     SCRIPTS[_oid].append(('alchemy_dll', 1, None))
 for _key, _text in ((('good_the_ingredient_hunter', 'am'), 'Each brew makes five potions, and an ingredient that is '
-                     'used up gets a second 50% chance to come back (75% in all).'),
-                    (('good_the_freezing_argonian', 'am'), 'Potions you make are 30% stronger again and last 15% '
+                     'used up gets a second {good_the_ingredient_hunter.am_keep_chance}% chance to come back ({=100-(100-good_the_ingredient_hunter.keep_chance)*(100-good_the_ingredient_hunter.am_keep_chance)/100}% in all).'),
+                    (('good_the_freezing_argonian', 'am'), 'Potions you make are {good_the_freezing_argonian.am_potency}% stronger again and last {good_the_freezing_argonian.am_duration}% '
                      'longer again, and when you drink one, your followers and summons within 10 meters get it too.'),
-                    (('good_the_freezing_argonian', 'b'), 'Poisons you make are 30% stronger and last 15% longer '
+                    (('good_the_freezing_argonian', 'b'), 'Poisons you make are {good_the_freezing_argonian.b_potency}% stronger and last {good_the_freezing_argonian.b_duration}% longer '
                      'again, and an enemy that dies poisoned by you spreads the poison to enemies within 5 meters.')):
     _name, _old, _effs, _entries, _sc = CHAIN_PERKS[_key]
     CHAIN_PERKS[_key] = (_name, _text, _effs, _entries, _sc)
@@ -2960,18 +3118,18 @@ for _key, _text in ((('good_the_ingredient_hunter', 'am'), 'Each brew makes five
 #   The DLL changes the spell records while you have the part, so NPCs casting the same spells get it too.
 # - Kinship with the dead B: when you raise a corpse with a Novice or Apprentice spell, two of the mod's weak
 #   skeletons (30 s) rise beside you (0.24.16, Rusted-1; 0.24.14/15 tried raising a second corpse, which never rose).
-LOCK_HIT_OPEN_PCT = 10        # the design ("10% chance per swing")
-ILLUSION_AREA_B = 10          # the design (B "10% more")
-ILLUSION_AREA_BM = 25         # the design (B Mastery "25% more"); picked: it adds to B's (35% in all), like its cost
+LOCK_HIT_OPEN_PCT = N('good_the_useful_lockpick.bm_open_chance')  # the design ("10% chance per swing")
+ILLUSION_AREA_B = N('good_the_ice_cream_prank.b_area')  # the design (B "10% more")
+ILLUSION_AREA_BM = N('good_the_ice_cream_prank.bm_area')  # the design (B Mastery "25% more"); picked: it adds to B's (35% in all), like its cost
 RAISED_SKELETONS = 2          # Rusted-1 (0.24.16): "spawn two weak skeletons who will fight for you" (the mod's 30 s skeleton)
 SPEED_WHATS.add('combat_dll')
 _chain_set('good_the_useful_lockpick', 'bm', 'Lockpick Mastery: Brute Force',
-           'Hitting a locked chest with a melee weapon has a 10% chance per hit to break the lock open (not locks '
+           'Hitting a locked chest with a melee weapon has a {good_the_useful_lockpick.bm_open_chance}% chance per hit to break the lock open (not locks '
            'that need a key).')
-_chain_set('good_the_ice_cream_prank', 'b', text='Illusion spells cost 20% less, and those that work on an area '
-           '(such as Rout, Pacify and Mayhem) cover a 10% bigger area.')
-_chain_set('good_the_ice_cream_prank', 'bm', text='Illusion spells cost 25% less again and cover a 25% bigger area '
-           'again, and they have a 15% chance to paralyze the enemy for 5 seconds.')
+_chain_set('good_the_ice_cream_prank', 'b', text='Illusion spells cost {good_the_ice_cream_prank.b_cost}% less, and those that work on an area '
+           '(such as Rout, Pacify and Mayhem) cover a {good_the_ice_cream_prank.b_area}% bigger area.')
+_chain_set('good_the_ice_cream_prank', 'bm', text='Illusion spells cost {good_the_ice_cream_prank.bm_cost}% less again and cover a {good_the_ice_cream_prank.bm_area}% bigger area '
+           'again, and they have a {good_the_ice_cream_prank.bm_paralyze_chance}% chance to paralyze the enemy for 5 seconds.')
 _chain_set('good_kinship_with_the_dead', 'b', text=CHAIN_PERKS[('good_kinship_with_the_dead', 'b')][1] + ' When you '
            'raise a corpse with a Novice or Apprentice spell, two weak skeletons rise beside you to fight for 30 '
            'seconds.')
@@ -2995,15 +3153,15 @@ for _key in (('good_the_useful_lockpick', 'bm'), ('good_the_ice_cream_prank', 'b
 # - Running over your limit is slower: A 30%, A Mastery 15% (picked; the Stamina cost in the design is set aside).
 #   A hidden speed effect on A (-30) and A Mastery (+15 back) while WAY_OverLimitGlobal is 1; WAY_ChainAuras sets
 #   it every second from the game's own answer (WAY_Native.PlayerReallyOver).
-POCKETS_SLOW_A = 30           # picked (Docs/Stage4_Step5_Research.md, Rusted-1's answers)
-POCKETS_SLOW_AM = 15          # picked
+POCKETS_SLOW_A = N('good_pockets_and_pouches.a_run_slow')  # picked (Docs/Stage4_Step5_Research.md, Rusted-1's answers)
+POCKETS_SLOW_AM = N('good_pockets_and_pouches.am_run_slow')  # picked
 CHAIN_GLOBALS.append('WAY_OverLimitGlobal')
 EFFECT_CONDITIONS['over_limit'] = [c('GetGlobalValue', 'WAY_OverLimitGlobal', '>=', 1)]
 SPEED_WHATS.add('pockets_dll')
 _chain_set('good_pockets_and_pouches', 'a', text='You can carry 50 more. When you are over-encumbered you can still '
-           'run (30% slower than usual) and fast travel.', add_effs=[('chain_speed', -POCKETS_SLOW_A, 'over_limit')])
+           'run ({good_pockets_and_pouches.a_run_slow}% slower than usual) and fast travel.', add_effs=[('chain_speed', -POCKETS_SLOW_A, 'over_limit')])
 _chain_set('good_pockets_and_pouches', 'am', text='You can carry 100 more again, and running while over-encumbered is '
-           'only 15% slower than usual.', add_effs=[('chain_speed', POCKETS_SLOW_A - POCKETS_SLOW_AM, 'over_limit')])
+           'only {good_pockets_and_pouches.am_run_slow}% slower than usual.', add_effs=[('chain_speed', POCKETS_SLOW_A - POCKETS_SLOW_AM, 'over_limit')])
 _chain_set('good_pockets_and_pouches', 'b', 'Pockets: Featherweight', 'In your pack, items under 10 pounds weigh only '
            '1 pound, and you can fast travel while over-encumbered.')
 _chain_set('good_pockets_and_pouches', 'bm', 'Pockets Mastery: Weightless', 'In your pack, everything weighs half as '
@@ -3028,24 +3186,24 @@ SCRIPTS['good_pockets_and_pouches'].append(('pockets_dll', 1, None))
 # - Made gear: weapons and armor made at a forge come out Epic (B) or Legendary (B Mastery) (WAY_PlayerAlias).
 # Perks: worn armor weighs half (A) and a third (A Mastery), the vanilla Conditioning entry point; improvements
 # are 10% (B) and 30% (B Mastery) stronger, the tempering entry point the vanilla smithing perks use.
-SMITH_REFUND_IMPROVE = 25     # picked: the chance all of an improvement's materials come back (starting bonus)
-SMITH_REFUND_MAKE = 25        # picked: the chance per kind of material when making at a forge (A)
+SMITH_REFUND_IMPROVE = N('good_born_to_smith.refund_chance')  # picked: the chance all of an improvement's materials come back (starting bonus)
+SMITH_REFUND_MAKE = N('good_born_to_smith.a_refund_chance')  # picked: the chance per kind of material when making at a forge (A)
 SPEED_WHATS.add('smith_dll')
 SCRIPT_CARRIERS['good_born_to_smith'] = ('Born to Smith', 'Making and improving weapons and armor costs half the '
-    'materials (rounded up), and improving has a 25% chance to give all its materials back. Weapons and armor you '
+    'materials (rounded up), and improving has a {good_born_to_smith.refund_chance}% chance to give all its materials back. Weapons and armor you '
     "make count toward this moment's goals.")
 SCRIPTS['good_born_to_smith'].append(('smith_dll', 1, None))
 _chain_set('good_born_to_smith', 'a', 'Smithing: Lighter Plates', 'Armor you wear weighs half as much. When you '
-           'make something at a forge, each kind of material it uses has a 25% chance to come back.',
+           'make something at a forge, each kind of material it uses has a {good_born_to_smith.a_refund_chance}% chance to come back.',
            add_entries=[E('armor_weight', 0.5)])
 _chain_set('good_born_to_smith', 'am', 'Smithing Mastery: Featherforged', 'Armor you wear weighs a third of its '
            'usual weight. Making and improving cost only a quarter of the materials (rounded up), and improving '
            'gives all its materials back.', add_entries=[E('armor_weight', round(1 / 1.5, 4))])
 _chain_set('good_born_to_smith', 'b', "Smithing: Master's Edge", 'Weapons and armor you make at a forge come out '
-           'Epic, and your improvements are 10% stronger.', add_entries=[E('smithing', up(10))])
+           'Epic, and your improvements are {good_born_to_smith.b_improve}% stronger.', add_entries=[E('smithing', up(N('good_born_to_smith.b_improve')))])
 _chain_set('good_born_to_smith', 'bm', 'Smithing Mastery: Legendary Hands', 'Weapons and armor you make at a forge '
-           'come out Legendary, and your improvements are 30% stronger.',
-           add_entries=[E('smithing', round(1.3 / 1.1, 4))])
+           'come out Legendary, and your improvements are {good_born_to_smith.bm_improve}% stronger.',
+           add_entries=[E('smithing', round((100 + N('good_born_to_smith.bm_improve')) / (100 + N('good_born_to_smith.b_improve')), 4))])
 for _p in ('a', 'am', 'b', 'bm'):
     _key = ('good_born_to_smith', _p)
     CHAIN_PERKS[_key][4].append(('smith_dll', 1, None))
@@ -3067,12 +3225,12 @@ for _p in ('a', 'am', 'b', 'bm'):
 # Fleeing is vanilla Fear's effect (InfluenceConfDownFFAimed) for any level. Burning Sun copies the fire damage
 # effect for its look, without fire's keywords or Fire Resistance, so it's "sun" damage nothing resists.
 # ==========================================================================================
-CONQ_BANDIT_FLEE = 15         # % per bandit kill (design)
-CONQ_FORSWORN_FLEE = 10       # % per hit (design; per hit: Rusted-1, 2026-12-09)
+CONQ_BANDIT_FLEE = N('bad_the_bandit_raid.conq_flee_chance')  # % per bandit kill (design)
+CONQ_FORSWORN_FLEE = N('bad_the_forsworn_ambush.conq_flee_chance')  # % per hit (design; per hit: Rusted-1, 2026-12-09)
 CONQ_FLEE_SECONDS = 15        # design (bandits); the Forsworn too
 CONQ_FLEE_METERS = 20         # picked: how near the bandit that flees must be
 CONQ_SUN_DPS, CONQ_SUN_SECONDS = 5, 10          # design
-CONQ_VAMP_BLAST_CHANCE, CONQ_VAMP_BLAST = 10, 150   # design
+CONQ_VAMP_BLAST_CHANCE, CONQ_VAMP_BLAST = N('bad_the_vampire_in_the_nursery.conq_explode_chance'), 150   # design
 CONQ_VAMP_BLAST_METERS = 5    # picked
 CONQ_STOMP_FEET = 5           # picked: 1.5 m (the spider's middle to yours)
 CHAIN_HIT_EFFECTS.update({
@@ -3225,8 +3383,8 @@ NAMIRA_DEFAULT_KEY = 34       # picked: G (DirectX scan code), unbound in vanill
 # (+2 to both; not Favored or 50-50). Favored: one line all one race. 50-50: 4 and 4 of two races, mixed between
 # the lines. Outlier: 7 one race, one parent another (+1 to that parent's race). Genetic Soup: all 8 different
 # (+1 to each). How?: your race is neither parent's (+1 from each parent, so +2 if both are one race).
-FAMILY_MODS = {'pure_blood': 8, 'favored': 6, 'fifty_fifty': 3, 'intertwined': 2, 'outlier': 1,
-               'genetic_soup': 1, 'how': 1}
+FAMILY_MODS = {k: N('family_tree.' + k) for k in ('pure_blood', 'favored', 'fifty_fifty', 'intertwined', 'outlier',
+                                                  'genetic_soup', 'how')}
 
 # ---- Stage 8 (0.36.0): the Thalmor fear (Rusted-1's answers, 2026-12-09) -------------------------------------------------
 # Conquered: each Thalmor kill gives a filled black soul gem (SoulGemBlackFilled) and Conjuration experience as if
@@ -3286,3 +3444,10 @@ assert set(COMPAT) == set(KIND_KEYWORD), set(COMPAT) ^ set(KIND_KEYWORD)
 # Kinds the scripts use for vanilla races (WAY_PlayerAlias.Matches: the fear kills, One with the snow's summons).
 KIND_RACES = [(r, 'spider') for r in SPIDER_RACES] + [('WolfRace', 'wolf')] + [(r, 'bear') for r in BEAR_RACES] + \
              [('FalmerRace', 'falmer'), ('WerewolfBeastRace', 'werewolf'), ('AtronachFrostRace', 'frost_atronach')]
+
+# ---- Balance (0.38.0): the Good chains' texts were written with {key} placeholders where they are set (their
+# numbers come from Tools/balance.json through N); fill every one that is left, in every table above.
+from balance import fill as _fill
+for _n, _v in list(globals().items()):
+    if not _n.startswith('_') and isinstance(_v, (dict, list, tuple, str)):
+        globals()[_n] = _fill(_v)

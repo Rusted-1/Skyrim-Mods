@@ -4,7 +4,7 @@ Reader:  Plugin(path) -> .masters, .records (list of Record), .find(formid), .by
 Writer:  build_plugin(...) -> bytes  (see build_plugins.py)
 Only what the build needs is implemented; it is not a general editor.
 """
-import struct, zlib
+import os, struct, zlib
 
 # ------------------------------------------------------------------ reading
 class Record:
@@ -116,31 +116,49 @@ def wstr(s):
     e = s.encode('cp1252')
     return struct.pack('<H', len(e)) + e
 
+class Prop(bytes):
+    """A property's bytes, which also remember its name, type and value (0.38.0: build_plugins writes the balance
+    properties into Source/Scripts/WAY_Balance.psc from these)."""
+    def __new__(cls, data, name, kind, value):
+        p = super().__new__(cls, data)
+        p.name, p.kind, p.value = name, kind, value
+        return p
+
 def prop_object(name, formid, alias=-1):
     """Object property, VMAD object format 2: unused u16, alias s16, formid u32."""
-    return wstr(name) + struct.pack('<BB', 1, 1) + struct.pack('<HhI', 0, alias, formid)
+    return Prop(wstr(name) + struct.pack('<BB', 1, 1) + struct.pack('<HhI', 0, alias, formid), name, 'object', formid)
+
+def _int(v):
+    """A whole number for an int property. Balance numbers are whole (Tools/balance.py); only the balance probe
+    (WAY_BALANCE_PROBE=1, which gives them fractions to find typed-in text) rounds them."""
+    if isinstance(v, float):
+        assert v.is_integer() or os.environ.get('WAY_BALANCE_PROBE') == '1', 'int property got %r' % v
+        return int(round(v))
+    return v
 
 def prop_int(name, value):
     """Int property (type 3)."""
-    return wstr(name) + struct.pack('<BBi', 3, 1, value)
+    return Prop(wstr(name) + struct.pack('<BBi', 3, 1, _int(value)), name, 'int', _int(value))
 
 def prop_float(name, value):
     """Float property (type 4)."""
-    return wstr(name) + struct.pack('<BBf', 4, 1, value)
+    return Prop(wstr(name) + struct.pack('<BBf', 4, 1, value), name, 'float', value)
 
 def prop_object_array(name, formids):
     """Object array property (type 11): count u32, then each object (unused u16, alias s16, formid u32).
     A formid of 0 is an empty (None) slot."""
-    return wstr(name) + struct.pack('<BBI', 11, 1, len(formids)) + \
-        b''.join(struct.pack('<HhI', 0, -1, f) for f in formids)
+    return Prop(wstr(name) + struct.pack('<BBI', 11, 1, len(formids)) +
+                b''.join(struct.pack('<HhI', 0, -1, f) for f in formids), name, 'object[]', list(formids))
 
 def prop_string_array(name, values):
     """String array property (type 12)."""
-    return wstr(name) + struct.pack('<BBI', 12, 1, len(values)) + b''.join(wstr(v) for v in values)
+    return Prop(wstr(name) + struct.pack('<BBI', 12, 1, len(values)) + b''.join(wstr(v) for v in values),
+                name, 'string[]', list(values))
 
 def prop_int_array(name, values):
     """Int array property (type 13)."""
-    return wstr(name) + struct.pack('<BBI', 13, 1, len(values)) + b''.join(struct.pack('<i', v) for v in values)
+    return Prop(wstr(name) + struct.pack('<BBI', 13, 1, len(values)) + b''.join(struct.pack('<i', _int(v)) for v in values),
+                name, 'int[]', [_int(v) for v in values])
 
 def script(name, props=()):
     return wstr(name) + struct.pack('<BH', 0, len(props)) + b''.join(props)

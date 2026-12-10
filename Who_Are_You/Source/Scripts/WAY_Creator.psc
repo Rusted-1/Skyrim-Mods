@@ -863,24 +863,32 @@ Function WorkOutFamily()
 	If nm != 4 || nf != 4 || all.Find("") >= 0
 		return ; not every tree pick made yet
 	EndIf
+	; 0.38.0: the modifiers from Tools/balance.json (family_tree)
+	int pure = WAY_Balance.family_tree__pure_blood()
+	int twined = WAY_Balance.family_tree__intertwined()
+	int favored = WAY_Balance.family_tree__favored()
+	int fifty = WAY_Balance.family_tree__fifty_fifty()
+	int outlier = WAY_Balance.family_tree__outlier()
+	int soupMod = WAY_Balance.family_tree__genetic_soup()
+	int how = WAY_Balance.family_tree__how()
 	string father = male[3]
 	string mother = female[3]
 	bool maleAll = male[1] == male[0] && male[2] == male[0] && male[3] == male[0]
 	bool femaleAll = female[1] == female[0] && female[2] == female[0] && female[3] == female[0]
 	If maleAll && femaleAll && male[0] == female[0]
-		AddFamilyMod(male[0], 8, "Pure Blood ")
-		AddShape("Pure Blood ", "+8 to your " + RaceName(male[0]) + "bonus. ")
+		AddFamilyMod(male[0], pure, "Pure Blood ")
+		AddShape("Pure Blood ", "+" + pure + " to your " + RaceName(male[0]) + "bonus. ")
 	ElseIf maleAll && femaleAll
-		AddFamilyMod(male[0], 2, "Intertwined ")
-		AddFamilyMod(female[0], 2, "Intertwined ")
-		AddShape("Intertwined ", "+2 to your " + RaceName(male[0]) + "and " + RaceName(female[0]) + "bonuses. ")
+		AddFamilyMod(male[0], twined, "Intertwined ")
+		AddFamilyMod(female[0], twined, "Intertwined ")
+		AddShape("Intertwined ", "+" + twined + " to your " + RaceName(male[0]) + "and " + RaceName(female[0]) + "bonuses. ")
 	Else
 		If maleAll
-			AddFamilyMod(male[0], 6, "Favored ")
-			AddShape("Favored ", "+6 to your " + RaceName(male[0]) + "bonus. ")
+			AddFamilyMod(male[0], favored, "Favored ")
+			AddShape("Favored ", "+" + favored + " to your " + RaceName(male[0]) + "bonus. ")
 		ElseIf femaleAll
-			AddFamilyMod(female[0], 6, "Favored ")
-			AddShape("Favored ", "+6 to your " + RaceName(female[0]) + "bonus. ")
+			AddFamilyMod(female[0], favored, "Favored ")
+			AddShape("Favored ", "+" + favored + " to your " + RaceName(female[0]) + "bonus. ")
 		EndIf
 		string other = ""
 		i = 1
@@ -891,16 +899,16 @@ Function WorkOutFamily()
 			i += 1
 		EndWhile
 		If CountIn(all, all[0]) == 4 && CountIn(all, other) == 4
-			AddFamilyMod(all[0], 3, "50-50 ")
-			AddFamilyMod(other, 3, "50-50 ")
-			AddShape("50-50 ", "+3 to your " + RaceName(all[0]) + "and " + RaceName(other) + "bonuses. ")
+			AddFamilyMod(all[0], fifty, "50-50 ")
+			AddFamilyMod(other, fifty, "50-50 ")
+			AddShape("50-50 ", "+" + fifty + " to your " + RaceName(all[0]) + "and " + RaceName(other) + "bonuses. ")
 		EndIf
 		If CountIn(all, father) == 1 && CountIn(all, mother) == 7
-			AddFamilyMod(father, 1, "Outlier ")
-			AddShape("Outlier ", "+1 to your " + RaceName(father) + "bonus, from your father. ")
+			AddFamilyMod(father, outlier, "Outlier ")
+			AddShape("Outlier ", "+" + outlier + " to your " + RaceName(father) + "bonus, from your father. ")
 		ElseIf CountIn(all, mother) == 1 && CountIn(all, father) == 7
-			AddFamilyMod(mother, 1, "Outlier ")
-			AddShape("Outlier ", "+1 to your " + RaceName(mother) + "bonus, from your mother. ")
+			AddFamilyMod(mother, outlier, "Outlier ")
+			AddShape("Outlier ", "+" + outlier + " to your " + RaceName(mother) + "bonus, from your mother. ")
 		EndIf
 		bool soup = true
 		i = 0
@@ -913,21 +921,21 @@ Function WorkOutFamily()
 		If soup
 			i = 0
 			While i < 8
-				AddFamilyMod(all[i], 1, "Genetic Soup ")
+				AddFamilyMod(all[i], soupMod, "Genetic Soup ")
 				i += 1
 			EndWhile
-			AddShape("Genetic Soup ", "+1 to all eight race bonuses. ")
+			AddShape("Genetic Soup ", "+" + soupMod + " to all eight race bonuses. ")
 		EndIf
 	EndIf
 	string mine = PlayerTreeRace()
 	If mine != father && mine != mother
 		If father == mother
-			AddFamilyMod(father, 2, "How? ")
-			AddShape("How? ", "+2 to your " + RaceName(father) + "bonus, +1 from each parent. ")
+			AddFamilyMod(father, 2 * how, "How? ")
+			AddShape("How? ", "+" + (2 * how) + " to your " + RaceName(father) + "bonus, +" + how + " from each parent. ")
 		Else
-			AddFamilyMod(father, 1, "How? ")
-			AddFamilyMod(mother, 1, "How? ")
-			AddShape("How? ", "+1 to your " + RaceName(father) + "and " + RaceName(mother) + "bonuses. ")
+			AddFamilyMod(father, how, "How? ")
+			AddFamilyMod(mother, how, "How? ")
+			AddShape("How? ", "+" + how + " to your " + RaceName(father) + "and " + RaceName(mother) + "bonuses. ")
 		EndIf
 	EndIf
 	If famShape != "" && WAY_Native.ResearchLogOn()
