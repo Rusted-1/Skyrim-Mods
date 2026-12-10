@@ -1,9 +1,9 @@
-# Leftover tests (build 0.38.3)
+# Leftover tests (build 0.38.4)
 
 Sorted 2026-12-10 from the 33 boxes left open in Stages 1 to 7. 21 were closed without a game test: 9 because
 the code guarantees them (the reason is written next to each box), 3 because Rusted-1 had already said the
 Dremora talk, and 9 research-log boxes (Stage 4, Step 5 F) because everything that research was for has since
-been built and passed. These are what's left. Install `Outputs\Who Are You 0.38.3.zip` through Vortex; one
+been built and passed. These are what's left. Install `Outputs\Who Are You 0.38.4.zip` through Vortex; one
 session covers all of it (about 15 minutes).
 
 ## A. Old save and the balance (0.38.0 and 0.38.1)
@@ -24,9 +24,10 @@ left alone). **Spawn a weak vampire** gives a hostile one.
       doesn't burn or flee either.
 
 ## C. Namira's feed key (0.33.0; Stage 6, all 6 boxes there)
-Needs Namira's pact. Good moments page, Settings.
-- [ ] "Namira: feed with" to Feed key: activating a dead bandit only searches; G feeds.
-- [ ] Pick another key under "Namira: feed key": that key feeds, G doesn't. A key already in use asks first.
+Needs Namira's pact. Since 0.38.4 the setting is on the **Your Story** page, in its own **Namira's pact** section
+under the fears (shown while you have the pact). The Good moments page no longer has it.
+- [ ] "Feed with" to Feed key: activating a dead bandit only searches; G feeds.
+- [ ] Pick another key under "Feed key": that key feeds, G doesn't. A key already in use asks first.
 - [ ] The same body can't be fed on twice ("You have already fed on this body.").
 - [ ] Back to Activate button: the Feed choice is back, and the key does nothing.
 - [ ] Save, load: the setting and the key stay.

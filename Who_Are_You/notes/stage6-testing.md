@@ -75,6 +75,8 @@ jails, barracks, cellars, halls of the dead, the orphanage, Calixto's house or t
 
 ## 0.33.0: Namira's feed key (Rusted-1: "an option to use a different button bind for the feeding")
 
+*0.38.4 (Rusted-1: "it has to be more accessible"): the two rows moved to the Your Story page, section "Namira's pact", named "Feed with" and "Feed key". Test them there: `notes/leftover-testing.md`, C.*
+
 Good moments page, Settings: **"Namira: feed with"** switches between **Activate button** (the Feed choice when
 you activate a dead person, as before) and **Feed key**. With Feed key, the Feed choice leaves the Activate button
 (it only searches), and **"Namira: feed key"** (default G, *picked*: unbound in vanilla) feeds on the dead person

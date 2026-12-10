@@ -23,7 +23,7 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-10): 0.38.3, Stages 1 to 9 are complete; first balance pass done. Leftover tests: `notes/leftover-testing.md`.**
+**Status (2026-12-10): 0.38.4, Stages 1 to 9 are complete; first balance pass done. Leftover tests: `notes/leftover-testing.md`.**
 Every choice in the creator now does something. Every percentage and goal is in `tools/balance.json`,
 edited with `docs/Balance_Editor.html` (see `docs/patch/v102-balance-editor.md`). Ideas for later: `docs/design/ideas-for-later.md`.
 

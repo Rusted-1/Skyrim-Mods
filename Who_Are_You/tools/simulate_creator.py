@@ -3014,6 +3014,15 @@ _g = _ch.find('target.IsPlayerTeammate() || !target.IsHostileToActor(PlayerRef)'
 if _g < 0 or _g > _ch.find('Conquered('):
     fail('0.38.2: ConquerHit must skip followers and anyone not hostile before any Conquered part')
 
+# ---- 0.38.4: Namira's feed setting is on the Your Story page, not the Good moments page -----------------------------
+_mcm = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_MCM.psc'), encoding='cp1252').read()
+_good = re.search(r'Function AddGoodPage\(bool testing\)(.*?)EndFunction', _mcm, re.S).group(1)
+_story = re.search(r'\n\tAddFears\(\)\n(.*?)AddHeaderOption\("Testing ", 0\)', _mcm, re.S)
+if 'namiraWithId' in _good or 'namiraKeyId' in _good:
+    fail('0.38.4: the Namira feed rows belong on the Your Story page, not the Good moments page')
+if not _story or 'AddNamiraSettings(' not in _story.group(1):
+    fail('0.38.4: the Your Story page must show AddNamiraSettings after the fears')
+
 if problems:
     print('\nPROBLEMS:')
     for p in problems:

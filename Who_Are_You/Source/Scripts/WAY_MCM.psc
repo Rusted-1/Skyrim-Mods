@@ -222,6 +222,7 @@ Event OnPageReset(string a_page)
 	EndIf
 
 	AddFears()
+	AddNamiraSettings(Creator.Story())
 
 	AddEmptyOption()
 	AddEmptyOption()
@@ -238,6 +239,25 @@ Event OnPageReset(string a_page)
 		AddTextOptionST("FamilyRewrite", "Family test: rewrite my tree ", "", 0)
 	EndIf
 EndEvent
+
+; 0.38.4: Namira's feed setting, on the Your Story page (the first page every player opens) while you have Namira's
+; pact, or while the feed key is still on (so it can be switched back). It was on the Good moments page's Settings,
+; where someone with a Daedric pact wouldn't look.
+Function AddNamiraSettings(WAY_PlayerAlias story)
+	If !story.TestNamiraOn() && !story.NamiraUseKey()
+		return
+	EndIf
+	AddEmptyOption()
+	AddEmptyOption()
+	AddHeaderOption("Namira's pact ", 0)
+	AddEmptyOption()
+	string feedWith = "Activate button "
+	If story.NamiraUseKey()
+		feedWith = "Feed key "
+	EndIf
+	namiraWithId = AddTextOption("Feed with ", feedWith, 0)
+	namiraKeyId = AddKeyMapOption("Feed key ", story.NamiraKey(), 0)
+EndFunction
 
 ; 0.34.0 (Stage 7): the family shapes the Testing rows can rewrite the tree as.
 string Function FamilyShapeName(int shape)
@@ -362,13 +382,7 @@ Function AddGoodPage(bool testing)
 		popupId = AddTextOption("Choice pop-up ", onOff, 0)
 		breachMaxId = AddTextOption("Breach of Oblivion: most daedra ", Creator.Story().Auras().BreachMax + " ", 0)
 		breachLookId = AddTextOption("Breach of Oblivion: gate look ", Creator.Story().Auras().BreachLookText() + " ", 0)
-		string feedWith = "Activate button "
-		If Creator.Story().NamiraUseKey()
-			feedWith = "Feed key "
-		EndIf
-		namiraWithId = AddTextOption("Namira: feed with ", feedWith, 0)
-		namiraKeyId = AddKeyMapOption("Namira: feed key ", Creator.Story().NamiraKey(), 0)
-		AddEmptyOption()
+		AddEmptyOption() ; 0.38.4: Namira's feed rows moved to the Your Story page
 		AddHeaderOption("Your Good moments ", 0)
 	Else
 		AddSpeedTests(Creator.Story())
@@ -970,7 +984,7 @@ bool Function ChainHighlight(int a_option)
 	ElseIf a_option == namiraWithId
 		SetInfoText("Namira's pact: how you feed on a dead person. Activate button: the Feed choice when you activate the body (like the Ring of Namira). Feed key: the key below feeds on the body under your crosshair, and the Activate button only searches it.")
 	ElseIf a_option == namiraKeyId
-		SetInfoText("Namira's pact: the key that feeds on the dead person under your crosshair, when \"Namira: feed with\" is set to Feed key. Select to pick another key.")
+		SetInfoText("Namira's pact: the key that feeds on the dead person under your crosshair, when \"Feed with\" is set to Feed key. Select to pick another key.")
 	ElseIf a_option == breachLookId
 		SetInfoText("Breach of Oblivion: which gate opens. Automatic uses the first one installed: The Cause seen through (with See Through Portals and Oblivion Gates), The Cause (Creation Club), s6o6t Lore - Oblivion Gates, Oblivion Gates Remade, then the conjuration ball (always there). Only installed gates can be picked. It applies to the next gate.")
 	ElseIf a_option == gateTestId
