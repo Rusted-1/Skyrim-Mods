@@ -2,8 +2,8 @@
 <fomod>
   <Name>Who Are You?</Name>
   <Author>Rusted-1</Author>
-  <Version MachineVersion="0.38.5">0.38.5</Version>
-  <Description>Write your character's history before your life in Skyrim begins: bloodline, family tree, childhood and five defining moments. Every step can be chosen or randomized. Stage 2 test build: the bonuses are real abilities, perks, scripts and an SKSE plugin (faster spellcasting); summons and powers come in later stages. Needs SKSE64, Address Library for SKSE Plugins, SkyUI, UIExtensions and JContainers SE.</Description>
+  <Version MachineVersion="1.0.0">1.0.0</Version>
+  <Description>Write your character's past before your life in Skyrim begins: a bloodline (a creature, a Divine or a Daedric Prince), an eight-race family tree, how you were born, where you were raised, your youth, five defining moments (Good moments that grow into perk chains, and fears, injuries and losses), who you are attracted to and who you are prejudiced against. Every choice is a real bonus or burden, and every step can be chosen or randomized. Fears can be overcome and conquered, Good moments unlock perks, Mastery perks and powers. Works with perk and leveling overhauls. Needs SKSE64, Address Library for SKSE Plugins, SkyUI, UIExtensions and JContainers SE.</Description>
   <Groups>
     <element>Gameplay</element>
   </Groups>

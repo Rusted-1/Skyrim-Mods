@@ -1335,47 +1335,48 @@ for _k in ('good_kinship_with_the_dead', 'good_one_with_the_snow'):
 # Vanilla spells a moment gives (added only if you don't know them; Reset removes only those it added)
 VANILLA_SPELLS = {'good_joining_the_vigilants': ['BanishDaedra'], 'good_bending_the_world': ['Magelight']}
 
+# 1.0 (2026-12-10): every Good moment is whole (Stage 4: chains, perks, Masteries, powers and research parts;
+# chain_later.json empty), so all are 'all' - they had stayed 'part' since Stage 4 step 1.
 B.update({
-    'good_the_dragon_dreams':          ('Good: The Dragon Dreams', [], 'part'),
-    'good_foxy':                       ('Good: Foxy', [], 'part'),
+    'good_the_dragon_dreams':          ('Good: The Dragon Dreams', [], 'all'),
+    'good_foxy':                       ('Good: Foxy', [], 'all'),
     'good_the_runaway_atronach':       ('Good: The Runaway Atronach', [('resist_fire', N('good_the_runaway_atronach.fire_resist'))], 'all'),
     'good_a_werewolf_best_friend':     ('Good: A Werewolf Best Friend', [('fortify_stamina', 20)] +
-                                        melee_speed('good_weapon_speed_a', 10), 'part'),
-    'good_heart_and_soul_healing':     ('Good: Heart and Soul Healing', [], 'part'),
+                                        melee_speed('good_weapon_speed_a', 10), 'all'),
+    'good_heart_and_soul_healing':     ('Good: Heart and Soul Healing', [], 'all'),
     'good_lost_in_a_dwemer_factory':   ('Good: Lost in a Dwemer Factory', [], 'all'),
-    'good_kinship_with_the_dead':      ('Good: Kinship with the Dead', [], 'part'),
-    'good_the_lonely_khajiit_ghost':   ('Good: The Lonely Khajiit Ghost', [('resist_frost', N('good_the_lonely_khajiit_ghost.frost_resist'))], 'part'),
+    'good_kinship_with_the_dead':      ('Good: Kinship with the Dead', [], 'all'),
+    'good_the_lonely_khajiit_ghost':   ('Good: The Lonely Khajiit Ghost', [('resist_frost', N('good_the_lonely_khajiit_ghost.frost_resist'))], 'all'),
     'good_joining_the_vigilants':      ('Good: Joining the Vigilants', [], 'all'),
-    'good_east_empire_sailor':         ('Good: East Empire Sailor', [('speed', N('good_east_empire_sailor.swim_speed'), 'swimming')], 'part'),
-    'good_arrow_through_the_window':   ('Good: Arrow through the Window', [], 'part'),
-    'good_the_freezing_argonian':      ('Good: The Freezing Argonian', [], 'part'),
+    'good_east_empire_sailor':         ('Good: East Empire Sailor', [('speed', N('good_east_empire_sailor.swim_speed'), 'swimming')], 'all'),
+    'good_arrow_through_the_window':   ('Good: Arrow through the Window', [], 'all'),
+    'good_the_freezing_argonian':      ('Good: The Freezing Argonian', [], 'all'),
     'good_watching_the_fighters':      ('Good: Watching the Fighters', melee_speed('good_weapon_speed_b', 10) +
-                                        [('speed', 5, 'in_combat')], 'part'),
-    'good_struck_by_lightning':        ('Good: Struck by Lightning', [('resist_shock', N('good_struck_by_lightning.shock_resist'))], 'part'),
-    'good_the_ingredient_hunter':      ('Good: The Ingredient Hunter', [], 'part'),
-    'good_the_shooting_star':          ('Good: The Shooting Star', [], 'part'),
-    'good_throwing_hands':             ('Good: Throwing Hands', [], 'part'),
-    'good_rage_against_the_dead':      ('Good: Rage against the Dead', [], 'part'),
-    'good_one_with_the_snow':          ('Good: One with the Snow', [('resist_frost', N('good_one_with_the_snow.frost_resist'))], 'part'),
-    'good_reading_the_dragon_tongue':  ('Good: Reading the Dragon Tongue', [('good_shout_recovery', N('good_reading_the_dragon_tongue.shout_recovery'))], 'part'),
-    'good_a_vampire_friend':           ('Good: A Vampire Friend', [], 'part'),
-    'good_pockets_and_pouches':        ('Good: Pockets and Pouches', [('fortify_carry', 50)], 'part'),
-    'good_fire_and_flame':             ('Good: Fire and Flame', [('resist_fire', N('good_fire_and_flame.fire_resist'))], 'part'),
-    'good_born_to_sneak':              ('Good: Born to Sneak', [('speed', N('good_born_to_sneak.speed'), 'sneaking')], 'part'),
-    'good_the_useful_lockpick':        ('Good: The Useful Lockpick', [], 'part'),
-    'good_the_ice_cream_prank':        ('Good: The Ice Cream Prank', [], 'part'),
-    'good_bending_the_world':          ('Good: Bending the World', [], 'part'),
-    'good_scamps_for_chores':          ('Good: Scamps for Chores', [], 'part'),
-    'good_the_atronach_returns':       ('Good: The Atronach Returns', [('resist_fire', N('good_the_atronach_returns.fire_resist'))], 'part'),
-    'good_foxy_s_spirit':              ("Good: Foxy's Spirit", [('fortify_magicka', 5)], 'part'),
-    'good_mechanical_defenders':       ('Good: Mechanical Defenders', [('good_armor', 15, 'full_dwemer')], 'part'),
-    'good_banisher_of_daedra':         ('Good: Banisher of Daedra', [], 'part'),
-    'good_feared_by_the_daedra':       ('Good: Feared by the Daedra', [], 'part'),
+                                        [('speed', 5, 'in_combat')], 'all'),
+    'good_struck_by_lightning':        ('Good: Struck by Lightning', [('resist_shock', N('good_struck_by_lightning.shock_resist'))], 'all'),
+    'good_the_ingredient_hunter':      ('Good: The Ingredient Hunter', [], 'all'),
+    'good_the_shooting_star':          ('Good: The Shooting Star', [], 'all'),
+    'good_throwing_hands':             ('Good: Throwing Hands', [], 'all'),
+    'good_rage_against_the_dead':      ('Good: Rage against the Dead', [], 'all'),
+    'good_one_with_the_snow':          ('Good: One with the Snow', [('resist_frost', N('good_one_with_the_snow.frost_resist'))], 'all'),
+    'good_reading_the_dragon_tongue':  ('Good: Reading the Dragon Tongue', [('good_shout_recovery', N('good_reading_the_dragon_tongue.shout_recovery'))], 'all'),
+    'good_a_vampire_friend':           ('Good: A Vampire Friend', [], 'all'),
+    'good_pockets_and_pouches':        ('Good: Pockets and Pouches', [('fortify_carry', 50)], 'all'),
+    'good_fire_and_flame':             ('Good: Fire and Flame', [('resist_fire', N('good_fire_and_flame.fire_resist'))], 'all'),
+    'good_born_to_sneak':              ('Good: Born to Sneak', [('speed', N('good_born_to_sneak.speed'), 'sneaking')], 'all'),
+    'good_the_useful_lockpick':        ('Good: The Useful Lockpick', [], 'all'),
+    'good_the_ice_cream_prank':        ('Good: The Ice Cream Prank', [], 'all'),
+    'good_bending_the_world':          ('Good: Bending the World', [], 'all'),
+    'good_scamps_for_chores':          ('Good: Scamps for Chores', [], 'all'),
+    'good_the_atronach_returns':       ('Good: The Atronach Returns', [('resist_fire', N('good_the_atronach_returns.fire_resist'))], 'all'),
+    'good_foxy_s_spirit':              ("Good: Foxy's Spirit", [('fortify_magicka', 5)], 'all'),
+    'good_mechanical_defenders':       ('Good: Mechanical Defenders', [('good_armor', 15, 'full_dwemer')], 'all'),
+    'good_banisher_of_daedra':         ('Good: Banisher of Daedra', [], 'all'),
+    'good_feared_by_the_daedra':       ('Good: Feared by the Daedra', [], 'all'),
     'good_around_the_world':           ('Good: Around the World', [], 'all'),
 })
-# Born to smith: its starting bonus (half materials, refunds) is DLL research (step 5); since step 2
-# its goals are counted, so it is 'part' like the others.
-B['good_born_to_smith'] = ('Good: Born to Smith', [], 'part')
+# Born to smith: its starting bonus (half materials, refunds) is in WhoAreYou.dll (0.25.0); 1.0: whole.
+B['good_born_to_smith'] = ('Good: Born to Smith', [], 'all')
 SCRIPT_CARRIERS['good_born_to_smith'] = ('Born to Smith', "Weapons and armor you make count toward this "
     "moment's goals. Its smithing bonus arrives in a later version.")
 GOOD_NOT_YET = []
@@ -2282,8 +2283,8 @@ SPEED_WHATS = {'attack_speed', 'undead_slow', 'keyword_cast', 'dual_keyword_cast
 # the old WeaponSpeedMult effects go
 B['bad_the_snapped_bowstring'] = ('Injury: Cut Fingers', [], 'all')
 SCRIPTS['bad_the_snapped_bowstring'] = [('attack_speed', -N('bad_the_snapped_bowstring.attack_speed'), None)]
-B['good_a_werewolf_best_friend'] = ('Good: A Werewolf Best Friend', [('fortify_stamina', 20)], 'part')
-B['good_watching_the_fighters'] = ('Good: Watching the Fighters', [('speed', N('good_watching_the_fighters.speed'), 'in_combat')], 'part')
+B['good_a_werewolf_best_friend'] = ('Good: A Werewolf Best Friend', [('fortify_stamina', 20)], 'all')   # 1.0: whole
+B['good_watching_the_fighters'] = ('Good: Watching the Fighters', [('speed', N('good_watching_the_fighters.speed'), 'in_combat')], 'all')   # 1.0: drawing speed left the text
 SCRIPTS.setdefault('good_a_werewolf_best_friend', []).append(('attack_speed', N('good_a_werewolf_best_friend.swing'), 'melee'))
 SCRIPTS.setdefault('good_watching_the_fighters', []).append(('attack_speed', N('good_watching_the_fighters.swing'), 'melee'))
 for _k in ['weapon_speed'] + GOOD_WEAPON_SPEED:

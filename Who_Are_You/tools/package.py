@@ -47,9 +47,10 @@ for src, dst in copies.items():
 
 NOTE = 'Core/SKSE/Plugins/WhoAreYou/WhoAreYou.dll - SOURCE.txt'
 with open(os.path.join(F, NOTE), 'w', encoding='utf-8') as f:
-    f.write("WhoAreYou.dll is the SKSE plugin of Who Are You? (faster spellcasting for Hagraven and Inspired by a Wizard,\n"
-            "no soul trapping while you fear the undead, the bandit-camp loot cut while you fear bandits, and parts of\n"
-            "the Conquered perks: more gold and gems in bandit camps, faster undead summoning, stronger summons).\n"
+    f.write("WhoAreYou.dll is the SKSE plugin of Who Are You? It does what plugins and scripts can't: casting, swing\n"
+            "and summoning speeds, longer potions and poisons, smithing and alchemy refunds, extra arrows, harvesting,\n"
+            "the loot and soul-trap rules of the fears, the Breach of Oblivion's gate, and recognizing DLC and other\n"
+            "mods' creatures and races (SKSE\\Plugins\\WhoAreYou\\Compat).\n"
             "It is free software under the GNU General Public License v3 or later (see the LICENSE file next to this one),\n"
             "because it is built with CommonLibSSE-NG. Its source code is in the Plugin folder of\n"
             "https://github.com/Rusted-1/Skyrim-Mods/tree/main/Who_Are_You/Plugin\n"

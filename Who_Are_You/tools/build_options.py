@@ -377,6 +377,10 @@ TEXT_FIXES = {
 
 # Descriptions brought in line with what is built (Rusted-1 asked, 2026-12-06): applied after TEXT_FIXES.
 DESC_UPDATES = {
+    # 1.0 (Rusted-1, 2026-12-10): drawing speed was never built - "Remove the phrase"
+    'good_watching_the_fighters': [('Weapons are drawn 15% faster and melee weapons swing', 'Melee weapons swing')],
+    # 1.0 (Rusted-1: "Text says 20%"): the 20% boosts the whole frost spell, its stamina drain too
+    'good_one_with_the_snow': [('drain 10% more stamina', 'drain 20% more stamina')],
     'bad_the_bandit_raid': [('You take 10% more damage from bandits and find 50% less loot in their chests and dungeons.',
                              'You take 10% more damage from bandits, and you find only half the gold, gems, potions, '
                              'ingredients and arrows on their bodies and in their camps.')],
@@ -522,13 +526,13 @@ DESC_NUMBERS = {
     'good_east_empire_sailor': ['buy', 'sell', 'swim_speed', 'breath'],
     'good_arrow_through_the_window': ['damage', 'knockdown_chance', None],
     'good_the_freezing_argonian': ['potency', 'duration'],
-    'good_watching_the_fighters': ['-', 'swing', 'speed'],
+    'good_watching_the_fighters': ['swing', 'speed'],
     'good_struck_by_lightning': ['damage', None, 'shock_resist', 'comeback_health'],
     'good_the_ingredient_hunter': ['double_chance', 'keep_chance', 'potency'],
     'good_the_shooting_star': ['cast', 'cost'],
     'good_throwing_hands': ['damage'],
     'good_rage_against_the_dead': ['damage', None, None],
-    'good_one_with_the_snow': ['damage', '-', 'frost_resist', 'atronach_damage', 'atronach_taken'],
+    'good_one_with_the_snow': ['damage', 'damage', 'frost_resist', 'atronach_damage', 'atronach_taken'],
     'good_born_to_smith': ['refund_chance'],
     'good_reading_the_dragon_tongue': ['shout_recovery', 'shout_damage'],
     'good_a_vampire_friend': ['taken', 'damage'],

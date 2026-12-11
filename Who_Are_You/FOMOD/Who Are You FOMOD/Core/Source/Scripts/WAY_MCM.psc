@@ -226,7 +226,7 @@ Event OnPageReset(string a_page)
 
 	AddEmptyOption()
 	AddEmptyOption()
-	AddHeaderOption("Testing ", 0)
+	AddHeaderOption("The creator ", 0) ; 1.0: was "Testing", but every player can reset
 	AddEmptyOption()
 	If Creator.Confirmed
 		AddTextOptionST("ResetStory", "Reset my story ", "", 0)
@@ -1170,7 +1170,7 @@ State ResetStory
 		EndIf
 	EndEvent
 	Event OnHighlightST()
-		SetInfoText("Testing only: removes the bonuses your story gave and returns the journal.")
+		SetInfoText("Removes every bonus your story gave and gives the journal back, so you can write your past again. Your fears' kill counts and the Good moments' progress start over too.")
 	EndEvent
 EndState
 

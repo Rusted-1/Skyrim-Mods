@@ -1740,7 +1740,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You were asleep in bed when you had the oddest dream. You were trained by an odd figure in old armor on how to fight dragons and their weak points. Also on how to defend against",
      "their attacks. You deal 20% more damage to dragons and receive 15% less damage in return."
@@ -1777,7 +1777,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When you were younger you found a fox and wondered if you could just, pick it up. So you wandered over and just did that, and it let you. You were rather proud of yourself and got",
      "a nice loyal pet, your parents were surprised. Small animals no longer flee from you and have a 10% chance to aid you in combat."
@@ -1821,7 +1821,7 @@
       "who": "melee"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Your best friend became a werewolf after they got bit, yet they have found out that they are rather good at controlling their new powers. With this information in mind you decided",
      "to take them for a \"ride\". Although you yourself may not have become a werewolf from this encounter you learned a lot from it. Melee attacks swing 10% faster and your stamina",
@@ -1849,7 +1849,7 @@
       "value": 5.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You helped save a man's life with restoration magic, putting your heart and soul into it. Something else beyond you noticed. Healing spells cost 5% less to cast and whenever you",
      "use one you send out a blast of healing every 5 seconds in a 15m radius that heals all allies for 5 hit points."
@@ -1908,7 +1908,7 @@
       "form": "__formData|WhoAreYou.esp|0xB7A"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have",
      "an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell."
@@ -1935,7 +1935,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "The ghost of a Khajiit haunted an old manor for years, making it impossible to sell, or to get a good night's sleep. They would wail about never having children or getting married,",
      "how they were always lonely. Sick of not being able to sleep you took a potion of frost resistance and showed them love. You gain an additional 10% frost resistance and undead deal",
@@ -2006,7 +2006,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You saw a thief trying to rob a family friend's house, without thinking you shot them through a window with an arrow, stopping them in their tracks. Your bows deal 10% more damage",
      "and your arrows have an 8% chance to ragdoll any enemy for 4 seconds."
@@ -2038,7 +2038,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When traveling in the snow, you came across a freezing Argonian, you helped them get somewhere warm and they taught you many things about potions to reward you. Poisons and potions",
      "are 15% stronger and last for 10% longer."
@@ -2048,7 +2048,7 @@
    {
     "id": "good_watching_the_fighters",
     "name": "Watching the fighters",
-    "desc": "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. Weapons are drawn 15% faster and melee weapons swing 10% faster. You also move 5% faster in combat.",
+    "desc": "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. Melee weapons swing 10% faster. You also move 5% faster in combat.",
     "effects": [
      {
       "type": "spell",
@@ -2071,10 +2071,9 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
-     "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. Weapons are drawn 15% faster and melee weapons swing 10% faster. You",
-     "also move 5% faster in combat."
+     "You watched a lot of fights when you were young and saw that those who drew and fought the fastest often won. Melee weapons swing 10% faster. You also move 5% faster in combat."
     ],
     "label": "Watching the fighters "
    },
@@ -2108,7 +2107,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some",
      "experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also",
@@ -2147,7 +2146,7 @@
       "value": 1.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Potions, they always need ingredients, and they can be oh so annoying to find, you however managed to master finding them. Whenever you harvest or collect ingredients for potions",
      "there is a 50% chance to collect double, and there is a 50% chance to not use an ingredient when making potions, potions are 25% stronger."
@@ -2179,7 +2178,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When looking out the window of your home, you saw a shooting star and marveled at it. Then you made a wish that you were as good at magic as your wizard friend, then to your horror",
      "the shooting star suddenly pointed itself at you and shot directly at you. You don't remember much after that, just that your window was shattered and your shirt had a large round",
@@ -2212,7 +2211,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When traveling with a friend of yours someone tried to rob the both of you. You said \"No\" and they attacked you. Everyone found out that day you could throw hands oddly well for",
      "someone with no training and put a person twice your size in the ground with minimal effort. Gain 15% more damage to unarmed attacks and gain access to the passive \"Down you go.\""
@@ -2239,7 +2238,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead",
      "dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5",
@@ -2250,7 +2249,7 @@
    {
     "id": "good_one_with_the_snow",
     "name": "One with the snow",
-    "desc": "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage.",
+    "desc": "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 20% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage.",
     "effects": [
      {
       "type": "spell",
@@ -2273,9 +2272,9 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
-     "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 10% more stamina, you also take 25% less frost damage. Your frost summons are also",
+     "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 20% more stamina, you also take 25% less frost damage. Your frost summons are also",
      "15% more powerful and take 10% less damage."
     ],
     "label": "One with the snow "
@@ -2300,7 +2299,7 @@
       "value": 1.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the",
      "material. Smith items and improving them only costs half the normal amount, 25% chance to refund the item when improving gear."
@@ -2327,7 +2326,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more",
      "damage. You also gain speech exp from absorbing word walls."
@@ -2359,7 +2358,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "On a dark and stormy night, you wandered into an old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first",
      "encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire",
@@ -2387,7 +2386,7 @@
       "value": 1.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as",
      "light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still",
@@ -2420,7 +2419,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Fire and flame. When things burn, you get happy. Flame spells deal 50% more damage and set enemies on fire for 15 seconds. You also take 20% less damage from fire. Enemies on fire",
      "heal you for 1 hit point per second."
@@ -2442,7 +2441,7 @@
       "value": 19.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Sneaking has always been easy and natural to you. You are 15% harder to detect and move 10% faster when sneaking."
     ],
@@ -2468,7 +2467,7 @@
       "value": 20.0
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks."
     ],
@@ -2500,7 +2499,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "The second you found out you could make fake ice cream to prank your younger sister you learned everything you could about Illusion magic as a kid. Your Illusion spells cost 10%",
      "less and cast 5% faster."
@@ -2531,7 +2530,7 @@
       "form": "__formData|Skyrim.esm|0x43323"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Changing the world around you to benefit yourself has always come very natural to you. Alteration spells are 15% more powerful and cost 5% less. You also start with the spell mage",
      "light."
@@ -2558,7 +2557,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "The daedra have always interested you. When you were younger, you dabbled in conjuration magic and were able to summon and control the lesser daedra. Much to the terror of your",
      "parents when they came home to see you having a bunch of scamps help you clean and fix the house. Summoning daedra costs 15% less, you also summon one extra daedra onto the field",
@@ -2581,7 +2580,7 @@
       "form": "__formData|WhoAreYou.esp|0xB7C"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "The atronach came back willingly. You gain an additional 5% fire resist and unlock the Friend-onach spell."
     ],
@@ -2602,7 +2601,7 @@
       "form": "__formData|WhoAreYou.esp|0xB7B"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "By some divine intervention Foxy has come back as a spirit to help you! You gain +5 to magic and unlock the \"Summon Foxy\" summon."
     ],
@@ -2623,7 +2622,7 @@
       "form": "__formData|WhoAreYou.esp|0xB7D"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "To prevent what happened to your friend happening to anyone else, you pored over what makes those places tick. After a few years of study you figure out some of the key aspects of",
      "what makes them work. You gain the power \"Mechanical defenders\", a 5% bonus to smithing, heavy armor, and when wearing full Dwemer armor gain +15 armor."
@@ -2651,7 +2650,7 @@
       "hidden": 1
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "Your prowess for banishing daedra is unmatched, you gain a 5% damage reduction from daedra and when you banish/kill a daedra, they explode into a fireball dealing 150 fire damage",
      "to all enemies in a 7 meter radius, deals 15 fire damage for 10 seconds to all affected enemies. Deals X2 damage to daedra and automatically banishes/kills them if they have 25% or",
@@ -2674,7 +2673,7 @@
       "form": "__formData|WhoAreYou.esp|0xB7E"
      }
     ],
-    "status": "part",
+    "status": "all",
     "chunks": [
      "The daedra have learned how to fear you, and you now know how to kill them. You now deal an additional 25% more damage, take 10% less damage from daedra, and can summon two",
      "Vigilants of Stendarr to help you that are at your level. This is a power that can be used once a day."

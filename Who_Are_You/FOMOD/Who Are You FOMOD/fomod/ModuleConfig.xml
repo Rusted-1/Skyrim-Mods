@@ -5,6 +5,30 @@
     <folder source="Core" destination="" />
   </requiredInstallFiles>
   <installSteps order="Explicit">
+    <installStep name="Missing requirements">
+      <visible>
+        <dependencies operator="Or">
+          <fileDependency file="SkyUI_SE.esp" state="Missing" />
+          <fileDependency file="UIExtensions.esp" state="Missing" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="A requirement seems to be missing" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="I understand">
+              <description>SkyUI (SkyUI_SE.esp) or UIExtensions (UIExtensions.esp) was not found. Who Are You? needs both: SkyUI for its MCM pages, UIExtensions for the character creator's menus.
+
+It also needs SKSE64, Address Library for SKSE Plugins and JContainers SE (these have no plugin, so the installer can't check them).
+
+You can finish installing, but install the missing mods before you play.</description>
+              <typeDescriptor>
+                <type name="Required" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
     <installStep name="Alternate Perspective">
       <optionalFileGroups order="Explicit">
         <group name="Start patches" type="SelectAny">
@@ -12,13 +36,13 @@
             <plugin name="Alternate Perspective pedestal">
               <description>Places the "Who Are You?" pedestal in Alternate Perspective's start room, so you write your past before choosing where your life begins.
 
-Needs Alternate Perspective (AlternatePerspective.esp). Without it, leave this unticked: the "Who Are You?" journal appears in your pack instead.</description>
+Needs Alternate Perspective (AlternatePerspective.esp), so it can only be ticked when that is installed and enabled. Without it, the "Who Are You?" journal appears in your pack once you can move (after the Helgen cart ride, or wherever your start mod puts you).</description>
               <files>
                 <folder source="AlternatePerspective" destination="" />
               </files>
               <typeDescriptor>
                 <dependencyType>
-                  <defaultType name="Optional" />
+                  <defaultType name="NotUsable" />
                   <patterns>
                     <pattern>
                       <dependencies operator="And">
@@ -33,16 +57,17 @@ Needs Alternate Perspective (AlternatePerspective.esp). Without it, leave this u
             <plugin name="Alternate Perspective Reborn room">
               <description>Moves the pedestal to fit Alternate Perspective Reborn's rebuilt start room.
 
-Needs Alternate Perspective Reborn AND the "Alternate Perspective pedestal" option above. Load it after Alternate Perspective Reborn.esp.</description>
+Needs Alternate Perspective, Alternate Perspective Reborn AND the "Alternate Perspective pedestal" option above (tick both). Load it after Alternate Perspective Reborn.esp.</description>
               <files>
                 <folder source="Reborn" destination="" />
               </files>
               <typeDescriptor>
                 <dependencyType>
-                  <defaultType name="Optional" />
+                  <defaultType name="NotUsable" />
                   <patterns>
                     <pattern>
                       <dependencies operator="And">
+                        <fileDependency file="AlternatePerspective.esp" state="Active" />
                         <fileDependency file="Alternate Perspective Reborn.esp" state="Active" />
                       </dependencies>
                       <type name="Recommended" />
@@ -215,7 +240,7 @@ You can change it any time in the MCM: Who Are You? &gt; Good moments &gt; Setti
               </typeDescriptor>
             </plugin>
             <plugin name="Testing tools">
-              <description>For testing the mod: adds a Testing page to the MCM (Who Are You? > Testing). There you can give yourself any or all of the fears, spawn their enemies in front of you, add to their counts or jump to the next number, go to a cave to clear, and get the spells and soul gems to test the fears with.
+              <description>For testing the mod: adds three Testing pages to the MCM. There you can give yourself any fear, Good moment, Daedric pact or family-tree shape; spawn enemies, followers and targets in front of you; add to any count or jump to the next goal; open the powers without their once-a-day limit; and turn on a detailed log.
 
 They change your game (they spawn enemies and give items), so leave them out for a normal playthrough. No extra plugin: installs one small file, SKSE\Plugins\WhoAreYou\testing.json.</description>
               <files>

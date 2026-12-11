@@ -27,10 +27,7 @@ ALLOWED = [re.compile(p) for p in (
 )]
 # numbers in the diagram's descriptions that the mod doesn't build as such (build_options.DESC_NUMBERS '-'):
 # only these phrases are skipped, the rest of the text is still checked
-NOT_BUILT = [re.compile(p) for p in (
-    r'Weapons are drawn 15% faster',                # Watching the fighters: no draw speed
-    r'drain 10% more\s+stamina',                   # One with the snow: the drain is part of the 20% strength
-)]
+NOT_BUILT = []   # 1.0: the two numbers that weren't built left the descriptions (Rusted-1, 2026-12-10)
 
 def texts_of_plugin(path):
     out = []

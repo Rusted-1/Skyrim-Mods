@@ -3018,7 +3018,7 @@ if _g < 0 or _g > _ch.find('Conquered('):
 # ---- 0.38.4: Namira's feed setting is on the Your Story page, not the Good moments page -----------------------------
 _mcm = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_MCM.psc'), encoding='cp1252').read()
 _good = re.search(r'Function AddGoodPage\(bool testing\)(.*?)EndFunction', _mcm, re.S).group(1)
-_story = re.search(r'\n\tAddFears\(\)\n(.*?)AddHeaderOption\("Testing ", 0\)', _mcm, re.S)
+_story = re.search(r'\n\tAddFears\(\)\n(.*?)AddHeaderOption\("The creator ", 0\)', _mcm, re.S)
 if 'namiraWithId' in _good or 'namiraKeyId' in _good:
     fail('0.38.4: the Namira feed rows belong on the Your Story page, not the Good moments page')
 if not _story or 'AddNamiraSettings(' not in _story.group(1):
@@ -3034,6 +3034,14 @@ for _pex_src in _glob.glob(os.path.join(ROOT, 'Source', 'Scripts', '*.psc')):
     if _nglobal > 400 or _nmember > 400:
         fail('0.38.5: %s has %d global and %d other functions; Skyrim drops them past 511 (keep under 400)'
              % (os.path.basename(_pex_src), _nglobal, _nmember))
+
+# ---- 1.0: every option is whole (the MCM would otherwise tell players "the rest arrive in a later version") ------
+_unfinished = [o['id'] for _l in data['lists'].values() for o in _l if o.get('status') not in ('all', 'nothing')]
+if _unfinished:
+    fail('1.0: options not marked whole (status): %s' % ', '.join(_unfinished[:10]))
+for _o in (o for _l in data['lists'].values() for o in _l):
+    if 'drawn 15%' in _o['desc'] or 'drain 10% more' in _o['desc']:
+        fail('1.0: %s still promises something that isn\'t built' % _o['id'])
 
 if problems:
     print('\nPROBLEMS:')

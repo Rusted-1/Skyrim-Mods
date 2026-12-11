@@ -23,7 +23,9 @@ Perks stack: percentages add together, and every effect and summon stays active 
 ignore Skyrim's summon limit). See `docs/patch/v4-new-chains.md`.
 Open it with draw.io / diagrams.net.
 
-**Status (2026-12-10): 0.38.5, Stages 1 to 9 are complete; first balance pass done. Every test box is ticked.**
+**Status (2026-12-10): 1.0.0 release candidate.** Stages 1 to 9 are complete, the first balance pass is done, and
+every test box is ticked. Last step before release: the clean-install test, `notes/release-1.0-testing.md`. The mod page
+text: `docs/mod-page.md`.
 Every choice in the creator now does something. Every percentage and goal is in `tools/balance.json`,
 edited with `docs/Balance_Editor.html` (see `docs/patch/v102-balance-editor.md`). Ideas for later: `docs/design/ideas-for-later.md`.
 
@@ -54,6 +56,9 @@ edited with `docs/Balance_Editor.html` (see `docs/patch/v102-balance-editor.md`)
       with 0.36.0)
 - [x] **Stage 9** – recognizing DLC and other mods' content (`docs/design/stage9-compatibility-spec.md`;
       passed with 0.37.0, testing: `notes/stage9-testing.md`)
+- [x] **Balance** – every percentage and goal in `tools/balance.json`, the balance editor, Rusted-1's first pass (0.38.0 to
+      0.38.5)
+- [ ] **1.0.0** – release candidate built; the clean-install test (`notes/release-1.0-testing.md`) is left
 
 Testing checklists: `notes/leftover-testing.md` (latest), `notes/stage9-testing.md`, `notes/stage8-testing.md`, `notes/stage7-testing.md`, `notes/stage6-testing.md`, `notes/stage5-testing.md`, `notes/stage4-testing.md`, `notes/stage1-testing.md`, `notes/stage2-testing.md`, `notes/stage3-testing.md`.
 
