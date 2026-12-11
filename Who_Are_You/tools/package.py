@@ -1,4 +1,4 @@
-r"""Package Who Are You? as a FOMOD zip in Outputs\ (Rusted-1 installs it through Vortex himself).
+r"""Package Who Are You? as a FOMOD zip in Outputs\ (installed through Vortex by hand, like a user would).
 
 Usage:  py -I Tools/package.py 0.5.0
 
@@ -96,3 +96,13 @@ if bad:
     print('PROBLEMS:', *bad, sep='\n - ')
     sys.exit(1)
 print('package matches the project files')
+
+# 1.0: nothing that names the builder may ship (Tools/privacy_check.py); a zip that fails is removed
+sys.path.insert(0, os.path.join(ROOT, 'Tools'))
+from privacy_check import check_zip
+problems = check_zip(OUT)
+if problems:
+    print('PRIVACY PROBLEMS (zip removed):', *problems[:40], sep='\n - ')
+    os.remove(OUT)
+    sys.exit(1)
+print('privacy check: no names, emails, paths or PC names')

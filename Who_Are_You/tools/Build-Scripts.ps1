@@ -32,4 +32,7 @@ Get-ChildItem (Join-Path $root 'Source\Scripts') -Filter *.psc | ForEach-Object 
 }
 # stubs must never end up in the mod
 Get-ChildItem $out -Filter 'SKI_*.pex' -ErrorAction SilentlyContinue | Remove-Item
+# 1.0: the compiler writes the Windows user and PC name into each .pex; replace them (Tools/scrub_pex.py)
+& py -I (Join-Path $PSScriptRoot 'scrub_pex.py') $out
+if ($LASTEXITCODE -ne 0) { exit 1 }
 if ($failed) { exit 1 }

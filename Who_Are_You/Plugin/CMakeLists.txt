@@ -11,6 +11,11 @@ set(ENABLE_SKYRIM_AE ON CACHE BOOL "" FORCE)
 set(ENABLE_SKYRIM_VR OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(SKSE_SUPPORT_XBYAK ON CACHE BOOL "" FORCE)
+# 1.0: source-file names are compiled into the DLL (log and assert locations); cut the builder's folders off them,
+# so "C:\...\Who_Are_You\Plugin\src\main.cpp" becomes "Plugin\src\main.cpp". For CommonLib too (added below).
+get_filename_component(WAY_TRIM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+file(TO_NATIVE_PATH "${WAY_TRIM_ROOT}/" WAY_TRIM_ROOT)
+add_compile_options("/d1trimfile:${WAY_TRIM_ROOT}")
 add_subdirectory(extern/CommonLibSSE-NG)
 # The library only loads its add_commonlibsse_plugin() helper on its prebuilt path, so load it here.
 include(extern/CommonLibSSE-NG/cmake/CommonLibSSE.cmake)
