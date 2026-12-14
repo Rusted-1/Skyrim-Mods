@@ -49,7 +49,7 @@ scenes use a different OCum event that OInflation doesn't listen to, so those NP
 OInflation animations. FMR pregnancies work for everyone.
 
 ## Install (Vortex)
-Install `OInflation PAIA FMR Patch 1.0.1.zip`, or zip the contents of
+Install `OInflation PAIA FMR Patch 1.0.2.zip`, or zip the contents of
 `FOMOD/OInflation PAIA FMR Patch FOMOD/` yourself so that `fomod/` sits at the top of the zip.
 Install it **after** P.A.I.A and P.A.I.A Expansion. Nothing in it conflicts with their files, so
 Vortex shouldn't ask you for a rule. There's no plugin and no load order.
@@ -69,12 +69,17 @@ Player-only: the two P.A.I.A submods include P.A.I.A's usual `PlayerKeyword` swi
 by default. Turn it on in OAR's in-game editor (Shift+O). P.A.I.A Expansion already has separate
 NPC and Player submods, and the patch keeps that split.
 
+**P.A.I.A Expansion's own NPC sets never play.** They require a keyword named `ActorNPC`, which
+neither Skyrim.esm nor any other plugin defines, so OAR treats that check as false. This patch's NPC
+copies use `NOT HasKeyword PlayerKeyword` (anyone but the player) instead, which is why NPCs only
+show the Expansion's walk, run, shield and idle animations with this patch (1.0.2 or later).
+
 ## How the conditions work
 | Submod | Plays when |
 |---|---|
 | `PAIA\OInflation` (priority 91044067) | female, not a child, has OInflationEffect |
 | `PAIA\Fertility Mode Reloaded` (priority 91044068) | female, not a child, FMR trimester 2/3 spell **or** ImmersiveEffectsFaction rank 33–100 |
-| `PAIA Expansion\<set> - FMR OInflation` (upstream priority + 100000) | every original non-pregnancy condition of that set (sex, NPC/Player keyword, shield, combat, random chance), plus: not a child, and FMR rank ≥ the set's original tier and ≤ 100, **or** OInflationEffect (depending on the option) |
+| `PAIA Expansion\<set> - FMR OInflation` (upstream priority + 100000) | every original non-pregnancy condition of that set (sex, shield, combat, random chance, Player keyword), with upstream's broken `ActorNPC` check replaced by NOT `PlayerKeyword`, plus: not a child, and FMR rank ≥ the set's original tier and ≤ 100, **or** OInflationEffect (depending on the option) |
 
 Details and the full tier table are in `docs/patch/v1-design.md`.
 
@@ -84,7 +89,7 @@ Details and the full tier table are in `docs/patch/v1-design.md`.
 | `FOMOD/OInflation PAIA FMR Patch FOMOD/` | The installer, unzipped: `fomod/` config, `PAIA/` (2 submods), `PAIA Expansion - Recommended/` and `PAIA Expansion - All Tiers/` (16 submods each) |
 | `tools/` | `Build-Patch.ps1` (writes every `config.json`), `Verify-Patch.ps1` (file-level checks), `Get-PluginForms.ps1` (lists a plugin's EditorID/FormID pairs), `Show-PexCalls.ps1` (minimal .pex disassembler, used to read FMR's faction ranks) |
 | `docs/analysis/` | `01-how-the-mods-signal.md`: what P.A.I.A, the Expansion, OInflation and FMR expose |
-| `docs/patch/` | `v1-design.md`: tiers, priorities, choices, in-game test plan. `v1.0.1-changes.md`: the P.A.I.A "Fertility Mode" always-true condition |
+| `docs/patch/` | `v1-design.md`: tiers, priorities, choices, in-game test plan. `v1.0.1-changes.md`: the P.A.I.A "Fertility Mode" always-true condition. `v1.0.2-npc-keyword.md`: the Expansion's NPC sets never firing |
 
 ## Rebuilding
 Windows PowerShell 5.1, with no extra modules. Extract P.A.I.A Expansion OAR 1.2 somewhere, then from
@@ -93,16 +98,18 @@ inside `tools/`:
 ```
 .\Build-Patch.ps1 -ExpansionDir "<extract>\Meshes\actors\character\animations\OpenAnimationReplacer\PAIA Expansion"
 .\Verify-Patch.ps1 -PaiaDir "<P.A.I.A extract>\PAIA Fomod Installer\PAIA for SE\Meshes\Actors\Character\Animations\OpenAnimationReplacer\PAIA" `
-  -ExpansionDir "<same as above>" -FmrPlugin "<path>\Fertility Mode.esm" -OInflationPlugin "<path>\OInflation.esp"
+  -ExpansionDir "<same as above>" -FmrPlugin "<path>\Fertility Mode.esm" -OInflationPlugin "<path>\OInflation.esp" `
+  -SkyrimEsm "<game>\Data\Skyrim.esm"
 ```
 
 The script paths are all parameters, with nothing absolute baked in. The installer XML in `fomod/` is
 hand-written, and `Build-Patch.ps1` doesn't touch it.
 
 ## Status
-v1.0.1. Built and verified at file level: `Verify-Patch.ps1` passes all 348 checks. These cover the
-form IDs against the real plugins, the animation folders against the installed mods, upstream
-conditions carried over unchanged, the tiers, the OInflation inclusion per option, unique
+v1.0.2. Built and verified at file level: `Verify-Patch.ps1` passes all 415 checks. These cover the
+form IDs against the real plugins, every keyword editorID against Skyrim.esm, NPC sets being NPC-only
+and Player sets player-only, the animation folders against the installed mods, upstream conditions
+carried over (bar the `ActorNPC` fix), the tiers, the OInflation inclusion per option, unique
 priorities, the installer paths, and that only .json/.xml files ship. A second review confirmed FMR's
 rank values from its compiled scripts and checked that OAR 3.2.0 supports every condition used
 (see `docs/patch/v1-design.md`). **Not yet tested in game.**

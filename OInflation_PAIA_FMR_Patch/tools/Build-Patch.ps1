@@ -93,6 +93,9 @@ function Cond-OInflated {
         'Active effects only' = $false
     }
 }
+function Cond-NotPlayer {
+    [ordered]@{ condition = 'HasKeyword'; requiredVersion = '1.0.0.0'; negated = $true; Keyword = [ordered]@{ editorID = 'PlayerKeyword' } }
+}
 function Cond-Or($list) { [ordered]@{ condition = 'OR'; requiredVersion = '1.0.0.0'; Conditions = @($list) } }
 
 # --- P.A.I.A (base) -----------------------------------------------------------------------
@@ -139,6 +142,9 @@ foreach ($variant in @(@{ Dir = 'PAIA Expansion - Recommended'; AllTiers = $fals
         $conditions = @()
         foreach ($c in $src.conditions) {
             if ($c.condition -eq 'OR') { $conditions += Cond-Or $pregnant; continue }
+            # Upstream's NPC sets test keyword "ActorNPC", which no plugin defines, so they never
+            # fire. The intent is "not the player": PlayerKeyword (Skyrim.esm 099306) is on the player.
+            if ($c.condition -eq 'HasKeyword' -and $c.Keyword.editorID -eq 'ActorNPC') { $conditions += Cond-NotPlayer; continue }
             $conditions += $c
             if ($c.condition -eq 'IsFemale') { $conditions += Cond-NotChild }
         }
