@@ -1,0 +1,80 @@
+AVExpansion.esp
+Pelt Cloaks.esp
+NW_Sons_of_Skyrim.esp
+RMB SPID - NordwarUA GAR.esp
+Common Clothes and Armors.esp
+Fashions of the Banditry.esp
+Legendary Alpha Shields.esp
+RMB SPID - New Legion.esp
+NW_Steel_Plate_Armors.esp
+waccf_armor and clothing extension.esp
+Fashions_Of_The_Huntsmen.esp
+Steel Fashions.esp
+JS Vanilla Circlets SE.esp
+fxtElvenArmorExpansion.esp
+1FS.esl
+ForswornVarietyArmorPack.esp
+fxtElvenSilver.esp
+LEITEUHTElves.esp
+WarmongerArmory_SSE.esp
+BSHeartland - Imperial armors replacer by Xtudo.esp
+Guards_Armor_Replacer.esp
+RMB SPID - Heavy Legion.esp
+EasternBrassplateSet - Solstheim Dwarven Armor replacer by Xtudo.esp
+1Dwemer.esl
+Eastern Dwemer Armour.esp
+King of the Murkmire - Barsaebic Ayleid Armor.esp
+1NGarmor.esl
+VIGILANT - DIS_Armor_Factions patch by Xtudo.esp
+VIGILANT - Divine Crusader Integration.esp
+King of the Murkmire - Rormasu Armor.esp
+SL01AmuletsSkyrim.esp
+Cloaks&Capes.esp
+TailArmors.esp
+1AncientImperial.esp
+1Markynaz.esl
+culturedakaviri_AkaviriArmory.esp
+culturedakaviri_UniqueEsbernEquipment.esp
+1FalconerArmor.esl
+1AncArgArm.esl
+waccf_armor and clothing extension_spid.esp
+Armor for Ysgramor.esp
+Armors of the Velothi.esp
+DragonPriestArmor.esp
+DragonPriestArmorWyrmstooth.esp
+Call of Valor - Ysgramor 2H.esp
+CWO - CC - CWChamps.esp
+Cloaks&Capes SMP.esp
+ColovianPrince.esl
+CuyiAntlers.esp
+Daedric Armor - Standalone version.esp
+DragonPriestHoodVariants.esp
+DragonPriestHoodVariantsWyrmstooth.esp
+EastEmpireCompanyArmor.esp
+EasternBrassplateSet.esl
+EinherjarArmors.esp
+1Daedra.esp
+1WR.esl
+GVLT_Gryphonknight.esp
+Hothtrooper44_ArmorCompilation.esp
+konahrik_accoutrements.esp
+1NDArmor.esl
+evgnnsmpaccessories.esp
+WZOblivionArtifacts.esp
+RMB SPID - Forsworn Fashion.esp
+RMB SPID - NordwarUA GAR - Outfits.esp
+RMB SPID - Heavy Legion - Outfits.esp
+RMB SPID - New Legion - Outfits.esp
+Ryn's Crabber's Shanty.esp
+Ryn's Snazzy Last Vigil - Ebony Warrior Overhaul.esp
+SC_BSBM_BarsaebicHeavyArmor.esp
+SC_BSBM_RormasuArmor.esp
+Creation Club Improvment Saints&Seduction.esp
+1SilverArmor.esl
+Children of the Hist.esp
+SnowElvenArsenal.esp
+StormcloakWarmaidenArmor.esp
+GrandPaladinSE.esp
+DIS_Armor_Fractions.esp
+Armors of the Velothi Pt2.esp
+1YsmirArmorSE.esl
