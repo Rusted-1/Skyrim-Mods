@@ -4,10 +4,6 @@ Lowers Stress and Fear's stress each time the player climaxes in an OStim scene,
 Fertility Mode Reloaded reports a conception involving the player.
 Attached to the player alias of MoreStressGone_OStimQuest.}
 
-; NOTE: there is no Papyrus compiler on the build machine. MoreStressGone_OStimScript.pex is
-; assembled instruction by instruction from this file by tools/MsgTool (Build.cs, OStimScript()).
-; Keep the two in step if you change either.
-
 Event OnInit()
 	RegisterEvents()
 EndEvent
@@ -65,6 +61,9 @@ Event OnOStimOrgasm(String asEventName, String asSceneID, Float afIndex, Form ak
 		EndIf
 		If partnerPos != playerPos
 			Actor partner = OThread.GetActor(0, partnerPos)
+			If partner == None && partnerPos >= 0 && partnerPos < actors.Length
+				partner = actors[partnerPos]                               ; the scene ended in the meantime
+			EndIf
 			If partner != None
 				Int rank = partner.GetRelationshipRank(player)
 				If rank >= 4
@@ -84,7 +83,7 @@ EndEvent
 Event OnFMRConception(Form akMother, Form akFather, Int aiTrackingIndex)
 	Actor player = Game.GetPlayer()
 	If akMother == player || akFather == player || akFather == player.GetActorBase()
-		LowerStress(10, "You feel a deep sense of contentment.")
+		LowerStress(40, "You feel a deep sense of contentment.")
 	EndIf
 EndEvent
 
@@ -93,13 +92,22 @@ Function LowerStress(Int aiAmount, String asMessage)
 	If stressTotal == None
 		Return
 	EndIf
+
+	; Fights can push stress past 100, but Stress and Fear treats 100 as the maximum. Start from 100 at
+	; most (its own potions do the same), or part of the reduction would be wasted.
 	Float before = stressTotal.GetValue()
-	Float after = before - aiAmount
-	If after < 0.0
-		after = 0.0
+	If before > 100.0
+		stressTotal.SetValue(100.0)
+		before = 100.0
 	EndIf
-	stressTotal.SetValue(after)
-	If before > after
+	; Mod() is the thread-safe way to change a global, so two rewards at the same moment both count.
+	If stressTotal.Mod(-aiAmount) < 0.0
+		stressTotal.SetValue(0.0)
+	EndIf
+
+	; no message if there was no stress to lose, or if stress is switched off in Stress and Fear's menu
+	GlobalVariable stressEnabled = Game.GetFormFromFile(0x000008A5, "Stress and Fear.esp") as GlobalVariable
+	If before > 0.0 && (stressEnabled == None || stressEnabled.GetValue() > 0.0)
 		Debug.Notification(asMessage)
 	EndIf
 EndFunction

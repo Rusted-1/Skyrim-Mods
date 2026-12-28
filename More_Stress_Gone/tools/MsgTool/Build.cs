@@ -1,20 +1,19 @@
-// Builds the More Stress Gone patches: one light plugin and one compiled script per patch.
+// Builds the More Stress Gone patches: one light plugin per patch, and checks on the finished files.
+// The scripts are compiled by tools/Build-Scripts.ps1.
 using System.Text;
 
 namespace MsgTool;
 
-public record Patch(string Folder, string PluginName, string QuestEdid, string ScriptName, string Description, Func<PexFile> Script);
+public record Patch(string Folder, string PluginName, string QuestEdid, string ScriptName, string Description);
 
 public static class Build
 {
     public static readonly Patch[] Patches =
     {
         new("GladYoureHere", "MoreStressGone_GladYoureHere.esp", "MoreStressGone_GYHQuest", GYHPatch.ScriptName,
-            "More Stress Gone - Glad You're Here: hugs lower Stress and Fear stress. Needs ImGladYoureHere.esp and Stress and Fear.esp.",
-            GYHPatch.Script),
+            "More Stress Gone - Glad You're Here: hugs lower Stress and Fear stress. Needs ImGladYoureHere.esp and Stress and Fear.esp."),
         new("OStim", "MoreStressGone_OStim.esp", "MoreStressGone_OStimQuest", OStimPatch.ScriptName,
-            "More Stress Gone - OStim: climaxing in OStim scenes (and Fertility Mode Reloaded conceptions) lower Stress and Fear stress. Needs OStim.esp and Stress and Fear.esp.",
-            OStimPatch.Script),
+            "More Stress Gone - OStim: climaxing in OStim scenes (and Fertility Mode Reloaded conceptions) lower Stress and Fear stress. Needs OStim.esp and Stress and Fear.esp."),
     };
 
     const uint QuestFormId = 0x01000800;           // master index 01 (after Skyrim.esm), ESL range
@@ -24,14 +23,11 @@ public static class Build
     {
         switch (args[0])
         {
-            case "build": // build <FOMOD package folder>: writes <Folder>/<PluginName> and <Folder>/Scripts/<ScriptName>.pex for every patch
+            case "build": // build <FOMOD package folder>: writes <Folder>/<PluginName> for every patch
                 foreach (var p in Patches)
                 {
                     var dir = Path.Combine(args[1], p.Folder);
-                    Directory.CreateDirectory(Path.Combine(dir, "Scripts"));
-                    var pex = p.Script();
-                    Check(pex);
-                    File.WriteAllBytes(Path.Combine(dir, "Scripts", p.ScriptName + ".pex"), pex.Write());
+                    Directory.CreateDirectory(dir);
                     File.WriteAllBytes(Path.Combine(dir, p.PluginName), Plugin(p).Write());
                     Console.WriteLine("built " + dir);
                 }
@@ -52,82 +48,10 @@ public static class Build
         }
     }
 
-    // ---------- tiny assembler: labels resolve to relative jump offsets ----------
-    public class Asm
-    {
-        public readonly PexFunction Fn = new();
-        readonly Dictionary<string, int> labels = new();
-        readonly List<(int At, string Label, int ArgIdx)> fixups = new();
-        public Asm Local(string type, string name) { Fn.Locals.Add((name, type)); return this; }
-        public Asm Param(string type, string name) { Fn.Params.Add((name, type)); return this; }
-        public void Op(byte op, params V[] a) => Fn.Code.Add(new Instr(op, a));
-        public void Call(string method, string obj, string dest, params V[] a) { var i = new Instr(0x17, V.Id(method), V.Id(obj), V.Id(dest)); i.VarArgs.AddRange(a); Fn.Code.Add(i); }
-        public void Static(string cls, string fn, string dest, params V[] a) { var i = new Instr(0x19, V.Id(cls), V.Id(fn), V.Id(dest)); i.VarArgs.AddRange(a); Fn.Code.Add(i); }
-        public void Label(string l) => labels[l] = Fn.Code.Count;
-        public void Jmp(string l) { fixups.Add((Fn.Code.Count, l, 0)); Op(0x14, V.I(0)); }
-        public void JmpT(string cond, string l) { fixups.Add((Fn.Code.Count, l, 1)); Op(0x15, V.Id(cond), V.I(0)); }
-        public void JmpF(string cond, string l) { fixups.Add((Fn.Code.Count, l, 1)); Op(0x16, V.Id(cond), V.I(0)); }
-        public PexFunction Done()
-        {
-            foreach (var (at, l, ai) in fixups) Fn.Code[at].Args[ai] = V.I(labels[l] - at);
-            return Fn;
-        }
-    }
-
     public const byte IADD = 0x01, FSUB = 0x04, NOT = 0x0A, ASSIGN = 0x0D, CAST = 0x0E, CMP_EQ = 0x0F, CMP_LT = 0x10,
         CMP_GT = 0x12, CMP_GE = 0x13, RETURN = 0x1A, ARRAY_LENGTH = 0x1F, ARRAY_GET = 0x20;
-    public static V Id(string s) => V.Id(s);
 
-    // Emits: stressTotal = max(0, stressTotal - <amount>), then a notification if it dropped.
-    // <amount> is an Int variable. Used by OStim's LowerStress(); the GYH script has its own inline version.
-    public static void EmitLowerStress(Asm h, string amountVar, V message)
-    {
-        h.Static("Game", "GetFormFromFile", "::temp1", V.I(0x00000801), V.S("Stress and Fear.esp"));
-        h.Op(CAST, Id("::temp2"), Id("::temp1"));
-        h.Op(ASSIGN, Id("stressTotal"), Id("::temp2"));
-        h.Op(CAST, Id("::temp2"), V.None);
-        h.Op(CMP_EQ, Id("::temp3"), Id("stressTotal"), Id("::temp2"));
-        h.JmpF("::temp3", "ls_found");
-        h.Op(RETURN, V.None);
-        h.Label("ls_found");
-        h.Call("GetValue", "stressTotal", "::temp7");
-        h.Op(ASSIGN, Id("before"), Id("::temp7"));
-        h.Op(CAST, Id("::temp7"), Id(amountVar));
-        h.Op(FSUB, Id("::temp7"), Id("before"), Id("::temp7"));
-        h.Op(ASSIGN, Id("after"), Id("::temp7"));
-        h.Op(CMP_LT, Id("::temp3"), Id("after"), V.F(0f));
-        h.JmpF("::temp3", "ls_notNegative");
-        h.Op(ASSIGN, Id("after"), V.F(0f));
-        h.Label("ls_notNegative");
-        h.Call("SetValue", "stressTotal", "::NoneVar", Id("after"));
-        h.Op(CMP_GT, Id("::temp3"), Id("before"), Id("after"));
-        h.JmpF("::temp3", "ls_end");
-        h.Static("Debug", "Notification", "::NoneVar", message);
-        h.Label("ls_end");
-    }
-
-    // The compiler adds GetState / GotoState to every script.
-    public static void AddStateFunctions(PexState st)
-    {
-        st.Functions.Add(("GetState", new PexFunction { ReturnType = "String", Code = { new Instr(RETURN, Id("::State")) } }));
-        var gotoState = new PexFunction { Params = { ("newState", "String") }, Locals = { ("::NoneVar", "None") } };
-        gotoState.Code.Add(new Instr(0x17, Id("onEndState"), Id("self"), Id("::NoneVar")));
-        gotoState.Code.Add(new Instr(ASSIGN, Id("::State"), Id("newState")));
-        gotoState.Code.Add(new Instr(0x17, Id("onBeginState"), Id("self"), Id("::NoneVar")));
-        st.Functions.Add(("GotoState", gotoState));
-    }
-
-    public static PexFile NewScript(string name, PexObject obj) => new()
-    {
-        CompileTime = 1793577600, // 2026-11-01, fixed so rebuilds are byte-identical
-        Source = name + ".psc",
-        User = "Rusted-1",
-        Machine = "MsgTool",
-        UserFlagDefs = { ("conditional", 1), ("hidden", 0) },
-        Objects = { obj }
-    };
-
-    // Sanity checks on hand-assembled code: every identifier is declared, jumps stay inside the function.
+    // Sanity checks on a compiled script: every identifier is declared, jumps stay inside the function.
     public static void Check(PexFile f)
     {
         foreach (var o in f.Objects)
@@ -195,8 +119,10 @@ public static class Build
         var esp = Esp.Read(espBytes);
         var pex = PexFile.Read(pexBytes);
         Ok(espBytes.SequenceEqual(Plugin(p).Write()), $"{p.PluginName} matches a fresh build");
-        Ok(pexBytes.SequenceEqual(p.Script().Write()), $"{p.ScriptName}.pex matches a fresh build");
-        Ok(pex.Disassemble() == PexFile.Read(p.Script().Write()).Disassemble(), "script reads back cleanly");
+        var sane = true;
+        try { Check(pex); } catch (Exception ex) { sane = false; Console.WriteLine(ex.Message); }
+        Ok(sane, $"{p.ScriptName}.pex reads back cleanly and passes the script checks");
+        Ok(File.GetLastWriteTimeUtc(Path.Combine(dir, "Scripts", p.ScriptName + ".pex")) >= File.GetLastWriteTimeUtc(Path.Combine(dir, "Source", "Scripts", p.ScriptName + ".psc")), "the .pex is not older than its .psc");
         Ok((esp.Header.Flags & 0x200) != 0, "plugin is ESL-flagged");
         Ok(esp.Header.Subs.Where(s => s.Type == "MAST").Select(s => s.ZStr).SequenceEqual(new[] { "Skyrim.esm" }), "only master is Skyrim.esm");
         var recs = esp.AllRecords().ToList();

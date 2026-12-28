@@ -3,10 +3,6 @@ Scriptname MoreStressGone_GYHScript extends ReferenceAlias
 Lowers Stress and Fear's stress every time you hug someone with Glad You're Here.
 Attached to the player alias of MoreStressGone_GYHQuest.}
 
-; NOTE: there is no Papyrus compiler on the build machine. MoreStressGone_GYHScript.pex is
-; assembled instruction by instruction from this file by tools/MsgTool (Build.cs, GYHScript()).
-; Keep the two in step if you change either.
-
 Event OnInit()
 	RegisterForModEvent("GYH_OnHugActor", "OnGYHHug")
 EndEvent
@@ -24,6 +20,14 @@ Event OnGYHHug(Form akSender, Form akTarget)
 		Return
 	EndIf
 
+	; Glad You're Here also sends the event when there was no hug: the actor is busy in a scene, or turned you
+	; down. It sets RetPerformedAnimation to -2 for those, just after sending. (-1: its animations are off.)
+	Utility.Wait(0.1)
+	WW42HugFollowerScript hugScript = akSender as WW42HugFollowerScript
+	If hugScript != None && hugScript.RetPerformedAnimation < -1
+		Return
+	EndIf
+
 	Int amount = 5                                     ; followers, strangers, animals
 	Form familyQuest = Game.GetFormFromFile(0x0021AF77, "ImGladYoureHere.esp") ; WW42HugFamily
 	If akSender == familyQuest && target.IsChild()
@@ -34,14 +38,21 @@ Event OnGYHHug(Form akSender, Form akTarget)
 		amount = 10                                    ; good friend (confidant or ally)
 	EndIf
 
+	; Fights can push stress past 100, but Stress and Fear treats 100 as the maximum. Start from 100 at
+	; most (its own potions do the same), or part of the reduction would be wasted.
 	Float before = stressTotal.GetValue()
-	Float after = before - amount
-	If after < 0.0
-		after = 0.0
+	If before > 100.0
+		stressTotal.SetValue(100.0)
+		before = 100.0
 	EndIf
-	stressTotal.SetValue(after)
+	; Mod() is the thread-safe way to change a global, so two rewards at the same moment both count.
+	If stressTotal.Mod(-amount) < 0.0
+		stressTotal.SetValue(0.0)
+	EndIf
 
-	If before > after
+	; no message if there was no stress to lose, or if stress is switched off in Stress and Fear's menu
+	GlobalVariable stressEnabled = Game.GetFormFromFile(0x000008A5, "Stress and Fear.esp") as GlobalVariable
+	If before > 0.0 && (stressEnabled == None || stressEnabled.GetValue() > 0.0)
 		Debug.Notification("The hug eases your stress.")
 	EndIf
 EndEvent
