@@ -31,7 +31,7 @@ sources. Up to 1.1.1 the `.pex` files were assembled by hand. That code is gone 
 It can't prove how the game itself schedules scripts, so the in-game test still matters.
 
 ## In-game test (pending)
-Install `More Stress Gone 1.2.0.zip` over the old version. An existing save is fine. Set stress in the console with
+Install the newest zip (1.2.1) over the old version. An existing save is fine. Set stress in the console with
 `set Stress_Total to 80` and read it with `GetGlobalValue Stress_Total`.
 
 - [ ] Hug a follower: 80 → 75. Hug your spouse: 80 → 62.

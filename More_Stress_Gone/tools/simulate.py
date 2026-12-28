@@ -79,13 +79,15 @@ class Obj:
 
 class World:
     def __init__(self, stress, enabled=1.0, stress_mod=True):
-        self.player_base = Obj('playerbase', 'ActorBase')
-        self.player = Obj('player', 'Actor', child=False, rank=0, base=self.player_base)
+        self.player_base = Obj('playerbase', 'ActorBase', text='Little Kid', voice=None, height=0.7)   # must not matter
+        self.player = Obj('player', 'Actor', child=False, rank=0, base=self.player_base, race=race())
+        self.female_child, self.male_child = Obj('FemaleChild', 'VoiceType'), Obj('MaleChild', 'VoiceType')
         self.total = Obj('Stress_Total', 'GlobalVariable', value=float(stress))
         self.enabled = Obj('Stress_Enabled', 'GlobalVariable', value=enabled)
         self.family = Obj('family', 'Quest', 'WW42HugFollowerScript', ret=2)
         self.follower = Obj('follower', 'Quest', 'WW42HugFollowerScript', ret=2)
-        self.forms = {(0x21AF77, 'ImGladYoureHere.esp'): self.family}
+        self.forms = {(0x21AF77, 'ImGladYoureHere.esp'): self.family,
+                      (0x13AE9, 'Skyrim.esm'): self.female_child, (0x13AE8, 'Skyrim.esm'): self.male_child}
         if stress_mod:
             self.forms.update({(0x801, 'Stress and Fear.esp'): self.total, (0x8A5, 'Stress and Fear.esp'): self.enabled})
         self.actors, self.actions, self.messages, self.events, self.ended = [], [], [], {}, False
@@ -96,6 +98,8 @@ class World:
         if key == 'game.getformfromfile': return self.forms.get((a[0], a[1]))
         if key == 'utility.wait': return None
         if key == 'debug.notification': self.messages.append(a[0]); return None
+        if key == 'stringutil.find': return a[0].lower().find(a[1].lower(), a[2])
+        if key == 'miscutil.getraceeditorid': return a[0].edid
         if key == 'othread.getactors': return list(self.actors)
         if key == 'othread.getactor':
             return self.actors[a[1]] if not self.ended and 0 <= a[1] < len(self.actors) else None
@@ -118,6 +122,11 @@ class World:
         if fn == 'setvalue': o.value = float(a[0]); return None
         if fn == 'mod': o.value += a[0]; return o.value      # one step: the game runs these one at a time
         if fn == 'ischild': return o.child
+        if fn == 'getrace': return o.race
+        if fn == 'ischildrace': return o.child
+        if fn in ('getname', 'getdisplayname'): return o.base.text if 'actor' in o.kinds else o.text
+        if fn == 'getheight': return o.height
+        if fn == 'getvoicetype': return {'FemaleChild': self.female_child, 'MaleChild': self.male_child}.get(o.voice, o.voice)
         if fn == 'getrelationshiprank': assert a[0] is self.player; return o.rank
         if fn in ('getactorbase', 'getleveledactorbase'): return o.base
         raise AssertionError('unknown method ' + fn)
@@ -199,9 +208,13 @@ def check(what, got, want):
     print('%s %s%s' % ('PASS' if got == want else 'FAIL', what, '' if got == want else ': got %r, expected %r' % (got, want)))
 
 
-def person(rank=0, child=False):
-    base = Obj('base', 'ActorBase')
-    return Obj('npc', 'Actor', child=child, rank=rank, base=base)
+def race(edid='NordRace', text='Nord', child=False):
+    return Obj('race', 'Race', edid=edid, text=text, child=child)
+
+
+def person(rank=0, child=False, name='Ysolda', voice=None, height=1.0, of=None):
+    base = Obj('base', 'ActorBase', text=name, voice=voice, height=height)
+    return Obj('npc', 'Actor', child=child, rank=rank, base=base, race=of or race())
 
 
 VAG, ANAL = {'sexual', 'intercourse', 'vaginalpenetration'}, {'sexual', 'intercourse', 'analpenetration'}
@@ -251,6 +264,22 @@ def main(package):
     check('OStim: bonus kept if the scene ends right then', scene(80, [person(4)], [(0, 1, VAG)], ended=True), (50, 1))
     check('OStim: stress 150 counts from 100', scene(150, [person(4)], [(0, 1, VAG)]), (70, 1))
     check('OStim: Stress and Fear missing', scene(50, [person()], [(0, 1, VAG)], stress_mod=False), (50, 0))
+
+    kids = {'child flag': person(child=True), 'child race flag': person(of=race(child=True)),
+            'FemaleChild voice': person(voice='FemaleChild'), 'MaleChild voice': person(voice='MaleChild'),
+            'race EditorID': person(of=race('zzzLaMChickRace', 'Nord')), 'race name': person(of=race('XRace', 'Nord Child')),
+            'name': person(name='Orphan Girl'), "FMR's grown son": person(name="Player's Nord Bard son"), "FMR's grown daughter": person(name="Player's Nord Bard daughter"),
+            'height 0.86': person(height=0.86), 'short Riekling child': person(name='Cute Riekling Kid', height=0.8)}
+    for why, kid in kids.items():
+        check('OStim: nothing with a child in the scene (%s)' % why, scene(80, [person(4), kid], [(0, 1, VAG)]), (80, 0))
+        for pair in ((0, 1), (1, 0)):
+            w = World(80); two = (w.player, kid)
+            play(run(w, ost, 'OnFMRConception', [two[pair[0]], two[pair[1]], 1]))
+            check('conception: nothing with a child (%s), %s' % (why, 'child is the ' + ('father' if pair == (0, 1) else 'mother')), w.total.value, 80)
+    for who, p in (('0.88 tall', person(height=0.88)), ('Cute Riekling, 0.80', person(name='Cute Riekling', height=0.8)),
+                   ("J'zargo, 0.85", person(name="J'zargo", height=0.85)), ('Jason', person(name='Jason')), ('no race', person())):
+        if who == 'no race': p.race = None
+        check('OStim: adult (%s) counts' % who, scene(80, [p], [(0, 1, VAG)]), (60, 1))
 
     def conceive(start, mother, father, **kw):
         w = World(start, **kw); pick = {'player': w.player, 'base': w.player_base, 'npc': person(), None: None}

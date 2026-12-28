@@ -29,7 +29,7 @@ Event OnOStimOrgasm(String asEventName, String asSceneID, Float afIndex, Form ak
 	Actor[] actors = OThread.GetActors(0)
 	Int i = 0
 	While i < actors.Length
-		If actors[i].IsChild()
+		If IsUnderage(actors[i])
 			Return
 		EndIf
 		i += 1
@@ -82,10 +82,66 @@ EndEvent
 ; The message doesn't mention pregnancy, so it doesn't spoil FMR's own discovery of it.
 Event OnFMRConception(Form akMother, Form akFather, Int aiTrackingIndex)
 	Actor player = Game.GetPlayer()
+	If IsUnderage(akMother as Actor) || IsUnderage(akFather as Actor)
+		Return
+	EndIf
 	If akMother == player || akFather == player || akFather == player.GetActorBase()
 		LowerStress(40, "You feel a deep sense of contentment.")
 	EndIf
 EndEvent
+
+; Some mods add children without the game's child flag, or on adult races, so IsChild() alone isn't enough.
+; Anyone who might be a child counts as one. The worst a wrong guess can do is skip a stress reduction.
+Bool Function IsUnderage(Actor akActor)
+	If akActor == None
+		Return False
+	EndIf
+	If akActor.IsChild()
+		Return True
+	EndIf
+	Race actorRace = akActor.GetRace()
+	If actorRace != None
+		If actorRace.IsChildRace() || SoundsLikeChild(actorRace.GetName()) || SoundsLikeChild(MiscUtil.GetRaceEditorID(actorRace))
+			Return True
+		EndIf
+	EndIf
+
+	; the rest describes NPCs. The player's own name and height say nothing.
+	ActorBase base = akActor.GetLeveledActorBase()
+	If base == None || akActor == Game.GetPlayer()
+		Return False
+	EndIf
+	Form voice = base.GetVoiceType()
+	If voice != None && (voice == Game.GetFormFromFile(0x00013AE9, "Skyrim.esm") || voice == Game.GetFormFromFile(0x00013AE8, "Skyrim.esm"))
+		Return True                                    ; FemaleChild, MaleChild
+	EndIf
+	String npcName = base.GetName()
+	If SoundsLikeChild(npcName) || SoundsLikeChild(akActor.GetDisplayName())
+		Return True
+	EndIf
+	If HasText(npcName, "daughter") || HasText(npcName, " son")
+		Return True                                    ; Fertility Mode's grown children of the player
+	EndIf
+	; King of the Murkmire: two villagers' children on the adult Argonian race, with adult voices
+	If base == Game.GetFormFromFile(0x00518B93, "King of the Murkmire.esp") || base == Game.GetFormFromFile(0x0084ABAD, "King of the Murkmire.esp")
+		Return True                                    ; Tzul-Kai, Tatsjo
+	EndIf
+	; child-sized. Only this rule is lifted for characters known to be short adults.
+	If base.GetHeight() < 0.88
+		Return !(HasText(npcName, "Cute Riekling") || HasText(npcName, "J'zargo") || HasText(npcName, "Ma'randru-jo"))
+	EndIf
+	Return False
+EndFunction
+
+Bool Function SoundsLikeChild(String asText)
+	Return HasText(asText, "child") || HasText(asText, "kid") || HasText(asText, "little") || HasText(asText, "teen") \
+		|| HasText(asText, "loli") || HasText(asText, "baby") || HasText(asText, "kitten") || HasText(asText, "orphan") \
+		|| HasText(asText, "babette") || HasText(asText, "youngling") || HasText(asText, "chick") || HasText(asText, "TKAA")
+EndFunction
+
+Bool Function HasText(String asText, String asPart)
+	Return StringUtil.Find(asText, asPart) >= 0
+EndFunction
 
 Function LowerStress(Int aiAmount, String asMessage)
 	GlobalVariable stressTotal = Game.GetFormFromFile(0x00000801, "Stress and Fear.esp") as GlobalVariable

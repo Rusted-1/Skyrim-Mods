@@ -47,7 +47,9 @@ With **Fertility Mode Reloaded**, a conception where your character is the mothe
 lowers stress by another **40**. The message for it, "You feel a deep sense of contentment.",
 doesn't mention pregnancy, so FMR's own reveal isn't spoiled.
 
-Every climax counts. If a child is anywhere in the scene, nothing happens. Message: "You feel the
+Every climax counts. If a child is anywhere in the scene, nothing happens, and neither does a
+conception involving one. Some mods add children without the game's child flag, so the script also checks race, voice,
+name and height (`docs/patch/v5-child-check.md`). Message: "You feel the
 tension drain away." The full list of OStim actions and what each counts as is in
 `docs/patch/v2-ostim.md`.
 
@@ -66,6 +68,7 @@ single quest whose player alias runs the script.
 | Stress and Fear 2.07 (Nexus 116522) | `Stress and Fear.esp` | both |
 | Glad You're Here 3.6.0 (Nexus 41856) | `ImGladYoureHere.esp` | Glad You're Here patch |
 | OStim Standalone 7.5c (Nexus 98163) | `OStim.esp` | OStim patch |
+| PapyrusUtil SE | | OStim patch, optional (lets the child check read race EditorIDs) |
 | Fertility Mode Reloaded 1.0.7 (Nexus 165569) | `Fertility Mode.esm` | OStim patch, optional (conception bonus) |
 
 ## Load order
@@ -93,18 +96,18 @@ It's safe to add to an existing save: each quest starts by itself the next time 
 | `tools/simulate.py` | Runs the compiled scripts outside the game and checks the results |
 | `tools/MsgTool/` | C# (.NET 8) tool: builds the plugins, checks everything against the original mods, reads/disassembles `.pex` and `.esp` files, zips the installer |
 | `docs/analysis/` | How each original mod works where the patches hook in |
-| `docs/patch/` | Design, checks and in-game test plan per version: `v1-design.md` (Glad You're Here), `v2-ostim.md` (OStim), `v3-review-fixes.md` (1.1.1 fixes), `v4-conception-40-and-fixes.md` (1.2.0) |
+| `docs/patch/` | Design, checks and in-game test plan per version: `v1-design.md` (Glad You're Here), `v2-ostim.md` (OStim), `v3-review-fixes.md` (1.1.1 fixes), `v4-conception-40-and-fixes.md` (1.2.0), `v5-child-check.md` (1.2.1) |
 
 ## Rebuilding
 Needs the Creation Kit's Papyrus compiler, Python 3 and the .NET 8 SDK. From the `More_Stress_Gone` folder:
 
 ```
-powershell -ExecutionPolicy Bypass -File tools\Build-Scripts.ps1 -Toolchain "<folder>" -GyhSource "<GYH Source\Scripts>" -OStimSource "<OStim Scripts\Source>"
+powershell -ExecutionPolicy Bypass -File tools\Build-Scripts.ps1 -Toolchain "<folder>" -GyhSource "<GYH Source\Scripts>" -OStimSource "<OStim Scripts\Source>" -PapyrusUtilSource "<folder with MiscUtil.psc>"
 dotnet run --project tools/MsgTool -c Release -- build "FOMOD/More Stress Gone FOMOD"
 dotnet run --project tools/MsgTool -c Release -- verify-gyh "FOMOD/More Stress Gone FOMOD" "<Stress and Fear.esp>" "<ImGladYoureHere.esp>" "<GYH Scripts/WW42HugFollowerScript.pex>"
 dotnet run --project tools/MsgTool -c Release -- verify-ostim "FOMOD/More Stress Gone FOMOD" "<Stress and Fear.esp>" "<unzipped OStim folder>" "<FMR scripts folder>"
 py -I tools/simulate.py
-dotnet run --project tools/MsgTool -c Release -- zip "FOMOD/More Stress Gone FOMOD" "More Stress Gone 1.2.0.zip"
+dotnet run --project tools/MsgTool -c Release -- zip "FOMOD/More Stress Gone FOMOD" "More Stress Gone 1.2.1.zip"
 ```
 
 * `Build-Scripts.ps1` compiles the `.psc` files (its header says what goes in the toolchain folder).
@@ -113,6 +116,6 @@ dotnet run --project tools/MsgTool -c Release -- zip "FOMOD/More Stress Gone FOM
 * `ostim-table "<unzipped OStim folder>"` prints which OStim actions count for how much.
 
 ## Status
-1.2.0. Checked at the file level: `verify-gyh` 18/18, `verify-ostim` 36/36 (against OStim Standalone 7.5c and
-Fertility Mode Reloaded 1.0.7) and `simulate.py` 89/89 pass. **Neither patch has been confirmed in game yet.**
+1.2.1. Checked at the file level: `verify-gyh` 18/18, `verify-ostim` 36/36 (against OStim Standalone 7.5c and
+Fertility Mode Reloaded 1.0.7) and `simulate.py` 127/127 pass. **Neither patch has been confirmed in game yet.**
 The test steps are in `docs/patch/v4-conception-40-and-fixes.md`.

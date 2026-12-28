@@ -1,20 +1,22 @@
 # Compiles both patches' Papyrus scripts with the Creation Kit's compiler, into the FOMOD package.
 # It never reads or writes the Skyrim install.
-#   powershell -ExecutionPolicy Bypass -File tools\Build-Scripts.ps1 -Toolchain "<folder>" -GyhSource "<folder>" -OStimSource "<folder>"
+#   powershell -ExecutionPolicy Bypass -File tools\Build-Scripts.ps1 -Toolchain "<folder>" -GyhSource "<folder>" -OStimSource "<folder>" -PapyrusUtilSource "<folder>"
 #
 # Toolchain:   folder with "Papyrus Compiler\", "skse-source\" and "vanilla-source\Source\Scripts\"
 # GyhSource:   Source\Scripts from the unzipped Glad You're Here archive
 # OStimSource: Scripts\Source from the unzipped OStim Standalone archive
+# PapyrusUtilSource: folder with PapyrusUtil's MiscUtil.psc
 param(
     [Parameter(Mandatory)][string]$Toolchain,
     [Parameter(Mandatory)][string]$GyhSource,
-    [Parameter(Mandatory)][string]$OStimSource
+    [Parameter(Mandatory)][string]$OStimSource,
+    [Parameter(Mandatory)][string]$PapyrusUtilSource
 )
 $ErrorActionPreference = 'Stop'
 $package = Join-Path (Split-Path -Parent $PSScriptRoot) 'FOMOD\More Stress Gone FOMOD'
 $compiler = Join-Path $Toolchain 'Papyrus Compiler\PapyrusCompiler.exe'
 $failed = 0
-foreach ($patch in @(@('GladYoureHere', $GyhSource), @('OStim', $OStimSource))) {
+foreach ($patch in @(@('GladYoureHere', $GyhSource), @('OStim', "$OStimSource;$PapyrusUtilSource"))) {
     $src = Join-Path $package "$($patch[0])\Source\Scripts"
     $out = Join-Path $package "$($patch[0])\Scripts"
     # SKSE's versions of Actor, Game... must come before vanilla
