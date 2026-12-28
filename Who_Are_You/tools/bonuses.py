@@ -1263,7 +1263,8 @@ PERKS.update({
     'good_one_with_the_snow': ('One with the Snow', 'Frost spells are {good_one_with_the_snow.damage}% stronger (their damage and Stamina drain), '
         'and your frost atronachs deal {good_one_with_the_snow.atronach_damage}% more damage and take {good_one_with_the_snow.atronach_taken}% less.',
         [E('spell_magnitude', up(N('good_one_with_the_snow.damage')), t1=FROST)]),
-    'good_reading_the_dragon_tongue': ('Dragon Tongue', 'Shouts recharge {good_reading_the_dragon_tongue.shout_recovery}% faster and are {good_reading_the_dragon_tongue.shout_damage}% stronger.',
+    'good_reading_the_dragon_tongue': ('Dragon Tongue', 'Shouts recharge {good_reading_the_dragon_tongue.shout_recovery}% faster and are {good_reading_the_dragon_tongue.shout_damage}% stronger. '
+        'Every Word of Power you learn from a wall gives you {good_reading_the_dragon_tongue.word_xp}% of a Speech level.',   # word_xp 5: picked (1.0.2)
         [E('spell_magnitude', up(N('good_reading_the_dragon_tongue.shout_damage')), t1=SHOUTS)]),
     'good_a_vampire_friend': ("A Vampire's Friend", 'You deal {good_a_vampire_friend.damage}% more damage to vampires and take {good_a_vampire_friend.taken}% less damage '
         'from them, and vampires you kill drop an extra pile of vampire dust.',
@@ -1525,7 +1526,8 @@ CHAIN_CHOICES = {
         'Epic, and your improvements are {good_born_to_smith.b_improve}% stronger.'),
     'good_reading_the_dragon_tongue': (
         "Your Thu'ums recharge {good_reading_the_dragon_tongue.a_recovery}% faster, and every Word of Power you "
-        "learn from a wall gives you a quarter of a Speech level. Your Thu'ums also deal "
+        "learn from a wall gives you {good_reading_the_dragon_tongue.word_xp*5}% of a Speech level instead of {good_reading_the_dragon_tongue.word_xp}%. "
+        "Your Thu'ums also deal "
         '{good_reading_the_dragon_tongue.a_damage}% more damage.',
         "Your Thu'ums deal {good_reading_the_dragon_tongue.b_damage}% more damage and throw all targets off their "
         'feet for 5 seconds. They also recharge {good_reading_the_dragon_tongue.b_recovery}% faster.'),
@@ -2122,7 +2124,8 @@ CHAIN_GLOBALS = ['WAY_LockpickingGlobal']   # 1 while you pick a lock (and a few
 LOCKPICKING = [c('GetGlobalValue', 'WAY_LockpickingGlobal')]
 # WAY_ChainAuras' numbers (property 'Aura' + key)
 AURA_NUM = {'FireHeal': 5, 'FireEvery': 2, 'FireMeters': 20, 'SoulChance': N('good_heart_and_soul_healing.a_restore_chance'), 'SoulRestore': 5, 'SoulEvery': 2,
-            'WordXpPct': 25, 'VanishEvery': 15, 'VanishMeters': 30, 'LockAfter': 5}
+            'WordXpPct': 5 * N('good_reading_the_dragon_tongue.word_xp'),   # the design: 5x the starting bonus (1.0.2)
+            'VanishEvery': 15, 'VanishMeters': 30, 'LockAfter': 5}
 
 _chain_set('good_rage_against_the_dead', 'b', text='The undead deal 10% less damage to you, and hostile undead within '
            '5 meters move 5% slower.', add_effs=[('aura_rage_b', feet(5))], later='the undead attacking slower')
@@ -2155,7 +2158,8 @@ _chain_set('good_heart_and_soul_healing', 'a', text='Restoration spells cost {go
            'more. While you cast a Restoration spell, every 2 seconds you have a {good_heart_and_soul_healing.a_restore_chance}% chance to restore 5 Stamina or '
            'Magicka (whichever is lower).')
 _chain_set('good_reading_the_dragon_tongue', 'a', text='Shouts recharge {good_reading_the_dragon_tongue.a_recovery}% faster and deal {good_reading_the_dragon_tongue.a_damage}% more damage, and every '
-           'Word of Power you learn from a wall gives you a quarter of a Speech level.')
+           'Word of Power you learn from a wall gives you {good_reading_the_dragon_tongue.word_xp*5}% of a Speech level instead of '
+           '{good_reading_the_dragon_tongue.word_xp}%.')
 _chain_set('good_born_to_sneak', 'am', text='You sneak {good_born_to_sneak.am_speed}% faster again and are {good_born_to_sneak.am_detection}% harder to detect again. When you '
            'crouch, you move {good_born_to_sneak.am_burst}% faster for 5 seconds.')
 _chain_set('good_born_to_sneak', 'bm', text='You are {good_born_to_sneak.bm_detection}% harder to detect again and sneak {good_born_to_sneak.bm_speed}% faster again. When you '

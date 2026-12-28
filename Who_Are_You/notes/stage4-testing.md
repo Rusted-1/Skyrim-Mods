@@ -121,7 +121,8 @@ Rusted-1: "It seems to work well." Boxes for what this log couldn't show stay op
 - **Over-encumbered:** A and A Mastery let you run and fast travel. Running over your limit is 30% slower with A
   and 15% slower with A Mastery (both picked). B lets you fast travel (only the map's check is answered).
 - Not built: the starting bonus's "no movement penalty while over-encumbered", and A's Stamina cost (set aside).
-  Since 1.0.1 the texts no longer promise either.
+  Since 1.0.1 the texts no longer promise either. (Reading the dragon tongue's starting Speech experience, also never
+  built, came in 1.0.2: `notes/release-1.0-testing.md`, section E.)
 
 **0.24.18 test (2026-12-09): it works** (Rusted-1: "Tested it and it works!"). The log: both hooks went in (the weight
 one in front of Scrambled Bugs', "both run"; the over-encumbered one with 6 bytes copied); the starting bonus sent

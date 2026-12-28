@@ -3356,6 +3356,11 @@ Function TestComeback()
 	((self as ReferenceAlias) as WAY_ChainAuras).TestComeback()
 EndFunction
 
+; Testing page (1.0.2): as if a word wall had just taught a Word of Power (its Speech experience only).
+Function TestWord()
+	((self as ReferenceAlias) as WAY_ChainAuras).LearnedWord()
+EndFunction
+
 Function TestGate()
 	((self as ReferenceAlias) as WAY_ChainAuras).TestGate()
 EndFunction

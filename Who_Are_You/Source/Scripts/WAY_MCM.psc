@@ -45,6 +45,8 @@ int comebackTestId = -1    ; 0.19.0: Shocking Comeback test
 int spawnDaedraId = -1     ; 0.19.0: three weak flame atronachs
 int spawnFoxId = -1        ; 0.19.0: three foxes
 bool pendingComebackTest = false
+int wordTestId = -1        ; 1.0.2: Reading the dragon tongue, a Word of Power
+bool pendingWordTest = false
 int gateTestId = -1       ; 0.20.0: Minor Oblivion Gate test
 bool pendingGateTest = false
 int legionTestId = -1     ; 0.21.0: Summon the Legion test
@@ -332,6 +334,7 @@ Function ClearChainIds()
 	dailyId = -1
 	heartTestId = -1
 	comebackTestId = -1
+	wordTestId = -1
 	spawnDaedraId = -1
 	spawnFoxId = -1
 	namiraId = -1
@@ -441,6 +444,7 @@ Function AddSpeedTests(WAY_PlayerAlias story)
 	dailyId = AddTextOption("Once-a-day limit ", limit, 0)
 	heartTestId = AddTextOption("Second Heart: drop to 9% Health ", "", 0)
 	comebackTestId = AddTextOption("Shocking Comeback: drop to 20% Health ", "", 0)
+	wordTestId = AddTextOption("Dragon Tongue: learn a Word of Power ", "", 0)
 	spawnDaedraId = AddTextOption("Spawn 3 weak daedra ", "", 0)
 	spawnFoxId = AddTextOption("Spawn 3 foxes ", "", 0)
 	gateTestId = AddTextOption("Open a Minor Oblivion Gate ", "", 0)
@@ -923,6 +927,8 @@ bool Function ChainHighlight(int a_option)
 		SetInfoText("When you close the menu, a fledgling vampire appears in front of you, to test A vampire friend.")
 	ElseIf a_option == dailyId
 		SetInfoText("On: Bone Ship, Mechanical Defenders, Vigilants of Stendarr, Return to Rest, Summon the Legion, Summon the Swarm, Breach of Oblivion and Second Heart work once a day, Call of Winter every 12 hours. Off: they can be used again right away, for testing.")
+	ElseIf a_option == wordTestId
+		SetInfoText("When you close the menu, you get the Speech experience a word wall gives with Reading the dragon tongue: the starting bonus's, or the first perk's if you have it. It teaches no word and doesn't count toward the goal.")
 	ElseIf a_option == comebackTestId
 		SetInfoText("When you close the menu, your Health drops to 20%. With Struck by lightning and an enemy within 10 meters, Shocking Comeback goes off (at most every 30 seconds).")
 	ElseIf a_option == spawnDaedraId
@@ -1095,6 +1101,10 @@ bool Function ChainSelect(int a_option)
 		pendingComebackTest = true
 		ShowMessage("Your Health drops when you close the menu.", false, "OK", "")
 		return true
+	ElseIf a_option == wordTestId
+		pendingWordTest = true
+		ShowMessage("You get the Speech experience when you close the menu.", false, "OK", "")
+		return true
 	ElseIf a_option == spawnDaedraId || a_option == spawnFoxId
 		pendingChainSpawn = 2
 		If a_option == spawnFoxId
@@ -1233,6 +1243,11 @@ Event OnConfigClose()
 		pendingHeartTest = false
 		Utility.Wait(0.5)
 		story.TestSecondHeart()
+	EndIf
+	If pendingWordTest
+		pendingWordTest = false
+		Utility.Wait(0.5)
+		story.TestWord()
 	EndIf
 	If pendingComebackTest
 		pendingComebackTest = false

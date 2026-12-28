@@ -214,7 +214,7 @@ LIVE_PROPS = {
                        'HitShockRise', 'HitFlyChance', 'HitPrankStun', 'HitFrostExplode', 'HitShockTouchStun'],
     'WAY_ChainAuras': ['AuraHeartPct', 'AuraMagelightPct', 'AuraBreathPct', 'AuraLockBreakOpenPct',
                        'AuraVampirePersuadePct', 'AuraFoxyHelp', 'AuraComebackPct', 'AuraSoulChance',
-                       'AuraSkeletonChance'],
+                       'AuraSkeletonChance', 'AuraWordXpPct'],
     'WAY_Army': ['SwarmRisePct', 'SwarmAuraPct'],
 }
 BALANCE_PSC = os.path.join('Source', 'Scripts', 'WAY_Balance.psc')

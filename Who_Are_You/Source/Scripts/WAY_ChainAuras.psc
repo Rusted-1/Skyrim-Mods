@@ -209,6 +209,7 @@ Function LoadBalance()
 	AuraComebackPct = WAY_Balance.AuraComebackPct()
 	AuraSoulChance = WAY_Balance.AuraSoulChance()
 	AuraSkeletonChance = WAY_Balance.AuraSkeletonChance()
+	AuraWordXpPct = WAY_Balance.AuraWordXpPct()
 EndFunction
 
 WAY_GoodChains Function Chains()
@@ -306,7 +307,7 @@ Function Refresh()
 	If !kinB
 		UndeadAlliesGlobal.SetValue(0.0)
 	EndIf
-	If tongueA
+	If tongueA || chains.HasMoment("good_reading_the_dragon_tongue") ; 1.0.2: the starting bonus too
 		RegisterForTrackedStatsEvent()
 	Else
 		UnregisterForTrackedStatsEvent()
@@ -581,11 +582,26 @@ EndFunction
 
 ; ============================================================ word walls, crouching, lockpicking
 Event OnTrackedStatsEvent(string arStatName, int aiStatValue)
-	If tongueA && arStatName == "Words Of Power Learned"
-		WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
-		story.GiveSkillXP(ActorValueInfo.GetActorValueInfoByName("Speechcraft"), AuraWordXpPct as float)
+	If arStatName == "Words Of Power Learned"
+		LearnedWord()
 	EndIf
 EndEvent
+
+; Reading the dragon tongue: Speech experience for a Word of Power, in % of a level. The first perk's number
+; replaces the starting bonus's (the design: 5x), it isn't added to it. (1.0.2: the starting bonus)
+Function LearnedWord()
+	int pct = 0
+	If Chains().Reacts("tongueA")
+		pct = AuraWordXpPct
+	ElseIf Chains().HasMoment("good_reading_the_dragon_tongue")
+		pct = WAY_Balance.good_reading_the_dragon_tongue__word_xp()
+	EndIf
+	If pct > 0
+		WAY_PlayerAlias story = (self as ReferenceAlias) as WAY_PlayerAlias
+		story.GiveSkillXP(ActorValueInfo.GetActorValueInfoByName("Speechcraft"), pct as float)
+		WAY_Native.Log("Word of Power learned: Speech experience, " + pct + "% of a level")
+	EndIf
+EndFunction
 
 Event OnControlDown(string control)
 	If control != "Sneak" || !(sneakAM || sneakBM)

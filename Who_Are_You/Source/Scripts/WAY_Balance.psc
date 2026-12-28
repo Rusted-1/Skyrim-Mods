@@ -220,7 +220,7 @@ string[] Function ChainTextA() global
 	a[12] = "The undead make for great practice. Deal 10% more damage to them, and attack 5% faster while a hostile one is within 5 meters of you."
 	a[13] = "You find that annoying your enemies with frost spells is really funny. Frost spells now make the enemy move 15% slower for 10 seconds."
 	a[14] = "You figured out a way to make your gear lighter and save materials. Armor you wear weighs half of what it usually does, and when you make something at a forge, each kind of material has a 25% chance to come back."
-	a[15] = "Your Thu'ums recharge 25% faster, and every Word of Power you learn from a wall gives you a quarter of a Speech level. Your Thu'ums also deal 5% more damage."
+	a[15] = "Your Thu'ums recharge 25% faster, and every Word of Power you learn from a wall gives you 25% of a Speech level instead of 5%. Your Thu'ums also deal 5% more damage."
 	a[16] = "You've figured out vamps ain't so tough. You deal 15% more damage to them and harvest 2X the amount of vampire dust."
 	a[17] = "You gain +50 carry weight and can now run and fast travel when over-encumbered, running that way is 30% slower than usual."
 	a[18] = "You find that the faster something is on fire the faster it goes away. Fire spells cast 10% faster and when dual wielding fire spells you move 10% faster and they cost 10% less when dual wielding."
@@ -394,6 +394,10 @@ int Function AuraSkeletonChance() global
 	return 10
 EndFunction
 
+int Function AuraWordXpPct() global
+	return 25
+EndFunction
+
 ; ---- WAY_Army: given again on every game load (WAY_Army.LoadBalance)
 int Function SwarmRisePct() global
 	return 30
@@ -442,6 +446,9 @@ int Function good_born_to_smith__a_refund_chance() global
 EndFunction
 int Function good_born_to_smith__refund_chance() global
 	return 25
+EndFunction
+int Function good_reading_the_dragon_tongue__word_xp() global
+	return 5
 EndFunction
 int Function good_the_freezing_argonian__am_duration() global
 	return 15

@@ -415,8 +415,9 @@ DESC_UPDATES = {
     'good_the_useful_lockpick': [('naturally find more lock picks', 'naturally find 50% more lockpicks')],
     'good_born_to_smith': [('25% chance to refund the item when improving gear',
                             '25% chance to get all the materials back when improving gear')],
-    # the two parts below were never built (the Speech experience is the first perk's; see Docs/Stage4_Testing.md)
-    'good_reading_the_dragon_tongue': [(' You also gain speech exp from absorbing word walls.', '')],
+    'good_reading_the_dragon_tongue': [('You also gain speech exp from absorbing word walls.',   # built in 1.0.2
+                                        'Every Word of Power you learn from a wall also gives you 5% of a Speech level.')],
+    # its "no movement penalty" was never built (Docs/Stage4_Testing.md)
     'good_pockets_and_pouches': [('50 points, Items 10 pounds or less weigh half as much, you also do not suffer a '
                                   'movement penalty while over encumbered, but still cannot run or use fast travel',
                                   '50 points, and items of 10 pounds or less weigh half as much in your pack')],
@@ -577,7 +578,7 @@ DESC_NUMBERS = {
     'good_rage_against_the_dead': ['damage', 'light_chance', None, None],
     'good_one_with_the_snow': ['damage', 'damage', 'frost_resist', 'atronach_damage', 'atronach_taken'],
     'good_born_to_smith': ['refund_chance'],
-    'good_reading_the_dragon_tongue': ['shout_recovery', 'shout_damage'],
+    'good_reading_the_dragon_tongue': ['shout_recovery', 'shout_damage', 'word_xp'],
     'good_a_vampire_friend': ['taken', 'damage'],
     'good_pockets_and_pouches': [None, None],
     'good_fire_and_flame': ['damage', None, 'fire_resist', None],

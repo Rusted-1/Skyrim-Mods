@@ -3059,6 +3059,37 @@ _pk = by_edid.get('WAY_FxPerk_good_pockets_and_pouches')
 if not _pk or struct.pack('<I', _pk.formid) not in by_edid['WAY_Ab_good_pockets_and_pouches'].all('EFID'):
     fail('1.0.1: the Pockets starting bonus lacks its Active Effects text')
 
+# ---- 1.0.2: Reading the dragon tongue's starting bonus, Speech experience for a Word of Power ---------------------
+_au2 = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_ChainAuras.psc'), encoding='utf-8').read()
+_gc2 = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_GoodChains.psc'), encoding='utf-8').read()
+_mcm2 = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_MCM.psc'), encoding='utf-8').read()
+_tk = 'good_reading_the_dragon_tongue'
+if _tk not in [c[0] for c in bonuses.GOOD_CHAINS]:
+    fail('1.0.2: HasMoment needs the dragon tongue\'s chain')
+_lw = _body(_au2, 'LearnedWord()')
+if not (0 <= _lw.find('Reacts("tongueA")') < _lw.find('pct = AuraWordXpPct') < _lw.find('ElseIf Chains().HasMoment("%s")' % _tk)
+        < _lw.find('WAY_Balance.%s__word_xp()' % _tk) < _lw.find('GiveSkillXP(')):
+    fail('1.0.2: LearnedWord: the first perk\'s number replaces the starting bonus\'s')
+if 'LearnedWord()' not in _au2.split('Event OnTrackedStatsEvent(')[1].split('EndEvent')[0]:
+    fail('1.0.2: a learned Word of Power must reach LearnedWord')
+# the two scripts share the alias, so either one can switch the event off for both
+if 'If tongueA || chains.HasMoment("%s")' % _tk not in _body(_au2, 'Refresh()'):
+    fail('1.0.2: WAY_ChainAuras must keep the statistics event for the starting bonus')
+if not re.search(r'If !HasMoment\("%s"\)[^\n]*\n\s*UnregisterForTrackedStatsEvent\(\)' % _tk, _body(_gc2, 'Register()')):
+    fail('1.0.2: WAY_GoodChains must not switch the statistics event off while the moment needs it')
+if not (0 <= _body(_gc2, 'Start(int i)').find('stage[i] = 1') < _body(_gc2, 'Start(int i)').find('Auras().Refresh()')):
+    fail('1.0.2: a story just written must switch the word wall listener on')
+if 'stage[i] > 0' not in _body(_gc2, 'HasMoment(string momentKey)'):
+    fail('1.0.2: HasMoment reads the chain\'s stage (0 after a Reset)')
+_bal2 = open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Balance.psc'), encoding='cp1252').read()
+if 'return %d' % bv(_tk + '.word_xp') not in _body(_bal2, _tk + '__word_xp()') or bonuses.AURA_NUM['WordXpPct'] != 5 * bv(_tk + '.word_xp'):
+    fail('1.0.2: the starting bonus is in WAY_Balance, and the first perk gives 5x as much (the design)')
+if ('gives you %d%% of a Speech level' % bv(_tk + '.word_xp')) not in find(everything, _tk)['desc']:
+    fail('1.0.2: the creator must name the Speech experience')
+for _n in ('wordTestId = AddTextOption(', 'pendingWordTest = true', 'story.TestWord()'):
+    if _n not in _mcm2:
+        fail('1.0.2: the Testing row for a Word of Power: missing %s' % _n)
+
 if problems:
     print('\nPROBLEMS:')
     for p in problems:

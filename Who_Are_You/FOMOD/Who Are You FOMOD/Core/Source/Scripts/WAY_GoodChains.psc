@@ -257,7 +257,16 @@ Function Start(int i)
 	stage[i] = 1
 	askedLater[i] = false
 	Register()
+	If ChainKey[i] == "good_reading_the_dragon_tongue"
+		Auras().Refresh() ; 1.0.2: its starting bonus listens for learned words from now on, not from the next load
+	EndIf
 	CheckChain(i) ; word walls and base stats may already be there
+EndFunction
+
+; 1.0.2: the story has this Good moment (it has a chain, at any stage; Reset sets the stage back to 0).
+bool Function HasMoment(string momentKey)
+	int i = ChainKey.Find(momentKey)
+	return i >= 0 && stage && stage[i] > 0
 EndFunction
 
 Function StartCounter(int c)
@@ -316,7 +325,9 @@ Function Register()
 		RegisterForSleep()
 	Else
 		UnregisterForActorAction(2)
-		UnregisterForTrackedStatsEvent()
+		If !HasMoment("good_reading_the_dragon_tongue") ; WAY_ChainAuras still hears its words (same alias, shared event)
+			UnregisterForTrackedStatsEvent()
+		EndIf
 		UnregisterForAllMenus()
 		UnregisterForSleep()
 	EndIf

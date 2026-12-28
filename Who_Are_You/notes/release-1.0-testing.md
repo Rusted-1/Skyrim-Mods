@@ -1,4 +1,4 @@
-# Who Are You? 1.0.1 – the clean-install test
+# Who Are You? 1.0.2 – the clean-install test
 
 Install it the way someone downloading it would: a fresh Vortex profile, the zip, the installer, a new game. About
 20 minutes. Your main profile and saves stay as they are.
@@ -11,14 +11,17 @@ Install it the way someone downloading it would: a fresh Vortex profile, the zip
 - The Your Story page's last section is called **The creator** (it was "Testing", but every player can reset).
 - The installer: the Alternate Perspective patches can only be ticked when Alternate Perspective (and Reborn) are
   installed, and a warning page appears if SkyUI or UIExtensions is missing. Its descriptions are up to date.
-- WhoAreYou.dll says 1.0.1 in `WhoAreYou.log`.
+- WhoAreYou.dll says 1.0.2 in `WhoAreYou.log`.
+
+**What 1.0.2 adds** (`docs/patch/v111-word-wall-speech.md`): Reading the dragon tongue's starting bonus gives 5% of a
+Speech level for every Word of Power you learn from a wall; its first perk gives 25% instead. Test it with section E.
 
 **What 1.0.1 changes from 1.0.0** (`docs/patch/v110-wording.md`): only wording. The creator's descriptions and the
 perk choice pop-ups now say what the abilities do, and Pockets and Pouches' light items have an Active Effects line.
 
 ## A. Installing
 - [ ] In Vortex, make a new profile copied from your main one (Profiles > your profile > Duplicate), and switch to it.
-- [ ] Install `Outputs\Who Are You 1.0.1.zip` (drag it into Vortex). If an older Who Are You? is installed in this
+- [ ] Install `Outputs\Who Are You 1.0.2.zip` (drag it into Vortex). If an older Who Are You? is installed in this
       profile, remove it first so the installer runs fresh.
 - [ ] The installer's pages: Alternate Perspective (the pedestal is pre-ticked as recommended, Reborn's room too if
       you have Reborn), Active Effects, Breach of Oblivion (Automatic), Testing tools (No testing tools). No
@@ -27,7 +30,7 @@ perk choice pop-ups now say what the abilities do, and Pockets and Pouches' ligh
 - [ ] Deploy. No missing-master warnings for the Who Are You plugins.
 
 ## B. A new game
-- [ ] Start a new game. `WhoAreYou.log` says "Who Are You? plugin 1.0.1 loading".
+- [ ] Start a new game. `WhoAreYou.log` says "Who Are You? plugin 1.0.2 loading".
 - [ ] The pedestal in Alternate Perspective's start room opens the creator.
 - [ ] Watching the fighters' description: "...often won. Melee weapons swing 10% faster. You also move 5% faster in
       combat."
@@ -45,5 +48,14 @@ perk choice pop-ups now say what the abilities do, and Pockets and Pouches' ligh
 
 ## D. Save and load
 - [ ] Save, quit to the desktop, start the game again, load: your bonuses, counts and goals are still there.
+
+## E. Reading the dragon tongue (new in 1.0.2)
+On your main profile, or any with the installer's **Testing tools** on. An existing character with this moment works too.
+- [ ] A character with Reading the dragon tongue and no perk from it yet. MCM > "Testing: Good chains" > "Dragon Tongue: learn a
+      Word of Power", then close the menu: the Speech bar moves by about a twentieth.
+      `WhoAreYou.log`: "Word of Power learned: Speech experience, 5% of a level".
+- [ ] The real thing: learn a word from a wall (Bleak Falls Barrow has the first). The same log line appears, once.
+- [ ] With its first perk (Tongue: Quick Voice): the same row gives 25% (not 30%).
+- [ ] Without this moment: the row does nothing.
 
 When it all passes: switch back to your main profile in Vortex. The test profile can be deleted.

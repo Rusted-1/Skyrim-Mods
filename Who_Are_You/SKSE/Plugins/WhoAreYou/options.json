@@ -2310,7 +2310,7 @@
    {
     "id": "good_reading_the_dragon_tongue",
     "name": "Reading the dragon tongue",
-    "desc": "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more damage.",
+    "desc": "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more damage. Every Word of Power you learn from a wall also gives you 5% of a Speech level.",
     "effects": [
      {
       "type": "spell",
@@ -2330,7 +2330,7 @@
     "status": "all",
     "chunks": [
      "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more",
-     "damage."
+     "damage. Every Word of Power you learn from a wall also gives you 5% of a Speech level."
     ],
     "label": "Reading the dragon tongue "
    },
