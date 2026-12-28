@@ -245,8 +245,8 @@ def who(name):
 
 def prej_text(name, k):
     m = '*2' if k == 2 else ''
-    return T('You deal {prejudice.damage%s}%% more damage to %s and take {prejudice.taken%s}%% less damage from them, '
-             'and intimidating them is {prejudice.intimidate%s}%% easier. However, buying, selling and persuasion with '
+    return T('You deal {prejudice.damage%s}%% more damage to %s and take {prejudice.taken%s}%% less weapon damage from '
+             'them, and intimidating them is {prejudice.intimidate%s}%% easier. However, buying, selling and persuasion with '
              'them are {prejudice.trade%s}%% harder.' % (m, who(name), m, m, m))
 
 def attr_text(name, k):
@@ -380,7 +380,50 @@ DESC_UPDATES = {
     # 1.0 (Rusted-1, 2026-12-10): drawing speed was never built - "Remove the phrase"
     'good_watching_the_fighters': [('Weapons are drawn 15% faster and melee weapons swing', 'Melee weapons swing')],
     # 1.0 (Rusted-1: "Text says 20%"): the 20% boosts the whole frost spell, its stamina drain too
-    'good_one_with_the_snow': [('drain 10% more stamina', 'drain 20% more stamina')],
+    'good_one_with_the_snow': [('drain 10% more stamina', 'drain 20% more stamina'),
+                               ('Your frost summons are also 15% more powerful and take',
+                                'Your frost atronachs also deal 15% more damage and take')],
+    # 1.0.1 (Rusted-1 asked, 2026-12-27): wording that was behind what the abilities do now
+    'race_nord': [('frost resist', 'frost resistance')],
+    'race_imperial': [('gold finding', 'gold from containers')],
+    'race_breton': [('magic resist', 'magic resistance')],
+    'race_dunmer': [('fire resist', 'fire resistance')],
+    'race_bosmer': [('poison and plague resistance', 'poison and disease resistance')],
+    'race_altmer': [('starting magic', 'Magicka')],
+    'race_argonian': [('2% plague resistance', '+2% disease resistance')],
+    'home_black_marsh': [('plagues and poisons', 'diseases and poisons')],
+    'daedric_peryite': [('poisons and plagues', 'poisons and diseases')],
+    'divine_talos': [('have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight',
+                      'have a 10% chance to call a friendly Nord ghost warrior in Ancient Nord armor to fight')],
+    'daedric_mephala': [('Poisons last 5% longer, they deal 5% more damage',
+                         'Poisons you make are 5% stronger, and poisons last 5% longer')],
+    'daedric_hermaeus_mora': [('You gain experience 5% faster', 'All your skills improve 5% faster')],
+    'birth_born_in_a_library': [('and your speech is 2% better', 'and you buy 2% cheaper and sell 2% higher')],
+    'youth_street_thief': [('slightly more gold in all containers', '5% more gold in all containers')],
+    'youth_minor_clerk': [('Gain more experience from reading skill books and find more scrolls in chests',
+                           'A skill book you read for the first time also gives 25% of a level, and you find 15% more '
+                           'scrolls in containers')],
+    'youth_budding_alchemist': [('you are able to find more ingredients in containers',
+                                 'you find 10% more ingredients in containers')],
+    'good_kinship_with_the_dead': [('the Bone-ship spell', 'the Bone Ship spell')],
+    'good_struck_by_lightning': [('have a small chance to paralyze', 'have a 5% chance to paralyze'),
+                                 ('drain the magic of the target, giving it to you',
+                                  'drain 5 magic from the target, giving it to you')],
+    'good_rage_against_the_dead': [('and have a random chance to cause them to burst',
+                                    'and your weapon hits have a 10% chance to cause them to burst')],
+    'good_a_vampire_friend': [('damage from Vampire faction members', 'damage from vampires')],
+    'good_the_useful_lockpick': [('naturally find more lock picks', 'naturally find 50% more lockpicks')],
+    'good_born_to_smith': [('25% chance to refund the item when improving gear',
+                            '25% chance to get all the materials back when improving gear')],
+    # the two parts below were never built (the Speech experience is the first perk's; see Docs/Stage4_Testing.md)
+    'good_reading_the_dragon_tongue': [(' You also gain speech exp from absorbing word walls.', '')],
+    'good_pockets_and_pouches': [('50 points, Items 10 pounds or less weigh half as much, you also do not suffer a '
+                                  'movement penalty while over encumbered, but still cannot run or use fast travel',
+                                  '50 points, and items of 10 pounds or less weigh half as much in your pack')],
+    'bad_down_the_stairs': [('jumping costs 10 more stamina', 'jumping costs 10 stamina')],
+    'bad_the_thalmor_interrogation': [('damage from the Thalmor, and move 5% slower when fighting them',
+                                       'damage from the Thalmor, and from any damage spell while you fight them, and '
+                                       'move 5% slower when fighting them')],
     'bad_the_bandit_raid': [('You take 10% more damage from bandits and find 50% less loot in their chests and dungeons.',
                              'You take 10% more damage from bandits, and you find only half the gold, gems, potions, '
                              'ingredients and arrows on their bodies and in their camps.')],
@@ -441,7 +484,7 @@ DESC_NUMBERS = {
     'divine_kynareth': [None],
     'divine_mara': ['restoration_power', 'restoration_cost', 'persuade'],
     'divine_stendarr': ['block', 'daedra_damage'],
-    'divine_talos': ['shouts', None],
+    'divine_talos': ['shouts', 'ghost_chance', None],
     'divine_zenithar': ['buy', 'sell'],
     'daedric_azura': ['recharge', 'twilight_damage', None, None, None, None],
     'daedric_boethiah': ['persuade'],
@@ -451,7 +494,7 @@ DESC_NUMBERS = {
     'daedric_jyggalag': ['outlaw_damage'],
     'daedric_malacath': ['power_attacks', 'power_attack_cost'],
     'daedric_mehrunes_dagon': ['destruction', 'two_handed_power'],
-    'daedric_mephala': ['poison_duration', 'poison_strength'],
+    'daedric_mephala': ['poison_strength', 'poison_duration'],
     'daedric_meridia': ['undead_damage', 'undead_damage_taken'],
     'daedric_molag_bal': ['intimidation'],
     'daedric_namira': [None, None],
@@ -464,7 +507,7 @@ DESC_NUMBERS = {
     'birth_a_bad_home': ['bonus'],
     'birth_born_mid_battle': [None, 'bonus'],
     'birth_you_fell_right_out': ['speed', None],
-    'birth_born_in_a_library': [None, 'magicka_regen', 'speech'],
+    'birth_born_in_a_library': [None, 'magicka_regen', 'speech', 'speech'],
     'home_skyrim': ['frost_resist'],
     'home_cyrodiil': ['buy', 'sell'],
     'home_high_rock': ['light_armor'],
@@ -475,9 +518,9 @@ DESC_NUMBERS = {
     'home_elsweyr': ['sneak_speed'],
     'home_black_marsh': ['resist'],
     'youth_market_guard_in_training': ['speed', 'armor_weight'],
-    'youth_minor_clerk': [],
-    'youth_street_thief': ['pickpocket'],
-    'youth_budding_alchemist': ['potions'],
+    'youth_minor_clerk': ['book_xp', 'scrolls'],
+    'youth_street_thief': ['pickpocket', 'gold'],
+    'youth_budding_alchemist': ['potions', 'ingredients'],
     'youth_inspired_by_a_wizard': ['spell_cost', 'cast_speed'],
     'youth_a_lord_s_helper': ['persuade'],
     'youth_saved_by_a_healer': ['healing', 'healing_cost'],
@@ -527,11 +570,11 @@ DESC_NUMBERS = {
     'good_arrow_through_the_window': ['damage', 'knockdown_chance', None],
     'good_the_freezing_argonian': ['potency', 'duration'],
     'good_watching_the_fighters': ['swing', 'speed'],
-    'good_struck_by_lightning': ['damage', None, 'shock_resist', 'comeback_health'],
+    'good_struck_by_lightning': ['damage', 'paralyze_chance', None, None, 'shock_resist', 'comeback_health'],
     'good_the_ingredient_hunter': ['double_chance', 'keep_chance', 'potency'],
     'good_the_shooting_star': ['cast', 'cost'],
     'good_throwing_hands': ['damage'],
-    'good_rage_against_the_dead': ['damage', None, None],
+    'good_rage_against_the_dead': ['damage', 'light_chance', None, None],
     'good_one_with_the_snow': ['damage', 'damage', 'frost_resist', 'atronach_damage', 'atronach_taken'],
     'good_born_to_smith': ['refund_chance'],
     'good_reading_the_dragon_tongue': ['shout_recovery', 'shout_damage'],
@@ -539,7 +582,7 @@ DESC_NUMBERS = {
     'good_pockets_and_pouches': [None, None],
     'good_fire_and_flame': ['damage', None, 'fire_resist', None],
     'good_born_to_sneak': ['detection', 'speed'],
-    'good_the_useful_lockpick': ['lockpick'],
+    'good_the_useful_lockpick': ['lockpick', 'more_lockpicks'],
     'good_the_ice_cream_prank': ['cost', 'cast'],
     'good_bending_the_world': ['magnitude', 'cost'],
     'good_scamps_for_chores': ['cost', 'duration'],

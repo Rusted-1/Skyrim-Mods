@@ -1,7 +1,7 @@
 # Who Are You? - SKSE plugin. GPL-3.0-or-later (see LICENSE.txt), because it links CommonLibSSE-NG.
 # Build: powershell -ExecutionPolicy Bypass -File Build-Plugin.ps1
 cmake_minimum_required(VERSION 3.21)
-project(WhoAreYou VERSION 1.0.0 LANGUAGES CXX)
+project(WhoAreYou VERSION 1.0.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -30,7 +30,7 @@ target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
 
 # Smithing Tracer: a separate test tool (not part of Who Are You?). It only watches the improve screen and logs to
-# My Games\Skyrim Special Edition\SKSE\SmithingTracer.log. Built into .uild\Release\SmithingTracer.dll.
+# My Games\Skyrim Special Edition\SKSE\SmithingTracer.log. Built into .\build\Release\SmithingTracer.dll.
 add_commonlibsse_plugin(SmithingTracer
     NAME "SmithingTracer"
     AUTHOR "Rusted-1"

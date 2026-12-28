@@ -679,7 +679,7 @@
    {
     "id": "divine_talos",
     "name": "Talos",
-    "desc": "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds.",
+    "desc": "Shouts deal 5% more damage and have a 10% chance to call a friendly Nord ghost warrior in Ancient Nord armor to fight for you for 30 seconds.",
     "group": "A pact with a Divine",
     "effects": [
      {
@@ -694,7 +694,7 @@
     ],
     "status": "all",
     "chunks": [
-     "Shouts deal 5% more damage and have a chance to spawn a friendly Nord ghost warrior wearing full iron to fight for you for 30 seconds."
+     "Shouts deal 5% more damage and have a 10% chance to call a friendly Nord ghost warrior in Ancient Nord armor to fight for you for 30 seconds."
     ],
     "label": "Talos ",
     "group_label": "A pact with a Divine "
@@ -799,7 +799,7 @@
    {
     "id": "daedric_hermaeus_mora",
     "name": "Hermaeus Mora",
-    "desc": "You gain experience 5% faster. Start with the spell Drain Knowledge.",
+    "desc": "All your skills improve 5% faster. Start with the spell Drain Knowledge.",
     "group": "A pact with a Daedric Prince",
     "effects": [
      {
@@ -813,7 +813,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You gain experience 5% faster. Start with the spell Drain Knowledge."
+     "All your skills improve 5% faster. Start with the spell Drain Knowledge."
     ],
     "label": "Hermaeus Mora ",
     "group_label": "A pact with a Daedric Prince "
@@ -893,7 +893,7 @@
    {
     "id": "daedric_mephala",
     "name": "Mephala",
-    "desc": "Poisons last 5% longer, they deal 5% more damage.",
+    "desc": "Poisons you make are 5% stronger, and poisons last 5% longer.",
     "group": "A pact with a Daedric Prince",
     "effects": [
      {
@@ -903,7 +903,7 @@
     ],
     "status": "all",
     "chunks": [
-     "Poisons last 5% longer, they deal 5% more damage."
+     "Poisons you make are 5% stronger, and poisons last 5% longer."
     ],
     "label": "Mephala ",
     "group_label": "A pact with a Daedric Prince "
@@ -993,7 +993,7 @@
    {
     "id": "daedric_peryite",
     "name": "Peryite",
-    "desc": "Resist 5% of poisons and plagues.",
+    "desc": "Resist 5% of poisons and diseases.",
     "group": "A pact with a Daedric Prince",
     "effects": [
      {
@@ -1003,7 +1003,7 @@
     ],
     "status": "all",
     "chunks": [
-     "Resist 5% of poisons and plagues."
+     "Resist 5% of poisons and diseases."
     ],
     "label": "Peryite ",
     "group_label": "A pact with a Daedric Prince "
@@ -1089,7 +1089,7 @@
    {
     "id": "race_nord",
     "name": "Nord",
-    "desc": "+2% frost resist.",
+    "desc": "+2% frost resistance.",
     "effects": [
      {
       "type": "spell",
@@ -1105,14 +1105,14 @@
      "__formData|Skyrim.esm|0x88794"
     ],
     "chunks": [
-     "+2% frost resist."
+     "+2% frost resistance."
     ],
     "label": "Nord "
    },
    {
     "id": "race_imperial",
     "name": "Imperial",
-    "desc": "+2% gold finding.",
+    "desc": "+2% gold from containers.",
     "effects": [
      {
       "type": "spell",
@@ -1135,14 +1135,14 @@
      "__formData|Skyrim.esm|0x88844"
     ],
     "chunks": [
-     "+2% gold finding."
+     "+2% gold from containers."
     ],
     "label": "Imperial "
    },
    {
     "id": "race_breton",
     "name": "Breton",
-    "desc": "+2% magic resist.",
+    "desc": "+2% magic resistance.",
     "effects": [
      {
       "type": "spell",
@@ -1158,7 +1158,7 @@
      "__formData|Skyrim.esm|0x8883C"
     ],
     "chunks": [
-     "+2% magic resist."
+     "+2% magic resistance."
     ],
     "label": "Breton "
    },
@@ -1211,7 +1211,7 @@
    {
     "id": "race_dunmer",
     "name": "Dunmer",
-    "desc": "+2% fire resist.",
+    "desc": "+2% fire resistance.",
     "effects": [
      {
       "type": "spell",
@@ -1227,14 +1227,14 @@
      "__formData|Skyrim.esm|0x8883D"
     ],
     "chunks": [
-     "+2% fire resist."
+     "+2% fire resistance."
     ],
     "label": "Dunmer "
    },
    {
     "id": "race_bosmer",
     "name": "Bosmer",
-    "desc": "+2% poison and plague resistance.",
+    "desc": "+2% poison and disease resistance.",
     "effects": [
      {
       "type": "spell",
@@ -1250,14 +1250,14 @@
      "__formData|Skyrim.esm|0x88884"
     ],
     "chunks": [
-     "+2% poison and plague resistance."
+     "+2% poison and disease resistance."
     ],
     "label": "Bosmer "
    },
    {
     "id": "race_altmer",
     "name": "Altmer",
-    "desc": "+2 starting magic.",
+    "desc": "+2 Magicka.",
     "effects": [
      {
       "type": "spell",
@@ -1273,7 +1273,7 @@
      "__formData|Skyrim.esm|0x88840"
     ],
     "chunks": [
-     "+2 starting magic."
+     "+2 Magicka."
     ],
     "label": "Altmer "
    },
@@ -1303,7 +1303,7 @@
    {
     "id": "race_argonian",
     "name": "Argonian",
-    "desc": "2% plague resistance. If either of your parents is Argonian, you can also breathe underwater.",
+    "desc": "+2% disease resistance. If either of your parents is Argonian, you can also breathe underwater.",
     "effects": [
      {
       "type": "spell",
@@ -1324,7 +1324,7 @@
      "__formData|Skyrim.esm|0x8883A"
     ],
     "chunks": [
-     "2% plague resistance. If either of your parents is Argonian, you can also breathe underwater."
+     "+2% disease resistance. If either of your parents is Argonian, you can also breathe underwater."
     ],
     "label": "Argonian "
    }
@@ -1397,7 +1397,7 @@
    {
     "id": "birth_born_in_a_library",
     "name": "Born in a library",
-    "desc": "In a library: Gain +2 magic, your magic regenerates 5% faster, and your speech is 5% better.",
+    "desc": "In a library: Gain +2 magic, your magic regenerates 5% faster, and you buy 5% cheaper and sell 5% higher.",
     "effects": [
      {
       "type": "spell",
@@ -1406,7 +1406,7 @@
     ],
     "status": "all",
     "chunks": [
-     "In a library: Gain +2 magic, your magic regenerates 5% faster, and your speech is 5% better."
+     "In a library: Gain +2 magic, your magic regenerates 5% faster, and you buy 5% cheaper and sell 5% higher."
     ],
     "label": "Born in a library "
    }
@@ -1543,7 +1543,7 @@
    {
     "id": "home_black_marsh",
     "name": "Black Marsh",
-    "desc": "+3% more resistant to plagues and poisons.",
+    "desc": "+3% more resistant to diseases and poisons.",
     "effects": [
      {
       "type": "spell",
@@ -1552,7 +1552,7 @@
     ],
     "status": "all",
     "chunks": [
-     "+3% more resistant to plagues and poisons."
+     "+3% more resistant to diseases and poisons."
     ],
     "label": "Black Marsh "
    }
@@ -1577,7 +1577,7 @@
    {
     "id": "youth_minor_clerk",
     "name": "Minor clerk",
-    "desc": "As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests.",
+    "desc": "As a minor clerk, you found some rather interesting things in books. A skill book you read for the first time also gives 25% of a level, and you find 15% more scrolls in containers.",
     "effects": [
      {
       "type": "spell",
@@ -1596,14 +1596,15 @@
     ],
     "status": "all",
     "chunks": [
-     "As a minor clerk, you found some rather interesting things in books. Gain more experience from reading skill books and find more scrolls in chests."
+     "As a minor clerk, you found some rather interesting things in books. A skill book you read for the first time also gives 25% of a level, and you find 15% more scrolls in",
+     "containers."
     ],
     "label": "Minor clerk "
    },
    {
     "id": "youth_street_thief",
     "name": "Street thief",
-    "desc": "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find slightly more gold in all containers.",
+    "desc": "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find 5% more gold in all containers.",
     "effects": [
      {
       "type": "spell",
@@ -1617,14 +1618,14 @@
     ],
     "status": "all",
     "chunks": [
-     "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find slightly more gold in all containers."
+     "You stole to survive, and learned how to survive in the cities. Pickpocketing is 10% easier and you find 5% more gold in all containers."
     ],
     "label": "Street thief "
    },
    {
     "id": "youth_budding_alchemist",
     "name": "Budding alchemist",
-    "desc": "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers.",
+    "desc": "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you find 10% more ingredients in containers.",
     "effects": [
      {
       "type": "spell",
@@ -1638,7 +1639,7 @@
     ],
     "status": "all",
     "chunks": [
-     "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you are able to find more ingredients in containers."
+     "As a budding alchemist, you learned how to make some interesting potions. All potions are 10% stronger and you find 10% more ingredients in containers."
     ],
     "label": "Budding alchemist "
    },
@@ -1881,7 +1882,7 @@
    {
     "id": "good_kinship_with_the_dead",
     "name": "Kinship with the dead",
-    "desc": "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell.",
+    "desc": "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have an additional 10 hit points and deal an additional 10 damage, you also gain the Bone Ship spell.",
     "effects": [
      {
       "type": "spell",
@@ -1911,7 +1912,7 @@
     "status": "all",
     "chunks": [
      "A group of skeletons rose from the grave one stormy night, your family and friends were terrified, yet you, you felt kinship somehow. Your undead summons and reanimated bodies have",
-     "an additional 10 hit points and deal an additional 10 damage, you also gain the Bone-ship spell."
+     "an additional 10 hit points and deal an additional 10 damage, you also gain the Bone Ship spell."
     ],
     "label": "Kinship with the dead "
    },
@@ -2080,7 +2081,7 @@
    {
     "id": "good_struck_by_lightning",
     "name": "Struck by lightning",
-    "desc": "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called \"Shocking Comeback\".",
+    "desc": "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a 5% chance to paralyze the target for 5 seconds, they also drain 5 magic from the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called \"Shocking Comeback\".",
     "effects": [
      {
       "type": "spell",
@@ -2110,8 +2111,8 @@
     "status": "all",
     "chunks": [
      "When traveling through a thunderstorm you were struck by lightning. Rather than killing or harming you, it fixed the bad elbow you had had for a few weeks. After some",
-     "experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a small chance to paralyze the target for 5 seconds, they also",
-     "drain the magic of the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called \"Shocking",
+     "experimentation you found out that you were rather good at Shock spells. Shock spells deal 20% more damage and have a 5% chance to paralyze the target for 5 seconds, they also",
+     "drain 5 magic from the target, giving it to you. When struck by a shock spell you take 25% less shock damage. When below 25% health you will expel a blast called \"Shocking",
      "Comeback\"."
     ],
     "label": "Struck by lightning "
@@ -2221,7 +2222,7 @@
    {
     "id": "good_rage_against_the_dead",
     "name": "Rage against the dead",
-    "desc": "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5 fire damage per second for 10 seconds.",
+    "desc": "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and your weapon hits have a 10% chance to cause them to burst into a cleansing light that deals 5 fire damage per second for 10 seconds.",
     "effects": [
      {
       "type": "spell",
@@ -2241,15 +2242,15 @@
     "status": "all",
     "chunks": [
      "You and some family members came across a group of zombies that had been wandering the countryside, although everyone felt terror, you felt rage. A deep burning rage that the dead",
-     "dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and have a random chance to cause them to burst into a cleansing light that deals 5",
-     "fire damage per second for 10 seconds."
+     "dare to walk again. So you put them back in the dirt. You deal 15% more damage to the undead and your weapon hits have a 10% chance to cause them to burst into a cleansing light",
+     "that deals 5 fire damage per second for 10 seconds."
     ],
     "label": "Rage against the dead "
    },
    {
     "id": "good_one_with_the_snow",
     "name": "One with the snow",
-    "desc": "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 20% more stamina, you also take 25% less frost damage. Your frost summons are also 15% more powerful and take 10% less damage.",
+    "desc": "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 20% more stamina, you also take 25% less frost damage. Your frost atronachs also deal 15% more damage and take 10% less damage.",
     "effects": [
      {
       "type": "spell",
@@ -2274,15 +2275,15 @@
     ],
     "status": "all",
     "chunks": [
-     "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 20% more stamina, you also take 25% less frost damage. Your frost summons are also",
-     "15% more powerful and take 10% less damage."
+     "You have always been one with the snow and ice, your frost spells deal 20% more damage and drain 20% more stamina, you also take 25% less frost damage. Your frost atronachs also",
+     "deal 15% more damage and take 10% less damage."
     ],
     "label": "One with the snow "
    },
    {
     "id": "good_born_to_smith",
     "name": "Born to smith",
-    "desc": "When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the material. Smith items and improving them only costs half the normal amount, 25% chance to refund the item when improving gear.",
+    "desc": "When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the material. Smith items and improving them only costs half the normal amount, 25% chance to get all the materials back when improving gear.",
     "effects": [
      {
       "type": "spell",
@@ -2302,14 +2303,14 @@
     "status": "all",
     "chunks": [
      "When you were trained by your dad to smith, you found out that you were oddly good at it. Very good, you were able to make the best armor and weapons while using only half the",
-     "material. Smith items and improving them only costs half the normal amount, 25% chance to refund the item when improving gear."
+     "material. Smith items and improving them only costs half the normal amount, 25% chance to get all the materials back when improving gear."
     ],
     "label": "Born to smith "
    },
    {
     "id": "good_reading_the_dragon_tongue",
     "name": "Reading the dragon tongue",
-    "desc": "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more damage. You also gain speech exp from absorbing word walls.",
+    "desc": "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more damage.",
     "effects": [
      {
       "type": "spell",
@@ -2329,14 +2330,14 @@
     "status": "all",
     "chunks": [
      "You've always been able to read the weird writings in the old Nordic ruins around Skyrim, you were never taught, you just could. Thu'ums recharge 25% faster and deal 15% more",
-     "damage. You also gain speech exp from absorbing word walls."
+     "damage."
     ],
     "label": "Reading the dragon tongue "
    },
    {
     "id": "good_a_vampire_friend",
     "name": "A vampire friend",
-    "desc": "On a dark and stormy night, you wandered into an old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire dust when slain by your hand.",
+    "desc": "On a dark and stormy night, you wandered into an old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first encounter and they taught you much about vampires and how they work. Take 10% less damage from vampires and deal 15% more damage to them, they also drop more vampire dust when slain by your hand.",
     "effects": [
      {
       "type": "spell",
@@ -2361,15 +2362,15 @@
     "status": "all",
     "chunks": [
      "On a dark and stormy night, you wandered into an old mansion. A vampire lived here unbeknownst to you, you and them became rather good friends and hung out often after that first",
-     "encounter and they taught you much about vampires and how they work. Take 10% less damage from Vampire faction members and deal 15% more damage to them, they also drop more vampire",
-     "dust when slain by your hand."
+     "encounter and they taught you much about vampires and how they work. Take 10% less damage from vampires and deal 15% more damage to them, they also drop more vampire dust when",
+     "slain by your hand."
     ],
     "label": "A vampire friend "
    },
    {
     "id": "good_pockets_and_pouches",
     "name": "Pockets and pouches",
-    "desc": "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still cannot run or use fast travel.",
+    "desc": "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as light as air. Increases your carry capacity by 50 points, and items of 10 pounds or less weigh half as much in your pack.",
     "effects": [
      {
       "type": "spell",
@@ -2389,8 +2390,7 @@
     "status": "all",
     "chunks": [
      "Pockets, pouches, bags, and anything that can hold things you love. They have also taught you how to safely and expertly store many shiny things, even how to make others feel as",
-     "light as air. Increases your carry capacity by 50 points, Items 10 pounds or less weigh half as much, you also do not suffer a movement penalty while over encumbered, but still",
-     "cannot run or use fast travel."
+     "light as air. Increases your carry capacity by 50 points, and items of 10 pounds or less weigh half as much in your pack."
     ],
     "label": "Pockets and pouches "
    },
@@ -2450,7 +2450,7 @@
    {
     "id": "good_the_useful_lockpick",
     "name": "The useful lockpick",
-    "desc": "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks.",
+    "desc": "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find 50% more lockpicks.",
     "effects": [
      {
       "type": "spell",
@@ -2469,7 +2469,7 @@
     ],
     "status": "all",
     "chunks": [
-     "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find more lock picks."
+     "Lock picking is something that you've always found useful. Locks are 10% easier to pick and you naturally find 50% more lockpicks."
     ],
     "label": "The useful lockpick "
    },
@@ -3083,7 +3083,7 @@
    {
     "id": "bad_the_thalmor_interrogation",
     "name": "The Thalmor interrogation",
-    "desc": "You were interrogated by the Thalmor. Their methods put the Dragon Cult to shame, as they hurt you in ways not even your soul will forget. Take 20% more damage from the Thalmor, and move 5% slower when fighting them. Kill 15 Thalmor to overcome this fear, and 30 in all to conquer it.",
+    "desc": "You were interrogated by the Thalmor. Their methods put the Dragon Cult to shame, as they hurt you in ways not even your soul will forget. Take 20% more damage from the Thalmor, and from any damage spell while you fight them, and move 5% slower when fighting them. Kill 15 Thalmor to overcome this fear, and 30 in all to conquer it.",
     "group": "Fears",
     "kind": "fear",
     "effects": [
@@ -3106,7 +3106,7 @@
     "status": "all",
     "chunks": [
      "You were interrogated by the Thalmor. Their methods put the Dragon Cult to shame, as they hurt you in ways not even your soul will forget. Take 20% more damage from the Thalmor,",
-     "and move 5% slower when fighting them. Kill 15 Thalmor to overcome this fear, and 30 in all to conquer it."
+     "and from any damage spell while you fight them, and move 5% slower when fighting them. Kill 15 Thalmor to overcome this fear, and 30 in all to conquer it."
     ],
     "label": "The Thalmor interrogation ",
     "group_label": "Fears "
@@ -3272,7 +3272,7 @@
    {
     "id": "bad_down_the_stairs",
     "name": "Down the stairs",
-    "desc": "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 more stamina.",
+    "desc": "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 stamina.",
     "group": "Injuries",
     "kind": "injury",
     "effects": [
@@ -3283,7 +3283,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 more stamina."
+     "You fell down a flight of stairs, breaking your legs, they were fixed but they never quite worked the same. You move 15% slower and jumping costs 10 stamina."
     ],
     "label": "Down the stairs ",
     "group_label": "Injuries "
@@ -3815,7 +3815,7 @@
     "id": "prej_humans",
     "name": "Humans",
     "group": "A people",
-    "desc": "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less weapon damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [
      {
       "type": "spell",
@@ -3839,8 +3839,8 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and",
-     "persuasion with them are 5% harder."
+     "You deal 5% more damage to Humans (Nords, Imperials, Bretons and Redguards) and take 2% less weapon damage from them, and intimidating them is 5% easier. However, buying, selling",
+     "and persuasion with them are 5% harder."
     ],
     "label": "Humans ",
     "group_label": "A people "
@@ -3849,7 +3849,7 @@
     "id": "prej_elves",
     "name": "Elves",
     "group": "A people",
-    "desc": "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less weapon damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [
      {
       "type": "spell",
@@ -3873,8 +3873,8 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion",
-     "with them are 5% harder."
+     "You deal 5% more damage to Elves (Orsimer, Dunmer, Bosmer and Altmer) and take 2% less weapon damage from them, and intimidating them is 5% easier. However, buying, selling and",
+     "persuasion with them are 5% harder."
     ],
     "label": "Elves ",
     "group_label": "A people "
@@ -3883,7 +3883,7 @@
     "id": "prej_beasts",
     "name": "Beasts",
     "group": "A people",
-    "desc": "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
+    "desc": "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less weapon damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them are 5% harder.",
     "effects": [
      {
       "type": "spell",
@@ -3903,8 +3903,8 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with them",
-     "are 5% harder."
+     "You deal 5% more damage to Beasts (Khajiit and Argonians) and take 2% less weapon damage from them, and intimidating them is 5% easier. However, buying, selling and persuasion with",
+     "them are 5% harder."
     ],
     "label": "Beasts ",
     "group_label": "A people "
@@ -3913,7 +3913,7 @@
     "id": "prej_nord",
     "name": "Nord",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Nords and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Nords and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -3931,7 +3931,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Nords and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Nords and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
     "label": "Nord ",
     "group_label": "A single race "
@@ -3940,7 +3940,7 @@
     "id": "prej_imperial",
     "name": "Imperial",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Imperials and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Imperials and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -3958,7 +3958,8 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Imperials and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Imperials and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10%",
+     "harder."
     ],
     "label": "Imperial ",
     "group_label": "A single race "
@@ -3967,7 +3968,7 @@
     "id": "prej_breton",
     "name": "Breton",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Bretons and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Bretons and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -3985,7 +3986,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Bretons and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Bretons and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
     "label": "Breton ",
     "group_label": "A single race "
@@ -3994,7 +3995,7 @@
     "id": "prej_redguard",
     "name": "Redguard",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Redguards and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Redguards and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -4012,7 +4013,8 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Redguards and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Redguards and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10%",
+     "harder."
     ],
     "label": "Redguard ",
     "group_label": "A single race "
@@ -4021,7 +4023,7 @@
     "id": "prej_orsimer",
     "name": "Orsimer",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Orsimer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Orsimer and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -4039,7 +4041,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Orsimer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Orsimer and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
     "label": "Orsimer ",
     "group_label": "A single race "
@@ -4048,7 +4050,7 @@
     "id": "prej_dunmer",
     "name": "Dunmer",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Dunmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Dunmer and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -4066,7 +4068,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Dunmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Dunmer and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
     "label": "Dunmer ",
     "group_label": "A single race "
@@ -4075,7 +4077,7 @@
     "id": "prej_bosmer",
     "name": "Bosmer",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Bosmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Bosmer and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -4093,7 +4095,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Bosmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Bosmer and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
     "label": "Bosmer ",
     "group_label": "A single race "
@@ -4102,7 +4104,7 @@
     "id": "prej_altmer",
     "name": "Altmer",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Altmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Altmer and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -4120,7 +4122,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Altmer and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Altmer and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
     "label": "Altmer ",
     "group_label": "A single race "
@@ -4129,7 +4131,7 @@
     "id": "prej_khajiit",
     "name": "Khajiit",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Khajiit and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Khajiit and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -4147,7 +4149,7 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Khajiit and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Khajiit and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
     ],
     "label": "Khajiit ",
     "group_label": "A single race "
@@ -4156,7 +4158,7 @@
     "id": "prej_argonian",
     "name": "Argonian",
     "group": "A single race",
-    "desc": "You deal 10% more damage to Argonians and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
+    "desc": "You deal 10% more damage to Argonians and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder.",
     "effects": [
      {
       "type": "spell",
@@ -4174,7 +4176,8 @@
     ],
     "status": "all",
     "chunks": [
-     "You deal 10% more damage to Argonians and take 4% less damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10% harder."
+     "You deal 10% more damage to Argonians and take 4% less weapon damage from them, and intimidating them is 10% easier. However, buying, selling and persuasion with them are 10%",
+     "harder."
     ],
     "label": "Argonian ",
     "group_label": "A single race "

@@ -3043,6 +3043,22 @@ for _o in (o for _l in data['lists'].values() for o in _l):
     if 'drawn 15%' in _o['desc'] or 'drain 10% more' in _o['desc']:
         fail('1.0: %s still promises something that isn\'t built' % _o['id'])
 
+# ---- 1.0.1: wording that was behind what the abilities do stays gone (creator, perk pop-ups, WAY_Balance's copy) ----
+_stale = ['wearing full iron', 'speech exp', 'movement penalty', 'Armor you smith weighs', '1.5 times as strong',
+          'running costs 5x', '10% farther', 'both movement and attack', 'also applies thorns', '5x the Speech',
+          'summon double', 'Bone-ship', 'easier to break', 'plague']
+_shown = [(_o['id'], _o['desc']) for _l in data['lists'].values() for _o in _l]
+_shown += [(_k, _t) for _k, _pair in bonuses.CHAIN_CHOICES.items() for _t in _pair]
+_shown += [('WAY_Balance.psc', open(os.path.join(ROOT, 'Source', 'Scripts', 'WAY_Balance.psc'), encoding='cp1252').read())]
+_shown += [(r.edid, (r.get('DESC') or b'').decode('cp1252')) for r in by_edid.values() if r.type == 'MESG']
+for _id, _t in _shown:
+    for _w in _stale:
+        if _w in _t:
+            fail('1.0.1: %s still has the old wording "%s"' % (_id, _w))
+_pk = by_edid.get('WAY_FxPerk_good_pockets_and_pouches')
+if not _pk or struct.pack('<I', _pk.formid) not in by_edid['WAY_Ab_good_pockets_and_pouches'].all('EFID'):
+    fail('1.0.1: the Pockets starting bonus lacks its Active Effects text')
+
 if problems:
     print('\nPROBLEMS:')
     for p in problems:

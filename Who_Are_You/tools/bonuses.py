@@ -1455,23 +1455,28 @@ CHAIN_TEST_ADD = 10       # Testing page: "Add 10 to the count"
 CHAIN_CHOICES = {
     'good_kinship_with_the_dead': (
         'You have learned that preserving your undead can lead to the best outcomes, build them up, make them '
-        'better. Make them more. Summoned and raised undead last {=1+good_kinship_with_the_dead.a_duration/100} times as long, have {good_kinship_with_the_dead.a_health_armor}% more health and armor, '
-        'and deal {good_kinship_with_the_dead.a_damage}% more damage. You also gain +20 Magic.',
-        'You have learned that throwing as many bodies at a problem is a great solution. You gain +2 to your summon '
-        'limit, summon double of any novice to apprentice undead summon, magic regenerates {good_kinship_with_the_dead.b_magicka_regen}% faster for any allied '
-        'undead in combat. When in combat, {good_kinship_with_the_dead.b_skeleton_chance}% chance every 10 seconds a weak skeleton archer or melee unit will '
-        'spawn in for 30 seconds.'),
+        'better. Make them more. Summoned and raised undead last {=1+good_kinship_with_the_dead.a_duration/100} '
+        'times as long, have {good_kinship_with_the_dead.a_health_armor}% more health and armor, and deal '
+        '{good_kinship_with_the_dead.a_damage}% more damage. You also gain +20 Magic.',
+        'You have learned that throwing as many bodies at a problem is a great solution. You gain +2 to your '
+        'summon limit, and raising a corpse with a novice or apprentice spell also raises two weak skeletons for '
+        '30 seconds. In combat, your magic regenerates {good_kinship_with_the_dead.b_magicka_regen}% faster for '
+        'each of your undead, and every 10 seconds there is a {good_kinship_with_the_dead.b_skeleton_chance}% '
+        'chance a skeleton rises to help you for 30 seconds.'),
     'good_arrow_through_the_window': (
-        'You have figured out that shooting someone a lot usually works at killing them quickly. You shoot bows {good_arrow_through_the_window.a_draw}% '
-        'faster, deal {good_arrow_through_the_window.a_damage}% more damage, when you shoot you fire two arrows at once, but it only costs one to fire.',
-        'Each shot is like a ballista shot, nailing the target exactly where you want it. Gain {good_arrow_through_the_window.b_armor_pen}% more armor '
-        'penetration, deal {good_arrow_through_the_window.b_damage}% more damage with both bows and arrows.'),
+        'You have figured out that shooting someone a lot usually works at killing them quickly. You shoot bows '
+        '{good_arrow_through_the_window.a_draw}% faster, deal {good_arrow_through_the_window.a_damage}% more '
+        'damage, when you shoot you fire two arrows at once, but it only costs one to fire.',
+        'Each shot is like a ballista shot, nailing the target exactly where you want it. Your arrows ignore '
+        "{good_arrow_through_the_window.b_armor_pen}% of the target's armor, and your bows deal "
+        '{good_arrow_through_the_window.b_damage}% more damage.'),
     'good_the_freezing_argonian': (
-        'Your potions are prized above others. All brewed potions are {good_the_freezing_argonian.a_potency}% more powerful and always restore 5 '
-        'stamina, health, and magic to you.',
-        'What better way to stop a target than by making them sicker than Peryite? Poisons deal {good_the_freezing_argonian.b_potency}% more damage, '
-        'last for {good_the_freezing_argonian.b_duration}% longer. Enemies that die to your poisons vomit poison upon death, affecting all other enemies '
-        'in a 5 meter radius with that poison.'),
+        'Your potions are prized above others. All brewed potions are {good_the_freezing_argonian.a_potency}% '
+        'more powerful, and drinking one also restores 5 stamina, health, and magic to you.',
+        'What better way to stop a target than by making them sicker than Peryite? Poisons deal '
+        '{good_the_freezing_argonian.b_potency}% more damage, last for {good_the_freezing_argonian.b_duration}% '
+        'longer. Enemies that die to your poisons vomit poison upon death, affecting all other enemies in a 5 '
+        'meter radius with that poison.'),
     'good_watching_the_fighters': (
         'Two-handed weapons are the stuff. The big swings never cease to make you smile. Deal {good_watching_the_fighters.a_damage}% more damage with '
         'two-handed weapons, {good_watching_the_fighters.a_paralyze_chance}% chance to paralyze an enemy for 10 seconds when you hit them. You also have a {good_watching_the_fighters.a_fly_chance}% '
@@ -1485,72 +1490,92 @@ CHAIN_CHOICES = {
         'Your ability to maximize the output of your spells is shocking. Shock spells cost {good_struck_by_lightning.b_cost}% less, cast {good_struck_by_lightning.b_cast}% faster, '
         'when dual wielding the cost is reduced by an additional {good_struck_by_lightning.b_dual_cost}%.'),
     'good_the_ingredient_hunter': (
-        'Making the most amount of potions and preserving materials is a solid strategy. Potions are {good_the_ingredient_hunter.a_potency}% stronger, '
-        'and you now brew 3x more.',
-        'Your ability to find more ingredients never ceases to amaze. You always pick 2X more ingredients with a {good_the_ingredient_hunter.b_triple_chance}% '
-        'chance of picking 3X.'),
+        'Making the most amount of potions and preserving materials is a solid strategy. Potions are '
+        '{good_the_ingredient_hunter.a_potency}% stronger, and you now brew 3x more.',
+        'Your ability to find more ingredients never ceases to amaze. Every plant you harvest gives 2X the '
+        'ingredients, with a {good_the_ingredient_hunter.b_triple_chance}% chance of 3X, and containers and '
+        'bodies hold {good_the_ingredient_hunter.b_more_ingredients}% more ingredients.'),
     'good_the_shooting_star': (
-        'That rock inside you has started to get warm. Spells cost {good_the_shooting_star.a_cost}% less to cast, and gain +10 magic.',
-        'The rock inside of you feels heavy. Spells deal {good_the_shooting_star.b_damage}% more damage and last for {good_the_shooting_star.b_duration}% longer.'),
+        'That rock inside you has started to get warm. Spells cost {good_the_shooting_star.a_cost}% less to cast, '
+        'and gain +10 magic.',
+        'The rock inside of you feels heavy. Damage spells deal {good_the_shooting_star.b_damage}% more damage, '
+        'and all spells last {good_the_shooting_star.b_duration}% longer.'),
     'good_throwing_hands': (
-        'Your punches hit far faster than they used to, unarmed attacks swing {good_throwing_hands.a_swing}% faster and cost {good_throwing_hands.a_stamina}% less stamina.',
-        'Hit them hard. Unarmed attacks deal {good_throwing_hands.b_damage}% more damage and swing {good_throwing_hands.b_swing}% faster.'),
+        'Your punches hit far faster than they used to, unarmed attacks swing {good_throwing_hands.a_swing}% '
+        'faster and unarmed power attacks cost {good_throwing_hands.a_stamina}% less stamina.',
+        'Hit them hard. Unarmed attacks deal {good_throwing_hands.b_damage}% more damage and swing '
+        '{good_throwing_hands.b_swing}% faster.'),
     'good_rage_against_the_dead': (
-        'The undead make for great practice. Deal {good_rage_against_the_dead.a_damage}% more damage to them and attack them {good_rage_against_the_dead.a_attack_speed}% faster.',
-        'The undead are wary of your presence. They move and attack {good_rage_against_the_dead.b_slow}% slower in your presence and deal {good_rage_against_the_dead.b_taken}% less '
-        'damage to you.'),
+        'The undead make for great practice. Deal {good_rage_against_the_dead.a_damage}% more damage to them, and '
+        'attack {good_rage_against_the_dead.a_attack_speed}% faster while a hostile one is within 5 meters of '
+        'you.',
+        'The undead are wary of your presence. While a hostile one is within 5 meters of you, it moves and '
+        'attacks {good_rage_against_the_dead.b_slow}% slower and you take {good_rage_against_the_dead.b_taken}% '
+        'less damage of every kind.'),
     'good_one_with_the_snow': (
-        'You find that annoying your enemies with frost spells is really funny. Frost spells now slow the enemy by '
-        '{good_one_with_the_snow.a_slow}% in both movement and attack.',
+        'You find that annoying your enemies with frost spells is really funny. Frost spells now make the enemy '
+        'move {good_one_with_the_snow.a_slow}% slower for 10 seconds.',
         'You like the snow a lot more now. When entering combat a friendly frost atronach spawns next to you and '
-        'helps you in combat. Frost spells cost {good_one_with_the_snow.b_cost}% less to cast.'),
+        'helps you for 30 seconds. Frost spells cost {good_one_with_the_snow.b_cost}% less to cast.'),
     'good_born_to_smith': (
-        'You figured out a way to make your gear lighter and save materials. Armor you smith weighs half of what it '
-        'usually does, and you have a {good_born_to_smith.a_refund_chance}% chance to refund a material.',
-        'Your blades and armor are valued above most others. Any gear you smith is 1.5 times as strong and you can '
-        'improve gear {good_born_to_smith.b_improve}% stronger.'),
+        'You figured out a way to make your gear lighter and save materials. Armor you wear weighs half of what '
+        'it usually does, and when you make something at a forge, each kind of material has a '
+        '{good_born_to_smith.a_refund_chance}% chance to come back.',
+        'Your blades and armor are valued above most others. Any weapon or armor you make at a forge comes out '
+        'Epic, and your improvements are {good_born_to_smith.b_improve}% stronger.'),
     'good_reading_the_dragon_tongue': (
-        "Your Thu'ums recharge {good_reading_the_dragon_tongue.a_recovery}% faster, and you gain 5x the Speech experience from the word walls. You also deal "
-        '{good_reading_the_dragon_tongue.a_damage}% more damage with them.',
-        "Your Thu'ums deal {good_reading_the_dragon_tongue.b_damage}% more damage and throw all targets off their feet for 5 seconds. They also recharge {good_reading_the_dragon_tongue.b_recovery}% "
-        'faster.'),
+        "Your Thu'ums recharge {good_reading_the_dragon_tongue.a_recovery}% faster, and every Word of Power you "
+        "learn from a wall gives you a quarter of a Speech level. Your Thu'ums also deal "
+        '{good_reading_the_dragon_tongue.a_damage}% more damage.',
+        "Your Thu'ums deal {good_reading_the_dragon_tongue.b_damage}% more damage and throw all targets off their "
+        'feet for 5 seconds. They also recharge {good_reading_the_dragon_tongue.b_recovery}% faster.'),
     'good_a_vampire_friend': (
-        "You've figured out vamps ain't so tough. You deal {good_a_vampire_friend.a_damage}% more damage to them and harvest 2X the amount of "
-        'vampire dust.',
-        'Your good looks put vampires to shame, when fighting them you take {good_a_vampire_friend.b_taken}% less damage and they move {good_a_vampire_friend.b_slow}% slower.'),
+        "You've figured out vamps ain't so tough. You deal {good_a_vampire_friend.a_damage}% more damage to them "
+        'and harvest 2X the amount of vampire dust.',
+        'Your good looks put vampires to shame, you take {good_a_vampire_friend.b_taken}% less damage from them, '
+        'and hostile vampires within 30 meters move {good_a_vampire_friend.b_slow}% slower.'),
     'good_pockets_and_pouches': (
-        'You gain +50 carry weight and can now run and fast travel when over-encumbered, running costs 5x as much '
-        'stamina as before.',
-        'All items under 10 pounds now weigh only 1 pound. You can fast travel when over-encumbered.'),
+        'You gain +50 carry weight and can now run and fast travel when over-encumbered, running that way is '
+        '{good_pockets_and_pouches.a_run_slow}% slower than usual.',
+        'All items under 10 pounds now weigh only 1 pound in your pack. You can fast travel when over-encumbered.'),
     'good_fire_and_flame': (
-        'You find that the faster something is on fire the faster it goes away. Fire spells cast {good_fire_and_flame.a_cast}% faster and when '
-        'dual wielding fire spells you move {good_fire_and_flame.a_dual_speed}% faster and they cost {good_fire_and_flame.a_dual_cost}% less when dual wielding.',
-        'You like setting things on fire. Fire spells cost {good_fire_and_flame.b_cost}% less and you heal 5 health for every enemy that is on '
-        'fire.'),
+        'You find that the faster something is on fire the faster it goes away. Fire spells cast '
+        '{good_fire_and_flame.a_cast}% faster and when dual wielding fire spells you move '
+        '{good_fire_and_flame.a_dual_speed}% faster and they cost {good_fire_and_flame.a_dual_cost}% less when '
+        'dual wielding.',
+        'You like setting things on fire. Fire spells cost {good_fire_and_flame.b_cost}% less, and in combat you '
+        'heal 5 health every 2 seconds for each enemy within 20 meters that is on fire.'),
     'good_born_to_sneak': (
-        'Getting in and getting out fast you find is the best way to get something done. Move {good_born_to_sneak.a_speed}% faster when '
-        'sneaking and are an additional {good_born_to_sneak.a_detection}% harder to detect.',
-        'Slow and steady wins the race. You move {good_born_to_sneak.b_speed}% faster when sneaking, but are {good_born_to_sneak.b_detection}% harder to see.'),
+        'Getting in and getting out fast you find is the best way to get something done. Move '
+        '{good_born_to_sneak.a_speed}% faster when sneaking and are an additional '
+        '{good_born_to_sneak.a_detection}% harder to detect.',
+        'Slow and steady wins the race. You move {good_born_to_sneak.b_speed}% faster when sneaking, and are '
+        '{good_born_to_sneak.b_detection}% harder to detect.'),
     'good_the_useful_lockpick': (
-        'Lock-picking is an art, a way to express yourself. Locks are {good_the_useful_lockpick.a_lockpick}% easier to break, and you are harder to '
-        'detect when lock-picking.',
-        'Open damn you. Breaking a lockpick has a {good_the_useful_lockpick.b_open_chance}% chance to automatically break the lock.'),
+        'Lock-picking is an art, a way to express yourself. Locks are {good_the_useful_lockpick.a_lockpick}% '
+        'easier to pick, and you are {good_the_useful_lockpick.a_detection}% harder to detect when lock-picking.',
+        'Open damn you. When a lockpick breaks, there is a {good_the_useful_lockpick.b_open_chance}% chance the '
+        'lock opens anyway.'),
     'good_the_ice_cream_prank': (
         'Making someone believe something for longer is the best way to go about things. Illusion spells last for '
-        '{good_the_ice_cream_prank.a_duration}% longer, and take {good_the_ice_cream_prank.a_cast}% less time to cast.',
-        'A quick and thoughtful distraction usually wins the day. Illusion spells cost {good_the_ice_cream_prank.b_cost}% less to cast, can be cast '
-        '{good_the_ice_cream_prank.b_area}% farther.'),
+        '{good_the_ice_cream_prank.a_duration}% longer, and cast {good_the_ice_cream_prank.a_cast}% faster.',
+        'A quick and thoughtful distraction usually wins the day. Illusion spells cost '
+        '{good_the_ice_cream_prank.b_cost}% less to cast, and those that work on an area cover a '
+        '{good_the_ice_cream_prank.b_area}% bigger area.'),
     'good_bending_the_world': (
-        'Drawing out the spells and making them last is your preference. Alteration spells last for {good_bending_the_world.a_duration}% longer and '
-        'cost {good_bending_the_world.a_cost}% less, Magelight lasts an additional {good_bending_the_world.a_magelight}% longer.',
+        'Drawing out the spells and making them last is your preference. Alteration spells last for '
+        '{good_bending_the_world.a_duration}% longer and cost {good_bending_the_world.a_cost}% less, Magelight '
+        'lasts an additional {good_bending_the_world.a_magelight}% longer.',
         'Engagements are shockingly short in practice, so having more powerful spells is far more helpful. '
-        'Alteration spells are {good_bending_the_world.b_magnitude}% stronger, any spell that affects you also applies thorns, any enemy that hits you '
-        'takes 15 points of damage.'),
+        'Alteration spells are {good_bending_the_world.b_magnitude}% stronger, and while an Alteration armor '
+        'spell (Oakflesh and the like) is on you, any enemy that hits you takes 15 points of damage.'),
     'good_scamps_for_chores': (
-        'Your control and understanding of the daedra has made you and whatever you summon a force to be respected. '
-        'Daedra summons have {good_scamps_for_chores.a_health_stamina}% more health, stamina, and deal {good_scamps_for_chores.a_damage}% more damage.',
-        'Chaos and unpredictability rule the battle. Unlock the spell Minor Oblivion Gate, also summoning Daedra '
-        'costs {good_scamps_for_chores.b_cost}% less and they cast {good_scamps_for_chores.b_cast}% faster. Max of one on the battlefield.'),
+        'Your control and understanding of the daedra has made you and whatever you summon a force to be '
+        'respected. Daedra summons have {good_scamps_for_chores.a_health_stamina}% more health and stamina, and '
+        'deal {good_scamps_for_chores.a_damage}% more damage.',
+        'Chaos and unpredictability rule the battle. Unlock the spell Minor Oblivion Gate, with a max of one gate '
+        'open at a time. Summoning daedra also costs {good_scamps_for_chores.b_cost}% less, and those spells cast '
+        '{good_scamps_for_chores.b_cast}% faster.'),
 }
 assert set(CHAIN_CHOICES) == {c[0] for c in GOOD_CHAINS if len(c) > 3}
 for _i, _c in enumerate(GOOD_CHAINS):
@@ -3177,6 +3202,8 @@ for _p in ('a', 'am', 'b', 'bm'):
     else:
         SCRIPT_CARRIERS[chain_key(*_key)] = (_name, _text)
 SCRIPTS['good_pockets_and_pouches'].append(('pockets_dll', 1, None))
+SCRIPT_CARRIERS['good_pockets_and_pouches'] = ('Pockets and Pouches', 'In your pack, items of 10 pounds or less weigh '
+    'half as much.')   # 1.0.1: this part had no Active Effects text
 
 # ---- Stage 4 step 5b (0.25.0): Born to smith (Docs/Stage4_Step5_Research.md, part 4) ----------------------------
 # WhoAreYou.dll (WAY_PlayerAlias reads the parts by their permanent ability IDs and sends WAY_Native.SetSmithing):
